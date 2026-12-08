@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>VOLKA · Moderación</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#16181d;color:#f2f2f2}
+header{padding:12px 14px;background:#d4ff00;color:#16181d;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+nav{display:flex;gap:6px;padding:8px;overflow-x:auto}
+nav button,.b{font:inherit;border:0;border-radius:16px;padding:7px 13px;background:#2c2f36;color:#fff;cursor:pointer}
+nav button.on{background:#d4ff00;color:#16181d;font-weight:700}
+.b.r{background:#c62828}.b.g{background:#d4ff00;color:#16181d}
+#main{padding:8px 12px 40px}
+.card{background:#23262d;border-radius:12px;padding:10px 12px;margin:8px 0}
+.card .m{font-size:.75rem;opacity:.65}.card .t{margin:4px 0 8px;word-break:break-word}.card .a{display:flex;gap:6px;flex-wrap:wrap}
+.card img{width:40px;height:40px;border-radius:50%;object-fit:cover;float:left;margin-right:10px}
+#login{padding:40px 20px;text-align:center}
+</style></head><body>
+<header><span>VOLKA · Moderación</span><button class="b" id="out" style="display:none">Salir</button></header>
+<div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
+<div id="app" style="display:none"><nav id="nav"></nav><div id="main"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(window.FIREBASE_CONFIG);
+var auth=firebase.auth(), db=firebase.firestore(), tab='reports', unsub=null, $=function(i){return document.getElementById(i)};
+var TABS={reports:'Denuncias',messages:'Mensajes',profiles:'Perfiles',banned:'Bloqueados'};
+$('in').onclick=function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){$('msg').textContent='Error: '+e.message;}); };
+$('out').onclick=function(){ auth.signOut(); };
+auth.onAuthStateChanged(function(u){
+  var ok=u&&!u.isAnonymous&&u.email===window.ADMIN_EMAIL;
+  $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none';
+  if(u&&!ok&&!u.isAnonymous) $('msg').textContent='Esta cuenta no es administradora.';
+  if(ok) show('reports');
+});
+function show(t){ tab=t; if(unsub) unsub();
+  var nav=$('nav'); nav.textContent='';
+  Object.keys(TABS).forEach(function(k){ var b=document.createElement('button'); b.textContent=TABS[k]; if(k===t) b.className='on'; b.onclick=function(){show(k)}; nav.appendChild(b); });
+  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='profiles'?'profiles':'banned');
+  if(t==='reports'||t==='messages') q=q.orderBy('ts','desc').limit(200);
+  unsub=q.onSnapshot(function(s){ draw(s.docs); },function(e){ $('main').textContent='Error: '+e.message; });
+}
+function btn(label,cls,fn){ var b=document.createElement('button'); b.className='b '+cls; b.textContent=label; b.onclick=function(){ if(!confirm(label+'. ¿Seguro?')) return; b.disabled=true; fn().catch(function(e){alert(e.message);b.disabled=false;}); }; return b; }
+async function ban(uid,name){ var q=await db.collection('messages').where('uid','==',uid).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
+  await db.doc('banned/'+uid).set({name:String(name||''),ts:Date.now()}); }
+function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.textContent='Nada por aquí.'; return; }
+  docs.forEach(function(d){ var x=d.data(), c=document.createElement('div'), a=document.createElement('div'), t=document.createElement('div'), meta=document.createElement('div');
+    c.className='card'; a.className='a'; t.className='t'; meta.className='m';
+    var when=x.ts?new Date(x.ts).toLocaleString('es-ES'):(x.seen?new Date(x.seen).toLocaleString('es-ES'):'');
+    if(tab==='profiles'){ if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.avatar||'')){ var im=document.createElement('img'); im.src=x.avatar; c.appendChild(im); }
+      meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=x.name||'(sin nombre)';
+      a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Bloquear','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
+    } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
+    } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
+      var mid=tab==='reports'?x.mid:d.id;
+      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc('messages/'+mid).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
+      a.appendChild(btn('Bloquear usuario','r',function(){ return ban(x.uid,x.name).then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
+      if(tab==='reports') a.appendChild(btn('Descartar','',function(){return d.ref.delete();}));
+    }
+    c.appendChild(meta); c.appendChild(t); c.appendChild(a); m.appendChild(c); }); }
+</script></body></html>

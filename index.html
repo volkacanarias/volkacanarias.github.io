@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VOLKA Canarias</title>
+<meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#d4ff00; --ink:#16181d; --fg:#16181d; --other:rgba(255,255,255,.6); --otherfg:#16181d; --me:#16181d; --mefg:#d4ff00; --line:rgba(22,24,29,.25);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
+}
+:root[data-theme="dark"]{--bg:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.hidden{display:none!important}
+.mount{fill:var(--ink)} .gap{fill:var(--bg)}
+.brand{font-weight:800;letter-spacing:.08em}
+.sub{font-weight:500;letter-spacing:.2em;font-size:.8rem}
+/* login */
+#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+#login svg{width:min(62vw,300px);height:auto}
+#login .brand{font-size:clamp(2.4rem,13vw,3.6rem);margin-top:-6px}
+#login form{display:flex;flex-direction:column;gap:10px;width:min(100%,320px);margin-top:18px}
+/* chat */
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:2px solid var(--line)}
+header svg{height:46px;width:auto}
+header .brand{font-size:1.25rem;line-height:1}
+header .sub{font-size:.6rem;margin-top:3px}
+header .who-am{margin-left:auto;font-size:.78rem;text-align:right}
+header button.link{background:none;border:0;color:var(--fg);font:inherit;font-size:.72rem;text-decoration:underline;padding:0;cursor:pointer}
+#list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;align-self:flex-start;background:var(--other);color:var(--otherfg);padding:8px 13px;border-radius:16px 16px 16px 4px;word-break:break-word}
+.msg.me{align-self:flex-end;background:var(--me);color:var(--mefg);border-radius:16px 16px 4px 16px}
+.who{font-size:.68rem;font-weight:800;letter-spacing:.04em;margin-bottom:2px;opacity:.8}
+#note{text-align:center;font-size:.85rem;padding:16px}
+#bar{display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)}
+input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:11px 16px;border-radius:24px;border:2px solid var(--ink);background:transparent;color:var(--fg)}
+input::placeholder{color:var(--fg);opacity:.55}
+button.main{font:inherit;font-weight:800;font-size:1rem;padding:11px 20px;border:0;border-radius:24px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:disabled,input:disabled{opacity:.45}
+
+.av{width:36px;height:36px;border-radius:50%;flex:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;overflow:hidden;padding:0}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.big{width:96px;height:96px;font-size:2.2rem}
+button.av{cursor:pointer}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:92%;align-self:flex-start}
+.row.me{flex-direction:row-reverse;align-self:flex-end}
+.row .msg{max-width:none;align-self:auto}
+.pick{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pick button.link{background:none;border:0;color:var(--fg);font:inherit;font-size:.8rem;text-decoration:underline;padding:0;cursor:pointer}
+
+input[type=checkbox]{flex:none;width:20px;height:20px;padding:0;accent-color:var(--ink)}
+.ib{background:none;border:2px solid var(--ink);color:var(--fg);width:38px;height:38px;border-radius:50%;font-size:1.1rem;line-height:1;cursor:pointer;flex:none;padding:0}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(88vw,340px);background:var(--bg);color:var(--fg);border-right:3px solid var(--ink);z-index:21;transform:translateX(-102%);transition:transform .22s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#drawer.open{transform:none}
+#drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:2px solid var(--line);font-weight:800;font-size:1.05rem;letter-spacing:.04em}
+#drawer .dbody{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+#drawer .small{font-size:.74rem;opacity:.85;margin:0;line-height:1.35}
+#drawer select{font:inherit;font-size:.95rem;padding:9px 12px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--fg)}
+#drawer option{color:#16181d;background:#fff}
+.chk{display:flex;gap:10px;align-items:center;font-size:.88rem}
+.near{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:var(--other);cursor:pointer;width:100%;border:0;color:var(--otherfg);font:inherit;text-align:left}
+.near .nm{font-weight:800;font-size:.9rem}.near .ds{font-size:.74rem;opacity:.8}
+h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
+.flag{background:none;border:0;color:var(--fg);opacity:.5;font-size:.9rem;cursor:pointer;padding:0 2px;align-self:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="590 470 750 670">
+  <path class="mount" d="M616,1123 L725,992 L775,968 L873,822 L920,803 L1012,803 L1057,822 L1147,957 L1198,984 L1315,1123 Z"/>
+  <path class="gap" d="M887,832 L920,816 L1010,816 L1043,831 L1025,841 L1000,847 L920,847 Z"/>
+  <path class="gap" d="M1025,841 L1055,922 L1100,948 L1142,1030 L1087,960 L1041,938 L998,847 Z"/>
+  <path class="gap" d="M858,893 L836,966 L795,988 Z"/>
+  <path class="gap" d="M915,918 L890,1020 L830,1060 L798,1123 L750,1123 L810,1043 L873,1010 Z"/>
+  <g fill="none" stroke-width="12">
+    <path d="M908,776 C898,710 850,662 788,662" stroke="#e5104e"/>
+    <path d="M937,776 C935,670 890,585 830,556" stroke="#ff5a00"/>
+    <path d="M965,776 C960,640 975,540 1026,490" stroke="#0a5cff"/>
+    <path d="M993,776 C995,660 1040,595 1108,572" stroke="#2a1fff"/>
+    <path d="M1021,776 C1025,700 1070,662 1143,662" stroke="#8a0ad6"/>
+  </g>
+</symbol></defs></svg>
+
+<section id="login">
+  <svg><use href="#logo"/></svg>
+  <div class="brand">VOLKA</div>
+  <div class="sub">CANARIAS</div>
+  <div class="pick" style="margin-top:14px">
+    <button class="av big" id="avBig" type="button" aria-label="Elegir foto"></button>
+    <button class="link" id="avPick" type="button">Añadir foto de perfil</button>
+  </div>
+  <form id="nameForm" style="margin-top:6px">
+    <input id="nameIn" maxlength="24" placeholder="Tu nombre" autocomplete="nickname">
+    <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo 14 años o más y acepto la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
+    <button class="main" type="submit">Entrar al chat</button>
+  </form>
+</section>
+
+<section id="chat" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <header>
+    <button class="ib" id="menuBtn" type="button" aria-label="Cerca de ti">☰</button>
+    <svg><use href="#logo"/></svg>
+    <div><div class="brand">VOLKA</div><div class="sub">CANARIAS</div></div>
+    <button class="av" id="avHead" type="button" aria-label="Cambiar foto" style="margin-left:auto"></button>
+    <div class="who-am" style="margin-left:0"><div id="meName"></div><button class="link" id="chName" type="button">cambiar nombre</button></div>
+  </header>
+  <div id="scrim" class="hidden"></div>
+  <aside id="drawer" aria-hidden="true">
+    <div class="dh"><span>CERCA DE TI</span><button class="ib" id="dClose" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="dbody">
+      <p class="small">Tu ubicación se redondea a unos 2 km antes de guardarse y nunca se muestra exacta. Solo se comparte si activas “Aparecer”, y puedes quitarla cuando quieras.</p>
+      <button class="main" id="locBtn" type="button">Usar mi ubicación</button>
+      <div id="locMsg" class="small"></div>
+      <select id="island" aria-label="Tu isla">
+        <option value="">O elige tu isla…</option>
+        <option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option>
+        <option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="age"> Tengo 18 años o más</label>
+      <label class="chk"><input type="checkbox" id="vis" disabled> Aparecer en la lista de los demás</label>
+      <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
+      <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
+      <h3 class="sec">PERSONAS CERCA</h3>
+      <div id="near" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </aside>
+  <div id="list"><div id="note">Cargando chat…</div></div>
+  <div id="bar">
+    <input id="txt" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off" disabled>
+    <button class="main" id="send" type="button" disabled>Enviar</button>
+  </div>
+</section>
+
+<input type="file" id="file" accept="image/*" class="hidden">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){var p=null;function boot(){if(!p)p=(async function(){firebase.initializeApp(window.FIREBASE_CONFIG);await firebase.auth().signInAnonymously();return firebase.firestore();})();return p;}
+window.claude={use:async function(n){try{if(n==='db')return await boot();if(n==='user'){await boot();return{id:async function(){return firebase.auth().currentUser.uid},can:async function(){return true}};}}catch(e){}return null;}};})();
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var login=$('login'), chat=$('chat'), list=$('list'), note=$('note'), txt=$('txt'), send=$('send');
+  var loc=null, island='', vis=false, ageOk=false, profiles={}, lastDocs=[], myAvatar='', pendingAvatar=false, db=null, coll=null, myId=null, myName='', canWrite=true, sending=false, started=false;
+
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+  var localId=store('volka_id');
+  if(!localId){ localId='g'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); store('volka_id',localId); }
+
+  function setNote(t){ note.textContent=t; if(!note.parentNode) list.appendChild(note); }
+
+  function showChat(){
+    login.classList.add('hidden'); chat.classList.remove('hidden');
+    $('meName').textContent=myName; refreshMine();
+    if(!started){ started=true; init(); }
+  }
+  function showLogin(){ chat.classList.add('hidden'); login.classList.remove('hidden'); $('nameIn').value=myName; $('nameIn').focus(); }
+
+  $('nameForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=$('nameIn').value.trim().slice(0,24);
+    if(!n) return;
+    myName=n; store('volka_name',n); showChat(); saveAvatar();
+  });
+  $('chName').addEventListener('click',showLogin);
+
+
+  var AVRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+  function fillAv(el,src,name){
+    el.textContent='';
+    if(src&&AVRE.test(src)&&src.length<40000){ var im=document.createElement('img'); im.alt=''; im.src=src; el.appendChild(im); }
+    else el.textContent=(String(name||'?').trim().charAt(0)||'?').toUpperCase();
+  }
+  function refreshMine(){ fillAv($('avBig'),myAvatar,$('nameIn').value||myName); fillAv($('avHead'),myAvatar,myName); }
+  function pickFile(){ $('file').click(); }
+  $('avBig').addEventListener('click',pickFile); $('avPick').addEventListener('click',pickFile); $('avHead').addEventListener('click',pickFile);
+  $('nameIn').addEventListener('input',refreshMine);
+  $('file').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+    var url=URL.createObjectURL(f), im=new Image();
+    im.onload=function(){
+      var S=96, c=document.createElement('canvas'); c.width=S; c.height=S;
+      var m=Math.min(im.width,im.height), x=(im.width-m)/2, y=(im.height-m)/2;
+      var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,S,S); g.drawImage(im,x,y,m,m,0,0,S,S);
+      URL.revokeObjectURL(url);
+      myAvatar=c.toDataURL('image/jpeg',0.75); store('volka_avatar',myAvatar); pendingAvatar=true;
+      refreshMine(); saveAvatar();
+    };
+    im.onerror=function(){ URL.revokeObjectURL(url); alert_('No se pudo leer esa imagen. Prueba con otra (JPG o PNG).'); };
+    im.src=url;
+  });
+  function alert_(t){ if(chat.classList.contains('hidden')){ $('avPick').textContent=t; } else setNote(t); }
+  function pav(id){ var v=profiles[id]; return v&&typeof v.avatar==='string'?v.avatar:''; }
+  var saving=false;
+  async function saveAvatar(){
+    if(!db||!myId||!canWrite||!myName||saving) return;
+    saving=true;
+    var d={name:myName,avatar:myAvatar||pav(myId)||'',vis:!!(vis&&ageOk),seen:Date.now()};
+    if(d.vis){ if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island; }
+    try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; }catch(e){}
+    saving=false;
+  }
+  function r2(x){ return Math.round(x/0.02)*0.02; }
+  function km(a,b){ var R=6371,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lon-a.lon)*t,
+    h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)*Math.sin(dLo/2);
+    return 2*R*Math.asin(Math.sqrt(h)); }
+  function band(d){ return d<2?'A menos de 2 km':d<5?'A menos de 5 km':d<10?'A menos de 10 km':d<25?'A menos de 25 km':d<50?'A menos de 50 km':'A más de 50 km'; }
+  function num(x){ return typeof x==='number'&&isFinite(x); }
+  function renderNear(){
+    var box=$('near'); box.textContent='';
+    if(!loc&&!island){ var p=document.createElement('p'); p.className='small'; p.textContent='Indica tu ubicación o tu isla para ver quién está cerca.'; box.appendChild(p); return; }
+    var now=Date.now(), arr=[];
+    Object.keys(profiles).forEach(function(id){
+      var v=profiles[id]; if(id===myId||!v||v.vis!==true||!num(v.seen)||now-v.seen>7*864e5) return;
+      var d=null, label='';
+      if(loc&&num(v.lat)&&num(v.lon)){ d=km(loc,{lat:v.lat,lon:v.lon}); label=band(d); }
+      else if(island&&typeof v.island==='string'&&v.island===island&&island!=='Otra'){ d=1e6; label='En tu isla: '+island; }
+      else return;
+      arr.push({id:id,name:String(v.name||'Anónimo').slice(0,24),d:d,label:label});
+    });
+    arr.sort(function(a,b){return a.d-b.d});
+    if(!arr.length){ var q=document.createElement('p'); q.className='small'; q.textContent='Ahora mismo no hay nadie cerca que haya activado “Aparecer”.'; box.appendChild(q); return; }
+    arr.forEach(function(u){
+      var b=document.createElement('button'); b.type='button'; b.className='near';
+      var av=document.createElement('div'); av.className='av'; fillAv(av,pav(u.id),u.name);
+      var t=document.createElement('div'); var n=document.createElement('div'); n.className='nm'; n.textContent=u.name;
+      var ds=document.createElement('div'); ds.className='ds'; ds.textContent=u.label; t.appendChild(n); t.appendChild(ds);
+      b.appendChild(av); b.appendChild(t);
+      b.addEventListener('click',function(){ txt.value=(txt.value?txt.value+' ':'')+'@'+u.name+' '; closeDrawer(); txt.focus(); });
+      box.appendChild(b);
+    });
+  }
+  $('delMe').addEventListener('click',async function(){
+    if(!db||!myId||!confirm('¿Borrar tu perfil, tu foto y todos tus mensajes? No se puede deshacer.')) return;
+    try{ var q=await db.collection('messages').where('uid','==',myId).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();})); await db.doc('profiles/'+myId).delete();
+      store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
+    }catch(e){ $('locMsg').textContent='No se pudo borrar. Inténtalo de nuevo.'; } });
+  function openDrawer(){ $('drawer').classList.add('open'); $('scrim').classList.remove('hidden'); $('drawer').setAttribute('aria-hidden','false'); renderNear(); }
+  function closeDrawer(){ $('drawer').classList.remove('open'); $('scrim').classList.add('hidden'); $('drawer').setAttribute('aria-hidden','true'); }
+  $('menuBtn').addEventListener('click',openDrawer); $('dClose').addEventListener('click',closeDrawer); $('scrim').addEventListener('click',closeDrawer);
+  function persistLoc(){ store('volka_loc',JSON.stringify({loc:loc,island:island,vis:vis,age:ageOk})); }
+  function syncUi(){ $('age').checked=ageOk; $('vis').disabled=!ageOk; $('vis').checked=vis&&ageOk; $('island').value=island; }
+  $('locBtn').addEventListener('click',function(){
+    var m=$('locMsg'); m.textContent='Buscando tu ubicación…';
+    if(!navigator.geolocation){ m.textContent='Este dispositivo no permite ubicación. Elige tu isla abajo.'; return; }
+    navigator.geolocation.getCurrentPosition(function(p){
+      loc={lat:+r2(p.coords.latitude).toFixed(2),lon:+r2(p.coords.longitude).toFixed(2)};
+      m.textContent='Ubicación aproximada guardada (±2 km).'; persistLoc(); saveAvatar(); renderNear();
+    },function(){ m.textContent='No se pudo obtener tu ubicación (permiso denegado o no disponible). Elige tu isla abajo.'; },{timeout:10000,maximumAge:600000});
+  });
+  $('island').addEventListener('change',function(){ island=this.value; persistLoc(); saveAvatar(); renderNear(); });
+  $('age').addEventListener('change',function(){ ageOk=this.checked; if(!ageOk) vis=false; syncUi(); persistLoc(); saveAvatar(); });
+  $('vis').addEventListener('change',function(){ vis=this.checked&&ageOk; persistLoc(); saveAvatar(); renderNear();
+    if(vis&&!loc&&!island) $('locMsg').textContent='Añade tu ubicación o tu isla para que te encuentren.'; });
+  function subscribeProfiles(){
+    db.collection('profiles').onSnapshot(function(snap){
+      profiles={}; snap.docs.forEach(function(d){ var v=d.data(); if(v) profiles[d.id]=v; });
+      if(pav(myId)&&!pendingAvatar){ myAvatar=pav(myId); refreshMine(); }
+      render(lastDocs); renderNear();
+    },function(){});
+  }
+
+  function render(docs){
+    lastDocs=docs;
+    var msgs=(docs||[]).map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(m){return typeof m.text==='string'})
+      .sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+    list.textContent='';
+    if(!msgs.length){ setNote('Aún no hay mensajes. ¡Di hola!'); return; }
+    msgs.forEach(function(m){
+      var mine=m.uid===myId, nm=mine?myName:String(m.name||'Anónimo').slice(0,24);
+      var row=document.createElement('div'); row.className='row'+(mine?' me':'');
+      var av=document.createElement('div'); av.className='av'; fillAv(av,mine?(myAvatar||pav(m.uid)):pav(m.uid),nm);
+      var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
+      var w=document.createElement('div'); w.className='who'; w.textContent=mine?'Tú':nm;
+      var t=document.createElement('div'); t.textContent=m.text;
+      el.appendChild(w); el.appendChild(t); row.appendChild(av); row.appendChild(el);
+      if(!mine&&m._id){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.title='Denunciar'; f.setAttribute('aria-label','Denunciar mensaje');
+        f.addEventListener('click',function(){ if(!confirm('¿Denunciar este mensaje a la moderación?')) return;
+          db.collection('reports').add({mid:m._id,text:String(m.text).slice(0,500),name:String(m.name||'').slice(0,24),uid:String(m.uid||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); });
+        row.appendChild(f); }
+      list.appendChild(row);
+    });
+    list.scrollTop=list.scrollHeight;
+  }
+
+  async function init(){
+    var timer=setTimeout(function(){ if(!coll) setNote('No se pudo cargar el chat.'); },10000);
+    try{
+      var c=window.claude;
+      if(!c||!c.use){ setNote('El chat solo funciona en la versión publicada.'); return; }
+      var user=await c.use('user'); db=await c.use('db');
+      if(!db){ setNote('Para entrar al chat hace falta abrir esta página con sesión de Claude.'); return; }
+      myId=(user&&user.id)?await user.id():localId;
+      if(user&&user.can){ try{ if((await user.can('data.write'))===false) canWrite=false; }catch(e){} }
+      coll=db.collection('messages'); clearTimeout(timer); subscribeProfiles(); saveAvatar();
+      coll.orderBy('ts','desc').limit(100).onSnapshot(function(snap){
+        render(snap.docs);
+        if(canWrite){ txt.disabled=false; send.disabled=false; }
+        else { setNote('Solo puedes leer: tu acceso a esta página no permite escribir.'); }
+      },function(){ setNote('Error al leer el chat.'); });
+    }catch(e){ setNote('No se pudo conectar al chat.'); }
+  }
+
+  async function submit(){
+    var v=txt.value.trim();
+    if(!v||sending||!coll) return;
+    sending=true; send.disabled=true;
+    try{ await coll.add({text:v.slice(0,500),name:myName,uid:myId,ts:Date.now()}); txt.value=''; }
+    catch(e){ setNote('No se pudo enviar el mensaje.'); }
+    sending=false; send.disabled=false; txt.focus();
+  }
+  send.addEventListener('click',submit);
+  txt.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submit(); } });
+
+  try{ var ls=JSON.parse(store('volka_loc')||'null'); if(ls){ loc=(ls.loc&&num(ls.loc.lat)&&num(ls.loc.lon))?ls.loc:null; island=typeof ls.island==='string'?ls.island:''; ageOk=!!ls.age; vis=!!ls.vis&&ageOk; } }catch(e){}
+  syncUi();
+  var sa=store('volka_avatar'); if(sa&&AVRE.test(sa)){ myAvatar=sa; pendingAvatar=true; }
+  refreshMine();
+  var saved=store('volka_name');
+  if(saved){ myName=saved; showChat(); } else { $('nameIn').focus(); }
+})();
+</script>
+</body>
+</html>
