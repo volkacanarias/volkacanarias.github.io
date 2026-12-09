@@ -5,6 +5,13 @@
 <title>VOLKA Canarias</title>
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d4ff00">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VOLKA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -171,6 +178,8 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <div class="dh"><span>MENÚ</span><button class="ib" id="dClose" type="button" aria-label="Cerrar">✕</button></div>
     <div class="dbody">
       <a class="contact" href="contacto.html">📣 CONTÁCTANOS<small>Instagram de tu isla · Email</small></a>
+      <button class="main hidden" id="installBtn" type="button" style="font-size:.85rem;padding:9px 14px">📲 Instalar VOLKA como app</button>
+      <p class="small" id="installHelp">También puedes instalar VOLKA como aplicación desde el menú del navegador (⋮ → Instalar aplicación o Añadir a pantalla de inicio).</p>
       <h3 class="sec">MI PERFIL</h3>
       <div style="display:flex;align-items:center;gap:12px"><button class="av big" id="avMenu" type="button" aria-label="Cambiar foto"></button>
         <div style="display:flex;flex-direction:column;gap:6px;flex:1"><button class="main" id="photoChange" type="button" style="font-size:.8rem;padding:8px 10px">Cambiar foto</button><button class="main" id="photoDel" type="button" style="font-size:.8rem;padding:8px 10px">Quitar foto</button></div></div>
@@ -713,7 +722,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function openDm(uid){
     closeSheet(); curPair=pairOf(myId,uid);
     $('dmName').textContent=nameOf(uid); fillAv($('dmAv'),pav(uid),nameOf(uid));
-    showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge(); updateDmBtns();
+    showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge(); updateDmBtns(); stick.dm=true;
     if(dmUnsub) dmUnsub();
     dmUnsub=db.collection('dms/'+curPair+'/m').orderBy('ts','desc').limit(200).onSnapshot(function(sn){
       dmDocs=sn.docs; renderDm(); store('volka_read_'+curPair,String(Date.now())); updateBadge();
@@ -737,7 +746,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         row.appendChild(f); }
       l.appendChild(row);
     });
-    l.scrollTop=l.scrollHeight;
+    if(stick&&stick.dm) l.scrollTop=l.scrollHeight;
   }
   var IMGRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/, VIDRE=/^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/;
   async function sendDm(img,forced,vid){
@@ -747,7 +756,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     $('dmSend').disabled=true;
     try{ var now=Date.now(), doc={text:v.slice(0,500),from:myId,ts:now}; if(img) doc.img=img; if(vid) doc.vid=vid;
       await db.collection('dms/'+curPair+'/m').add(doc);
-      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v?v.slice(0,80):(vid?'🎥 Vídeo':'📷 Foto'),from:myId,ts:now}); if(!img&&!vid&&typeof forced!=='string') t.value=''; }
+      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v?v.slice(0,80):(vid?'🎥 Vídeo':'📷 Foto'),from:myId,ts:now}); if(!img&&!vid&&typeof forced!=='string') t.value=''; stickBottom(); }
     catch(e){ alert('No se pudo enviar. Puede que la otra persona no tenga activado “Aparecer” o te haya bloqueado.'); }
     $('dmSend').disabled=false;
   }
@@ -842,7 +851,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         row.appendChild(f); }
       list.appendChild(row);
     });
-    list.scrollTop=list.scrollHeight;
+    if(stick&&stick.list) list.scrollTop=list.scrollHeight;
   }
 
   async function init(){
@@ -867,14 +876,30 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var v=txt.value.trim();
     if(!v||sending||!coll) return;
     sending=true; send.disabled=true;
-    try{ await coll.add({text:v.slice(0,500),name:myName,uid:myId,ts:Date.now()}); txt.value=''; }
+    try{ await coll.add({text:v.slice(0,500),name:myName,uid:myId,ts:Date.now()}); txt.value=''; stickBottom(); }
     catch(e){ setNote('No se pudo enviar el mensaje.'); }
     sending=false; send.disabled=false; txt.focus();
   }
+  var stick={list:true,dm:true};
+  function toBottom(){ [[list,'list'],[$('dmList'),'dm']].forEach(function(p){ var el=p[0]; if(el&&el.offsetParent!==null&&stick[p[1]]) el.scrollTop=el.scrollHeight; }); }
+  function stickBottom(){ stick.list=true; stick.dm=true; toBottom(); [80,250,600,1000].forEach(function(t){ setTimeout(toBottom,t); }); }
+  list.addEventListener('scroll',function(){ stick.list=list.scrollHeight-list.scrollTop-list.clientHeight<140; });
+  $('dmList').addEventListener('scroll',function(){ var l=$('dmList'); stick.dm=l.scrollHeight-l.scrollTop-l.clientHeight<140; });
+  function onResize(){ toBottom(); setTimeout(toBottom,120); setTimeout(toBottom,400); }
+  window.addEventListener('resize',onResize); if(window.visualViewport) window.visualViewport.addEventListener('resize',onResize);
+  txt.addEventListener('focus',stickBottom); $('dmTxt').addEventListener('focus',stickBottom);
+  window.stickBottom=stickBottom;
   send.addEventListener('click',submit);
   txt.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submit(); } });
 
   try{ var ls=JSON.parse(store('volka_loc')||'null'); if(ls){ loc=(ls.loc&&num(ls.loc.lat)&&num(ls.loc.lon))?ls.loc:null; island=typeof ls.island==='string'?ls.island:''; ageOk=!!ls.age; vis=!!ls.vis&&ageOk; } }catch(e){}
+  var deferredInstall=null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredInstall=e; $('installBtn').classList.remove('hidden'); });
+  $('installBtn').addEventListener('click',async function(){ if(!deferredInstall) return; try{ deferredInstall.prompt(); await deferredInstall.userChoice; }catch(x){} deferredInstall=null; this.classList.add('hidden'); });
+  window.addEventListener('appinstalled',function(){ $('installBtn').classList.add('hidden'); $('installHelp').classList.add('hidden'); });
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) $('installHelp').classList.add('hidden');
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) $('installHelp').textContent='En iPhone/iPad: pulsa Compartir y luego “Añadir a pantalla de inicio”.';
+  try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
   syncUi();
   try{ if(vis&&navigator.geolocation&&navigator.permissions){ navigator.permissions.query({name:'geolocation'}).then(function(st){ if(st.state==='granted') navigator.geolocation.getCurrentPosition(function(p){ loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)}; persistLoc(); saveAvatar(); },function(){},{timeout:10000,maximumAge:300000}); }).catch(function(){}); } }catch(e){}
   var sa=store('volka_avatar'); if(sa&&AVRE.test(sa)){ myAvatar=sa; pendingAvatar=true; }
