@@ -87,6 +87,14 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #sheetIn{background:var(--bg);color:var(--fg);width:100%;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #sheetIn .big{width:min(60vw,240px);height:min(60vw,240px);border-radius:16px;object-fit:cover;font-size:4rem;border:0}
 #sheetIn button{width:100%}
+.ov{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;gap:10px;padding:12px;overflow-y:auto;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.ovh{display:flex;align-items:center;gap:10px;font-weight:800}
+.tabs2{display:flex;gap:8px}.tabs2 button{flex:1;border:2px solid var(--ink);background:none;color:var(--fg);font:inherit;font-weight:800;border-radius:999px;padding:8px;cursor:pointer}.tabs2 button.on{background:var(--ink);color:var(--bg)}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;cursor:pointer}
+.thumbs .t{position:relative}.thumbs .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
+#viewerRep{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:auto;padding:8px 16px;font-size:.8rem}
+#drawer textarea{font:inherit;border:2px solid var(--ink);border-radius:14px;background:none;color:var(--fg);padding:10px;resize:none;min-height:70px}
 .dmimg{max-width:70vw;max-height:60vh;border-radius:12px;display:block;margin-top:4px;cursor:pointer}
 #viewer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
 #viewer img{max-width:100%;max-height:100%}
@@ -150,6 +158,12 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       </select>
       <label class="chk"><input type="checkbox" id="age"> Tengo 18 años o más</label>
       <label class="chk"><input type="checkbox" id="vis" disabled> Aparecer en la lista de los demás</label>
+      <h3 class="sec">MI PERFIL</h3>
+      <input id="ageIn" type="number" inputmode="numeric" min="18" max="99" placeholder="Edad (opcional, 18-99)">
+      <textarea id="bioIn" maxlength="300" placeholder="Biografía (opcional, máx. 300 caracteres)"></textarea>
+      <button class="main" id="saveProf" type="button" style="font-size:.85rem;padding:9px 14px">Guardar perfil</button>
+      <button class="main" id="albBtn" type="button" style="font-size:.85rem;padding:9px 14px">Mis álbumes de fotos</button>
+      <p class="small" id="profMsg"></p>
       <label class="chk"><input type="checkbox" id="notif"> Avisarme cuando me escriban en privado</label>
       <p class="small"><b>Importante:</b> los avisos solo llegan mientras la web esté abierta en segundo plano. Si cierras la web o el navegador del todo, no te saltará ninguna notificación.</p>
       <p class="small hidden" id="notifMsg"></p>
@@ -171,11 +185,16 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
   <div id="vExplore" class="view hidden"><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vInbox" class="view hidden"><div id="inNote" class="small" style="margin-bottom:8px"></div><div id="threads"></div></div>
   <div id="vDm" class="view hidden" style="padding:0">
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid var(--line)"><button class="ib" id="dmBack" type="button">←</button><div class="av" id="dmAv"></div><div style="font-weight:800" id="dmName"></div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid var(--line)"><button class="ib" id="dmBack" type="button">←</button><div class="av" id="dmAv"></div><div style="font-weight:800;flex:1" id="dmName"></div><button class="ib" id="dmSeePriv" type="button" aria-label="Ver su álbum privado">🔒</button><button class="ib" id="dmGive" type="button" aria-label="Dar o quitar acceso a mi álbum privado">🔑</button></div>
     <div id="dmList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
     <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><button class="ib" id="dmImgBtn" type="button" aria-label="Enviar foto">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="main" id="dmSend" type="button">Enviar</button></div>
   </div>
-  <div id="viewer" class="hidden"><img alt=""></div>
+  <div id="viewer" class="hidden"><img alt=""><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button></div>
+  <div id="albums" class="ov hidden"><div class="ovh"><button class="ib" id="albBack" type="button">←</button><span>MIS ÁLBUMES</span></div>
+    <div class="tabs2"><button id="albTpub" class="on" type="button">Público</button><button id="albTpriv" type="button">Privado</button></div>
+    <p class="small" id="albHint"></p><div class="thumbs" id="albGrid"></div>
+    <button class="main" id="albAdd" type="button">+ Añadir foto</button><input type="file" id="albFile" accept="image/*" class="hidden"></div>
+  <div id="gal" class="ov hidden"><div class="ovh"><button class="ib" id="galBack" type="button">←</button><span id="galTitle"></span></div><div class="thumbs" id="galGrid"></div></div>
   <div id="sheet" class="hidden"><div id="sheetIn"></div></div>
 </section>
 
@@ -250,6 +269,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!db||!myId||!canWrite||!myName||saving||erased) return;
     saving=true;
     var d={name:myName,avatar:myAvatar||pav(myId)||'',vis:!!(vis&&ageOk),seen:Date.now()};
+    if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
     if(d.vis){ if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island; }
     try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; }catch(e){}
     saving=false;
@@ -299,7 +319,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var q=await db.collection('messages').where('uid','==',myId).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
       for(var i=0;i<threads.length;i++){ var r=await db.collection('dms/'+threads[i].id+'/m').where('from','==',myId).get(); await Promise.all(r.docs.map(function(d){return d.ref.delete();})); }
       await Promise.all(threads.map(function(t){return db.doc('dmindex/'+t.id).delete();}));
+      var ap=await db.collection('albums/'+myId+'/p').get(); await Promise.all(ap.docs.map(function(d){return d.ref.delete();}));
+      var g1=await db.collection('albumgrants').where('owner','==',myId).get(); await Promise.all(g1.docs.map(function(d){return d.ref.delete();}));
+      var g2=await db.collection('albumgrants').where('to','==',myId).get(); await Promise.all(g2.docs.map(function(d){return d.ref.delete();}));
       await db.doc('profiles/'+myId).delete();
+      myAge=null; myBio=''; store('volka_prof',''); $('ageIn').value=''; $('bioIn').value='';
       store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
     }catch(e){ erased=false; $('locMsg').textContent='No se pudo borrar. Inténtalo de nuevo.'; } });
 
@@ -353,7 +377,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       else { var d=document.createElement('div'); d.className='ini'; d.textContent=nameOf(u.id).charAt(0).toUpperCase(); b.appendChild(d); }
       var cap=document.createElement('div'); cap.className='cap';
       if(online(u.v)){ var dot=document.createElement('span'); dot.className='dot'; cap.appendChild(dot); }
-      cap.appendChild(document.createTextNode(nameOf(u.id)));
+      cap.appendChild(document.createTextNode(nameOf(u.id)+(num(u.v.age)?', '+u.v.age:'')));
       var sm=document.createElement('div'); sm.textContent=u.label; sm.style.opacity='.85'; cap.appendChild(sm);
       b.appendChild(cap); b.addEventListener('click',function(){ openSheet(u.id,u.label); }); g.appendChild(b);
     });
@@ -368,7 +392,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     else { var d=document.createElement('div'); d.className='av big'; d.textContent=nm.charAt(0).toUpperCase(); inn.appendChild(d); }
     var h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:1.2rem'; h.textContent=nm; inn.appendChild(h);
     if(label){ var l=document.createElement('div'); l.className='small'; l.textContent=label; inn.appendChild(l); }
+    if(num(v.age)){ var ag=document.createElement('div'); ag.className='small'; ag.textContent=v.age+' años'; inn.appendChild(ag); }
+    if(typeof v.bio==='string'&&v.bio){ var bo=document.createElement('p'); bo.className='small'; bo.style.cssText='text-align:center;white-space:pre-wrap;margin:0'; bo.textContent=v.bio.slice(0,300); inn.appendChild(bo); }
     if(v.vis===true) mk(inn,'Enviar mensaje privado',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
+    mk(inn,'Álbum público',function(){ openGallery(nm,uid,true); });
+    if(grantsToMe[uid]) mk(inn,'🔒 Su álbum privado',function(){ openGallery(nm+' · privado',uid,false); });
     var blocked=!!myBlocks[uid];
     mk(inn,blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); });
     mk(inn,'Denunciar perfil',function(){ if(!confirm('¿Denunciar este perfil a la moderación?')) return;
@@ -397,6 +425,92 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       wrap.appendChild(b); wrap.appendChild(del); box.appendChild(wrap);
     });
   }
+  var myAge=null, myBio='', myGrants={}, grantsToMe={}, albTab='pub', myPhotos=[], albUnsub=null;
+  try{ var _p=JSON.parse(store('volka_prof')||'{}'); if(num(_p.age)) myAge=_p.age; if(typeof _p.bio==='string') myBio=_p.bio.slice(0,300); }catch(e){}
+  $('ageIn').value=myAge||''; $('bioIn').value=myBio;
+  function profMsg(t){ $('profMsg').textContent=t; }
+  $('saveProf').addEventListener('click',function(){
+    var raw=$('ageIn').value.trim(), a=raw?parseInt(raw,10):null;
+    if(raw&&!(a>=18&&a<=99)){ profMsg('La edad debe estar entre 18 y 99.'); return; }
+    if(a&&!ageOk){ profMsg('Para poner tu edad marca antes “Tengo 18 años o más”.'); return; }
+    myAge=a; myBio=$('bioIn').value.trim().slice(0,300); store('volka_prof',JSON.stringify({age:myAge,bio:myBio}));
+    saveAvatar(); profMsg('Perfil guardado.');
+  });
+  function compressImg(file,dims,maxLen){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file), im=new Image();
+      im.onload=function(){ var out='';
+        for(var i=0;i<dims.length&&!out;i++){
+          var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc));
+          var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
+          for(var q=0.8;q>=0.45;q-=0.1){ var d=c.toDataURL('image/jpeg',q); if(d.length<maxLen){ out=d; break; } }
+        }
+        URL.revokeObjectURL(url); out?res(out):rej(new Error('big')); };
+      im.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('read')); };
+      im.src=url;
+    });
+  }
+  $('albBtn').addEventListener('click',function(){
+    closeDrawer(); $('albums').classList.remove('hidden');
+    if(albUnsub) albUnsub();
+    albUnsub=db.collection('albums/'+myId+'/p').onSnapshot(function(sn){
+      myPhotos=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }); renderAlb();
+    },function(){ $('albGrid').textContent='No se pudieron cargar tus fotos.'; });
+    renderAlb();
+  });
+  $('albBack').addEventListener('click',function(){ $('albums').classList.add('hidden'); if(albUnsub){ albUnsub(); albUnsub=null; } });
+  $('albTpub').addEventListener('click',function(){ albTab='pub'; renderAlb(); });
+  $('albTpriv').addEventListener('click',function(){ albTab='priv'; renderAlb(); });
+  function renderAlb(){
+    var pub=albTab==='pub'; $('albTpub').classList.toggle('on',pub); $('albTpriv').classList.toggle('on',!pub);
+    $('albHint').textContent=pub?'El álbum público lo puede ver cualquier persona que abra tu perfil. Máximo 8 fotos.':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos.';
+    var g=$('albGrid'); g.textContent='';
+    var list=myPhotos.filter(function(x){ return (x.pub===true)===pub&&typeof x.img==='string'&&IMGRE.test(x.img); }).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+    list.forEach(function(x){
+      var w=document.createElement('div'); w.className='t'; var im=document.createElement('img'); im.alt='Foto'; im.src=x.img; im.addEventListener('click',function(){ showViewer(x.img,null); });
+      var b=document.createElement('button'); b.type='button'; b.className='x'; b.textContent='✕'; b.setAttribute('aria-label','Borrar foto');
+      b.addEventListener('click',function(){ if(confirm('¿Borrar esta foto?')) db.doc('albums/'+myId+'/p/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); });
+      w.appendChild(im); w.appendChild(b); g.appendChild(w);
+    });
+    if(!list.length) g.textContent='Aún no tienes fotos aquí.';
+    $('albAdd').disabled=list.length>=8;
+  }
+  $('albAdd').addEventListener('click',function(){
+    if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; }
+    $('albFile').click();
+  });
+  $('albFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+    compressImg(f,[900,720,560,420],140000).then(function(d){
+      return db.collection('albums/'+myId+'/p').add({img:d,pub:albTab==='pub',ts:Date.now()});
+    }).catch(function(){ alert('No se pudo subir la foto. Prueba con otra imagen.'); });
+  });
+  function openGallery(title,uid,pub){
+    var box=$('galGrid'); $('galTitle').textContent=title; box.textContent='Cargando…'; $('gal').classList.remove('hidden');
+    db.collection('albums/'+uid+'/p').where('pub','==',pub).get().then(function(sn){
+      box.textContent='';
+      var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.img==='string'&&IMGRE.test(x.img); }).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+      if(!arr.length){ box.textContent='Aún no hay fotos.'; return; }
+      arr.forEach(function(x){ var im=document.createElement('img'); im.alt='Foto'; im.src=x.img; im.addEventListener('click',function(){ showViewer(x.img,{mid:'album:'+uid+'/'+x._id,uid:uid,name:title.split(' · ')[0]}); }); box.appendChild(im); });
+    },function(){ box.textContent=pub?'No se pudo cargar el álbum.':'No tienes acceso a este álbum privado.'; });
+  }
+  $('galBack').addEventListener('click',function(){ $('gal').classList.add('hidden'); });
+  $('dmSeePriv').addEventListener('click',function(){
+    if(!curPair) return; var o=otherOf(curPair);
+    if(!grantsToMe[o]){ alert('Esta persona todavía no te ha dado acceso a su álbum privado.'); return; }
+    openGallery(nameOf(o)+' · privado',o,false);
+  });
+  $('dmGive').addEventListener('click',async function(){
+    if(!curPair) return; var o=otherOf(curPair), id=myId+'_'+o, nm=nameOf(o);
+    try{
+      if(myGrants[o]){ if(confirm('¿Quitar a '+nm+' el acceso a tu álbum privado?')) await db.doc('albumgrants/'+id).delete(); return; }
+      if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; }
+      if(!confirm('¿Dar a '+nm+' acceso a tu álbum privado? Podrá ver todas las fotos de ese álbum hasta que se lo quites.')) return;
+      await db.doc('albumgrants/'+id).set({owner:myId,to:o});
+      await sendDm('','🔓 Te he dado acceso a mi álbum privado. Toca el candado 🔒 de arriba para verlo.');
+    }catch(e){ alert('No se pudo completar.'); }
+  });
+  function updateDmBtns(){ if(!curPair) return; var o=otherOf(curPair); $('dmGive').textContent=myGrants[o]?'🔓':'🔑'; $('dmSeePriv').style.opacity=grantsToMe[o]?'1':'.45'; }
   var firstDm=true;
   function notifOn(){ return store('volka_notif')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'; }
   function notifyDm(x){
@@ -433,13 +547,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       threads=sn.docs.map(function(d){ var x=d.data()||{}; x.id=d.id; return x; }); updateBadge();
       if(!$('vInbox').classList.contains('hidden')) renderInbox();
     },function(){});
+    db.collection('albumgrants').where('owner','==',myId).onSnapshot(function(sn){ myGrants={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to==='string') myGrants[x.to]=1; }); updateDmBtns(); },function(){});
+    db.collection('albumgrants').where('to','==',myId).onSnapshot(function(sn){ grantsToMe={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.owner==='string') grantsToMe[x.owner]=1; }); updateDmBtns(); },function(){});
     setInterval(function(){ if(!document.hidden) saveAvatar(); },240000);
   }
 
   function openDm(uid){
     closeSheet(); curPair=pairOf(myId,uid);
     $('dmName').textContent=nameOf(uid); fillAv($('dmAv'),pav(uid),nameOf(uid));
-    showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge();
+    showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge(); updateDmBtns();
     if(dmUnsub) dmUnsub();
     dmUnsub=db.collection('dms/'+curPair+'/m').orderBy('ts','desc').limit(200).onSnapshot(function(sn){
       dmDocs=sn.docs; renderDm(); store('volka_read_'+curPair,String(Date.now())); updateBadge();
@@ -453,7 +569,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
       if(m.text){ var tx=document.createElement('div'); tx.textContent=m.text; el.appendChild(tx); }
       var hasImg=typeof m.img==='string'&&IMGRE.test(m.img);
-      if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ $('viewer').firstElementChild.src=m.img; $('viewer').classList.remove('hidden'); }); el.appendChild(pi); }
+      if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
       row.appendChild(el);
       if(!mine){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.setAttribute('aria-label','Denunciar mensaje');
         f.addEventListener('click',function(){ if(!confirm('¿Denunciar este mensaje privado? La moderación podrá leer este mensaje.')) return;
@@ -464,18 +580,25 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     l.scrollTop=l.scrollHeight;
   }
   var IMGRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
-  async function sendDm(img){
-    var t=$('dmTxt'), v=(typeof img==='string'?'':t.value.trim()); img=(typeof img==='string')?img:'';
+  async function sendDm(img,forced){
+    var t=$('dmTxt'), v=(typeof img==='string'?(forced||''):t.value.trim()); img=(typeof img==='string')?img:'';
     if((!v&&!img)||!curPair) return;
     if(!vis||!ageOk){ alert('Para enviar mensajes privados activa “Aparecer” en el menú ☰ (solo mayores de 18 años).'); return; }
     $('dmSend').disabled=true;
     try{ var now=Date.now(), doc={text:v.slice(0,500),from:myId,ts:now}; if(img) doc.img=img;
       await db.collection('dms/'+curPair+'/m').add(doc);
-      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v?v.slice(0,80):'📷 Foto',from:myId,ts:now}); if(!img) t.value=''; }
+      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v?v.slice(0,80):'📷 Foto',from:myId,ts:now}); if(!img&&typeof forced!=='string') t.value=''; }
     catch(e){ alert('No se pudo enviar. Puede que la otra persona no tenga activado “Aparecer” o te haya bloqueado.'); }
     $('dmSend').disabled=false;
   }
   $('viewer').addEventListener('click',function(){ this.classList.add('hidden'); });
+  function showViewer(src,rep){
+    $('viewer').firstElementChild.src=src; var rb=$('viewerRep');
+    if(rep&&rep.uid&&rep.uid!==myId){ rb.classList.remove('hidden'); rb.onclick=function(e){ e.stopPropagation(); if(!confirm('¿Denunciar esta foto a la moderación?')) return;
+      db.collection('reports').add({mid:rep.mid,text:'[foto denunciada]',img:src,name:String(rep.name||'').slice(0,24),uid:String(rep.uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); }; }
+    else { rb.classList.add('hidden'); rb.onclick=null; }
+    $('viewer').classList.remove('hidden');
+  }
   $('dmImgBtn').addEventListener('click',function(){ $('dmFile').click(); });
   $('dmFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
@@ -526,6 +649,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('profiles').onSnapshot(function(snap){
       profiles={}; snap.docs.forEach(function(d){ var v=d.data(); if(v) profiles[d.id]=v; });
       if(pav(myId)&&!pendingAvatar){ myAvatar=pav(myId); refreshMine(); }
+      var mp=profiles[myId]; if(mp){ if(myAge===null&&num(mp.age)) myAge=mp.age; if(!myBio&&typeof mp.bio==='string') myBio=mp.bio; if(document.activeElement!==$('ageIn')&&document.activeElement!==$('bioIn')){ $('ageIn').value=myAge||''; $('bioIn').value=myBio; } }
       render(lastDocs); renderNear();
     },function(){});
   }

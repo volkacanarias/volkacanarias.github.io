@@ -47,12 +47,13 @@ function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.text
     c.className='card'; a.className='a'; t.className='t'; meta.className='m';
     var when=x.ts?new Date(x.ts).toLocaleString('es-ES'):(x.seen?new Date(x.seen).toLocaleString('es-ES'):'');
     if(tab==='profiles'){ if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.avatar||'')){ var im=document.createElement('img'); im.src=x.avatar; c.appendChild(im); }
-      meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=x.name||'(sin nombre)';
+      meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
       a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Bloquear','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
     } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
     } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
+      if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }
       var mid=tab==='reports'?x.mid:d.id;
-      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc(tab==='reports'&&x.pair?'dms/'+x.pair+'/m/'+mid:'messages/'+mid).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
+      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc(tab==='reports'&&x.pair?'dms/'+x.pair+'/m/'+mid:(tab==='reports'&&String(mid).indexOf('album:')===0?'albums/'+String(mid).slice(6).replace('/','/p/'):'messages/'+mid)).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
       a.appendChild(btn('Bloquear usuario','r',function(){ return ban(x.uid,x.name).then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
       if(tab==='reports') a.appendChild(btn('Descartar','',function(){return d.ref.delete();}));
     }
