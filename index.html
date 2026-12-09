@@ -62,6 +62,9 @@ input[type=checkbox]{flex:none;width:20px;height:20px;padding:0;accent-color:var
 #drawer.open{transform:none}
 #drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:2px solid var(--line);font-weight:800;font-size:1.05rem;letter-spacing:.04em}
 #drawer .dbody{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+#drawer .ig{display:block;color:var(--fg);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:.8rem;text-decoration:none}
+#drawer .igs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#drawer .igs .ig{font-size:.72rem;padding:7px 8px;text-align:center}
 #drawer .small{font-size:.74rem;opacity:.85;margin:0;line-height:1.35}
 #drawer select{font:inherit;font-size:.95rem;padding:9px 12px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--fg)}
 #drawer option{color:#16181d;background:#fff}
@@ -148,6 +151,11 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <label class="chk"><input type="checkbox" id="age"> Tengo 18 años o más</label>
       <label class="chk"><input type="checkbox" id="vis" disabled> Aparecer en la lista de los demás</label>
       <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
+      <h3 class="sec">CONTÁCTANOS</h3>
+      <p class="small"><b>Lanzamiento en fase de pruebas.</b> VOLKA Canarias empieza su andadura en <b>Fuerteventura</b>, donde ya puedes usar la app. En el resto de islas todavía no está disponible, pero ya puedes seguirnos en el Instagram de tu isla para saber cuándo llegará.</p>
+      <a class="main" href="mailto:lionelbot@gmail.com?subject=Contacto%20VOLKA%20Canarias" style="text-align:center;text-decoration:none;font-size:.85rem;padding:9px 14px">✉ Escríbenos un email</a>
+      <a class="ig" href="https://www.instagram.com/volkacanarias/" target="_blank" rel="noopener noreferrer"><b>Instagram general: @volkacanarias</b></a>
+      <div class="igs"><a class="ig" href="https://www.instagram.com/volkalanzarote/" target="_blank" rel="noopener noreferrer">Lanzarote</a><a class="ig" href="https://www.instagram.com/volkafuerteventura/" target="_blank" rel="noopener noreferrer">Fuerteventura</a><a class="ig" href="https://www.instagram.com/volkagrancanaria/" target="_blank" rel="noopener noreferrer">Gran Canaria</a><a class="ig" href="https://www.instagram.com/volkatenerife/" target="_blank" rel="noopener noreferrer">Tenerife</a><a class="ig" href="https://www.instagram.com/volkalagomera/" target="_blank" rel="noopener noreferrer">La Gomera</a><a class="ig" href="https://www.instagram.com/volkalapalma/" target="_blank" rel="noopener noreferrer">La Palma</a><a class="ig" href="https://www.instagram.com/volkaelhierro/" target="_blank" rel="noopener noreferrer">El Hierro</a><a class="ig" href="https://www.instagram.com/volkalagraciosa/" target="_blank" rel="noopener noreferrer">La Graciosa</a></div>
       <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
       <p class="small">Mira quién hay cerca en la pestaña “Explorar”.</p>
       <div id="near" class="hidden"></div>
