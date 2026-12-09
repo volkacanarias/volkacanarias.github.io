@@ -17,13 +17,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#d4ff00; --ink:#16181d; --fg:#16181d; --other:rgba(255,255,255,.6); --otherfg:#16181d; --me:#16181d; --mefg:#d4ff00; --line:rgba(22,24,29,.25);
+  --bg:#d4ff00; --panel:#fff; --ink:#16181d; --fg:#16181d; --other:rgba(212,255,0,.42); --otherfg:#16181d; --me:#16181d; --mefg:#d4ff00; --line:rgba(22,24,29,.25);
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
+  :root:not([data-theme="light"]){--bg:#16181d;--panel:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
 }
-:root[data-theme="dark"]{--bg:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
+:root[data-theme="dark"]{--bg:#16181d;--panel:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
 .hidden{display:none!important}
@@ -42,6 +42,9 @@ header .brand{font-size:1.25rem;line-height:1}
 header .sub{font-size:.6rem;margin-top:3px}
 header .who-am{margin-left:auto;font-size:.78rem;text-align:right}
 header button.link{background:none;border:0;color:var(--fg);font:inherit;font-size:.72rem;text-decoration:underline;padding:0;cursor:pointer}
+#list,#dmList,#vExplore,#vEvents,#vInbox{background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{border:2px solid var(--ink);border-radius:999px;padding:5px 10px;font-size:.74rem;font-weight:800;cursor:pointer;user-select:none;display:inline-block}.chips input{display:none}.chips label.on{background:var(--ink);color:var(--bg)}
+.soc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.soc a{border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:800;text-decoration:none;color:var(--fg)}
 #list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:82%;align-self:flex-start;background:var(--other);color:var(--otherfg);padding:8px 13px;border-radius:16px 16px 16px 4px;word-break:break-word}
 .msg.me{align-self:flex-end;background:var(--me);color:var(--mefg);border-radius:16px 16px 4px 16px}
@@ -163,6 +166,10 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
   </div>
   <form id="nameForm" style="margin-top:6px">
     <input id="nameIn" maxlength="24" placeholder="Tu nombre" autocomplete="nickname">
+    <select id="gIn" aria-label="Tu género"></select>
+    <div class="small" style="text-align:left;margin:4px 0 2px">Estoy interesado en (opcional):</div>
+    <div class="chips" id="intoIn" style="margin-bottom:6px"></div>
+    <div class="small" style="text-align:left;font-size:.68rem">Género e intereses son opcionales y datos sensibles: si los rellenas, aceptas expresamente que otros usuarios que te encuentren en “Explorar” los vean. Puedes quitarlos cuando quieras en tu perfil.</div>
     <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo 14 años o más y acepto la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
     <button class="main" type="submit">Entrar al chat</button>
   </form>
@@ -188,8 +195,18 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <div style="display:flex;align-items:center;gap:12px"><button class="av big" id="avMenu" type="button" aria-label="Cambiar foto"></button>
         <div style="display:flex;flex-direction:column;gap:6px;flex:1"><button class="main" id="photoChange" type="button" style="font-size:.8rem;padding:8px 10px">Cambiar foto</button><button class="main" id="photoDel" type="button" style="font-size:.8rem;padding:8px 10px">Quitar foto</button></div></div>
       <input id="nameEdit" maxlength="24" placeholder="Tu nombre" autocomplete="nickname">
+      <select id="gEdit" aria-label="Tu género"></select>
+      <div class="small">Estoy interesado en:</div>
+      <div class="chips" id="intoEdit"></div>
       <input id="ageIn" type="number" inputmode="numeric" min="18" max="99" placeholder="Edad (opcional, 18-99)">
       <textarea id="bioIn" maxlength="300" placeholder="Biografía (opcional, máx. 300 caracteres)"></textarea>
+      <div class="small"><b>Mis redes sociales</b> (solo el usuario, sin @; saldrán en tu perfil):</div>
+      <input id="socInstagram" maxlength="30" placeholder="Instagram" autocomplete="off" autocapitalize="none">
+      <input id="socTiktok" maxlength="30" placeholder="TikTok" autocomplete="off" autocapitalize="none">
+      <input id="socX" maxlength="30" placeholder="X (Twitter)" autocomplete="off" autocapitalize="none">
+      <input id="socTelegram" maxlength="30" placeholder="Telegram" autocomplete="off" autocapitalize="none">
+      <input id="socSnapchat" maxlength="30" placeholder="Snapchat" autocomplete="off" autocapitalize="none">
+      <div class="small" style="font-size:.68rem">Género, intereses y redes son opcionales y sensibles: al rellenarlos aceptas que los vean otros usuarios cuando aparezcas en Explorar.</div>
       <button class="main" id="saveProf" type="button" style="font-size:.85rem;padding:9px 14px">Guardar perfil</button>
       <button class="main" id="albBtn" type="button" style="font-size:.85rem;padding:9px 14px">Mis álbumes de fotos</button>
       <p class="small" id="profMsg"></p>
@@ -222,7 +239,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <button class="main" id="send" type="button" disabled>Enviar</button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="small" style="margin-bottom:4px">Filtrar por género:</div><div class="chips" id="exFilter" style="margin-bottom:10px"></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>EVENTOS DE LA TRIBU</b><br>Aquí puedes consultar las quedadas y eventos de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0"><button class="ib" id="calPrev" type="button" aria-label="Mes anterior">‹</button><b id="calTitle"></b><button class="ib" id="calNext" type="button" aria-label="Mes siguiente">›</button></div>
@@ -282,7 +299,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     e.preventDefault();
     var n=$('nameIn').value.trim().slice(0,24);
     if(!n) return;
-    myName=n; store('volka_name',n); showChat(); saveAvatar();
+    myName=n; store('volka_name',n); myGender=$('gIn').value; myInto=getChips($('intoIn')); persistProf(); fillGender($('gEdit'),myGender); mkChips($('intoEdit'),myInto); showChat(); saveAvatar();
   });
 
 
@@ -323,6 +340,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     saving=true;
     var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:!!(vis&&ageOk),seen:Date.now()};
     if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
+    if(myGender) d.gender=myGender; if(myInto.length) d.into=myInto; if(Object.keys(mySoc).length) d.soc=mySoc;
     if(d.vis){ if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island; }
     try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; avatarCleared=false; }catch(e){}
     saving=false;
@@ -375,7 +393,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var g1=await db.collection('albumgrants').where('owner','==',myId).get(); await Promise.all(g1.docs.map(function(d){return d.ref.delete();}));
       var g2=await db.collection('albumgrants').where('to','==',myId).get(); await Promise.all(g2.docs.map(function(d){return d.ref.delete();}));
       await db.doc('profiles/'+myId).delete();
-      myAge=null; myBio=''; store('volka_prof',''); $('ageIn').value=''; $('bioIn').value='';
+      myAge=null; myBio=''; myGender=''; myInto=[]; mySoc={}; store('volka_prof',''); try{ fillGender($('gEdit'),''); mkChips($('intoEdit'),[]); SOCK.forEach(function(k){ $('soc'+k.charAt(0).toUpperCase()+k.slice(1)).value=''; }); }catch(e){} $('ageIn').value=''; $('bioIn').value='';
       store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
     }catch(e){ erased=false; $('locMsg').textContent='No se pudo borrar. Inténtalo de nuevo.'; } });
 
@@ -389,6 +407,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var out=[], now=Date.now();
     Object.keys(profiles).forEach(function(id){
       var v=profiles[id]; if(id===myId||!v||v.vis!==true||!num(v.seen)||now-v.seen>7*864e5||myBlocks[id]) return;
+      if(exFilter&&exFilter.length&&exFilter.indexOf(v.gender)<0) return;
       var d=null,label='';
       if(loc&&num(v.lat)&&num(v.lon)){ d=km(loc,{lat:v.lat,lon:v.lon}); label=band(d); }
       else if(island&&island!=='Otra'&&v.island===island){ d=1e6; label='En tu isla: '+island; }
@@ -417,7 +436,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.v); }); });
 
-  function renderExplore(){
+  function renderExFilter(){
+    if(exFilter===null) exFilter=myInto.slice();
+    mkChips($('exFilter'),exFilter,function(){ exFilter=getChips($('exFilter')); store('volka_exf',JSON.stringify(exFilter)); renderExplore(true); });
+  }
+  function renderExplore(keep){
+    if(keep!==true) renderExFilter();
     var g=$('grid'), n=$('exNote'); g.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
     if(!loc&&!island){ n.textContent='Indica tu ubicación o tu isla en el menú ☰ para ver perfiles cercanos.'; return; }
@@ -444,8 +468,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     else { var d=document.createElement('div'); d.className='av big'; d.textContent=nm.charAt(0).toUpperCase(); inn.appendChild(d); }
     var h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:1.2rem'; h.textContent=nm; inn.appendChild(h);
     if(label){ var l=document.createElement('div'); l.className='small'; l.textContent=label; inn.appendChild(l); }
-    if(num(v.age)){ var ag=document.createElement('div'); ag.className='small'; ag.textContent=v.age+' años'; inn.appendChild(ag); }
+    var info=[]; if(v.vis===true&&typeof v.gender==='string'&&v.gender) info.push(v.gender); if(num(v.age)) info.push(v.age+' años');
+    if(info.length){ var ag=document.createElement('div'); ag.className='small'; ag.textContent=info.join(' · '); inn.appendChild(ag); }
+    if(v.vis===true&&Array.isArray(v.into)&&v.into.length){ var it=document.createElement('div'); it.className='small'; it.textContent='Le interesa: '+v.into.filter(function(x){return typeof x==='string';}).slice(0,10).join(', '); inn.appendChild(it); }
     if(typeof v.bio==='string'&&v.bio){ var bo=document.createElement('p'); bo.className='small'; bo.style.cssText='text-align:center;white-space:pre-wrap;margin:0'; bo.textContent=v.bio.slice(0,300); inn.appendChild(bo); }
+    if(v.vis===true&&v.soc&&typeof v.soc==='object'){
+      var URLS={instagram:['Instagram','https://instagram.com/'],tiktok:['TikTok','https://www.tiktok.com/@'],x:['X','https://x.com/'],telegram:['Telegram','https://t.me/'],snapchat:['Snapchat','https://www.snapchat.com/add/']}, sc=document.createElement('div'); sc.className='soc';
+      Object.keys(URLS).forEach(function(k){ var h=v.soc[k]; if(typeof h==='string'&&SOCRE.test(h)){ var a=document.createElement('a'); a.href=URLS[k][1]+encodeURIComponent(h); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=URLS[k][0]+': @'+h; sc.appendChild(a); } });
+      if(sc.childNodes.length) inn.appendChild(sc);
+    }
     if(v.vis===true) mk(inn,'Enviar mensaje privado',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
     mk(inn,'Álbum público',function(){ openGallery(nm,uid,true); });
     if(grantsToMe[uid]) mk(inn,'🔒 Su álbum privado',function(){ openGallery(nm+' · privado',uid,false); });
@@ -477,8 +508,32 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       wrap.appendChild(b); wrap.appendChild(del); box.appendChild(wrap);
     });
   }
+  var SOCRE=/^[A-Za-z0-9._]{1,30}$/;
+  var GEN=['Hombre','Mujer','Hombre trans','Mujer trans','No binario','Género fluido','Agénero','Queer','Intersex','Otro'], SOCK=['instagram','tiktok','x','telegram','snapchat'];
+  var myGender='', myInto=[], mySoc={}, exFilter=[];
   var myAge=null, myBio='', myGrants={}, grantsToMe={}, albTab='pub', myPhotos=[], albUnsub=null;
-  try{ var _p=JSON.parse(store('volka_prof')||'{}'); if(num(_p.age)) myAge=_p.age; if(typeof _p.bio==='string') myBio=_p.bio.slice(0,300); }catch(e){}
+  try{ var _p=JSON.parse(store('volka_prof')||'{}'); if(num(_p.age)) myAge=_p.age; if(typeof _p.bio==='string') myBio=_p.bio.slice(0,300); if(typeof _p.gender==='string'&&GEN.indexOf(_p.gender)>=0) myGender=_p.gender; if(Array.isArray(_p.into)) myInto=_p.into.filter(function(x){return GEN.indexOf(x)>=0;}); if(_p.soc&&typeof _p.soc==='object') SOCK.forEach(function(k){ if(typeof _p.soc[k]==='string'&&SOCRE.test(_p.soc[k])) mySoc[k]=_p.soc[k]; }); }catch(e){}
+  try{ var _f=JSON.parse(store('volka_exf')||'null'); if(Array.isArray(_f)) exFilter=_f.filter(function(x){return GEN.indexOf(x)>=0;}); else exFilter=null; }catch(e){ exFilter=null; }
+  function mkChips(box,selected,onChange){
+    box.textContent='';
+    GEN.forEach(function(g){
+      var l=document.createElement('label'), c=document.createElement('input'); c.type='checkbox'; c.value=g; c.checked=selected.indexOf(g)>=0;
+      l.className=c.checked?'on':''; l.appendChild(c); l.appendChild(document.createTextNode(g));
+      c.addEventListener('change',function(){ l.classList.toggle('on',c.checked); if(onChange) onChange(); }); box.appendChild(l);
+    });
+  }
+  function getChips(box){ return Array.prototype.map.call(box.querySelectorAll('input:checked'),function(c){ return c.value; }); }
+  function fillGender(sel,val){ sel.textContent=''; var o0=document.createElement('option'); o0.value=''; o0.textContent='Tu género (opcional)'; sel.appendChild(o0);
+    GEN.forEach(function(g){ var o=document.createElement('option'); o.value=g; o.textContent=g; sel.appendChild(o); }); var o1=document.createElement('option'); o1.value=''; o1.textContent='Prefiero no decirlo'; sel.appendChild(o1); sel.value=val||''; }
+  fillGender($('gIn'),myGender); mkChips($('intoIn'),myInto);
+  fillGender($('gEdit'),myGender); mkChips($('intoEdit'),myInto);
+  SOCK.forEach(function(k){ var e=$('soc'+k.charAt(0).toUpperCase()+k.slice(1)); if(e) e.value=mySoc[k]||''; });
+  function persistProf(){ store('volka_prof',JSON.stringify({age:myAge,bio:myBio,gender:myGender,into:myInto,soc:mySoc})); }
+  function readSoc(){
+    var out={}, bad='';
+    SOCK.forEach(function(k){ var e=$('soc'+k.charAt(0).toUpperCase()+k.slice(1)); var v=String(e.value||'').trim().replace(/^@+/,''); if(!v) return; if(!SOCRE.test(v)) bad=k; else out[k]=v; });
+    return {soc:out,bad:bad};
+  }
   $('ageIn').value=myAge||''; $('bioIn').value=myBio;
   function profMsg(t){ $('profMsg').textContent=t; }
   $('saveProf').addEventListener('click',function(){
@@ -487,7 +542,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(raw&&!(a>=18&&a<=99)){ profMsg('La edad debe estar entre 18 y 99.'); return; }
     if(a&&!ageOk){ profMsg('Para poner tu edad marca antes “Tengo 18 años o más”.'); return; }
     myName=nn; store('volka_name',nn); refreshMine();
-    myAge=a; myBio=$('bioIn').value.trim().slice(0,300); store('volka_prof',JSON.stringify({age:myAge,bio:myBio}));
+    var rs=readSoc(); if(rs.bad){ profMsg('El usuario de '+rs.bad+' no es válido (solo letras, números, punto y guion bajo).'); return; }
+    myGender=$('gEdit').value; myInto=getChips($('intoEdit')); mySoc=rs.soc;
+    myAge=a; myBio=$('bioIn').value.trim().slice(0,300); persistProf();
     saveAvatar(); profMsg('Perfil guardado.');
   });
   function compressImg(file,dims,maxLen){
@@ -829,7 +886,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('profiles').onSnapshot(function(snap){
       profiles={}; snap.docs.forEach(function(d){ var v=d.data(); if(v) profiles[d.id]=v; });
       if(pav(myId)&&!pendingAvatar){ myAvatar=pav(myId); refreshMine(); }
-      var mp=profiles[myId]; if(mp){ if(myAge===null&&num(mp.age)) myAge=mp.age; if(!myBio&&typeof mp.bio==='string') myBio=mp.bio; if(document.activeElement!==$('ageIn')&&document.activeElement!==$('bioIn')){ $('ageIn').value=myAge||''; $('bioIn').value=myBio; } }
+      var mp=profiles[myId]; if(mp){ if(myAge===null&&num(mp.age)) myAge=mp.age; if(!myBio&&typeof mp.bio==='string') myBio=mp.bio; if(!myGender&&typeof mp.gender==='string'&&GEN.indexOf(mp.gender)>=0){ myGender=mp.gender; $('gEdit').value=myGender; } if(!myInto.length&&Array.isArray(mp.into)){ myInto=mp.into.filter(function(x){return GEN.indexOf(x)>=0;}); mkChips($('intoEdit'),myInto); } if(!Object.keys(mySoc).length&&mp.soc&&typeof mp.soc==='object'){ SOCK.forEach(function(k){ if(typeof mp.soc[k]==='string'&&SOCRE.test(mp.soc[k])){ mySoc[k]=mp.soc[k]; var e=$('soc'+k.charAt(0).toUpperCase()+k.slice(1)); if(e&&!e.value) e.value=mySoc[k]; } }); } if(document.activeElement!==$('ageIn')&&document.activeElement!==$('bioIn')){ $('ageIn').value=myAge||''; $('bioIn').value=myBio; } }
       render(lastDocs); renderNear();
     },function(){});
   }
