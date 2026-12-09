@@ -219,11 +219,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
     var url=URL.createObjectURL(f), im=new Image();
     im.onload=function(){
-      var S=160, c=document.createElement('canvas'); c.width=S; c.height=S;
-      var m=Math.min(im.width,im.height), x=(im.width-m)/2, y=(im.height-m)/2;
-      var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,S,S); g.drawImage(im,x,y,m,m,0,0,S,S);
+      var m=Math.min(im.width,im.height), x=(im.width-m)/2, y=(im.height-m)/2, out='', sizes=[256,224,192,160,128];
+      for(var i=0;i<sizes.length&&!out;i++){
+        var S=sizes[i], c=document.createElement('canvas'); c.width=S; c.height=S;
+        var g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,S,S); g.drawImage(im,x,y,m,m,0,0,S,S);
+        for(var q=0.88;q>=0.5;q-=0.08){ var d=c.toDataURL('image/jpeg',q); if(d.length<38000){ out=d; break; } }
+      }
       URL.revokeObjectURL(url);
-      myAvatar=c.toDataURL('image/jpeg',0.75); store('volka_avatar',myAvatar); pendingAvatar=true;
+      myAvatar=out; store('volka_avatar',myAvatar); pendingAvatar=true;
       refreshMine(); saveAvatar();
     };
     im.onerror=function(){ URL.revokeObjectURL(url); alert_('No se pudo leer esa imagen. Prueba con otra (JPG o PNG).'); };
@@ -299,6 +302,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       else return;
       out.push({id:id,v:v,d:d,label:label});
     });
+    var seenK={}, mine=(myName||'')+'|'+(myAvatar||'').slice(-60);
+    out.sort(function(a,b){return (b.v.seen||0)-(a.v.seen||0)});
+    out=out.filter(function(u){ var k=String(u.v.name||'')+'|'+String(u.v.avatar||'').slice(-60); if(k===mine||seenK[k]) return false; seenK[k]=1; return true; });
     out.sort(function(a,b){return a.d-b.d}); return out;
   }
   function adultGate(box){
@@ -453,9 +459,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var mine=m.uid===myId, nm=mine?myName:String(m.name||'Anónimo').slice(0,24);
       var row=document.createElement('div'); row.className='row'+(mine?' me':'');
       var av=document.createElement('div'); av.className='av'; fillAv(av,mine?(myAvatar||pav(m.uid)):pav(m.uid),nm);
-      if(!mine&&m.uid){ av.style.cursor='pointer'; av.addEventListener('click',function(){ openSheet(m.uid,'',m.name); }); }
       var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
       var w=document.createElement('div'); w.className='who'; w.textContent=mine?'Tú':nm;
+      if(!mine&&m.uid){ av.style.cursor='pointer'; av.addEventListener('click',function(){ openSheet(m.uid,'',m.name); }); w.style.cursor='pointer'; w.addEventListener('click',function(){ openSheet(m.uid,'',m.name); }); }
       var t=document.createElement('div'); t.textContent=m.text;
       el.appendChild(w); el.appendChild(t); row.appendChild(av); row.appendChild(el);
       if(!mine&&m._id){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.title='Denunciar'; f.setAttribute('aria-label','Denunciar mensaje');
