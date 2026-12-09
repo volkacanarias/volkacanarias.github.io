@@ -593,6 +593,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     ['home','chat','explore','events','cruising','inbox','dm'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
     document.querySelectorAll('#tabs button').forEach(function(b){ var on=b.dataset.v===(v==='dm'?'inbox':v); b.classList.toggle('on',on); if(on&&b.scrollIntoView) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
     if(v!=='dm'&&dmUnsub){ dmUnsub(); dmUnsub=null; }
+    if((v==='chat'||v==='dm')&&typeof stickBottom==='function'){ stick.list=true; stick.dm=true; stickBottom(); }
     if(v==='explore') renderExplore(); if(v==='inbox') renderInbox(); if(v==='events') renderEvents(); if(v==='cruising') renderCruising(); if(v==='home') renderHome();
   }
   document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.v); }); });
@@ -1375,6 +1376,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   list.addEventListener('scroll',function(){ stick.list=list.scrollHeight-list.scrollTop-list.clientHeight<140; });
   $('dmList').addEventListener('scroll',function(){ var l=$('dmList'); stick.dm=l.scrollHeight-l.scrollTop-l.clientHeight<140; });
   function onResize(){ toBottom(); setTimeout(toBottom,120); setTimeout(toBottom,400); }
+  [['list','list'],['dmList','dm']].forEach(function(p){ var el=$(p[0]); function go(){ if(stick[p[1]]&&el.offsetParent!==null) el.scrollTop=el.scrollHeight; }
+    ['load','loadedmetadata','loadeddata'].forEach(function(ev){ el.addEventListener(ev,go,true); });
+    if(window.MutationObserver) new MutationObserver(function(){ go(); setTimeout(go,60); setTimeout(go,300); }).observe(el,{childList:true,subtree:true}); });
   window.addEventListener('resize',onResize); if(window.visualViewport) window.visualViewport.addEventListener('resize',onResize);
   txt.addEventListener('focus',stickBottom); $('dmTxt').addEventListener('focus',stickBottom);
   window.stickBottom=stickBottom;
