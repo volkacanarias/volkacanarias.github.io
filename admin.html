@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>VOLKA · Moderación</title>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>VOLKA · Moderación</title><link rel="manifest" href="admin.webmanifest"><meta name="theme-color" content="#16181d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VOLKA Mod"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="admin-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="admin-apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <style>
 body{margin:0;font-family:system-ui,sans-serif;background:#16181d;color:#f2f2f2}
@@ -26,7 +26,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v9</small></span><button class="b" id="out" style="display:none">Salir</button></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v10</small></span><span style="display:flex;gap:8px"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="out" style="display:none">Salir</button></span></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -45,6 +45,11 @@ var TIPS={reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Co
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
  albums:'Fotos y vídeos de álbumes (públicos y privados) de todos los usuarios, los más recientes primero.',
  profiles:'Perfiles registrados. Puedes quitar fotos o bloquear.',banned:'Usuarios bloqueados.',events:'Planes y quedadas de cruising: elige la categoría al crear.',spots:'Lugares de la pestaña CRUISING. Si no hay ninguno, la app muestra 3 lugares iniciales.'};
+var deferred=null, standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; if(!standalone) $('inst').style.display='inline-block'; });
+window.addEventListener('appinstalled',function(){ deferred=null; $('inst').style.display='none'; });
+$('inst').onclick=function(){ if(!deferred){ alert('Abre el menú del navegador (⋮) y pulsa “Instalar aplicación” o “Añadir a pantalla de inicio”.'); return; } deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; $('inst').style.display='none'; }); };
 $('in').onclick=function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){$('msg').textContent='Error: '+e.message;}); };
 $('out').onclick=function(){ auth.signOut(); };
 auth.onAuthStateChanged(function(u){
@@ -73,19 +78,25 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
 }
 
 var SEED=[
- {name:'Dunas y playas de Corralejo',zone:'Corralejo · Parque Natural de las Dunas de Corralejo',desc:'Gran extensión de arena blanca y dunas, con zonas nudistas. Según guías turísticas LGBT es un punto habitual de encuentro entre hombres, de día y de noche.',tips:'Es un espacio natural protegido: no dejes basura, no pises la vegetación y evita zonas con familias. Lleva agua y cuidado con el sol y el viento.'},
- {name:'Playa del Bajo Negro',zone:'Corralejo · carretera FV-1',desc:'Playa nudista de unos 500 m dentro del Parque Natural, de arena blanca pese a su nombre. Tiene un pequeño bar cerca.',tips:'Algo apartada: ve con la hora de vuelta controlada y avisa a alguien de dónde estás.'},
- {name:'Playa de Mal Nombre',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'}];
+ {name:'Dunas y playas de Corralejo',island:'Fuerteventura',zone:'Corralejo · Parque Natural de las Dunas de Corralejo',desc:'Gran extensión de arena blanca y dunas, con zonas nudistas. Según guías turísticas LGBT es un punto habitual de encuentro entre hombres, de día y de noche.',tips:'Es un espacio natural protegido: no dejes basura, no pises la vegetación y evita zonas con familias. Lleva agua y cuidado con el sol y el viento.'},
+ {name:'Playa del Bajo Negro',island:'Fuerteventura',zone:'Corralejo · carretera FV-1',desc:'Playa nudista de unos 500 m dentro del Parque Natural, de arena blanca pese a su nombre. Tiene un pequeño bar cerca.',tips:'Algo apartada: ve con la hora de vuelta controlada y avisa a alguien de dónde estás.'},
+ {name:'Playa de Mal Nombre',island:'Fuerteventura',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'}];
 function buildSpotForm(on){
   var f=$('evform'); if(!on) return; f.textContent='';
   function mk(tag,ph){ var e=document.createElement(tag); if(ph) e.placeholder=ph; return e; }
-  var n=mk('input','Nombre del lugar'); n.maxLength=80; var z=mk('input','Zona (ej. Corralejo · carretera FV-1)'); z.maxLength=120;
+  var is=mk('select'); ['Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'].forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n; is.appendChild(o); });
+  var z=mk('input','Zona o municipio (ej. Corralejo)'); z.maxLength=60; var n=mk('input','Nombre del lugar'); n.maxLength=80;
   var d=mk('textarea','Descripción'); d.maxLength=600; d.rows=3; var t=mk('textarea','Consejos y avisos (opcional)'); t.maxLength=400; t.rows=2;
+  var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:10px;display:none;margin:4px 0';
+  fi.onchange=function(){ var fl=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!fl) return; var u=URL.createObjectURL(fl), im=new Image();
+    im.onload=function(){ var out='', dims=[1000,800,640,480]; for(var i=0;i<dims.length&&!out;i++){ var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc)); var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h); for(var q=0.8;q>=0.45;q-=0.1){ var dd=c.toDataURL('image/jpeg',q); if(dd.length<190000){ out=dd; break; } } }
+      URL.revokeObjectURL(u); if(!out){ alert('La imagen es demasiado grande.'); fi.value=''; return; } photo=out; pv.src=out; pv.style.display='block'; }; im.onerror=function(){ URL.revokeObjectURL(u); alert('No se pudo leer la imagen.'); }; im.src=u; };
+  var lb=document.createElement('div'); lb.textContent='Foto de la zona (opcional):'; lb.style.cssText='font-size:.8rem;opacity:.75;margin-top:6px';
   var b=document.createElement('button'); b.className='b g'; b.textContent='Añadir lugar';
-  b.onclick=function(){ if(!n.value.trim()){ alert('Falta el nombre.'); return; } b.disabled=true; db.collection('spots').add({name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,120),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),ts:Date.now()}).then(function(){ n.value='';z.value='';d.value='';t.value=''; b.disabled=false; }).catch(function(e){ alert(e.message); b.disabled=false; }); };
+  b.onclick=function(){ if(!n.value.trim()||!z.value.trim()){ alert('Falta la zona o el nombre.'); return; } b.disabled=true; db.collection('spots').add({island:is.value,name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,60),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),img:photo,ts:Date.now()}).then(function(){ n.value='';z.value='';d.value='';t.value='';fi.value='';photo='';pv.style.display='none'; b.disabled=false; }).catch(function(e){ alert(e.message); b.disabled=false; }); };
   var sd=document.createElement('button'); sd.className='b'; sd.style.marginLeft='8px'; sd.textContent='Cargar los 3 lugares iniciales';
   sd.onclick=function(){ if(!confirm('Se añadirán los 3 lugares iniciales para poder editarlos o borrarlos. ¿Seguro?')) return; sd.disabled=true; Promise.all(SEED.map(function(x,i){ return db.collection('spots').add(Object.assign({ts:Date.now()+i},x)); })).then(function(){ sd.disabled=false; }).catch(function(e){ alert(e.message); sd.disabled=false; }); };
-  [n,z,d,t,b,sd].forEach(function(e){ f.appendChild(e); });
+  [is,z,n,d,t,lb,fi,pv,b,sd].forEach(function(e){ f.appendChild(e); });
 }
 var editing=null;
 function buildEvForm(on,ed){
@@ -132,7 +143,7 @@ function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.text
       var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){ return Promise.all(['eventcomments','eventrsvp'].map(function(cn){ return db.collection(cn).where('ev','==',d.id).get().then(function(sn){ return Promise.all(sn.docs.map(function(z){return z.ref.delete();})); }); })).then(function(){ return d.ref.delete(); }); }));
     } else if(tab==='stories'){ meta.textContent=(x.name||'')+' · '+when; t.textContent=x.cap||''; if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var si=document.createElement('img'); si.className='big'; si.src=x.img; c.appendChild(si); }
       a.appendChild(btn('Borrar historia','r',function(){return d.ref.delete();})); a.appendChild(btn('Bloquear usuario','r',function(){return ban(x.uid,x.name);}));
-    } else if(tab==='spots'){ meta.textContent=x.by?'Añadido por '+x.by:'Lugar (admin)'; t.textContent=(x.name||'')+(x.zone?' — '+x.zone:'')+(x.desc?'\n'+x.desc:'')+(x.tips?'\n💡 '+x.tips:''); t.style.whiteSpace='pre-wrap'; a.appendChild(btn('Borrar lugar','r',function(){return d.ref.delete();}));
+    } else if(tab==='spots'){ meta.textContent=(x.island||'Fuerteventura')+' · '+(x.by?'Añadido por '+x.by:'Lugar (admin)'); if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var spi=document.createElement('img'); spi.className='big'; spi.src=x.img; c.appendChild(spi); } t.textContent=(x.name||'')+(x.zone?' — '+x.zone:'')+(x.desc?'\n'+x.desc:'')+(x.tips?'\n💡 '+x.tips:''); t.style.whiteSpace='pre-wrap'; a.appendChild(btn('Borrar lugar','r',function(){return d.ref.delete();}));
     } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
     } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.className='big'; pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }

@@ -1,16 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>
-/* PORTADA DE ESTRENO: mientras SHOW_LANDING sea true, la web principal muestra estreno.html.
-   Pasan a la app quienes entran con el botón del estreno (?entrar=1) o con el código de prensa.
-   Para volver a la normalidad: cambiar true por false. */
-(function(){var SHOW_LANDING=true; if(!SHOW_LANDING) return;
- try{ if(/[?&]entrar=1/.test(location.search)){ localStorage.setItem('volka_enter','1'); history.replaceState(null,'',location.pathname); return; }
-  if(localStorage.getItem('volka_enter')==='1'||localStorage.getItem('volka_press')==='1') return; }catch(e){}
- location.replace('estreno.html'); })();
-</script>
-
 <meta charset="utf-8">
 <title>VOLKA Canarias</title>
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
@@ -68,6 +58,11 @@
 .ecm{margin-top:10px;border-top:2px solid var(--line);padding-top:8px}.ecm .tg{background:none;border:0;color:inherit;font:inherit;font-weight:800;font-size:.82rem;padding:0;cursor:pointer}
 .ecm .ci{display:flex;gap:8px;margin-top:8px;align-items:flex-start}.ecm .ci .cb{flex:1;min-width:0}.ecm .cn{font-size:.7rem;font-weight:800;opacity:.8}.ecm .ct{font-size:.85rem;word-break:break-word}.ecm .cx{background:none;border:0;color:inherit;opacity:.6;font-size:.8rem;cursor:pointer;padding:0 2px}
 .ecm .cf{display:flex;gap:6px;margin-top:8px}.ecm .cf input{padding:8px 12px;font-size:.9rem}
+.spisl{font-weight:800;font-size:1.05rem;margin-top:8px}.sparea{font-weight:800;font-size:.8rem;opacity:.85;margin-top:2px}
+.sprow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sprow::-webkit-scrollbar{display:none}
+.spc{flex:none;width:min(78vw,300px);scroll-snap-align:start;background:var(--other);color:var(--otherfg);border:2px solid var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;animation:up .3s cubic-bezier(.2,.8,.2,1) backwards}
+.spph{height:140px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:3rem}.spph img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.spbd{padding:12px 13px;display:flex;flex-direction:column;gap:5px}.spbd b{font-size:1rem}.spbd .spz{font-size:.74rem;opacity:.85}.spbd p{font-size:.8rem;line-height:1.35;margin:0}.spmap{font-weight:800;color:inherit;font-size:.82rem;margin-top:2px}
 .thread,.evc,.near{animation:up .3s cubic-bezier(.2,.8,.2,1) backwards}
 button,.ib,.card,.pill,.thread,.cal .day,.chips label,.soc a{transition:transform .15s ease,background-color .2s,color .2s,border-color .2s,opacity .2s}
 button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:active{transform:scale(.95)}
@@ -377,11 +372,11 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <h3 class="sec" id="evTitle" style="margin-top:14px"></h3><div id="evList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
   </div>
   <div id="vCruising" class="view hidden">
-    <div class="note2"><b>CRUISING · SOLO +18</b><br>Información orientativa sobre zonas de encuentro de Fuerteventura y calendario de quedadas. <b>Respeto, discreción y consentimiento</b>, siempre.</div>
+    <div class="note2"><b>CRUISING · SOLO +18</b><br>Información orientativa sobre zonas de encuentro de Canarias y calendario de quedadas. <b>Respeto, discreción y consentimiento</b>, siempre.</div>
     <div id="crGate" class="small hidden" style="margin-top:10px"></div>
     <div id="crBody">
       <div id="crRules" class="note2" style="margin-top:10px"></div>
-      <h3 class="sec" style="margin-top:14px">LUGARES · FUERTEVENTURA</h3><button class="main" id="newSpot" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Añadir una zona de cruising</button><div id="crSpots" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      <h3 class="sec" style="margin-top:14px">LUGARES · CANARIAS</h3><button class="main" id="newSpot" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Añadir una zona de cruising</button><div id="crSpots" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
       <h3 class="sec" style="margin-top:18px">CALENDARIO DE QUEDADAS</h3><button class="main" id="newMeet" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Crear una quedada</button>
       <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0"><button class="ib" id="ccalPrev" type="button" aria-label="Mes anterior">‹</button><b id="ccalTitle"></b><button class="ib" id="ccalNext" type="button" aria-label="Mes siguiente">›</button></div>
       <div class="cal" id="ccalHead"></div><div class="cal" id="ccalGrid"></div>
@@ -957,9 +952,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function renderEvents(){ renderCal(CAL.ev); }
   var SPOTS=[], DEFAULT_SPOTS=[
-   {name:'Dunas y playas de Corralejo',zone:'Corralejo · Parque Natural de las Dunas de Corralejo',desc:'Gran extensión de arena blanca y dunas, con zonas nudistas. Según guías turísticas LGBT es un punto habitual de encuentro entre hombres, de día y de noche.',tips:'Es un espacio natural protegido: no dejes basura, no pises la vegetación y evita zonas con familias. Lleva agua y cuidado con el sol y el viento.'},
-   {name:'Playa del Bajo Negro',zone:'Corralejo · carretera FV-1',desc:'Playa nudista de unos 500 m dentro del Parque Natural, de arena blanca pese a su nombre. Tiene un pequeño bar cerca.',tips:'Algo apartada: ve con la hora de vuelta controlada y avisa a alguien de dónde estás.'},
-   {name:'Playa de Mal Nombre',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'}
+   {name:'Dunas y playas de Corralejo',island:'Fuerteventura',zone:'Corralejo · Parque Natural de las Dunas de Corralejo',desc:'Gran extensión de arena blanca y dunas, con zonas nudistas. Según guías turísticas LGBT es un punto habitual de encuentro entre hombres, de día y de noche.',tips:'Es un espacio natural protegido: no dejes basura, no pises la vegetación y evita zonas con familias. Lleva agua y cuidado con el sol y el viento.'},
+   {name:'Playa del Bajo Negro',island:'Fuerteventura',zone:'Corralejo · carretera FV-1',desc:'Playa nudista de unos 500 m dentro del Parque Natural, de arena blanca pese a su nombre. Tiene un pequeño bar cerca.',tips:'Algo apartada: ve con la hora de vuelta controlada y avisa a alguien de dónde estás.'},
+   {name:'Playa de Mal Nombre',island:'Fuerteventura',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'}
   ];
 
   function compressFile(file,maxLen){ return new Promise(function(res,rej){ var url=URL.createObjectURL(file), im=new Image();
@@ -993,15 +988,20 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
     var els=[ti,da,ho]; if(sp){ var l=fEl('div'); l.className='small'; l.textContent='Lugar:'; els.push(l,sp); } els.push(pl,is,de,fi,pv,note,go); els.forEach(function(e){ b.appendChild(e); });
   }
+  var ISLANDS=['Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'];
   function newSpot(){
     if(!(ageOk&&vis)){ alert('Para añadir zonas de cruising confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
     var b=openForm('Nueva zona de cruising');
-    var n=fEl('input','Nombre del lugar',80), z=fEl('input','Zona (ej. Corralejo · carretera FV-1)',120), d=fEl('textarea','Descripción: cómo es el sitio, ambiente…',600); d.rows=4; var t=fEl('textarea','Consejos y avisos (acceso, seguridad…)',400); t.rows=3;
-    var note=fEl('div'); note.className='small'; note.textContent='Solo lugares públicos. No publiques direcciones de casas ni datos de personas. No se admiten zonas con menores ni propiedad privada. La moderación puede borrar lo que incumpla las normas.';
+    var is=fEl('select'); ISLANDS.forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n; is.appendChild(o); });
+    var z=fEl('input','Zona o municipio (ej. Corralejo, Jandía…)',60), n=fEl('input','Nombre del lugar',80), d=fEl('textarea','Descripción: cómo es el sitio, ambiente…',600); d.rows=4; var t=fEl('textarea','Consejos y avisos (acceso, seguridad…)',400); t.rows=3;
+    var fi=fEl('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:12px;display:none';
+    fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!f) return; compressFile(f,150000).then(function(o){ photo=o; pv.src=o; pv.style.display='block'; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
+    var note=fEl('div'); note.className='small'; note.textContent='Solo lugares públicos, fotos del paisaje o la zona. No subas fotos de personas, de casas ni de matrículas. No se admiten zonas con menores ni propiedad privada. La moderación puede borrar lo que incumpla las normas.';
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Añadir zona';
-    go.addEventListener('click',function(){ if(!n.value.trim()||!d.value.trim()){ alert('Falta el nombre o la descripción.'); return; } go.disabled=true;
-      db.collection('spots').add({name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,120),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),uid:myId,by:myName,ts:Date.now()}).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
-    [n,z,d,t,note,go].forEach(function(e){ b.appendChild(e); });
+    go.addEventListener('click',function(){ if(!n.value.trim()||!d.value.trim()||!z.value.trim()){ alert('Falta la zona, el nombre o la descripción.'); return; } go.disabled=true;
+      db.collection('spots').add({island:is.value,name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,60),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),img:photo,uid:myId,by:myName,ts:Date.now()}).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
+    var l1=fEl('div'); l1.className='small'; l1.textContent='Isla:'; var l2=fEl('div'); l2.className='small'; l2.textContent='Foto de la zona (opcional):';
+    [l1,is,z,n,d,t,l2,fi,pv,note,go].forEach(function(e){ b.appendChild(e); });
   }
   $('newPlan').addEventListener('click',function(){ newEvent(''); }); $('newMeet').addEventListener('click',function(){ newEvent('cruising'); }); $('newSpot').addEventListener('click',newSpot);
   function reportItem(mid,x,what){ if(!confirm('¿Denunciar '+what+' a la moderación?')) return; db.collection('reports').add({mid:mid,text:String((x.title||x.name||'')+' — '+(x.desc||'')).slice(0,500),name:String(x.name||x.by||'').slice(0,24),uid:String(x.uid||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); }
@@ -1010,18 +1010,28 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!ok){ $('crGate').textContent='Esta sección es solo para mayores de 18 años. Confirma tu edad en la pestaña Explorar (casilla “Tengo 18 años o más”) para verla.'; return; }
     var r=$('crRules'); r.textContent=''; var rt=document.createElement('b'); rt.textContent='Antes de ir, ten en cuenta'; r.appendChild(rt);
     ['Hazlo siempre con consentimiento y respeto. Si alguien dice que no, es no.','La información es orientativa, procede de fuentes públicas y puede estar desactualizada. VOLKA no organiza ni garantiza estos lugares.','Mantener relaciones o exhibirte en espacios públicos puede conllevar sanciones (Ley de Seguridad Ciudadana, ordenanzas y normas de los espacios naturales protegidos), y es delito hacerlo ante menores. Sé discreto y evita zonas con familias.','Seguridad: ve con el móvil cargado, avisa a alguien de confianza, no lleves objetos de valor y desconfía de quien te pida dinero o fotos. Usa protección y hazte pruebas de ITS con regularidad.','No hagas fotos ni vídeos a nadie sin permiso, ni compartas datos de otras personas.'].forEach(function(t){ var d=document.createElement('div'); d.style.marginTop='6px'; d.textContent='• '+t; r.appendChild(d); });
-    var box=$('crSpots'); box.textContent=''; var list=SPOTS.length?SPOTS:DEFAULT_SPOTS;
-    list.forEach(function(x){ var c=document.createElement('div'); c.className='evc'; var t=document.createElement('b'); t.textContent=String(x.name||'').slice(0,80); c.appendChild(t);
-      if(x.zone){ var z=document.createElement('div'); z.textContent='📍 '+String(x.zone).slice(0,120); c.appendChild(z); }
-      if(x.desc){ var p=document.createElement('p'); p.textContent=String(x.desc).slice(0,600); c.appendChild(p); }
-      if(x.tips){ var q=document.createElement('p'); q.textContent='💡 '+String(x.tips).slice(0,400); c.appendChild(q); }
-      if(x.zone||x.name){ var a=document.createElement('a'); a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' Fuerteventura'); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Ver en el mapa'; a.style.cssText='display:inline-block;margin-top:8px;font-weight:800;color:inherit'; c.appendChild(a); }
-      if(x._id){ var ob=document.createElement('div'); ob.className='own'; ob.textContent=x.by?'Añadido por '+String(x.by).slice(0,24):''; if(ob.textContent) c.appendChild(ob);
-        var rb=document.createElement('div'); rb.className='rowb';
-        if(x.uid===myId){ var db1=document.createElement('button'); db1.type='button'; db1.textContent='🗑 Borrar mi zona'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
-        else if(x.uid){ var fb=document.createElement('button'); fb.type='button'; fb.textContent='⚑ Denunciar'; fb.addEventListener('click',function(){ reportItem('spot:'+x._id,{title:x.name,desc:x.desc,name:x.by,uid:x.uid},'esta zona'); }); rb.appendChild(fb); }
-        if(rb.childNodes.length) c.appendChild(rb); }
-      box.appendChild(c); });
+    var box=$('crSpots'); box.textContent=''; var list=(SPOTS.length?SPOTS:DEFAULT_SPOTS).slice();
+    function areaOf(x){ return String(x.zone||'Otras zonas').split('·')[0].trim().slice(0,40)||'Otras zonas'; }
+    var byIsl={}; list.forEach(function(x){ var i=ISLANDS.indexOf(x.island)>=0?x.island:'Fuerteventura'; ((byIsl[i]=byIsl[i]||{})[areaOf(x)]=(byIsl[i][areaOf(x)]||[])).push(x); });
+    ISLANDS.filter(function(i){return byIsl[i];}).forEach(function(isl){
+      var ih=document.createElement('div'); ih.className='spisl'; ih.textContent='🏝️ '+isl; box.appendChild(ih);
+      Object.keys(byIsl[isl]).forEach(function(ar){
+        var ah=document.createElement('div'); ah.className='sparea'; ah.textContent='📍 '+ar; box.appendChild(ah);
+        var row=document.createElement('div'); row.className='sprow'; box.appendChild(row);
+        byIsl[isl][ar].forEach(function(x){ var c=document.createElement('div'); c.className='spc';
+          var ph=document.createElement('div'); ph.className='spph'; if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.alt=''; im.src=x.img; im.addEventListener('click',function(){ showViewer(x.img,null); }); ph.appendChild(im); } else { ph.textContent='🌋'; } c.appendChild(ph);
+          var bd=document.createElement('div'); bd.className='spbd'; var t=document.createElement('b'); t.textContent=String(x.name||'').slice(0,80); bd.appendChild(t);
+          if(x.zone){ var z=document.createElement('div'); z.className='spz'; z.textContent='📍 '+String(x.zone).slice(0,60); bd.appendChild(z); }
+          if(x.desc){ var p=document.createElement('p'); p.textContent=String(x.desc).slice(0,600); bd.appendChild(p); }
+          if(x.tips){ var q=document.createElement('p'); q.textContent='💡 '+String(x.tips).slice(0,400); bd.appendChild(q); }
+          var a=document.createElement('a'); a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' '+isl); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Ver en el mapa'; a.className='spmap'; bd.appendChild(a);
+          if(x._id){ if(x.by){ var ob=document.createElement('div'); ob.className='own'; ob.textContent='Añadido por '+String(x.by).slice(0,24); bd.appendChild(ob); }
+            var rb=document.createElement('div'); rb.className='rowb';
+            if(x.uid===myId){ var db1=document.createElement('button'); db1.type='button'; db1.textContent='🗑 Borrar mi zona'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
+            else if(x.uid){ var fb=document.createElement('button'); fb.type='button'; fb.textContent='⚑ Denunciar'; fb.addEventListener('click',function(){ reportItem('spot:'+x._id,{title:x.name,desc:x.desc,name:x.by,uid:x.uid},'esta zona'); }); rb.appendChild(fb); }
+            if(rb.childNodes.length) bd.appendChild(rb); }
+          c.appendChild(bd); row.appendChild(c); });
+      }); });
     renderCal(CAL.cr);
   }
   [['calPrev','ev',-1],['calNext','ev',1],['ccalPrev','cr',-1],['ccalNext','cr',1]].forEach(function(x){ $(x[0]).addEventListener('click',function(){ var K=CAL[x[1]]; K.m+=x[2]; if(K.m<0){ K.m=11; K.y--; } if(K.m>11){ K.m=0; K.y++; } renderCal(K); }); });
