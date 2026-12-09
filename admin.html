@@ -26,7 +26,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación</span><button class="b" id="out" style="display:none">Salir</button></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v5</small></span><button class="b" id="out" style="display:none">Salir</button></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -63,7 +63,7 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   var nav=$('nav'); nav.textContent='';
   Object.keys(GROUPS[grp].t).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[grp].t[k]; if(k===t) b.className='on'; b.onclick=function(){show(k)}; nav.appendChild(b); });
   $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned')?'none':'block';
-  buildEvForm(t==='events'); $('main').textContent='Cargando…';
+  buildEvForm(t==='events',null); $('main').textContent='Cargando…';
   if(t==='albums'){ db.collectionGroup('p').limit(300).get().then(drawAlbums).catch(function(e){ $('main').textContent='Error: '+e.message+' (¿has publicado las reglas nuevas?)'; }); return; }
   var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='profiles'?'profiles':t==='events'?'events':t==='convs'?'dmindex':'banned');
   if(t==='reports'||t==='messages'||t==='convs') q=q.orderBy('ts','desc').limit(200);
@@ -71,26 +71,32 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; });
 }
 
-function buildEvForm(on){
-  var f=$('evform'); f.textContent=''; if(!on) return;
+var editing=null;
+function buildEvForm(on,ed){
+  var f=$('evform'); f.textContent=''; if(!on) return; var x=ed?ed.data():{};
   function mk(tag,ph,type){ var e=document.createElement(tag); if(ph) e.placeholder=ph; if(type) e.type=type; return e; }
-  var ti=mk('input','Título (ej. Quedada en la playa)'); ti.maxLength=80;
-  var da=mk('input','',''); da.type='date'; var ho=mk('input','',''); ho.type='time';
-  var pl=mk('input','Lugar (ej. Playa de Corralejo)'); pl.maxLength=120;
-  var is=mk('select'); ['','Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'].forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n||'Isla (opcional)'; is.appendChild(o); });
-  var de=mk('textarea','Descripción (opcional)'); de.maxLength=500; de.rows=3;
-  var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; var pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:10px;display:none;margin:4px 0'; var photo='';
+  if(ed){ var hd=document.createElement('div'); hd.style.cssText='font-weight:800;margin:6px 0'; hd.textContent='✏️ Editando: '+(x.title||''); f.appendChild(hd); }
+  var ti=mk('input','Título (ej. Quedada en la playa)'); ti.maxLength=80; ti.value=x.title||'';
+  var da=mk('input','',''); da.type='date'; da.value=x.date||''; var ho=mk('input','',''); ho.type='time'; ho.value=x.time||'';
+  var pl=mk('input','Lugar (ej. Playa de Corralejo)'); pl.maxLength=120; pl.value=x.place||'';
+  var is=mk('select'); ['','Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'].forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n||'Isla (opcional)'; is.appendChild(o); }); is.value=x.island||'';
+  var de=mk('textarea','Descripción (opcional)'); de.maxLength=500; de.rows=3; de.value=x.desc||'';
+  var photo=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')?x.img:'';
+  var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; var pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:10px;margin:4px 0;display:'+(photo?'block':'none'); if(photo) pv.src=photo;
   var lb=document.createElement('div'); lb.textContent='Foto del evento (opcional):'; lb.style.cssText='font-size:.8rem;opacity:.75;margin-top:6px';
-  fi.onchange=function(){ var f=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!f) return; var u=URL.createObjectURL(f), im=new Image();
+  var rm=document.createElement('button'); rm.type='button'; rm.className='b'; rm.textContent='Quitar foto'; rm.onclick=function(){ photo=''; fi.value=''; pv.style.display='none'; };
+  fi.onchange=function(){ var fl=fi.files&&fi.files[0]; if(!fl) return; var u=URL.createObjectURL(fl), im=new Image();
     im.onload=function(){ var out='', dims=[1000,800,640,480]; for(var i=0;i<dims.length&&!out;i++){ var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc)); var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
         for(var q=0.8;q>=0.45;q-=0.1){ var d=c.toDataURL('image/jpeg',q); if(d.length<190000){ out=d; break; } } }
       URL.revokeObjectURL(u); if(!out){ alert('La imagen es demasiado grande.'); fi.value=''; return; } photo=out; pv.src=out; pv.style.display='block'; };
     im.onerror=function(){ URL.revokeObjectURL(u); alert('No se pudo leer la imagen.'); }; im.src=u; };
-  var b=document.createElement('button'); b.className='b g'; b.textContent='Publicar evento';
+  var b=document.createElement('button'); b.className='b g'; b.textContent=ed?'Guardar cambios':'Publicar evento';
   b.onclick=function(){ if(!ti.value.trim()||!da.value){ alert('Falta el título o la fecha.'); return; } b.disabled=true;
-    db.collection('events').add({title:ti.value.trim().slice(0,80),date:da.value,time:ho.value||'',place:pl.value.trim().slice(0,120),island:is.value,desc:de.value.trim().slice(0,500),ts:Date.now(),img:photo})
-      .then(function(){ ti.value='';da.value='';ho.value='';pl.value='';is.value='';de.value=''; fi.value=''; photo=''; pv.style.display='none'; b.disabled=false; }).catch(function(e){ alert(e.message); b.disabled=false; }); };
-  [ti,da,ho,pl,is,de,lb,fi,pv,b].forEach(function(e){ f.appendChild(e); });
+    var data={title:ti.value.trim().slice(0,80),date:da.value,time:ho.value||'',place:pl.value.trim().slice(0,120),island:is.value,desc:de.value.trim().slice(0,500),img:photo};
+    var p=ed?ed.ref.update(data):db.collection('events').add(Object.assign({ts:Date.now()},data));
+    p.then(function(){ if(ed){ show('events'); } else { ti.value='';da.value='';ho.value='';pl.value='';is.value='';de.value=''; fi.value=''; photo=''; pv.style.display='none'; b.disabled=false; } }).catch(function(e){ alert(e.message); b.disabled=false; }); };
+  var els=[ti,da,ho,pl,is,de,lb,fi,pv,rm,b]; if(ed){ var cn=document.createElement('button'); cn.className='b'; cn.textContent='Cancelar'; cn.onclick=function(){ show('events'); }; els.push(cn); }
+  els.forEach(function(e){ f.appendChild(e); }); if(ed) window.scrollTo(0,0);
 }
 function btn(label,cls,fn){ var b=document.createElement('button'); b.className='b '+cls; b.textContent=label; b.onclick=function(){ if(!confirm(label+'. ¿Seguro?')) return; b.disabled=true; fn().catch(function(e){alert(e.message);b.disabled=false;}); }; return b; }
 async function ban(uid,name){ var q=await db.collection('messages').where('uid','==',uid).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
@@ -103,7 +109,7 @@ function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.text
       meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
       a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Bloquear','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
     } else if(tab==='events'){ meta.textContent=(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
-      a.appendChild(btn('Borrar evento','r',function(){return d.ref.delete();}));
+      var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){return d.ref.delete();}));
     } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
     } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.className='big'; pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }
