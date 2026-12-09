@@ -747,7 +747,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var nImg=0, hasV=false;
     list.forEach(function(x){
       var isV=typeof x.vid==='string'; if(isV) hasV=true; else nImg++;
-      var w=document.createElement('div'); w.className=isV?'t vt':'t', el;
+      var w=document.createElement('div'), el; w.className=isV?'t vt':'t';
       if(isV){ el=document.createElement('video'); el.muted=true; el.setAttribute('playsinline',''); el.preload='metadata'; el.src=x.vid; el.addEventListener('click',function(){ showViewer(x.vid,null,true); }); }
       else { el=document.createElement('img'); el.alt='Foto'; el.src=x.img; el.addEventListener('click',function(){ showViewer(x.img,null); }); }
       var b=document.createElement('button'); b.type='button'; b.className='x'; b.textContent='✕'; b.setAttribute('aria-label','Borrar');
