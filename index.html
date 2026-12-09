@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d4ff00">
+<script>try{var _t=localStorage.getItem("volka_theme");if(_t==="light"||_t==="dark")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -119,7 +120,8 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #toast{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-weight:800;font-size:.85rem;max-width:92vw;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .ov{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;gap:10px;padding:12px;overflow-y:auto;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .ovh{display:flex;align-items:center;gap:10px;font-weight:800}
-.tabs2{display:flex;gap:8px}.tabs2 button{flex:1;border:2px solid var(--ink);background:none;color:var(--fg);font:inherit;font-weight:800;border-radius:999px;padding:8px;cursor:pointer}.tabs2 button.on{background:var(--ink);color:var(--bg)}
+.tabs2{display:flex;gap:8px}.tabs2 button{flex:1;border:2px solid var(--ink);background:none;color:var(--fg);font:inherit;font-weight:800;border-radius:999px;padding:8px;cursor:pointer}#thAuto,#thLight,#thDark{font-size:.76rem!important;padding:8px 2px!important;white-space:nowrap}
+.tabs2 button.on{background:var(--ink);color:var(--bg)}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;cursor:pointer}
 .thumbs .t{position:relative}.thumbs .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
@@ -180,6 +182,8 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <a class="contact" href="contacto.html">📣 CONTÁCTANOS<small>Instagram de tu isla · Email</small></a>
       <button class="main hidden" id="installBtn" type="button" style="font-size:.85rem;padding:9px 14px">📲 Instalar VOLKA como app</button>
       <p class="small" id="installHelp">También puedes instalar VOLKA como aplicación desde el menú del navegador (⋮ → Instalar aplicación o Añadir a pantalla de inicio).</p>
+      <h3 class="sec">APARIENCIA</h3>
+      <div class="tabs2"><button id="thAuto" type="button">Auto</button><button id="thLight" type="button">☀ Claro</button><button id="thDark" type="button">🌙 Oscuro</button></div>
       <h3 class="sec">MI PERFIL</h3>
       <div style="display:flex;align-items:center;gap:12px"><button class="av big" id="avMenu" type="button" aria-label="Cambiar foto"></button>
         <div style="display:flex;flex-direction:column;gap:6px;flex:1"><button class="main" id="photoChange" type="button" style="font-size:.8rem;padding:8px 10px">Cambiar foto</button><button class="main" id="photoDel" type="button" style="font-size:.8rem;padding:8px 10px">Quitar foto</button></div></div>
@@ -893,6 +897,19 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   txt.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submit(); } });
 
   try{ var ls=JSON.parse(store('volka_loc')||'null'); if(ls){ loc=(ls.loc&&num(ls.loc.lat)&&num(ls.loc.lon))?ls.loc:null; island=typeof ls.island==='string'?ls.island:''; ageOk=!!ls.age; vis=!!ls.vis&&ageOk; } }catch(e){}
+  function themeNow(){ var t=document.documentElement.getAttribute('data-theme'); if(t) return t; return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; }
+  function applyTheme(t){
+    if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t); else document.documentElement.removeAttribute('data-theme');
+    store('volka_theme',(t==='light'||t==='dark')?t:'auto');
+    var sel=(t==='light'||t==='dark')?t:'auto';
+    $('thAuto').classList.toggle('on',sel==='auto'); $('thLight').classList.toggle('on',sel==='light'); $('thDark').classList.toggle('on',sel==='dark');
+    var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',themeNow()==='dark'?'#16181d':'#d4ff00');
+  }
+  $('thAuto').addEventListener('click',function(){ applyTheme('auto'); });
+  $('thLight').addEventListener('click',function(){ applyTheme('light'); });
+  $('thDark').addEventListener('click',function(){ applyTheme('dark'); });
+  applyTheme(store('volka_theme'));
+  if(window.matchMedia) try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(!document.documentElement.getAttribute('data-theme')) applyTheme('auto'); }); }catch(e){}
   var deferredInstall=null;
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredInstall=e; $('installBtn').classList.remove('hidden'); });
   $('installBtn').addEventListener('click',async function(){ if(!deferredInstall) return; try{ deferredInstall.prompt(); await deferredInstall.userChoice; }catch(x){} deferredInstall=null; this.classList.add('hidden'); });

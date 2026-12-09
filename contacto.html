@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Contáctanos · VOLKA Canarias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var _t=localStorage.getItem("volka_theme");if(_t==="light"||_t==="dark")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#d4ff00;--ink:#16181d;--fg:#16181d;--card:rgba(255,255,255,.55);--sea:rgba(22,24,29,.07)}
-@media (prefers-color-scheme:dark){:root{--bg:#16181d;--ink:#d4ff00;--fg:#d4ff00;--card:rgba(212,255,0,.12);--sea:rgba(212,255,0,.06)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181d;--ink:#d4ff00;--fg:#d4ff00;--card:rgba(212,255,0,.12);--sea:rgba(212,255,0,.06)}}
+:root[data-theme="dark"]{--bg:#16181d;--ink:#d4ff00;--fg:#d4ff00;--card:rgba(212,255,0,.12);--sea:rgba(212,255,0,.06)}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 32px;line-height:1.45}
