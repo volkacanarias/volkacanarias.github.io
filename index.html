@@ -247,7 +247,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function km(a,b){ var R=6371,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lon-a.lon)*t,
     h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)*Math.sin(dLo/2);
     return 2*R*Math.asin(Math.sqrt(h)); }
-  function band(d){ return d<2?'A menos de 2 km':d<5?'A menos de 5 km':d<10?'A menos de 10 km':d<25?'A menos de 25 km':d<50?'A menos de 50 km':'A más de 50 km'; }
+  function band(d){
+    if(d<0.05) return 'Muy cerca (menos de 2 km)';
+    if(d<1) return '≈ '+(Math.max(1,Math.round(d*10))*100)+' m';
+    if(d<10) return '≈ '+(Math.round(d*10)/10).toString().replace('.',',')+' km';
+    if(d<100) return '≈ '+Math.round(d)+' km';
+    return 'A más de 100 km';
+  }
   function num(x){ return typeof x==='number'&&isFinite(x); }
   function renderNear(){
     var box=$('near'); box.textContent='';
