@@ -87,6 +87,16 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #sheetIn{background:var(--bg);color:var(--fg);width:100%;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #sheetIn .big{width:min(60vw,240px);height:min(60vw,240px);border-radius:16px;object-fit:cover;font-size:4rem;border:0}
 #sheetIn button{width:100%}
+#tabs button{font-size:.72rem!important;padding:10px 2px!important;line-height:1.15;text-transform:uppercase;letter-spacing:.01em}
+.contact{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:1rem;color:#fff!important;padding:13px 10px;border-radius:16px;background:linear-gradient(135deg,#e5104e,#ff5a00 55%,#8a0ad6);box-shadow:0 6px 18px rgba(229,16,78,.45);letter-spacing:.04em}
+.contact small{display:block;font-weight:500;font-size:.72rem;letter-spacing:0;opacity:.95;margin-top:2px}
+.av.sm{width:26px;height:26px;font-size:.7rem}
+.pill{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border:2px solid var(--ink);background:none;color:var(--fg);border-radius:14px;padding:6px 8px;font:inherit;text-align:left;cursor:pointer}
+.pill.on{background:var(--ink);color:var(--bg)}
+.pill.on .av{border-color:var(--bg)}
+.pill .l1{font-size:.58rem;letter-spacing:.08em;font-weight:800;opacity:.8}.pill .l2{font-size:.72rem;font-weight:800;line-height:1.15}
+.pill .tx{min-width:0}
+#toast{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-weight:800;font-size:.85rem;max-width:92vw;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .ov{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;gap:10px;padding:12px;overflow-y:auto;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .ovh{display:flex;align-items:center;gap:10px;font-weight:800}
 .tabs2{display:flex;gap:8px}.tabs2 button{flex:1;border:2px solid var(--ink);background:none;color:var(--fg);font:inherit;font-weight:800;border-radius:999px;padding:8px;cursor:pointer}.tabs2 button.on{background:var(--ink);color:var(--bg)}
@@ -141,14 +151,24 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <button class="ib" id="menuBtn" type="button" aria-label="Cerca de ti">☰</button>
     <svg><use href="#logo"/></svg>
     <div><div class="brand">VOLKA</div><div class="sub">CANARIAS</div></div>
-    <button class="av" id="avHead" type="button" aria-label="Cambiar foto" style="margin-left:auto"></button>
-    <div class="who-am" style="margin-left:0"><div id="meName"></div><button class="link" id="chName" type="button">cambiar nombre</button></div>
+    <button class="av" id="avHead" type="button" aria-label="Mi perfil" style="margin-left:auto"></button>
   </header>
   <div id="scrim" class="hidden"></div>
   <aside id="drawer" aria-hidden="true">
-    <div class="dh"><span>CERCA DE TI</span><button class="ib" id="dClose" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="dh"><span>MENÚ</span><button class="ib" id="dClose" type="button" aria-label="Cerrar">✕</button></div>
     <div class="dbody">
-      <p class="small">Tu ubicación se redondea a unos 2 km antes de guardarse y nunca se muestra exacta. Solo se comparte si activas “Aparecer”, y puedes quitarla cuando quieras.</p>
+      <a class="contact" href="contacto.html">📣 CONTÁCTANOS<small>Instagram de tu isla · Email</small></a>
+      <h3 class="sec">MI PERFIL</h3>
+      <div style="display:flex;align-items:center;gap:12px"><button class="av big" id="avMenu" type="button" aria-label="Cambiar foto"></button>
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1"><button class="main" id="photoChange" type="button" style="font-size:.8rem;padding:8px 10px">Cambiar foto</button><button class="main" id="photoDel" type="button" style="font-size:.8rem;padding:8px 10px">Quitar foto</button></div></div>
+      <input id="nameEdit" maxlength="24" placeholder="Tu nombre" autocomplete="nickname">
+      <input id="ageIn" type="number" inputmode="numeric" min="18" max="99" placeholder="Edad (opcional, 18-99)">
+      <textarea id="bioIn" maxlength="300" placeholder="Biografía (opcional, máx. 300 caracteres)"></textarea>
+      <button class="main" id="saveProf" type="button" style="font-size:.85rem;padding:9px 14px">Guardar perfil</button>
+      <button class="main" id="albBtn" type="button" style="font-size:.85rem;padding:9px 14px">Mis álbumes de fotos</button>
+      <p class="small" id="profMsg"></p>
+      <h3 class="sec">UBICACIÓN Y VISIBILIDAD</h3>
+      <p class="small"><b>Aviso:</b> si activas “Aparecer en explorar”, los demás verán a qué distancia estás en metros y podrían deducir dónde te encuentras con bastante precisión. Tu ubicación se guarda con unos 10 m de precisión (nunca se muestra en un mapa). Solo se comparte si activas esa casilla y puedes quitarla cuando quieras.</p>
       <button class="main" id="locBtn" type="button">Usar mi ubicación</button>
       <div id="locMsg" class="small"></div>
       <select id="island" aria-label="Tu isla">
@@ -157,24 +177,18 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
         <option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option>
       </select>
       <label class="chk"><input type="checkbox" id="age"> Tengo 18 años o más</label>
-      <label class="chk"><input type="checkbox" id="vis" disabled> Aparecer en la lista de los demás</label>
-      <h3 class="sec">MI PERFIL</h3>
-      <input id="ageIn" type="number" inputmode="numeric" min="18" max="99" placeholder="Edad (opcional, 18-99)">
-      <textarea id="bioIn" maxlength="300" placeholder="Biografía (opcional, máx. 300 caracteres)"></textarea>
-      <button class="main" id="saveProf" type="button" style="font-size:.85rem;padding:9px 14px">Guardar perfil</button>
-      <button class="main" id="albBtn" type="button" style="font-size:.85rem;padding:9px 14px">Mis álbumes de fotos</button>
-      <p class="small" id="profMsg"></p>
+      <label class="chk"><input type="checkbox" id="vis" disabled> Aparecer en explorar</label>
       <label class="chk"><input type="checkbox" id="notif"> Avisarme cuando me escriban en privado</label>
       <p class="small"><b>Importante:</b> los avisos solo llegan mientras la web esté abierta en segundo plano. Si cierras la web o el navegador del todo, no te saltará ninguna notificación.</p>
       <p class="small hidden" id="notifMsg"></p>
+      <button class="main" id="notifTest" type="button" style="font-size:.8rem;padding:8px 14px">Probar aviso</button>
       <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
-      <a class="main" href="contacto.html" style="text-align:center;text-decoration:none;font-size:.9rem;padding:10px 14px">Contáctanos</a>
-      <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
+            <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
       <p class="small">Mira quién hay cerca en la pestaña “Explorar”.</p>
       <div id="near" class="hidden"></div>
     </div>
   </aside>
-  <nav id="tabs"><button data-v="chat" class="on" type="button">Chat</button><button data-v="explore" type="button">Explorar</button><button data-v="inbox" type="button">Mensajes<span id="badge" class="hidden"></span></button></nav>
+  <nav id="tabs"><button data-v="chat" class="on" type="button">CHAT LA TRIBU</button><button data-v="explore" type="button">Explorar</button><button data-v="inbox" type="button">CHATS PRIVADOS<span id="badge" class="hidden"></span></button></nav>
   <div id="vChat" style="flex:1;display:flex;flex-direction:column;min-height:0">
   <div id="list"><div id="note">Cargando chat…</div></div>
   <div id="bar">
@@ -185,10 +199,15 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
   <div id="vExplore" class="view hidden"><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vInbox" class="view hidden"><div id="inNote" class="small" style="margin-bottom:8px"></div><div id="threads"></div></div>
   <div id="vDm" class="view hidden" style="padding:0">
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid var(--line)"><button class="ib" id="dmBack" type="button">←</button><div class="av" id="dmAv"></div><div style="font-weight:800;flex:1" id="dmName"></div><button class="ib" id="dmSeePriv" type="button" aria-label="Ver su álbum privado">🔒</button><button class="ib" id="dmGive" type="button" aria-label="Dar o quitar acceso a mi álbum privado">🔑</button></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid var(--line)"><button class="ib" id="dmBack" type="button">←</button><div class="av" id="dmAv"></div><div style="font-weight:800;flex:1" id="dmName"></div></div>
+    <div style="display:flex;gap:8px;padding:8px 12px;border-bottom:2px solid var(--line)">
+      <button class="pill" id="dmGive" type="button"><span class="av sm" id="dmGiveAv"></span><span class="tx"><div class="l1">TU ÁLBUM PRIVADO</div><div class="l2" id="dmGiveTx"></div></span></button>
+      <button class="pill" id="dmSeePriv" type="button"><span class="av sm" id="dmSeeAv"></span><span class="tx"><div class="l1">SU ÁLBUM PRIVADO</div><div class="l2" id="dmSeeTx"></div></span></button>
+    </div>
     <div id="dmList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
     <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><button class="ib" id="dmImgBtn" type="button" aria-label="Enviar foto">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="main" id="dmSend" type="button">Enviar</button></div>
   </div>
+  <div id="toast" class="hidden"></div>
   <div id="viewer" class="hidden"><img alt=""><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button></div>
   <div id="albums" class="ov hidden"><div class="ovh"><button class="ib" id="albBack" type="button">←</button><span>MIS ÁLBUMES</span></div>
     <div class="tabs2"><button id="albTpub" class="on" type="button">Público</button><button id="albTpriv" type="button">Privado</button></div>
@@ -221,7 +240,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 
   function showChat(){
     login.classList.add('hidden'); chat.classList.remove('hidden');
-    $('meName').textContent=myName; refreshMine();
+    $('nameEdit').value=myName; refreshMine();
     if(!started){ started=true; init(); }
   }
   function showLogin(){ chat.classList.add('hidden'); login.classList.remove('hidden'); $('nameIn').value=myName; $('nameIn').focus(); }
@@ -232,7 +251,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!n) return;
     myName=n; store('volka_name',n); showChat(); saveAvatar();
   });
-  $('chName').addEventListener('click',showLogin);
 
 
   var AVRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
@@ -241,9 +259,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(src&&AVRE.test(src)&&src.length<40000){ var im=document.createElement('img'); im.alt=''; im.src=src; el.appendChild(im); }
     else el.textContent=(String(name||'?').trim().charAt(0)||'?').toUpperCase();
   }
-  function refreshMine(){ fillAv($('avBig'),myAvatar,$('nameIn').value||myName); fillAv($('avHead'),myAvatar,myName); }
+  function refreshMine(){ fillAv($('avBig'),myAvatar,$('nameIn').value||myName); fillAv($('avHead'),myAvatar,myName); fillAv($('avMenu'),myAvatar,myName); }
   function pickFile(){ $('file').click(); }
-  $('avBig').addEventListener('click',pickFile); $('avPick').addEventListener('click',pickFile); $('avHead').addEventListener('click',pickFile);
+  $('avBig').addEventListener('click',pickFile); $('avPick').addEventListener('click',pickFile); $('avHead').addEventListener('click',function(){ openDrawer(); $('drawer').scrollTop=0; var b=document.querySelector('#drawer .dbody'); if(b) b.scrollTop=0; });
+  $('avMenu').addEventListener('click',pickFile); $('photoChange').addEventListener('click',pickFile);
+  $('photoDel').addEventListener('click',function(){ if(!myAvatar&&!pav(myId)){ profMsg('No tienes foto de perfil.'); return; } if(!confirm('¿Quitar tu foto de perfil?')) return; myAvatar=''; avatarCleared=true; store('volka_avatar',''); pendingAvatar=true; refreshMine(); saveAvatar(); profMsg('Foto quitada.'); });
   $('nameIn').addEventListener('input',refreshMine);
   $('file').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
@@ -256,7 +276,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         for(var q=0.88;q>=0.5;q-=0.08){ var d=c.toDataURL('image/jpeg',q); if(d.length<38000){ out=d; break; } }
       }
       URL.revokeObjectURL(url);
-      myAvatar=out; store('volka_avatar',myAvatar); pendingAvatar=true;
+      myAvatar=out; avatarCleared=false; store('volka_avatar',myAvatar); pendingAvatar=true;
       refreshMine(); saveAvatar();
     };
     im.onerror=function(){ URL.revokeObjectURL(url); alert_('No se pudo leer esa imagen. Prueba con otra (JPG o PNG).'); };
@@ -264,25 +284,24 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
   function alert_(t){ if(chat.classList.contains('hidden')){ $('avPick').textContent=t; } else setNote(t); }
   function pav(id){ var v=profiles[id]; return v&&typeof v.avatar==='string'?v.avatar:''; }
-  var saving=false;
+  var saving=false, avatarCleared=false;
   async function saveAvatar(){
     if(!db||!myId||!canWrite||!myName||saving||erased) return;
     saving=true;
-    var d={name:myName,avatar:myAvatar||pav(myId)||'',vis:!!(vis&&ageOk),seen:Date.now()};
+    var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:!!(vis&&ageOk),seen:Date.now()};
     if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
     if(d.vis){ if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island; }
-    try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; }catch(e){}
+    try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; avatarCleared=false; }catch(e){}
     saving=false;
   }
-  function r2(x){ return Math.round(x/0.02)*0.02; }
+  function r2(x){ return Math.round(x*10000)/10000; }
   function km(a,b){ var R=6371,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lon-a.lon)*t,
     h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)*Math.sin(dLo/2);
     return 2*R*Math.asin(Math.sqrt(h)); }
   function band(d){
-    if(d<0.05) return 'Muy cerca (menos de 2 km)';
-    if(d<1) return '≈ '+(Math.max(1,Math.round(d*10))*100)+' m';
-    if(d<10) return '≈ '+(Math.round(d*10)/10).toString().replace('.',',')+' km';
-    if(d<100) return '≈ '+Math.round(d)+' km';
+    if(d<0.005) return 'Muy cerca';
+    if(d<0.995){ return Math.max(10,Math.round(d*100)*10)+' m'; }
+    if(d<100) return (Math.round(d*10)/10).toFixed(1).replace('.',',')+' km';
     return 'A más de 100 km';
   }
   function num(x){ return typeof x==='number'&&isFinite(x); }
@@ -430,9 +449,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('ageIn').value=myAge||''; $('bioIn').value=myBio;
   function profMsg(t){ $('profMsg').textContent=t; }
   $('saveProf').addEventListener('click',function(){
+    var nn=$('nameEdit').value.trim().slice(0,24); if(!nn){ profMsg('El nombre no puede estar vacío.'); return; }
     var raw=$('ageIn').value.trim(), a=raw?parseInt(raw,10):null;
     if(raw&&!(a>=18&&a<=99)){ profMsg('La edad debe estar entre 18 y 99.'); return; }
     if(a&&!ageOk){ profMsg('Para poner tu edad marca antes “Tengo 18 años o más”.'); return; }
+    myName=nn; store('volka_name',nn); refreshMine();
     myAge=a; myBio=$('bioIn').value.trim().slice(0,300); store('volka_prof',JSON.stringify({age:myAge,bio:myBio}));
     saveAvatar(); profMsg('Perfil guardado.');
   });
@@ -510,28 +531,49 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       await sendDm('','🔓 Te he dado acceso a mi álbum privado. Toca el candado 🔒 de arriba para verlo.');
     }catch(e){ alert('No se pudo completar.'); }
   });
-  function updateDmBtns(){ if(!curPair) return; var o=otherOf(curPair); $('dmGive').textContent=myGrants[o]?'🔓':'🔑'; $('dmSeePriv').style.opacity=grantsToMe[o]?'1':'.45'; }
+  function updateDmBtns(){
+    if(!curPair) return; var o=otherOf(curPair), g=$('dmGive'), v=$('dmSeePriv');
+    fillAv($('dmGiveAv'),myAvatar||pav(myId),myName); fillAv($('dmSeeAv'),pav(o),nameOf(o));
+    var sh=!!myGrants[o], gr=!!grantsToMe[o];
+    g.classList.toggle('on',sh); v.classList.toggle('on',gr);
+    $('dmGiveTx').textContent=sh?'🔓 Compartido con '+nameOf(o)+' (toca para quitar)':'🔑 Compartir con '+nameOf(o);
+    $('dmSeeTx').textContent=gr?'🔓 Ver su álbum':'🔒 No lo ha compartido';
+  }
   var firstDm=true;
   function notifOn(){ return store('volka_notif')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'; }
+  var toastT=null;
+  function showToast(x){
+    var t=$('toast'); t.textContent='💬 Mensaje privado de '+nameOf(x.from); t.classList.remove('hidden');
+    t.onclick=function(){ t.classList.add('hidden'); showView('inbox'); openDm(x.from); };
+    clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.add('hidden'); },7000);
+    try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
+  }
+  function sysNotify(title,body,tag){
+    if(!navigator.serviceWorker) return Promise.reject(new Error('sin serviceWorker'));
+    return navigator.serviceWorker.getRegistration().then(function(r){ if(!r) throw new Error('sw.js no está registrado'); return r.showNotification(title,{body:body,tag:tag,renotify:true}); });
+  }
   function notifyDm(x){
-    if(!notifOn()) return;
-    var title='VOLKA Canarias', body='Tienes un mensaje privado de '+nameOf(x.from)+'.', opt={body:body,tag:'dm-'+x.id,renotify:true};
-    try{ if(navigator.serviceWorker){ navigator.serviceWorker.ready.then(function(r){ r.showNotification(title,opt); }).catch(function(){}); return; } }catch(e){}
-    try{ new Notification(title,opt); }catch(e){}
+    if(!document.hidden){ showToast(x); return; }
+    if(notifOn()) sysNotify('VOLKA Canarias','Tienes un mensaje privado de '+nameOf(x.from)+'.','dm-'+x.id).catch(function(){});
   }
   (function(){
     var cb=$('notif'), msg=$('notifMsg');
     function say(t){ msg.textContent=t; msg.classList.toggle('hidden',!t); }
-    if(typeof Notification==='undefined'||!('serviceWorker' in navigator)){ cb.disabled=true; say('Tu navegador no admite avisos.'); return; }
+    if(typeof Notification==='undefined'||!('serviceWorker' in navigator)){ cb.disabled=true; $('notifTest').classList.add('hidden'); say('Tu navegador no admite avisos del sistema. Dentro de la web seguirás viendo un aviso cuando te escriban.'); return; }
     cb.checked=notifOn();
     cb.addEventListener('change',async function(){
       if(!cb.checked){ store('volka_notif','0'); say(''); return; }
       try{
         var p=Notification.permission; if(p!=='granted') p=await Notification.requestPermission();
-        if(p!=='granted'){ cb.checked=false; store('volka_notif','0'); say('No has dado permiso. Actívalo en los ajustes del sitio del navegador.'); return; }
-        await navigator.serviceWorker.register('sw.js');
-        store('volka_notif','1'); say('Avisos activados.');
-      }catch(e){ cb.checked=false; store('volka_notif','0'); say('No se pudieron activar los avisos.'); }
+        if(p!=='granted'){ cb.checked=false; store('volka_notif','0'); say('Permiso denegado. Actívalo en Brave: ajustes del sitio → Notificaciones → Permitir, y en los ajustes del móvil para Brave.'); return; }
+      }catch(e){ cb.checked=false; store('volka_notif','0'); say('No se pudo pedir el permiso: '+(e&&e.message||e)); return; }
+      try{ await navigator.serviceWorker.register('sw.js'); }
+      catch(e){ cb.checked=false; store('volka_notif','0'); say('Falta el archivo sw.js en la web. Súbelo a GitHub junto a index.html. ('+(e&&e.message||e)+')'); return; }
+      store('volka_notif','1'); say('Avisos activados. Pulsa “Probar aviso” para comprobar que te llegan.');
+    });
+    $('notifTest').addEventListener('click',function(){
+      if(!notifOn()){ say('Primero marca la casilla de avisos.'); return; }
+      sysNotify('VOLKA Canarias','Aviso de prueba: ¡funciona!','test').then(function(){ say('Aviso de prueba enviado. Si no lo ves, revisa los permisos de notificaciones de Brave en los ajustes del móvil.'); }).catch(function(e){ say('Error: '+(e&&e.message||e)+'. Desmarca y vuelve a marcar la casilla.'); });
     });
     if(notifOn()) navigator.serviceWorker.register('sw.js').catch(function(){});
   })();
@@ -637,13 +679,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var m=$('locMsg'); m.textContent='Buscando tu ubicación…';
     if(!navigator.geolocation){ m.textContent='Este dispositivo no permite ubicación. Elige tu isla abajo.'; return; }
     navigator.geolocation.getCurrentPosition(function(p){
-      loc={lat:+r2(p.coords.latitude).toFixed(2),lon:+r2(p.coords.longitude).toFixed(2)};
-      m.textContent='Ubicación aproximada guardada (±2 km).'; persistLoc(); saveAvatar(); renderNear();
+      loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)};
+      m.textContent='Ubicación guardada (precisión de unos 10 m).'; persistLoc(); saveAvatar(); renderNear();
     },function(){ m.textContent='No se pudo obtener tu ubicación (permiso denegado o no disponible). Elige tu isla abajo.'; },{timeout:10000,maximumAge:600000});
   });
   $('island').addEventListener('change',function(){ island=this.value; persistLoc(); saveAvatar(); renderNear(); });
   $('age').addEventListener('change',function(){ ageOk=this.checked; if(!ageOk) vis=false; syncUi(); persistLoc(); saveAvatar(); });
-  $('vis').addEventListener('change',function(){ vis=this.checked&&ageOk; persistLoc(); saveAvatar(); renderNear();
+  $('vis').addEventListener('change',function(){
+    if(this.checked&&store('volka_visok')!=='1'){ if(!confirm('Los demás usuarios verán a qué distancia estás en metros (precisión de unos 10 m) y podrían deducir dónde te encuentras. ¿Quieres aparecer en explorar?')){ this.checked=false; return; } store('volka_visok','1'); }
+    vis=this.checked&&ageOk; persistLoc(); saveAvatar(); renderNear();
     if(vis&&!loc&&!island) $('locMsg').textContent='Añade tu ubicación o tu isla para que te encuentren.'; });
   function subscribeProfiles(){
     db.collection('profiles').onSnapshot(function(snap){
@@ -709,6 +753,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 
   try{ var ls=JSON.parse(store('volka_loc')||'null'); if(ls){ loc=(ls.loc&&num(ls.loc.lat)&&num(ls.loc.lon))?ls.loc:null; island=typeof ls.island==='string'?ls.island:''; ageOk=!!ls.age; vis=!!ls.vis&&ageOk; } }catch(e){}
   syncUi();
+  try{ if(vis&&navigator.geolocation&&navigator.permissions){ navigator.permissions.query({name:'geolocation'}).then(function(st){ if(st.state==='granted') navigator.geolocation.getCurrentPosition(function(p){ loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)}; persistLoc(); saveAvatar(); },function(){},{timeout:10000,maximumAge:300000}); }).catch(function(){}); } }catch(e){}
   var sa=store('volka_avatar'); if(sa&&AVRE.test(sa)){ myAvatar=sa; pendingAvatar=true; }
   refreshMine();
   var saved=store('volka_name');
