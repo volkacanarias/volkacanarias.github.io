@@ -84,6 +84,9 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #sheetIn{background:var(--bg);color:var(--fg);width:100%;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #sheetIn .big{width:min(60vw,240px);height:min(60vw,240px);border-radius:16px;object-fit:cover;font-size:4rem;border:0}
 #sheetIn button{width:100%}
+.dmimg{max-width:70vw;max-height:60vh;border-radius:12px;display:block;margin-top:4px;cursor:pointer}
+#viewer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
+#viewer img{max-width:100%;max-height:100%}
 .thread{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:var(--other);color:var(--otherfg);width:100%;border:0;font:inherit;text-align:left;cursor:pointer;margin-bottom:8px;box-sizing:border-box}
 .thread .l{font-size:.78rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
 .thread.un .l{font-weight:800;opacity:1}
@@ -163,8 +166,9 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
   <div id="vDm" class="view hidden" style="padding:0">
     <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid var(--line)"><button class="ib" id="dmBack" type="button">←</button><div class="av" id="dmAv"></div><div style="font-weight:800" id="dmName"></div></div>
     <div id="dmList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-    <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="main" id="dmSend" type="button">Enviar</button></div>
+    <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><button class="ib" id="dmImgBtn" type="button" aria-label="Enviar foto">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="main" id="dmSend" type="button">Enviar</button></div>
   </div>
+  <div id="viewer" class="hidden"><img alt=""></div>
   <div id="sheet" class="hidden"><div id="sheetIn"></div></div>
 </section>
 
@@ -408,25 +412,51 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     dmDocs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(m){
       if(typeof m.text!=='string') return;
       var mine=m.from===myId, row=document.createElement('div'); row.className='row'+(mine?' me':'');
-      var el=document.createElement('div'); el.className='msg'+(mine?' me':''); el.textContent=m.text; row.appendChild(el);
+      var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
+      if(m.text){ var tx=document.createElement('div'); tx.textContent=m.text; el.appendChild(tx); }
+      var hasImg=typeof m.img==='string'&&IMGRE.test(m.img);
+      if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ $('viewer').firstElementChild.src=m.img; $('viewer').classList.remove('hidden'); }); el.appendChild(pi); }
+      row.appendChild(el);
       if(!mine){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.setAttribute('aria-label','Denunciar mensaje');
         f.addEventListener('click',function(){ if(!confirm('¿Denunciar este mensaje privado? La moderación podrá leer este mensaje.')) return;
-          db.collection('reports').add({mid:m._id,pair:curPair,text:m.text.slice(0,500),name:nameOf(m.from),uid:String(m.from||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); });
+          db.collection('reports').add({mid:m._id,pair:curPair,text:(m.text||'[foto]').slice(0,500),img:hasImg?m.img:'',name:nameOf(m.from),uid:String(m.from||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); });
         row.appendChild(f); }
       l.appendChild(row);
     });
     l.scrollTop=l.scrollHeight;
   }
-  async function sendDm(){
-    var t=$('dmTxt'), v=t.value.trim(); if(!v||!curPair) return;
+  var IMGRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+  async function sendDm(img){
+    var t=$('dmTxt'), v=(typeof img==='string'?'':t.value.trim()); img=(typeof img==='string')?img:'';
+    if((!v&&!img)||!curPair) return;
     if(!vis||!ageOk){ alert('Para enviar mensajes privados activa “Aparecer” en el menú ☰ (solo mayores de 18 años).'); return; }
     $('dmSend').disabled=true;
-    try{ var now=Date.now(); await db.collection('dms/'+curPair+'/m').add({text:v.slice(0,500),from:myId,ts:now});
-      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v.slice(0,80),from:myId,ts:now}); t.value=''; }
+    try{ var now=Date.now(), doc={text:v.slice(0,500),from:myId,ts:now}; if(img) doc.img=img;
+      await db.collection('dms/'+curPair+'/m').add(doc);
+      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v?v.slice(0,80):'📷 Foto',from:myId,ts:now}); if(!img) t.value=''; }
     catch(e){ alert('No se pudo enviar. Puede que la otra persona no tenga activado “Aparecer” o te haya bloqueado.'); }
     $('dmSend').disabled=false;
   }
-  $('dmSend').addEventListener('click',sendDm);
+  $('viewer').addEventListener('click',function(){ this.classList.add('hidden'); });
+  $('dmImgBtn').addEventListener('click',function(){ $('dmFile').click(); });
+  $('dmFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+    var url=URL.createObjectURL(f), im=new Image();
+    im.onload=function(){
+      var out='', dims=[1024,800,640,480];
+      for(var i=0;i<dims.length&&!out;i++){
+        var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc));
+        var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
+        for(var q=0.8;q>=0.45;q-=0.1){ var d=c.toDataURL('image/jpeg',q); if(d.length<190000){ out=d; break; } }
+      }
+      URL.revokeObjectURL(url);
+      if(!out){ alert('La imagen es demasiado grande.'); return; }
+      sendDm(out);
+    };
+    im.onerror=function(){ URL.revokeObjectURL(url); alert('No se pudo leer esa imagen.'); };
+    im.src=url;
+  });
+  $('dmSend').addEventListener('click',function(){ sendDm(); });
   $('dmTxt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendDm(); } });
   $('dmBack').addEventListener('click',function(){ showView('inbox'); });
 
