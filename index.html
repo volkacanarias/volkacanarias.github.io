@@ -150,6 +150,9 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       </select>
       <label class="chk"><input type="checkbox" id="age"> Tengo 18 años o más</label>
       <label class="chk"><input type="checkbox" id="vis" disabled> Aparecer en la lista de los demás</label>
+      <label class="chk"><input type="checkbox" id="notif"> Avisarme cuando me escriban en privado</label>
+      <p class="small"><b>Importante:</b> los avisos solo llegan mientras la web esté abierta en segundo plano. Si cierras la web o el navegador del todo, no te saltará ninguna notificación.</p>
+      <p class="small hidden" id="notifMsg"></p>
       <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
       <a class="main" href="contacto.html" style="text-align:center;text-decoration:none;font-size:.9rem;padding:10px 14px">Contáctanos</a>
       <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
@@ -377,7 +380,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function clearedAt(p){ return +store('volka_clear_'+p)||0; }
   function readTs(p){ return +store('volka_read_'+p)||0; }
   function isUnread(t){ return t.from!==myId&&num(t.ts)&&t.ts>clearedAt(t.id)&&num(t.ts)&&t.ts>readTs(t.id)&&!myBlocks[otherOf(t.id)]; }
-  function updateBadge(){ var n=threads.filter(isUnread).length, b=$('badge'); b.textContent=n; b.classList.toggle('hidden',!n); }
+  function updateBadge(){ var n=threads.filter(isUnread).length, b=$('badge'); document.title=(n?'('+n+') ':'')+'VOLKA Canarias'; b.textContent=n; b.classList.toggle('hidden',!n); }
   function renderInbox(){
     var box=$('threads'), n=$('inNote'); box.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
@@ -394,12 +397,39 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       wrap.appendChild(b); wrap.appendChild(del); box.appendChild(wrap);
     });
   }
+  var firstDm=true;
+  function notifOn(){ return store('volka_notif')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'; }
+  function notifyDm(x){
+    if(!notifOn()) return;
+    var title='VOLKA Canarias', body='Tienes un mensaje privado de '+nameOf(x.from)+'.', opt={body:body,tag:'dm-'+x.id,renotify:true};
+    try{ if(navigator.serviceWorker){ navigator.serviceWorker.ready.then(function(r){ r.showNotification(title,opt); }).catch(function(){}); return; } }catch(e){}
+    try{ new Notification(title,opt); }catch(e){}
+  }
+  (function(){
+    var cb=$('notif'), msg=$('notifMsg');
+    function say(t){ msg.textContent=t; msg.classList.toggle('hidden',!t); }
+    if(typeof Notification==='undefined'||!('serviceWorker' in navigator)){ cb.disabled=true; say('Tu navegador no admite avisos.'); return; }
+    cb.checked=notifOn();
+    cb.addEventListener('change',async function(){
+      if(!cb.checked){ store('volka_notif','0'); say(''); return; }
+      try{
+        var p=Notification.permission; if(p!=='granted') p=await Notification.requestPermission();
+        if(p!=='granted'){ cb.checked=false; store('volka_notif','0'); say('No has dado permiso. Actívalo en los ajustes del sitio del navegador.'); return; }
+        await navigator.serviceWorker.register('sw.js');
+        store('volka_notif','1'); say('Avisos activados.');
+      }catch(e){ cb.checked=false; store('volka_notif','0'); say('No se pudieron activar los avisos.'); }
+    });
+    if(notifOn()) navigator.serviceWorker.register('sw.js').catch(function(){});
+  })();
   function subscribeExtras(){
     db.collection('blocks').where('by','==',myId).onSnapshot(function(sn){
       myBlocks={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.blocked==='string') myBlocks[x.blocked]=1; });
       render(lastDocs); updateBadge(); if(!$('vExplore').classList.contains('hidden')) renderExplore();
     },function(){});
     db.collection('dmindex').where('users','array-contains',myId).onSnapshot(function(sn){
+      if(!firstDm){ sn.docChanges().forEach(function(c){ if(c.type==='removed') return; var x=c.doc.data()||{}; x.id=c.doc.id;
+        if(x.from&&x.from!==myId&&!myBlocks[x.from]&&num(x.ts)&&x.ts>clearedAt(x.id)&&x.ts>readTs(x.id)&&(document.hidden||curPair!==x.id||$('vDm').classList.contains('hidden'))) notifyDm(x); }); }
+      firstDm=false;
       threads=sn.docs.map(function(d){ var x=d.data()||{}; x.id=d.id; return x; }); updateBadge();
       if(!$('vInbox').classList.contains('hidden')) renderInbox();
     },function(){});
