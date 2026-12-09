@@ -733,6 +733,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var t=document.createElement('b'); t.textContent=e.title; c.appendChild(t);
     var d=document.createElement('div'); d.textContent='🗓 '+fmtDay(e.date)+(e.time?' · '+e.time:''); c.appendChild(d);
     if(e.place||e.island){ var p=document.createElement('div'); p.textContent='📍 '+(e.place||'')+(e.place&&e.island?' · ':'')+(e.island||''); c.appendChild(p); }
+    if(typeof e.img==='string'&&IMGRE.test(e.img)){ var im=document.createElement('img'); im.src=e.img; im.alt='Foto del evento'; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:8px;cursor:pointer;display:block'; im.addEventListener('click',function(){ showViewer(e.img,null); }); c.appendChild(im); }
     if(e.desc){ var q=document.createElement('p'); q.textContent=e.desc; c.appendChild(q); }
     return c;
   }
