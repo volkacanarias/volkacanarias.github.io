@@ -7,6 +7,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d4ff00">
+  <div id="instOv" class="hidden" role="dialog" aria-modal="true" aria-label="Instalar VOLKA como aplicación">
+    <svg><use href="#logo"/></svg>
+    <h2>INSTALA VOLKA</h2>
+    <p>Ten LA TRIBU en tu pantalla de inicio como una app: se abre a pantalla completa, más rápida y sin barra del navegador.</p>
+    <ul><li>⚡ Acceso con un toque</li><li>🔔 Avisos de mensajes privados</li><li>📱 Como una app de verdad</li></ul>
+    <button class="main" id="instGo" type="button">📲 Instalar la app</button>
+    <div id="instSteps" class="hidden"></div>
+    <button class="lk" id="instLater" type="button">Ahora no</button>
+    <button class="lk" id="instNever" type="button" style="font-size:.72rem">No volver a mostrar</button>
+  </div>
 <script>try{var _t=localStorage.getItem("volka_theme");if(_t==="light"||_t==="dark")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -51,6 +61,12 @@
 .thread,.evc,.near{animation:up .3s cubic-bezier(.2,.8,.2,1) backwards}
 button,.ib,.card,.pill,.thread,.cal .day,.chips label,.soc a{transition:transform .15s ease,background-color .2s,color .2s,border-color .2s,opacity .2s}
 button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:active{transform:scale(.95)}
+#instOv{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#instOv:not(.hidden){animation:fin .3s ease}#instOv svg{width:min(52vw,220px);height:auto;animation:zoomin .6s cubic-bezier(.2,.8,.2,1)}
+#instOv h2{margin:0;font-size:1.5rem;letter-spacing:.04em}#instOv p{margin:0;max-width:340px;font-size:.92rem;line-height:1.45}
+#instOv ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:700}
+#instOv .main{width:min(100%,320px);font-size:1.05rem;padding:14px 20px}#instOv .lk{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;opacity:.8;padding:6px}
+#instSteps{font-size:.85rem;background:var(--other);color:var(--otherfg);border-radius:14px;padding:10px 14px;max-width:340px;text-align:left}
 #tabs button{transition:border-color .25s,opacity .25s,background-color .2s}
 #badge{animation:pulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1110,8 +1126,19 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var deferredInstall=null;
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredInstall=e; $('installBtn').classList.remove('hidden'); });
   $('installBtn').addEventListener('click',async function(){ if(!deferredInstall) return; try{ deferredInstall.prompt(); await deferredInstall.userChoice; }catch(x){} deferredInstall=null; this.classList.add('hidden'); });
-  window.addEventListener('appinstalled',function(){ $('installBtn').classList.add('hidden'); $('installHelp').classList.add('hidden'); });
-  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) $('installHelp').classList.add('hidden');
+  window.addEventListener('appinstalled',function(){ store('volka_inst','never'); try{ $('instOv').classList.add('hidden'); }catch(e){} $('installBtn').classList.add('hidden'); $('installHelp').classList.add('hidden'); });
+  var isStandalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  if(isStandalone) $('installHelp').classList.add('hidden');
+  function closeInst(){ $('instOv').classList.add('hidden'); }
+  $('instLater').addEventListener('click',function(){ store('volka_inst',String(Date.now())); closeInst(); });
+  $('instNever').addEventListener('click',function(){ store('volka_inst','never'); closeInst(); });
+  $('instGo').addEventListener('click',async function(){
+    if(deferredInstall){ try{ deferredInstall.prompt(); var ch=await deferredInstall.userChoice; if(ch&&ch.outcome==='accepted'){ store('volka_inst','never'); closeInst(); } }catch(x){} deferredInstall=null; $('installBtn').classList.add('hidden'); return; }
+    var st=$('instSteps'); st.classList.remove('hidden'); st.textContent='';
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent), steps=ios?['Pulsa el botón Compartir (el cuadrado con la flecha).','Elige “Añadir a pantalla de inicio”.','Pulsa Añadir.']:['Abre el menú del navegador (⋮ o ☰, arriba o abajo a la derecha).','Pulsa “Instalar aplicación” o “Añadir a pantalla de inicio”.','Confirma con Instalar.'];
+    steps.forEach(function(t,i){ var d=document.createElement('div'); d.textContent=(i+1)+'. '+t; d.style.marginTop=i?'4px':'0'; st.appendChild(d); });
+  });
+  (function(){ var v=store('volka_inst'); if(isStandalone||v==='never') return; if(v&&Date.now()-(+v||0)<2*86400000) return; setTimeout(function(){ if(!deferredInstall&&!/android|iphone|ipad|ipod/i.test(navigator.userAgent)) return; $('instOv').classList.remove('hidden'); },1800); })();
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)) $('installHelp').textContent='En iPhone/iPad: pulsa Compartir y luego “Añadir a pantalla de inicio”.';
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
   syncUi();
