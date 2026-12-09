@@ -149,6 +149,9 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #sheetIn .pw{position:relative;display:inline-block;line-height:0}
 #sheetIn .xb{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--fg);font-size:1.1rem;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #sheetIn .xb{width:36px!important}
+#sheetIn .fb{position:absolute;bottom:-8px;right:-8px;width:auto!important;min-width:54px;height:38px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--fg);font:inherit;font-weight:800;font-size:.95rem;line-height:1;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#sheetIn .fb.on{background:#ff5a00;color:#fff;border-color:#ff5a00}#sheetIn .fb.on span.fi{animation:pulse .5s ease}#sheetIn .fb:disabled{opacity:1;cursor:default}
+.card .fcnt{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;font-size:.7rem;font-weight:800;padding:2px 7px}
 #tabs button{font-size:.64rem!important;padding:10px 2px!important;line-height:1.15;text-transform:uppercase;letter-spacing:.01em}
 .contact{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:1rem;color:#fff!important;padding:13px 10px;border-radius:16px;background:linear-gradient(135deg,#e5104e,#ff5a00 55%,#8a0ad6);box-shadow:0 6px 18px rgba(229,16,78,.45);letter-spacing:.04em}
 .contact small{display:block;font-weight:500;font-size:.72rem;letter-spacing:0;opacity:.95;margin-top:2px}
@@ -290,7 +293,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <button class="main" id="send" type="button" disabled>Enviar</button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div class="small" style="margin-bottom:4px">Filtrar por género:</div><div class="chips" id="exFilter" style="margin-bottom:10px"></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="small" style="margin-bottom:4px">Ordenar por:</div><div class="tabs2" id="exSort" style="margin-bottom:10px"><button type="button" data-s="dist">📍 Distancia</button><button type="button" data-s="fire">🔥 Popularidad</button></div><div class="small" style="margin-bottom:4px">Filtrar por género:</div><div class="chips" id="exFilter" style="margin-bottom:10px"></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -462,6 +465,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var e2=await db.collection('eventcomments').where('uid','==',myId).get(); await Promise.all(e2.docs.map(function(d){return d.ref.delete();}));
       var e3=await db.collection('events').where('uid','==',myId).get(); await Promise.all(e3.docs.map(function(d){return d.ref.delete();}));
       var e4=await db.collection('spots').where('uid','==',myId).get(); await Promise.all(e4.docs.map(function(d){return d.ref.delete();}));
+      var f1=await db.collection('fires').where('from','==',myId).get(); await Promise.all(f1.docs.map(function(d){return d.ref.delete();}));
+      var f2=await db.collection('fires').where('to','==',myId).get(); await Promise.all(f2.docs.map(function(d){return d.ref.delete();}));
       await db.doc('profiles/'+myId).delete();
       myAge=null; myBio=''; myGender=''; myInto=[]; mySoc={}; store('volka_prof',''); try{ fillGender($('gEdit'),''); mkChips($('intoEdit'),[]); SOCK.forEach(function(k){ $('soc'+k.charAt(0).toUpperCase()+k.slice(1)).value=''; }); }catch(e){} $('ageIn').value=''; $('bioIn').value='';
       store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
@@ -487,7 +492,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var seenK={}, mine=(myName||'')+'|'+(myAvatar||'').slice(-60);
     out.sort(function(a,b){return (b.v.seen||0)-(a.v.seen||0)});
     out=out.filter(function(u){ var k=String(u.v.name||'')+'|'+String(u.v.avatar||'').slice(-60); if(k===mine||seenK[k]) return false; seenK[k]=1; return true; });
-    out.sort(function(a,b){return a.d-b.d}); return out;
+    out.sort(exSort==='fire'?function(a,b){ return ((fireCnt[b.id]||0)-(fireCnt[a.id]||0))||(a.d-b.d); }:function(a,b){return a.d-b.d}); return out;
   }
   function adultGate(box){
     if(ageOk) return true;
@@ -510,7 +515,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(exFilter===null) exFilter=myInto.slice();
     mkChips($('exFilter'),exFilter,function(){ exFilter=getChips($('exFilter')); store('volka_exf',JSON.stringify(exFilter)); renderExplore(true); });
   }
+  document.querySelectorAll('#exSort button').forEach(function(b){ b.addEventListener('click',function(){ exSort=b.dataset.s; store('volka_exsort',exSort); renderExplore(true); }); });
   function renderExplore(keep){
+    document.querySelectorAll('#exSort button').forEach(function(b){ b.classList.toggle('on',b.dataset.s===exSort); });
     if(keep!==true) renderExFilter();
     var g=$('grid'), n=$('exNote'); g.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
@@ -525,10 +532,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(online(u.v)){ var dot=document.createElement('span'); dot.className='dot'; cap.appendChild(dot); }
       cap.appendChild(document.createTextNode(nameOf(u.id)+(num(u.v.age)?', '+u.v.age:'')));
       var sm=document.createElement('div'); sm.textContent=u.label; sm.style.opacity='.85'; cap.appendChild(sm);
-      b.appendChild(cap); b.addEventListener('click',function(){ openSheet(u.id,u.label); }); g.appendChild(b);
+      b.appendChild(cap); if(fireCnt[u.id]){ var fc=document.createElement('div'); fc.className='fcnt'; fc.textContent='🔥 '+fireCnt[u.id]; b.appendChild(fc); } b.addEventListener('click',function(){ openSheet(u.id,u.label); }); g.appendChild(b);
     });
   }
 
+  var sheetFire=function(){};
+  function toggleFire(uid){
+    if(!db||!myId||uid===myId) return; var id=uid+'_'+myId;
+    if(myFires[uid]){ delete myFires[uid]; fireCnt[uid]=Math.max(0,(fireCnt[uid]||1)-1); sheetFire(); db.doc('fires/'+id).delete().catch(function(){}); }
+    else { myFires[uid]=true; fireCnt[uid]=(fireCnt[uid]||0)+1; sheetFire(); db.doc('fires/'+id).set({to:uid,from:myId,ts:Date.now()}).catch(function(){ delete myFires[uid]; fireCnt[uid]=Math.max(0,(fireCnt[uid]||1)-1); sheetFire(); alert('No se pudo dar el fuego.'); }); }
+  }
   function closeSheet(){ $('sheet').classList.add('hidden'); }
   $('sheet').addEventListener('click',function(e){ if(e.target===this) closeSheet(); });
   function openSheet(uid,label,fb){
@@ -540,7 +553,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var pw=document.createElement('div'); pw.className='pw';
     if(AVRE.test(src)){ var im=document.createElement('img'); im.className='big'; im.alt=''; im.src=src; pw.appendChild(im); }
     else { var d=document.createElement('div'); d.className='av big'; d.textContent=nm.charAt(0).toUpperCase(); pw.appendChild(d); }
-    var xb=document.createElement('button'); xb.type='button'; xb.className='xb'; xb.setAttribute('aria-label','Cerrar'); xb.textContent='✕'; xb.addEventListener('click',closeSheet); pw.appendChild(xb); inn.appendChild(pw);
+    var xb=document.createElement('button'); xb.type='button'; xb.className='xb'; xb.setAttribute('aria-label','Cerrar'); xb.textContent='✕'; xb.addEventListener('click',closeSheet); pw.appendChild(xb);
+    var fb=document.createElement('button'); fb.type='button'; fb.className='fb'; sheetFire=function(){ var n=fireCnt[uid]||0, on=!self&&!!myFires[uid]; fb.className='fb'+(on?' on':''); fb.textContent=''; var i=document.createElement('span'); i.className='fi'; i.textContent='🔥'; var c=document.createElement('span'); c.textContent=n; fb.appendChild(i); fb.appendChild(c); fb.setAttribute('aria-label',self?'Fuegos recibidos':(on?'Quitar fuego':'Dar fuego')); fb.disabled=self; };
+    sheetFire(); if(!self) fb.addEventListener('click',function(){ toggleFire(uid); }); pw.appendChild(fb); inn.appendChild(pw);
     if(self&&label==null) label='Así te ven los demás'+(v.vis===true?'':' (no apareces en Explorar)');
     var h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:1.2rem'; h.textContent=nm; inn.appendChild(h);
     if(label){ var l=document.createElement('div'); l.className='small'; l.textContent=label; inn.appendChild(l); }
@@ -584,6 +599,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
   }
   var SOCRE=/^[A-Za-z0-9._]{1,30}$/;
+  var exSort=(store('volka_exsort')==='fire')?'fire':'dist', fires={}, fireCnt={}, myFires={};
   var GEN=['Hombre','Mujer','Hombre trans','Mujer trans','No binario','Género fluido','Agénero','Queer','Intersex','Otro'], SOCK=['instagram','tiktok','x','telegram','snapchat'];
   var myGender='', myInto=[], mySoc={}, exFilter=[];
   var myAge=null, myBio='', myGrants={}, grantsToMe={}, albTab='pub', myPhotos=[], albUnsub=null;
@@ -979,6 +995,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       events=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.title==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date); }).sort(function(a,b){ return (a.date+(a.time||''))<(b.date+(b.time||''))?-1:1; });
       if(!$('vEvents').classList.contains('hidden')) renderEvents(); if(!$('vCruising').classList.contains('hidden')) renderCruising();
     },function(){});
+    db.collection('fires').limit(5000).onSnapshot(function(sn){ fireCnt={}; myFires={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to!=='string'||typeof x.from!=='string'||myBlocks[x.from]) return; fireCnt[x.to]=(fireCnt[x.to]||0)+1; if(x.from===myId) myFires[x.to]=true; }); try{ sheetFire(); }catch(e){} if(!$('vExplore').classList.contains('hidden')) renderExplore(true); },function(){});
     db.collection('spots').limit(100).onSnapshot(function(sn){ SPOTS=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.name==='string'&&x.name;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);}); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
     db.collection('eventrsvp').limit(3000).onSnapshot(function(sn){ rsvps={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.ev==='string'&&['yes','maybe','no','private'].indexOf(x.st)>=0&&typeof x.uid==='string') rsvps[d.id]={ev:x.ev,uid:x.uid,st:x.st,ts:x.ts}; }); Object.keys(rsFns).forEach(function(k){ try{ rsFns[k](); }catch(e){} }); },function(){});
     db.collection('eventcomments').limit(1500).onSnapshot(function(sn){ evComm=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.text==='string'&&typeof x.ev==='string'; }); Object.keys(cmFns).forEach(function(k){ try{ cmFns[k](); }catch(e){} }); },function(){});
