@@ -71,6 +71,42 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; });
 }
 
+function buildEvForm(on){
+  var f=$('evform'); f.textContent=''; if(!on) return;
+  function mk(tag,ph,type){ var e=document.createElement(tag); if(ph) e.placeholder=ph; if(type) e.type=type; return e; }
+  var ti=mk('input','Título (ej. Quedada en la playa)'); ti.maxLength=80;
+  var da=mk('input','',''); da.type='date'; var ho=mk('input','',''); ho.type='time';
+  var pl=mk('input','Lugar (ej. Playa de Corralejo)'); pl.maxLength=120;
+  var is=mk('select'); ['','Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'].forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n||'Isla (opcional)'; is.appendChild(o); });
+  var de=mk('textarea','Descripción (opcional)'); de.maxLength=500; de.rows=3;
+  var b=document.createElement('button'); b.className='b g'; b.textContent='Publicar evento';
+  b.onclick=function(){ if(!ti.value.trim()||!da.value){ alert('Falta el título o la fecha.'); return; } b.disabled=true;
+    db.collection('events').add({title:ti.value.trim().slice(0,80),date:da.value,time:ho.value||'',place:pl.value.trim().slice(0,120),island:is.value,desc:de.value.trim().slice(0,500),ts:Date.now()})
+      .then(function(){ ti.value='';da.value='';ho.value='';pl.value='';is.value='';de.value=''; b.disabled=false; }).catch(function(e){ alert(e.message); b.disabled=false; }); };
+  [ti,da,ho,pl,is,de,b].forEach(function(e){ f.appendChild(e); });
+}
+function btn(label,cls,fn){ var b=document.createElement('button'); b.className='b '+cls; b.textContent=label; b.onclick=function(){ if(!confirm(label+'. ¿Seguro?')) return; b.disabled=true; fn().catch(function(e){alert(e.message);b.disabled=false;}); }; return b; }
+async function ban(uid,name){ var q=await db.collection('messages').where('uid','==',uid).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
+  await db.doc('banned/'+uid).set({name:String(name||''),ts:Date.now()}); }
+function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.textContent='Nada por aquí.'; return; }
+  docs.forEach(function(d){ var x=d.data(), c=document.createElement('div'), a=document.createElement('div'), t=document.createElement('div'), meta=document.createElement('div');
+    c.className='card'; a.className='a'; t.className='t'; meta.className='m';
+    var when=x.ts?new Date(x.ts).toLocaleString('es-ES'):(x.seen?new Date(x.seen).toLocaleString('es-ES'):'');
+    if(tab==='profiles'){ if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.avatar||'')){ var im=document.createElement('img'); im.src=x.avatar; c.appendChild(im); }
+      meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
+      a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Bloquear','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
+    } else if(tab==='events'){ meta.textContent=(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
+      a.appendChild(btn('Borrar evento','r',function(){return d.ref.delete();}));
+    } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
+    } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
+      if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.className='big'; pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }
+      if(/^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/.test(x.vid||'')){ var pvv=document.createElement('video'); pvv.src=x.vid; pvv.controls=true; pvv.setAttribute('playsinline',''); pvv.preload='metadata'; c.appendChild(pvv); }
+      var mid=tab==='reports'?x.mid:d.id;
+      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc(tab==='reports'&&x.pair?'dms/'+x.pair+'/m/'+mid:(tab==='reports'&&String(mid).indexOf('album:')===0?'albums/'+String(mid).slice(6).replace('/','/p/'):'messages/'+mid)).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
+      a.appendChild(btn('Bloquear usuario','r',function(){ return ban(x.uid,x.name).then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
+      if(tab==='reports') a.appendChild(btn('Descartar','',function(){return d.ref.delete();}));
+    }
+    c.appendChild(meta); c.appendChild(t); c.appendChild(a); m.appendChild(c); }); }
 function drawAlbums(sn){
   var m=$('main'); m.textContent=''; var docs=sn.docs.slice().sort(function(a,b){ return ((b.data().ts)||0)-((a.data().ts)||0); });
   if(!docs.length){ m.textContent='No hay fotos ni vídeos en álbumes.'; return; }
