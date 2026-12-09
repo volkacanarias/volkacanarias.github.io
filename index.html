@@ -24,8 +24,31 @@
   :root:not([data-theme="light"]){--bg:#16181d;--panel:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
 }
 :root[data-theme="dark"]{--bg:#16181d;--panel:#16181d;--ink:#d4ff00;--fg:#d4ff00;--other:rgba(212,255,0,.14);--otherfg:#d4ff00;--me:#d4ff00;--mefg:#16181d;--line:rgba(212,255,0,.3)}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes popin{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes zoomin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.view:not(.hidden){animation:up .28s cubic-bezier(.2,.8,.2,1)}
+#login{animation:fin .5s ease}#login svg{animation:zoomin .7s cubic-bezier(.2,.8,.2,1)}
+#sheet:not(.hidden){animation:fin .2s ease}#sheet:not(.hidden) #sheetIn{animation:sheetup .3s cubic-bezier(.2,.8,.2,1)}
+.ov:not(.hidden){animation:up .25s cubic-bezier(.2,.8,.2,1)}
+#viewer:not(.hidden){animation:fin .2s ease}#viewer:not(.hidden) img{animation:zoomin .25s ease}
+#toast:not(.hidden){animation:drop .3s cubic-bezier(.2,.8,.2,1)}
+#scrim:not(.hidden){animation:fin .22s ease}
+.row.pop{animation:popin .25s cubic-bezier(.2,.8,.2,1)}
+#grid .card{animation:zoomin .3s cubic-bezier(.2,.8,.2,1) backwards}
+#grid .card:nth-child(2){animation-delay:.04s}#grid .card:nth-child(3){animation-delay:.08s}#grid .card:nth-child(4){animation-delay:.12s}#grid .card:nth-child(5){animation-delay:.16s}#grid .card:nth-child(6){animation-delay:.2s}#grid .card:nth-child(n+7){animation-delay:.24s}
+.thread,.evc,.near{animation:up .3s cubic-bezier(.2,.8,.2,1) backwards}
+button,.ib,.card,.pill,.thread,.cal .day,.chips label,.soc a{transition:transform .15s ease,background-color .2s,color .2s,border-color .2s,opacity .2s}
+button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:active{transform:scale(.95)}
+#tabs button{transition:border-color .25s,opacity .25s,background-color .2s}
+#badge{animation:pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+body{transition:background-color .3s,color .3s;background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
 .hidden{display:none!important}
 .mount{fill:var(--ink)} .gap{fill:var(--bg)}
 .brand{font-weight:800;letter-spacing:.08em}
@@ -69,7 +92,7 @@ button.av{cursor:pointer}
 input[type=checkbox]{flex:none;width:20px;height:20px;padding:0;accent-color:var(--ink)}
 .ib{background:none;border:2px solid var(--ink);color:var(--fg);width:38px;height:38px;border-radius:50%;font-size:1.1rem;line-height:1;cursor:pointer;flex:none;padding:0}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
-#drawer{position:fixed;top:0;bottom:0;left:0;width:min(88vw,340px);background:var(--bg);color:var(--fg);border-right:3px solid var(--ink);z-index:21;transform:translateX(-102%);transition:transform .22s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(88vw,340px);background:var(--bg);color:var(--fg);border-right:3px solid var(--ink);z-index:21;transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #drawer.open{transform:none}
 #drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:2px solid var(--line);font-weight:800;font-size:1.05rem;letter-spacing:.04em}
 #drawer .dbody{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
@@ -258,7 +281,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <button class="pill sm" id="dmSeePriv" type="button"><span class="av sm" id="dmSeeAv"></span><span class="tx"><div class="l1">SU ÁLBUM</div><div class="l2" id="dmSeeTx"></div></span></button>
     </div>
     <div id="dmList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-    <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><button class="ib" id="dmImgBtn" type="button" aria-label="Enviar foto">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><button class="ib" id="dmVidBtn" type="button" aria-label="Enviar vídeo">🎥</button><input type="file" id="dmVidFile" accept="video/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="main" id="dmSend" type="button">Enviar</button></div>
+    <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><button class="ib" id="dmImgBtn" type="button" aria-label="Enviar foto">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><button class="ib" id="dmLocBtn" type="button" aria-label="Enviar ubicación">📍</button><button class="ib" id="dmVidBtn" type="button" aria-label="Enviar vídeo">🎥</button><input type="file" id="dmVidFile" accept="video/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="main" id="dmSend" type="button">Enviar</button></div>
   </div>
   <div id="toast" class="hidden"></div>
   <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button></div>
@@ -384,6 +407,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
   }
 
+  var dmSeen={}, dmInit=false, chSeen={}, chInit=false;
   var erased=false, myBlocks={}, threads=[], curPair=null, dmUnsub=null, dmDocs=[];
   $('delMe').addEventListener('click',async function(){
     if(!db||!myId||!confirm('¿Borrar tu perfil, tu foto y todos tus mensajes (públicos y privados enviados)? No se puede deshacer.')) return;
@@ -789,7 +813,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
 
   function openDm(uid){
-    closeSheet(); curPair=pairOf(myId,uid);
+    closeSheet(); curPair=pairOf(myId,uid); dmSeen={}; dmInit=false;
     $('dmName').textContent=nameOf(uid); fillAv($('dmAv'),pav(uid),nameOf(uid));
     showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge(); updateDmBtns(); stick.dm=true;
     if(dmUnsub) dmUnsub();
@@ -801,9 +825,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var l=$('dmList'); l.textContent='';
     dmDocs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(m){
       if(typeof m.text!=='string'||(m.ts||0)<=clearedAt(curPair)) return;
-      var mine=m.from===myId, row=document.createElement('div'); row.className='row'+(mine?' me':'');
+      var mine=m.from===myId, row=document.createElement('div'); row.className='row'+(mine?' me':'')+((dmInit&&!dmSeen[m._id])?' pop':''); dmSeen[m._id]=1;
       var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
-      if(m.text){ var tx=document.createElement('div'); tx.textContent=m.text; el.appendChild(tx); }
+      if(m.text&&LOCRE.test(m.text)){ var la=document.createElement('a'); la.href=m.text.slice(2); la.target='_blank'; la.rel='noopener noreferrer'; la.style.cssText='color:inherit;font-weight:800'; la.textContent='📍 Ubicación compartida — abrir en el mapa'; el.appendChild(la); }
+      else if(m.text){ var tx=document.createElement('div'); tx.textContent=m.text; el.appendChild(tx); }
       var hasImg=typeof m.img==='string'&&IMGRE.test(m.img);
       if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
       var hasVid=typeof m.vid==='string'&&VIDRE.test(m.vid);
@@ -815,7 +840,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         row.appendChild(f); }
       l.appendChild(row);
     });
-    if(stick&&stick.dm) l.scrollTop=l.scrollHeight;
+    dmInit=true; if(stick&&stick.dm) l.scrollTop=l.scrollHeight;
   }
   var IMGRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/, VIDRE=/^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/;
   async function sendDm(img,forced,vid){
@@ -825,7 +850,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     $('dmSend').disabled=true;
     try{ var now=Date.now(), doc={text:v.slice(0,500),from:myId,ts:now}; if(img) doc.img=img; if(vid) doc.vid=vid;
       await db.collection('dms/'+curPair+'/m').add(doc);
-      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v?v.slice(0,80):(vid?'🎥 Vídeo':'📷 Foto'),from:myId,ts:now}); if(!img&&!vid&&typeof forced!=='string') t.value=''; stickBottom(); }
+      await db.doc('dmindex/'+curPair).set({users:curPair.split('_'),last:v?(v.indexOf('📍 https://')===0?'📍 Ubicación':v.slice(0,80)):(vid?'🎥 Vídeo':'📷 Foto'),from:myId,ts:now}); if(!img&&!vid&&typeof forced!=='string') t.value=''; stickBottom(); }
     catch(e){ alert('No se pudo enviar. Puede que la otra persona no tenga activado “Aparecer” o te haya bloqueado.'); }
     $('dmSend').disabled=false;
   }
@@ -841,6 +866,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     else { rb.classList.add('hidden'); rb.onclick=null; }
     $('viewer').classList.remove('hidden');
   }
+  var LOCRE=/^📍 https:\/\/www\.google\.com\/maps\?q=-?\d{1,3}\.\d{1,6},-?\d{1,3}\.\d{1,6}$/;
+  $('dmLocBtn').addEventListener('click',function(){
+    if(!curPair) return;
+    if(!navigator.geolocation){ alert('Tu navegador no permite obtener la ubicación.'); return; }
+    if(!confirm('¿Enviar tu ubicación EXACTA actual a esta persona? Podrá verla en el mapa y no se puede deshacer salvo borrando la conversación.')) return;
+    var b=this; b.disabled=true;
+    navigator.geolocation.getCurrentPosition(function(p){ b.disabled=false; sendDm('', '📍 https://www.google.com/maps?q='+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5)); },
+      function(){ b.disabled=false; alert('No se pudo obtener tu ubicación. Revisa que Brave tenga permiso de ubicación.'); },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  });
   $('dmImgBtn').addEventListener('click',function(){ $('dmFile').click(); });
   $('dmFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
@@ -862,10 +896,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('dmSend').addEventListener('click',function(){ sendDm(); });
   $('dmTxt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendDm(); } });
   async function clearConv(p){
-    if(!p||!confirm('¿Borrar esta conversación? Se borrarán tus mensajes y fotos enviados y dejarás de verla en este dispositivo. La otra persona conservará los suyos.')) return;
-    try{ store('volka_clear_'+p,String(Date.now()));
-      var r=await db.collection('dms/'+p+'/m').where('from','==',myId).get(); await Promise.all(r.docs.map(function(d){return d.ref.delete();})); }
-    catch(e){ alert('No se pudieron borrar todos tus mensajes. Inténtalo de nuevo.'); }
+    if(!p||!confirm('¿Borrar esta conversación?\n\nSe borrará para ti Y para la otra persona: todos los mensajes, fotos, vídeos y ubicaciones desaparecerán de los dos y no se podrán recuperar.')) return;
+    try{
+      var r=await db.collection('dms/'+p+'/m').get(); await Promise.all(r.docs.map(function(d){return d.ref.delete();}));
+      await db.doc('dmindex/'+p).delete(); store('volka_clear_'+p,String(Date.now())); }
+    catch(e){ alert('No se pudo borrar todo. Inténtalo de nuevo.'); }
+    if(curPair===p&&!$('vDm').classList.contains('hidden')) showView('inbox');
     renderInbox(); updateBadge();
   }
   $('dmWho').addEventListener('click',function(){ if(!curPair) return; var o=otherOf(curPair); openSheet(o,'',nameOf(o)); });
@@ -907,7 +943,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!msgs.length){ setNote('Aún no hay mensajes. ¡Di hola!'); return; }
     msgs.forEach(function(m){
       var mine=m.uid===myId, nm=mine?myName:String(m.name||'Anónimo').slice(0,24);
-      var row=document.createElement('div'); row.className='row'+(mine?' me':'');
+      var row=document.createElement('div'); row.className='row'+(mine?' me':'')+((chInit&&!chSeen[m._id])?' pop':''); chSeen[m._id]=1;
       var av=document.createElement('div'); av.className='av'; fillAv(av,mine?(myAvatar||pav(m.uid)):pav(m.uid),nm);
       var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
       var w=document.createElement('div'); w.className='who'; w.textContent=mine?'Tú':nm;
@@ -920,7 +956,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         row.appendChild(f); }
       list.appendChild(row);
     });
-    if(stick&&stick.list) list.scrollTop=list.scrollHeight;
+    chInit=true; if(stick&&stick.list) list.scrollTop=list.scrollHeight;
   }
 
   async function init(){
