@@ -26,7 +26,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v6</small></span><button class="b" id="out" style="display:none">Salir</button></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v8</small></span><button class="b" id="out" style="display:none">Salir</button></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -40,11 +40,11 @@ var auth=firebase.auth(), db=firebase.firestore(), tab='reports', grp='mod', uns
 var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias'}},
  cont:{n:'💬 Contenido',t:{messages:'Chat público',evc:'Comentarios de eventos',convs:'Conversaciones privadas',albums:'Álbumes'}},
  usr:{n:'👥 Usuarios',t:{profiles:'Perfiles',banned:'Bloqueados'}},
- ev:{n:'📅 Eventos',t:{events:'Eventos'}}};
+ ev:{n:'📅 Planes / Cruising',t:{events:'Planes y quedadas',spots:'Lugares cruising'}}};
 var TIPS={reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',messages:'Últimos 200 mensajes del chat La Tribu.',
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
  albums:'Fotos y vídeos de álbumes (públicos y privados) de todos los usuarios, los más recientes primero.',
- profiles:'Perfiles registrados. Puedes quitar fotos o bloquear.',banned:'Usuarios bloqueados.',events:'Eventos del calendario.'};
+ profiles:'Perfiles registrados. Puedes quitar fotos o bloquear.',banned:'Usuarios bloqueados.',events:'Planes y quedadas de cruising: elige la categoría al crear.',spots:'Lugares de la pestaña CRUISING. Si no hay ninguno, la app muestra 3 lugares iniciales.'};
 $('in').onclick=function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){$('msg').textContent='Error: '+e.message;}); };
 $('out').onclick=function(){ auth.signOut(); };
 auth.onAuthStateChanged(function(u){
@@ -62,15 +62,30 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   Object.keys(GROUPS).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[k].n; if(k===grp) b.className='on'; b.onclick=function(){ show(Object.keys(GROUPS[k].t)[0]); }; ng.appendChild(b); });
   var nav=$('nav'); nav.textContent='';
   Object.keys(GROUPS[grp].t).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[grp].t[k]; if(k===t) b.className='on'; b.onclick=function(){show(k)}; nav.appendChild(b); });
-  $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned')?'none':'block';
-  buildEvForm(t==='events',null); $('main').textContent='Cargando…';
+  $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned'||t==='spots')?'none':'block';
+  buildEvForm(t==='events',null); buildSpotForm(t==='spots'); $('main').textContent='Cargando…';
   if(t==='albums'){ db.collectionGroup('p').limit(300).get().then(drawAlbums).catch(function(e){ $('main').textContent='Error: '+e.message+' (¿has publicado las reglas nuevas?)'; }); return; }
-  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='profiles'?'profiles':t==='events'?'events':t==='convs'?'dmindex':'banned');
+  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='profiles'?'profiles':t==='events'?'events':t==='spots'?'spots':t==='convs'?'dmindex':'banned');
   if(t==='reports'||t==='messages'||t==='convs'||t==='evc') q=q.orderBy('ts','desc').limit(200);
   if(t==='events') q=q.orderBy('date','desc').limit(200);
   unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; });
 }
 
+var SEED=[
+ {name:'Dunas y playas de Corralejo',zone:'Corralejo · Parque Natural de las Dunas de Corralejo',desc:'Gran extensión de arena blanca y dunas, con zonas nudistas. Según guías turísticas LGBT es un punto habitual de encuentro entre hombres, de día y de noche.',tips:'Es un espacio natural protegido: no dejes basura, no pises la vegetación y evita zonas con familias. Lleva agua y cuidado con el sol y el viento.'},
+ {name:'Playa del Bajo Negro',zone:'Corralejo · carretera FV-1',desc:'Playa nudista de unos 500 m dentro del Parque Natural, de arena blanca pese a su nombre. Tiene un pequeño bar cerca.',tips:'Algo apartada: ve con la hora de vuelta controlada y avisa a alguien de dónde estás.'},
+ {name:'Playa de Mal Nombre',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'}];
+function buildSpotForm(on){
+  var f=$('evform'); if(!on) return; f.textContent='';
+  function mk(tag,ph){ var e=document.createElement(tag); if(ph) e.placeholder=ph; return e; }
+  var n=mk('input','Nombre del lugar'); n.maxLength=80; var z=mk('input','Zona (ej. Corralejo · carretera FV-1)'); z.maxLength=120;
+  var d=mk('textarea','Descripción'); d.maxLength=600; d.rows=3; var t=mk('textarea','Consejos y avisos (opcional)'); t.maxLength=400; t.rows=2;
+  var b=document.createElement('button'); b.className='b g'; b.textContent='Añadir lugar';
+  b.onclick=function(){ if(!n.value.trim()){ alert('Falta el nombre.'); return; } b.disabled=true; db.collection('spots').add({name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,120),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),ts:Date.now()}).then(function(){ n.value='';z.value='';d.value='';t.value=''; b.disabled=false; }).catch(function(e){ alert(e.message); b.disabled=false; }); };
+  var sd=document.createElement('button'); sd.className='b'; sd.style.marginLeft='8px'; sd.textContent='Cargar los 3 lugares iniciales';
+  sd.onclick=function(){ if(!confirm('Se añadirán los 3 lugares iniciales para poder editarlos o borrarlos. ¿Seguro?')) return; sd.disabled=true; Promise.all(SEED.map(function(x,i){ return db.collection('spots').add(Object.assign({ts:Date.now()+i},x)); })).then(function(){ sd.disabled=false; }).catch(function(e){ alert(e.message); sd.disabled=false; }); };
+  [n,z,d,t,b,sd].forEach(function(e){ f.appendChild(e); });
+}
 var editing=null;
 function buildEvForm(on,ed){
   var f=$('evform'); f.textContent=''; if(!on) return; var x=ed?ed.data():{};
@@ -80,6 +95,7 @@ function buildEvForm(on,ed){
   var da=mk('input','',''); da.type='date'; da.value=x.date||''; var ho=mk('input','',''); ho.type='time'; ho.value=x.time||'';
   var pl=mk('input','Lugar (ej. Playa de Corralejo)'); pl.maxLength=120; pl.value=x.place||'';
   var is=mk('select'); ['','Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'].forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n||'Isla (opcional)'; is.appendChild(o); }); is.value=x.island||'';
+  var ca=mk('select'); [['','Categoría: Planes (plan / evento)'],['cruising','Categoría: Cruising (quedada)']].forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; ca.appendChild(op); }); ca.value=x.cat||'';
   var de=mk('textarea','Descripción (opcional)'); de.maxLength=500; de.rows=3; de.value=x.desc||'';
   var photo=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')?x.img:'';
   var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; var pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:10px;margin:4px 0;display:'+(photo?'block':'none'); if(photo) pv.src=photo;
@@ -92,10 +108,10 @@ function buildEvForm(on,ed){
     im.onerror=function(){ URL.revokeObjectURL(u); alert('No se pudo leer la imagen.'); }; im.src=u; };
   var b=document.createElement('button'); b.className='b g'; b.textContent=ed?'Guardar cambios':'Publicar evento';
   b.onclick=function(){ if(!ti.value.trim()||!da.value){ alert('Falta el título o la fecha.'); return; } b.disabled=true;
-    var data={title:ti.value.trim().slice(0,80),date:da.value,time:ho.value||'',place:pl.value.trim().slice(0,120),island:is.value,desc:de.value.trim().slice(0,500),img:photo};
+    var data={title:ti.value.trim().slice(0,80),date:da.value,time:ho.value||'',place:pl.value.trim().slice(0,120),island:is.value,cat:ca.value,desc:de.value.trim().slice(0,500),img:photo};
     var p=ed?ed.ref.update(data):db.collection('events').add(Object.assign({ts:Date.now()},data));
     p.then(function(){ if(ed){ show('events'); } else { ti.value='';da.value='';ho.value='';pl.value='';is.value='';de.value=''; fi.value=''; photo=''; pv.style.display='none'; b.disabled=false; } }).catch(function(e){ alert(e.message); b.disabled=false; }); };
-  var els=[ti,da,ho,pl,is,de,lb,fi,pv,rm,b]; if(ed){ var cn=document.createElement('button'); cn.className='b'; cn.textContent='Cancelar'; cn.onclick=function(){ show('events'); }; els.push(cn); }
+  var els=[ti,da,ho,pl,is,ca,de,lb,fi,pv,rm,b]; if(ed){ var cn=document.createElement('button'); cn.className='b'; cn.textContent='Cancelar'; cn.onclick=function(){ show('events'); }; els.push(cn); }
   els.forEach(function(e){ f.appendChild(e); }); if(ed) window.scrollTo(0,0);
 }
 function btn(label,cls,fn){ var b=document.createElement('button'); b.className='b '+cls; b.textContent=label; b.onclick=function(){ if(!confirm(label+'. ¿Seguro?')) return; b.disabled=true; fn().catch(function(e){alert(e.message);b.disabled=false;}); }; return b; }
@@ -108,14 +124,15 @@ function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.text
     if(tab==='profiles'){ if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.avatar||'')){ var im=document.createElement('img'); im.src=x.avatar; c.appendChild(im); }
       meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
       a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Bloquear','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
-    } else if(tab==='events'){ meta.textContent=(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
+    } else if(tab==='events'){ meta.textContent=(x.name?'Por '+x.name+' · ':'Admin · ')+(x.cat==='cruising'?'🔥 CRUISING · ':'📅 PLANES · ')+(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
       var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){ return Promise.all(['eventcomments','eventrsvp'].map(function(cn){ return db.collection(cn).where('ev','==',d.id).get().then(function(sn){ return Promise.all(sn.docs.map(function(z){return z.ref.delete();})); }); })).then(function(){ return d.ref.delete(); }); }));
+    } else if(tab==='spots'){ meta.textContent=x.by?'Añadido por '+x.by:'Lugar (admin)'; t.textContent=(x.name||'')+(x.zone?' — '+x.zone:'')+(x.desc?'\n'+x.desc:'')+(x.tips?'\n💡 '+x.tips:''); t.style.whiteSpace='pre-wrap'; a.appendChild(btn('Borrar lugar','r',function(){return d.ref.delete();}));
     } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
     } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.className='big'; pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }
       if(/^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/.test(x.vid||'')){ var pvv=document.createElement('video'); pvv.src=x.vid; pvv.controls=true; pvv.setAttribute('playsinline',''); pvv.preload='metadata'; c.appendChild(pvv); }
       var mid=tab==='reports'?x.mid:d.id;
-      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc(tab==='reports'&&x.pair?'dms/'+x.pair+'/m/'+mid:(tab==='reports'&&String(mid).indexOf('album:')===0?'albums/'+String(mid).slice(6).replace('/','/p/'):(tab==='reports'&&String(mid).indexOf('evc:')===0?'eventcomments/'+String(mid).slice(4):(tab==='evc'?'eventcomments/'+mid:'messages/'+mid)))).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
+      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc(tab==='reports'&&x.pair?'dms/'+x.pair+'/m/'+mid:(tab==='reports'&&String(mid).indexOf('album:')===0?'albums/'+String(mid).slice(6).replace('/','/p/'):(tab==='reports'&&String(mid).indexOf('ev:')===0?'events/'+String(mid).slice(3):tab==='reports'&&String(mid).indexOf('spot:')===0?'spots/'+String(mid).slice(5):(tab==='reports'&&String(mid).indexOf('evc:')===0?'eventcomments/'+String(mid).slice(4):(tab==='evc'?'eventcomments/'+mid:'messages/'+mid))))).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
       a.appendChild(btn('Bloquear usuario','r',function(){ return ban(x.uid,x.name).then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
       if(tab==='reports') a.appendChild(btn('Descartar','',function(){return d.ref.delete();}));
     }

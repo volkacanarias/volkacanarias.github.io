@@ -67,6 +67,8 @@ button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:
 #instOv ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:700}
 #instOv .main{width:min(100%,320px);font-size:1.05rem;padding:14px 20px}#instOv .lk{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;opacity:.8;padding:6px}
 #instSteps{font-size:.85rem;background:var(--other);color:var(--otherfg);border-radius:14px;padding:10px 14px;max-width:340px;text-align:left}
+#fBody input,#fBody select,#fBody textarea{font:inherit;font-size:.95rem;padding:10px 14px;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--fg);width:100%;box-sizing:border-box}#fBody textarea{resize:none}#fBody option{color:#16181d;background:#fff}#fBody .small{font-size:.75rem;opacity:.85;line-height:1.35}
+.own{font-size:.7rem;opacity:.75;margin-top:6px}.evc .rowb{display:flex;gap:8px;margin-top:8px}.evc .rowb button{background:none;border:2px solid var(--ink);color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.75rem;font-weight:800;cursor:pointer}
 #tabs button{transition:border-color .25s,opacity .25s,background-color .2s}
 #badge{animation:pulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -280,7 +282,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <div id="near" class="hidden"></div>
     </div>
   </aside>
-  <nav id="tabs"><button data-v="chat" class="on" type="button">CHAT LA TRIBU</button><button data-v="explore" type="button">Explorar</button><button data-v="events" type="button">Planea</button><button data-v="cruising" type="button">CRUISING</button><button data-v="inbox" type="button">CHATS PRIVADOS<span id="badge" class="hidden"></span></button></nav>
+  <nav id="tabs"><button data-v="chat" class="on" type="button">CHAT LA TRIBU</button><button data-v="explore" type="button">Explorar</button><button data-v="events" type="button">Planes</button><button data-v="cruising" type="button">CRUISING</button><button data-v="inbox" type="button">CHATS PRIVADOS<span id="badge" class="hidden"></span></button></nav>
   <div id="vChat" style="flex:1;display:flex;flex-direction:column;min-height:0">
   <div id="list"><div id="note">Cargando chat…</div></div>
   <div id="bar">
@@ -290,7 +292,8 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
   </div>
   <div id="vExplore" class="view hidden"><div class="small" style="margin-bottom:4px">Filtrar por género:</div><div class="chips" id="exFilter" style="margin-bottom:10px"></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vEvents" class="view hidden">
-    <div class="note2"><b>PLANEA</b><br>Aquí puedes consultar las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
+    <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
+    <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0"><button class="ib" id="calPrev" type="button" aria-label="Mes anterior">‹</button><b id="calTitle"></b><button class="ib" id="calNext" type="button" aria-label="Mes siguiente">›</button></div>
     <div class="cal" id="calHead"></div><div class="cal" id="calGrid"></div>
     <h3 class="sec" id="evTitle" style="margin-top:14px"></h3><div id="evList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
@@ -300,8 +303,8 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <div id="crGate" class="small hidden" style="margin-top:10px"></div>
     <div id="crBody">
       <div id="crRules" class="note2" style="margin-top:10px"></div>
-      <h3 class="sec" style="margin-top:14px">LUGARES · FUERTEVENTURA</h3><div id="crSpots" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
-      <h3 class="sec" style="margin-top:18px">CALENDARIO DE QUEDADAS</h3>
+      <h3 class="sec" style="margin-top:14px">LUGARES · FUERTEVENTURA</h3><button class="main" id="newSpot" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Añadir una zona de cruising</button><div id="crSpots" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      <h3 class="sec" style="margin-top:18px">CALENDARIO DE QUEDADAS</h3><button class="main" id="newMeet" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Crear una quedada</button>
       <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0"><button class="ib" id="ccalPrev" type="button" aria-label="Mes anterior">‹</button><b id="ccalTitle"></b><button class="ib" id="ccalNext" type="button" aria-label="Mes siguiente">›</button></div>
       <div class="cal" id="ccalHead"></div><div class="cal" id="ccalGrid"></div>
       <h3 class="sec" id="cevTitle" style="margin-top:14px"></h3><div id="cevList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
@@ -324,6 +327,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <div class="tabs2"><button id="albTpub" class="on" type="button">Público</button><button id="albTpriv" type="button">Privado</button></div>
     <p class="small" id="albHint"></p><div class="thumbs" id="albGrid"></div>
     <button class="main" id="albAdd" type="button">+ Añadir foto</button><button class="main" id="albAddVid" type="button">+ Añadir vídeo (máx. 1 por álbum)</button><input type="file" id="albVidFile" accept="video/*" class="hidden"><input type="file" id="albFile" accept="image/*" class="hidden"></div>
+  <div id="fOv" class="ov hidden"><div class="ovh"><button class="ib" id="fBack" type="button" aria-label="Cerrar">←</button><span id="fTitle"></span></div><div id="fBody" style="display:flex;flex-direction:column;gap:8px"></div></div>
   <div id="gal" class="ov hidden"><div class="ovh"><button class="ib" id="galBack" type="button">←</button><span id="galTitle"></span></div><div class="thumbs" id="galGrid"></div></div>
   <div id="sheet" class="hidden"><div id="sheetIn"></div></div>
 </section>
@@ -456,6 +460,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var g2=await db.collection('albumgrants').where('to','==',myId).get(); await Promise.all(g2.docs.map(function(d){return d.ref.delete();}));
       var e1=await db.collection('eventrsvp').where('uid','==',myId).get(); await Promise.all(e1.docs.map(function(d){return d.ref.delete();}));
       var e2=await db.collection('eventcomments').where('uid','==',myId).get(); await Promise.all(e2.docs.map(function(d){return d.ref.delete();}));
+      var e3=await db.collection('events').where('uid','==',myId).get(); await Promise.all(e3.docs.map(function(d){return d.ref.delete();}));
+      var e4=await db.collection('spots').where('uid','==',myId).get(); await Promise.all(e4.docs.map(function(d){return d.ref.delete();}));
       await db.doc('profiles/'+myId).delete();
       myAge=null; myBio=''; myGender=''; myInto=[]; mySoc={}; store('volka_prof',''); try{ fillGender($('gEdit'),''); mkChips($('intoEdit'),[]); SOCK.forEach(function(k){ $('soc'+k.charAt(0).toUpperCase()+k.slice(1)).value=''; }); }catch(e){} $('ageIn').value=''; $('bioIn').value='';
       store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
@@ -820,6 +826,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       sb.addEventListener('click',go); inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); go(); } }); f.appendChild(inp); f.appendChild(sb); cm.appendChild(f);
     }
     drawCm(); cmFns[e._id]=drawCm;
+    if(e.name){ var ow=document.createElement('div'); ow.className='own'; ow.textContent='Creado por '+(e.uid===myId?'ti':String(e.name).slice(0,24)); c.appendChild(ow); }
+    if(e.uid&&e._id){ var rw=document.createElement('div'); rw.className='rowb'; var xb2=document.createElement('button'); xb2.type='button';
+      if(e.uid===myId){ xb2.textContent='🗑 Borrar mi plan'; xb2.addEventListener('click',function(){ if(confirm('¿Borrar este plan?')) db.doc('events/'+e._id).delete().catch(function(){alert('No se pudo borrar.');}); }); }
+      else { xb2.textContent='⚑ Denunciar'; xb2.addEventListener('click',function(){ reportItem('ev:'+e._id,{title:e.title,desc:e.desc,name:e.name,uid:e.uid},'este plan'); }); }
+      rw.appendChild(xb2); c.appendChild(rw); }
     var cb=document.createElement('button'); cb.type='button'; cb.className='main'; cb.style.cssText='margin-top:10px;font-size:.82rem;padding:9px 14px;width:100%'; cb.textContent='📅 Guardar en mi calendario + aviso'; cb.addEventListener('click',function(){ addToCalendar(e); }); c.appendChild(cb);
     return c;
   }
@@ -847,6 +858,50 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
    {name:'Playa del Bajo Negro',zone:'Corralejo · carretera FV-1',desc:'Playa nudista de unos 500 m dentro del Parque Natural, de arena blanca pese a su nombre. Tiene un pequeño bar cerca.',tips:'Algo apartada: ve con la hora de vuelta controlada y avisa a alguien de dónde estás.'},
    {name:'Playa de Mal Nombre',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'}
   ];
+
+  function compressFile(file,maxLen){ return new Promise(function(res,rej){ var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){ var out='', dims=[1000,800,640,480]; for(var i=0;i<dims.length&&!out;i++){ var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc)); var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h); for(var q=0.8;q>=0.45;q-=0.1){ var d=c.toDataURL('image/jpeg',q); if(d.length<maxLen){ out=d; break; } } }
+      URL.revokeObjectURL(url); out?res(out):rej(); }; im.onerror=function(){ URL.revokeObjectURL(url); rej(); }; im.src=url; }); }
+  function fEl(tag,ph,max){ var e=document.createElement(tag); if(ph) e.placeholder=ph; if(max) e.maxLength=max; return e; }
+  function openForm(title){ $('fTitle').textContent=title; $('fBody').textContent=''; $('fOv').classList.remove('hidden'); return $('fBody'); }
+  $('fBack').addEventListener('click',function(){ $('fOv').classList.add('hidden'); });
+  function allSpots(){ return SPOTS.length?SPOTS:DEFAULT_SPOTS; }
+  function newEvent(cat){
+    if(!db||!myId){ alert('Espera un momento y vuelve a intentarlo.'); return; }
+    if(cat==='cruising'&&!(ageOk&&vis)){ alert('Para crear quedadas de cruising confirma que tienes 18 años y activa “Aparecer en explorar” en el menú ☰.'); return; }
+    var b=openForm(cat==='cruising'?'Nueva quedada de cruising':'Nuevo plan');
+    var ti=fEl('input',cat==='cruising'?'Título (ej. Tarde de dunas)':'Título (ej. Quedada en la playa)',80), da=fEl('input'); da.type='date'; da.min=todayStr(); var ho=fEl('input'); ho.type='time';
+    var pl,sp=null;
+    if(cat==='cruising'){ sp=fEl('select'); allSpots().forEach(function(x){ var o=document.createElement('option'); o.value=String(x.name||'').slice(0,80); o.textContent=o.value; sp.appendChild(sp.lastChild?o:o); }); var oo=document.createElement('option'); oo.value=''; oo.textContent='Otro lugar (escríbelo abajo)'; sp.appendChild(oo); pl=fEl('input','Otro lugar (si no está en la lista)',120); }
+    else pl=fEl('input','Lugar (ej. Playa de Corralejo)',120);
+    var is=fEl('select'); ['Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa',''].forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n||'Isla (opcional)'; is.appendChild(o); });
+    var de=fEl('textarea','Descripción (opcional)',500); de.rows=3;
+    var fi=fEl('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:12px;display:none';
+    fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!f) return; compressFile(f,150000).then(function(o){ photo=o; pv.src=o; pv.style.display='block'; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
+    var note=fEl('div'); note.className='small'; note.textContent='Sé respetuoso: la moderación puede borrar planes que incumplan las normas. Quedas bajo tu responsabilidad.';
+    var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar';
+    go.addEventListener('click',function(){
+      var title=ti.value.trim(); if(!title||!da.value){ alert('Falta el título o la fecha.'); return; }
+      var place=(sp&&sp.value&&!pl.value.trim())?sp.value:pl.value.trim();
+      if(cat==='cruising'&&!place){ alert('Elige o escribe el lugar.'); return; }
+      go.disabled=true;
+      var d={title:title.slice(0,80),date:da.value,time:ho.value||'',place:place.slice(0,120),island:is.value,desc:de.value.trim().slice(0,500),img:photo,cat:cat==='cruising'?'cruising':'',uid:myId,name:myName,ts:Date.now()};
+      db.collection('events').add(d).then(function(){ $('fOv').classList.add('hidden'); var K=cat==='cruising'?CAL.cr:CAL.ev, p=d.date.split('-'); K.y=+p[0]; K.m=+p[1]-1; K.sel=''; showToastText('✅ Publicado'); if(cat==='cruising') renderCruising(); else renderEvents(); },function(){ go.disabled=false; alert('No se pudo publicar. Revisa los datos e inténtalo de nuevo.'); });
+    });
+    var els=[ti,da,ho]; if(sp){ var l=fEl('div'); l.className='small'; l.textContent='Lugar:'; els.push(l,sp); } els.push(pl,is,de,fi,pv,note,go); els.forEach(function(e){ b.appendChild(e); });
+  }
+  function newSpot(){
+    if(!(ageOk&&vis)){ alert('Para añadir zonas de cruising confirma que tienes 18 años y activa “Aparecer en explorar” en el menú ☰.'); return; }
+    var b=openForm('Nueva zona de cruising');
+    var n=fEl('input','Nombre del lugar',80), z=fEl('input','Zona (ej. Corralejo · carretera FV-1)',120), d=fEl('textarea','Descripción: cómo es el sitio, ambiente…',600); d.rows=4; var t=fEl('textarea','Consejos y avisos (acceso, seguridad…)',400); t.rows=3;
+    var note=fEl('div'); note.className='small'; note.textContent='Solo lugares públicos. No publiques direcciones de casas ni datos de personas. No se admiten zonas con menores ni propiedad privada. La moderación puede borrar lo que incumpla las normas.';
+    var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Añadir zona';
+    go.addEventListener('click',function(){ if(!n.value.trim()||!d.value.trim()){ alert('Falta el nombre o la descripción.'); return; } go.disabled=true;
+      db.collection('spots').add({name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,120),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),uid:myId,by:myName,ts:Date.now()}).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
+    [n,z,d,t,note,go].forEach(function(e){ b.appendChild(e); });
+  }
+  $('newPlan').addEventListener('click',function(){ newEvent(''); }); $('newMeet').addEventListener('click',function(){ newEvent('cruising'); }); $('newSpot').addEventListener('click',newSpot);
+  function reportItem(mid,x,what){ if(!confirm('¿Denunciar '+what+' a la moderación?')) return; db.collection('reports').add({mid:mid,text:String((x.title||x.name||'')+' — '+(x.desc||'')).slice(0,500),name:String(x.name||x.by||'').slice(0,24),uid:String(x.uid||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); }
   function renderCruising(){
     var ok=ageOk===true; $('crGate').classList.toggle('hidden',ok); $('crBody').classList.toggle('hidden',!ok);
     if(!ok){ $('crGate').textContent='Esta sección es solo para mayores de 18 años. Confirma tu edad en la pestaña Explorar (casilla “Tengo 18 años o más”) para verla.'; return; }
@@ -858,6 +913,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(x.desc){ var p=document.createElement('p'); p.textContent=String(x.desc).slice(0,600); c.appendChild(p); }
       if(x.tips){ var q=document.createElement('p'); q.textContent='💡 '+String(x.tips).slice(0,400); c.appendChild(q); }
       if(x.zone||x.name){ var a=document.createElement('a'); a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' Fuerteventura'); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Ver en el mapa'; a.style.cssText='display:inline-block;margin-top:8px;font-weight:800;color:inherit'; c.appendChild(a); }
+      if(x._id){ var ob=document.createElement('div'); ob.className='own'; ob.textContent=x.by?'Añadido por '+String(x.by).slice(0,24):''; if(ob.textContent) c.appendChild(ob);
+        var rb=document.createElement('div'); rb.className='rowb';
+        if(x.uid===myId){ var db1=document.createElement('button'); db1.type='button'; db1.textContent='🗑 Borrar mi zona'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
+        else if(x.uid){ var fb=document.createElement('button'); fb.type='button'; fb.textContent='⚑ Denunciar'; fb.addEventListener('click',function(){ reportItem('spot:'+x._id,{title:x.name,desc:x.desc,name:x.by,uid:x.uid},'esta zona'); }); rb.appendChild(fb); }
+        if(rb.childNodes.length) c.appendChild(rb); }
       box.appendChild(c); });
     renderCal(CAL.cr);
   }
@@ -865,6 +925,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var firstDm=true;
   function notifOn(){ return store('volka_notif')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'; }
   var toastT=null;
+  function showToastText(t){ var e=$('toast'); e.textContent=t; e.classList.remove('hidden'); e.onclick=function(){ e.classList.add('hidden'); }; clearTimeout(toastT); toastT=setTimeout(function(){ e.classList.add('hidden'); },2500); }
   function showToast(x){
     var t=$('toast'); t.textContent='💬 Mensaje privado de '+nameOf(x.from); t.classList.remove('hidden');
     t.onclick=function(){ t.classList.add('hidden'); showView('inbox'); openDm(x.from); };
@@ -918,7 +979,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       events=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.title==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date); }).sort(function(a,b){ return (a.date+(a.time||''))<(b.date+(b.time||''))?-1:1; });
       if(!$('vEvents').classList.contains('hidden')) renderEvents(); if(!$('vCruising').classList.contains('hidden')) renderCruising();
     },function(){});
-    db.collection('spots').limit(100).onSnapshot(function(sn){ SPOTS=sn.docs.map(function(d){return d.data()||{};}).filter(function(x){return typeof x.name==='string'&&x.name;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);}); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
+    db.collection('spots').limit(100).onSnapshot(function(sn){ SPOTS=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.name==='string'&&x.name;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);}); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
     db.collection('eventrsvp').limit(3000).onSnapshot(function(sn){ rsvps={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.ev==='string'&&['yes','maybe','no','private'].indexOf(x.st)>=0&&typeof x.uid==='string') rsvps[d.id]={ev:x.ev,uid:x.uid,st:x.st,ts:x.ts}; }); Object.keys(rsFns).forEach(function(k){ try{ rsFns[k](); }catch(e){} }); },function(){});
     db.collection('eventcomments').limit(1500).onSnapshot(function(sn){ evComm=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.text==='string'&&typeof x.ev==='string'; }); Object.keys(cmFns).forEach(function(k){ try{ cmFns[k](); }catch(e){} }); },function(){});
     setInterval(function(){ if(!document.hidden) saveAvatar(); },240000);
