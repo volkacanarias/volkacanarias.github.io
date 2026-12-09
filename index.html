@@ -370,20 +370,24 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     $('sheet').classList.remove('hidden');
   }
 
+  function clearedAt(p){ return +store('volka_clear_'+p)||0; }
   function readTs(p){ return +store('volka_read_'+p)||0; }
-  function isUnread(t){ return t.from!==myId&&num(t.ts)&&t.ts>readTs(t.id)&&!myBlocks[otherOf(t.id)]; }
+  function isUnread(t){ return t.from!==myId&&num(t.ts)&&t.ts>clearedAt(t.id)&&num(t.ts)&&t.ts>readTs(t.id)&&!myBlocks[otherOf(t.id)]; }
   function updateBadge(){ var n=threads.filter(isUnread).length, b=$('badge'); b.textContent=n; b.classList.toggle('hidden',!n); }
   function renderInbox(){
     var box=$('threads'), n=$('inNote'); box.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
-    var ts=threads.filter(function(t){return !myBlocks[otherOf(t.id)];}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+    var ts=threads.filter(function(t){return !myBlocks[otherOf(t.id)]&&(t.ts||0)>clearedAt(t.id);}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
     if(!ts.length){ n.textContent='Aún no tienes mensajes privados. Abre un perfil en Explorar para escribir.'; return; }
     ts.forEach(function(t){
       var o=otherOf(t.id), b=document.createElement('button'); b.type='button'; b.className='thread'+(isUnread(t)?' un':'');
       var av=document.createElement('div'); av.className='av'; fillAv(av,pav(o),nameOf(o));
       var w=document.createElement('div'), nm=document.createElement('div'), l=document.createElement('div');
       nm.style.fontWeight='800'; nm.textContent=nameOf(o); l.className='l'; l.textContent=String(t.last||'').slice(0,80);
-      w.appendChild(nm); w.appendChild(l); b.appendChild(av); b.appendChild(w); b.addEventListener('click',function(){ openDm(o); }); box.appendChild(b);
+      w.style.flex='1'; w.style.minWidth='0'; w.appendChild(nm); w.appendChild(l); b.appendChild(av); b.appendChild(w); b.addEventListener('click',function(){ openDm(o); });
+      var wrap=document.createElement('div'); wrap.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px'; b.style.marginBottom='0'; b.style.flex='1'; b.style.minWidth='0';
+      var del=document.createElement('button'); del.type='button'; del.className='ib'; del.textContent='🗑'; del.setAttribute('aria-label','Borrar conversación'); del.addEventListener('click',function(){ clearConv(t.id); });
+      wrap.appendChild(b); wrap.appendChild(del); box.appendChild(wrap);
     });
   }
   function subscribeExtras(){
@@ -410,7 +414,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function renderDm(){
     var l=$('dmList'); l.textContent='';
     dmDocs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(m){
-      if(typeof m.text!=='string') return;
+      if(typeof m.text!=='string'||(m.ts||0)<=clearedAt(curPair)) return;
       var mine=m.from===myId, row=document.createElement('div'); row.className='row'+(mine?' me':'');
       var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
       if(m.text){ var tx=document.createElement('div'); tx.textContent=m.text; el.appendChild(tx); }
@@ -458,6 +462,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
   $('dmSend').addEventListener('click',function(){ sendDm(); });
   $('dmTxt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendDm(); } });
+  async function clearConv(p){
+    if(!p||!confirm('¿Borrar esta conversación? Se borrarán tus mensajes y fotos enviados y dejarás de verla en este dispositivo. La otra persona conservará los suyos.')) return;
+    try{ store('volka_clear_'+p,String(Date.now()));
+      var r=await db.collection('dms/'+p+'/m').where('from','==',myId).get(); await Promise.all(r.docs.map(function(d){return d.ref.delete();})); }
+    catch(e){ alert('No se pudieron borrar todos tus mensajes. Inténtalo de nuevo.'); }
+    renderInbox(); updateBadge();
+  }
   $('dmBack').addEventListener('click',function(){ showView('inbox'); });
 
   function openDrawer(){ $('drawer').classList.add('open'); $('scrim').classList.remove('hidden'); $('drawer').setAttribute('aria-hidden','false'); renderNear(); }
