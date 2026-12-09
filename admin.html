@@ -26,7 +26,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v5</small></span><button class="b" id="out" style="display:none">Salir</button></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v6</small></span><button class="b" id="out" style="display:none">Salir</button></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -38,10 +38,10 @@ firebase.initializeApp(window.FIREBASE_CONFIG);
 var auth=firebase.auth(), db=firebase.firestore(), tab='reports', grp='mod', unsub=null, names={}, filt='', $=function(i){return document.getElementById(i)};
 
 var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias'}},
- cont:{n:'💬 Contenido',t:{messages:'Chat público',convs:'Conversaciones privadas',albums:'Álbumes'}},
+ cont:{n:'💬 Contenido',t:{messages:'Chat público',evc:'Comentarios de eventos',convs:'Conversaciones privadas',albums:'Álbumes'}},
  usr:{n:'👥 Usuarios',t:{profiles:'Perfiles',banned:'Bloqueados'}},
  ev:{n:'📅 Eventos',t:{events:'Eventos'}}};
-var TIPS={reports:'Mensajes, fotos y perfiles denunciados por usuarios.',messages:'Últimos 200 mensajes del chat La Tribu.',
+var TIPS={reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',messages:'Últimos 200 mensajes del chat La Tribu.',
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
  albums:'Fotos y vídeos de álbumes (públicos y privados) de todos los usuarios, los más recientes primero.',
  profiles:'Perfiles registrados. Puedes quitar fotos o bloquear.',banned:'Usuarios bloqueados.',events:'Eventos del calendario.'};
@@ -65,8 +65,8 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned')?'none':'block';
   buildEvForm(t==='events',null); $('main').textContent='Cargando…';
   if(t==='albums'){ db.collectionGroup('p').limit(300).get().then(drawAlbums).catch(function(e){ $('main').textContent='Error: '+e.message+' (¿has publicado las reglas nuevas?)'; }); return; }
-  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='profiles'?'profiles':t==='events'?'events':t==='convs'?'dmindex':'banned');
-  if(t==='reports'||t==='messages'||t==='convs') q=q.orderBy('ts','desc').limit(200);
+  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='profiles'?'profiles':t==='events'?'events':t==='convs'?'dmindex':'banned');
+  if(t==='reports'||t==='messages'||t==='convs'||t==='evc') q=q.orderBy('ts','desc').limit(200);
   if(t==='events') q=q.orderBy('date','desc').limit(200);
   unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; });
 }
@@ -109,13 +109,13 @@ function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.text
       meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
       a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Bloquear','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
     } else if(tab==='events'){ meta.textContent=(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
-      var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){return d.ref.delete();}));
+      var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){ return Promise.all(['eventcomments','eventrsvp'].map(function(cn){ return db.collection(cn).where('ev','==',d.id).get().then(function(sn){ return Promise.all(sn.docs.map(function(z){return z.ref.delete();})); }); })).then(function(){ return d.ref.delete(); }); }));
     } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
     } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.className='big'; pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }
       if(/^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/.test(x.vid||'')){ var pvv=document.createElement('video'); pvv.src=x.vid; pvv.controls=true; pvv.setAttribute('playsinline',''); pvv.preload='metadata'; c.appendChild(pvv); }
       var mid=tab==='reports'?x.mid:d.id;
-      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc(tab==='reports'&&x.pair?'dms/'+x.pair+'/m/'+mid:(tab==='reports'&&String(mid).indexOf('album:')===0?'albums/'+String(mid).slice(6).replace('/','/p/'):'messages/'+mid)).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
+      a.appendChild(btn('Borrar mensaje','r',function(){ return db.doc(tab==='reports'&&x.pair?'dms/'+x.pair+'/m/'+mid:(tab==='reports'&&String(mid).indexOf('album:')===0?'albums/'+String(mid).slice(6).replace('/','/p/'):(tab==='reports'&&String(mid).indexOf('evc:')===0?'eventcomments/'+String(mid).slice(4):(tab==='evc'?'eventcomments/'+mid:'messages/'+mid)))).delete().then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
       a.appendChild(btn('Bloquear usuario','r',function(){ return ban(x.uid,x.name).then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
       if(tab==='reports') a.appendChild(btn('Descartar','',function(){return d.ref.delete();}));
     }
