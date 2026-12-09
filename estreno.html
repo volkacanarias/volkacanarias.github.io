@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VOLKA Canarias · Estreno hoy 21:00h</title>
+<meta name="description" content="VOLKA Canarias se estrena HOY miércoles 9 de diciembre a las 21:00h (hora de Canarias). Cuenta atrás y acceso prioritario para prensa.">
+<meta property="og:title" content="VOLKA Canarias · ¡Estreno HOY a las 21:00h!"><meta property="og:description" content="LA TRIBU de las islas: conoce gente, chatea y queda. Estreno hoy 9 de diciembre, 21:00h.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://volkacanarias.com/estreno.html"><meta name="theme-color" content="#d4ff00">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--lime:#d4ff00;--ink:#16181d;--pink:#e5104e;--orange:#ff5a00;--violet:#8a0ad6}
+html{scroll-behavior:smooth}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--lime);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.mount{fill:var(--ink)}.gap{fill:var(--lime)}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+section{padding:34px 0;position:relative}
+.fx{position:absolute;font-size:40px;pointer-events:none;animation:fl 3s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-18px) rotate(8deg)}}
+@keyframes pop{0%{transform:scale(0) rotate(-10deg);opacity:0}60%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(22,24,29,.35)}50%{box-shadow:0 0 0 14px rgba(22,24,29,0)}}
+@keyframes blink{50%{opacity:.2}}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+/* hero */
+.hero{text-align:center;padding-top:calc(26px + env(safe-area-inset-top,0px))}
+.hero svg.lg{width:min(52vw,230px);height:auto;animation:pop .8s cubic-bezier(.2,.8,.2,1) both}
+.brand{font-weight:800;letter-spacing:.06em;font-size:clamp(2.6rem,15vw,4rem);line-height:1;margin-top:-4px;animation:up .6s .3s both}
+.sub{font-weight:500;letter-spacing:.42em;font-size:.85rem;margin-top:6px;animation:up .6s .4s both}
+.badge{display:inline-block;margin-top:18px;background:var(--ink);color:var(--lime);border-radius:99px;padding:10px 22px;font-weight:800;font-size:.95rem;letter-spacing:.04em;animation:pop .6s .6s both,glow 2.2s 1.5s infinite}
+.hero h1{font-size:clamp(1.9rem,9.5vw,2.8rem);line-height:1.03;margin-top:18px;font-weight:800;animation:up .6s .75s both}
+.hero p.l{margin:12px auto 0;max-width:360px;font-weight:700;line-height:1.4;animation:up .6s .9s both}
+/* countdown */
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px auto 0;max-width:420px}
+.cd div{background:var(--ink);color:var(--lime);border-radius:18px;padding:14px 4px 10px;animation:pop .5s both}
+.cd div:nth-child(2){animation-delay:.1s}.cd div:nth-child(3){animation-delay:.2s}.cd div:nth-child(4){animation-delay:.3s}
+.cd b{display:block;font-size:clamp(2rem,11vw,3rem);line-height:1;font-variant-numeric:tabular-nums}
+.cd span{font-size:.62rem;letter-spacing:.2em;font-weight:800;opacity:.85}
+.tz{font-size:.74rem;font-weight:700;opacity:.8;margin-top:10px}
+.live{display:none;margin-top:22px}.live .big{font-size:2rem;font-weight:800;animation:pulse 1s infinite}
+body.islive .cd,body.islive .tz{display:none}body.islive .live{display:block}
+.btn{display:inline-block;background:var(--ink);color:var(--lime);border:0;border-radius:99px;padding:15px 30px;font:inherit;font-weight:800;font-size:1.05rem;text-decoration:none;cursor:pointer;margin-top:16px;transition:transform .15s}
+.btn:active{transform:scale(.95)}.btn.l{background:none;color:var(--ink);border:3px solid var(--ink)}
+/* explorar mock */
+h2{font-size:1.5rem;font-weight:800;line-height:1.1;text-align:center}
+.lead{text-align:center;font-weight:700;margin:8px auto 18px;max-width:400px;line-height:1.4;font-size:.95rem}
+.phone{background:var(--ink);border-radius:40px;padding:11px;max-width:340px;margin:0 auto;box-shadow:0 26px 50px rgba(0,0,0,.3);transform:rotate(-2deg)}
+.scr{background:var(--lime);border-radius:30px;padding:14px 12px 16px}
+.hd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem;margin-bottom:8px}.hd small{margin-left:auto;font-size:.6rem}
+.chips{display:flex;gap:5px;margin-bottom:9px;font-size:.6rem;font-weight:800;flex-wrap:wrap}.chips span{border:2px solid var(--ink);border-radius:99px;padding:2px 8px}.chips .on{background:var(--ink);color:var(--lime)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.p{aspect-ratio:1;border-radius:14px;position:relative;display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden;transition:transform .2s;cursor:pointer}
+.p:hover,.p:active{transform:scale(1.08) rotate(-3deg);z-index:2}
+.p i{font-style:normal;position:absolute;top:4px;right:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;font-size:.55rem;font-weight:800;padding:1px 6px}
+.p em{font-style:normal;position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:.58rem;font-weight:700;padding:14px 5px 3px}
+.p .e{animation:fl 2.6s ease-in-out infinite;display:block}
+.p:nth-child(2n) .e{animation-delay:.4s}.p:nth-child(3n) .e{animation-delay:.9s}
+.note{text-align:center;font-size:.7rem;font-weight:700;opacity:.75;margin-top:12px}
+/* features */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feat>div{background:rgba(255,255,255,.55);border:2px solid var(--ink);border-radius:20px;padding:16px 12px;text-align:center}
+.feat .ie{font-size:2rem;background:none;border:0;padding:0;border-radius:0}.feat b{display:block;margin-top:4px;font-size:.95rem}.feat p{font-size:.76rem;line-height:1.35;margin-top:4px;font-weight:500}
+/* press */
+.press{background:var(--ink);color:var(--lime);border-radius:28px;padding:26px 20px;text-align:center;position:relative;overflow:hidden}
+.press h2{color:var(--lime)}.press p{font-size:.88rem;line-height:1.45;margin-top:8px;font-weight:500}
+.press .tag{display:inline-block;border:2px solid var(--lime);border-radius:99px;padding:3px 12px;font-size:.68rem;font-weight:800;letter-spacing:.18em;margin-bottom:10px}
+.press form{display:flex;gap:8px;margin-top:16px}
+.press input{flex:1;min-width:0;font:inherit;font-size:1rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:13px 14px;border-radius:99px;border:3px solid var(--lime);background:transparent;color:var(--lime)}
+.press input::placeholder{color:var(--lime);opacity:.5;letter-spacing:.08em;font-weight:500}
+.press button{background:var(--lime);color:var(--ink);border:0;border-radius:99px;padding:0 22px;font:inherit;font-weight:800;cursor:pointer}
+.press .err{color:#ff7a7a;font-size:.8rem;font-weight:800;margin-top:10px;min-height:1.1em}
+.press .ok{display:none;margin-top:6px}.press.granted .ok{display:block;animation:up .5s both}.press.granted form,.press.granted .req{display:none}
+.press .ok .big{font-size:1.5rem;font-weight:800;margin-top:6px}
+.press .ok ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:.84rem;font-weight:700;text-align:left}
+.press .btn{background:var(--lime);color:var(--ink)}.press .btn.l{background:none;color:var(--lime);border-color:var(--lime)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+footer{text-align:center;font-size:.72rem;font-weight:700;line-height:1.7;padding:28px 20px calc(34px + env(safe-area-inset-bottom,0px))}
+footer a{color:inherit}
+.conf{position:fixed;top:-40px;font-size:28px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="590 470 750 670">
+  <path class="mount" d="M616,1123 L725,992 L775,968 L873,822 L920,803 L1012,803 L1057,822 L1147,957 L1198,984 L1315,1123 Z"/>
+  <path class="gap" d="M887,832 L920,816 L1010,816 L1043,831 L1025,841 L1000,847 L920,847 Z"/>
+  <path class="gap" d="M1025,841 L1055,922 L1100,948 L1142,1030 L1087,960 L1041,938 L998,847 Z"/>
+  <path class="gap" d="M858,893 L836,966 L795,988 Z"/>
+  <path class="gap" d="M915,918 L890,1020 L830,1060 L798,1123 L750,1123 L810,1043 L873,1010 Z"/>
+  <g fill="none" stroke-width="12">
+    <path d="M908,776 C898,710 850,662 788,662" stroke="#e5104e"/>
+    <path d="M937,776 C935,670 890,585 830,556" stroke="#ff5a00"/>
+    <path d="M965,776 C960,640 975,540 1026,490" stroke="#0a5cff"/>
+    <path d="M993,776 C995,660 1040,595 1108,572" stroke="#2a1fff"/>
+    <path d="M1021,776 C1025,700 1070,662 1143,662" stroke="#8a0ad6"/>
+  </g>
+</symbol></svg>
+
+<section class="hero"><div class="wrap">
+  <span class="fx" style="left:2px;top:50px">🔥</span><span class="fx" style="right:4px;top:80px;animation-delay:.6s">🏳️‍🌈</span>
+  <svg class="lg"><use href="#logo"/></svg>
+  <div class="brand">VOLKA</div><div class="sub">CANARIAS</div>
+  <div class="badge">🎉 ESTRENO · HOY · 21:00h</div>
+  <h1>LA TRIBU de las islas<br>llega esta noche</h1>
+  <p class="l">Conoce gente, chatea y queda. Sin registros ni complicaciones. Miércoles 9 de diciembre.</p>
+  <div class="cd" id="cd"><div><b id="cdD">--</b><span>DÍAS</span></div><div><b id="cdH">--</b><span>HORAS</span></div><div><b id="cdM">--</b><span>MIN</span></div><div><b id="cdS">--</b><span>SEG</span></div></div>
+  <div class="tz">Hora de Canarias · 9 dic 2026 · 21:00</div>
+  <div class="live"><div class="big">🔥 ¡YA ESTAMOS EN DIRECTO!</div><a class="btn" href="index.html?entrar=1">Entrar a LA TRIBU</a></div>
+</div></section>
+
+<section><div class="wrap rv">
+  <h2>Así se ve LA TRIBU 🐾</h2>
+  <p class="lead">Explora perfiles cerca de ti: gays, lesbianas, gatos, perros y hasta cabras. Aquí cabe todo el mundo.</p>
+  <div class="phone"><div class="scr">
+    <div class="hd"><svg style="width:34px;height:28px"><use href="#logo"/></svg>Explorar<small>📍 Distancia · 🔥 Popularidad</small></div>
+    <div class="chips"><span class="on">Todos</span><span>Gays</span><span>Lesbianas</span><span>Michis</span><span>Peludos</span></div>
+    <div class="grid" id="grid"></div>
+  </div></div>
+  <div class="note">*Perfiles de ejemplo. Toca una carita 👆</div>
+</div></section>
+
+<section><div class="wrap rv">
+  <h2>Todo en una app</h2><p class="lead">Se instala en tu móvil como una app, gratis.</p>
+  <div class="feat">
+    <div><div class="ie">💬</div><b>Chat LA TRIBU</b><p>Entra solo con tu nombre.</p></div>
+    <div><div class="ie">🧭</div><b>Explorar</b><p>Perfiles cerca, filtros y 🔥 popularidad.</p></div>
+    <div><div class="ie">📸</div><b>Historias</b><p>Dura 24 h. Likes y comentarios.</p></div>
+    <div><div class="ie">🔒</div><b>Chats privados</b><p>Fotos, vídeos, ubicación y álbum privado.</p></div>
+    <div><div class="ie">📅</div><b>Planes</b><p>Quedadas, asistencia y calendario.</p></div>
+    <div><div class="ie">🔥</div><b>Cruising +18</b><p>Zonas y quedadas con seguridad y respeto.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap rv">
+  <div class="press" id="press">
+    <div class="tag">🗞️ PRENSA</div>
+    <h2>Acceso prioritario</h2>
+    <p class="req">¿Eres periodista o medio? Introduce tu código de acreditación para entrar antes de la hora del estreno.</p>
+    <form id="pf" autocomplete="off"><input id="code" placeholder="CÓDIGO SECRETO" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Código de prensa"><button type="submit">Entrar</button></form>
+    <div class="err" id="err" role="alert"></div>
+    <p class="req" style="font-size:.76rem;opacity:.85">¿Sin código? Pídelo en <a href="mailto:lionelbot@gmail.com?subject=Acreditaci%C3%B3n%20prensa%20VOLKA" style="color:var(--lime);font-weight:800">lionelbot@gmail.com</a></p>
+    <div class="ok">
+      <div style="font-size:2.4rem">🎟️</div><div class="big">¡Acceso de prensa concedido!</div>
+      <ul><li>✅ Entrada prioritaria a la app antes del estreno</li><li>🌋 Lanzamiento en fase de pruebas, empezando por Fuerteventura</li><li>📸 Contacto para entrevistas y material: lionelbot@gmail.com</li></ul>
+      <a class="btn" href="index.html?entrar=1" id="goPress">Entrar a VOLKA ahora</a><br>
+      <a class="btn l" href="https://www.instagram.com/volkacanarias/" target="_blank" rel="noopener noreferrer">@volkacanarias</a>
+    </div>
+  </div>
+</div></section>
+
+<footer>
+  VOLKA Canarias · Lanzamiento en fase de pruebas, empezando por Fuerteventura 🌋<br>
+  <a href="contacto.html">Contacto</a> · <a href="legal.html">Aviso legal y privacidad</a> · <a href="https://www.instagram.com/volkacanarias/" target="_blank" rel="noopener noreferrer">Instagram</a><br>
+  Algunas secciones son solo para mayores de 18 años. *Perfiles de ejemplo ilustrados.
+</footer>
+
+<script>
+(function(){
+  var TARGET=Date.UTC(2026,11,9,21,0,0); /* 21:00 hora de Canarias (UTC+0 en invierno) */
+  function p2(n){return (n<10?'0':'')+n;}
+  function tick(){
+    var d=TARGET-Date.now();
+    if(d<=0){ document.body.classList.add('islive'); return; }
+    var s=Math.floor(d/1000); document.getElementById('cdD').textContent=Math.floor(s/86400); document.getElementById('cdH').textContent=p2(Math.floor(s%86400/3600)); document.getElementById('cdM').textContent=p2(Math.floor(s%3600/60)); document.getElementById('cdS').textContent=p2(s%60);
+  }
+  tick(); setInterval(tick,1000);
+  var P=[['👩‍🦰','Noa, 27','120 m','#ffd1e8','24'],['🧔','Yeray, 31','300 m','#cfe8ff','41'],['🐱','Michi, 3','450 m','#fff0b3','99'],['🐐','Cabrales, 4','1,2 km','#e6ffd0','77'],['🐶','Rocky, 2','1,4 km','#ffe0b3','58'],['👩','Vera, 29','2,0 km','#e5d1ff','18'],['👨‍🦱','Dani, 26','2,3 km','#b3f0ff','33'],['👩‍🦱','Lu, 24','3,1 km','#ffc9c9','12'],['🐕','Toby, 5','4,0 km','#d1ffe0','46'],['👨','Iván, 35','4,4 km','#ffe9d1','9'],['😺','Luna, 2','5,0 km','#f0d1ff','63'],['🐐','Chispa, 3','5,8 km','#d1f0ff','51']];
+  var g=document.getElementById('grid');
+  P.forEach(function(x,i){ var d=document.createElement('div'); d.className='p'; d.style.background=x[3]; var e=document.createElement('span'); e.className='e'; e.textContent=x[0]; d.appendChild(e); var f=document.createElement('i'); f.textContent='🔥 '+x[4]; d.appendChild(f); var n=document.createElement('em'); n.innerHTML=x[1]+'<br>'+x[2]; d.appendChild(n);
+    d.addEventListener('click',function(){ f.textContent='🔥 '+(+f.textContent.replace(/\D/g,'')+1); d.style.transform='scale(1.15) rotate(4deg)'; setTimeout(function(){ d.style.transform=''; },250); }); g.appendChild(d); });
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12}):null;
+  document.querySelectorAll('.rv').forEach(function(el){ if(io) io.observe(el); else el.classList.add('in'); });
+  /* código de prensa (se compara su huella SHA-256, no el texto) */
+  var HASH="15100d7385744862fc1fedae920e962f702a2be69489ea99ecf93ef9487bee39";
+  function sha(t){ if(window.crypto&&crypto.subtle&&window.TextEncoder){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join(''); }); } return Promise.resolve(t==='VPRENSA26'?HASH:''); }
+  function confetti(){ var em=['🎉','🔥','🏳️‍🌈','🐱','🐶','🐐','✨','🌋']; for(var i=0;i<36;i++){ (function(i){ var c=document.createElement('div'); c.className='conf'; c.textContent=em[i%em.length]; c.style.left=Math.random()*100+'vw'; c.style.animationDuration=(2.2+Math.random()*2)+'s'; c.style.animationDelay=(Math.random()*.8)+'s'; document.body.appendChild(c); setTimeout(function(){ c.remove(); },5200); })(i); } }
+  function grant(){ document.getElementById('press').classList.add('granted'); try{ localStorage.setItem('volka_press','1'); }catch(e){} confetti(); }
+  try{ if(localStorage.getItem('volka_press')==='1') document.getElementById('press').classList.add('granted'); }catch(e){}
+  document.getElementById('pf').addEventListener('submit',function(e){ e.preventDefault(); var v=document.getElementById('code').value.trim().toUpperCase(), er=document.getElementById('err'); er.textContent='';
+    sha(v).then(function(x){ if(x===HASH){ grant(); } else { er.textContent='Código no válido. Revísalo o pídelo por email.'; var f=document.getElementById('pf'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); } }); });
+})();
+</script>
+</body></html>
