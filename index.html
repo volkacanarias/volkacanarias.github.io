@@ -98,6 +98,9 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #sheetIn{background:var(--bg);color:var(--fg);width:100%;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #sheetIn .big{width:min(60vw,240px);height:min(60vw,240px);border-radius:16px;object-fit:cover;font-size:4rem;border:0}
 #sheetIn button{width:100%}
+#sheetIn .pw{position:relative;display:inline-block;line-height:0}
+#sheetIn .xb{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--fg);font-size:1.1rem;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#sheetIn .xb{width:36px!important}
 #tabs button{font-size:.64rem!important;padding:10px 2px!important;line-height:1.15;text-transform:uppercase;letter-spacing:.01em}
 .contact{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:1rem;color:#fff!important;padding:13px 10px;border-radius:16px;background:linear-gradient(135deg,#e5104e,#ff5a00 55%,#8a0ad6);box-shadow:0 6px 18px rgba(229,16,78,.45);letter-spacing:.04em}
 .contact small{display:block;font-weight:500;font-size:.72rem;letter-spacing:0;opacity:.95;margin-top:2px}
@@ -312,7 +315,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function refreshMine(){ fillAv($('avBig'),myAvatar,$('nameIn').value||myName); fillAv($('avHead'),myAvatar,myName); fillAv($('avMenu'),myAvatar,myName); }
   function pickFile(){ $('file').click(); }
   $('avBig').addEventListener('click',pickFile); $('avPick').addEventListener('click',pickFile); $('avHead').addEventListener('click',function(){ openDrawer(); $('drawer').scrollTop=0; var b=document.querySelector('#drawer .dbody'); if(b) b.scrollTop=0; });
-  $('avMenu').addEventListener('click',pickFile); $('photoChange').addEventListener('click',pickFile);
+  $('avMenu').addEventListener('click',function(){ openSheet(myId,null,null,true); }); $('photoChange').addEventListener('click',pickFile);
   $('photoDel').addEventListener('click',function(){ if(!myAvatar&&!pav(myId)){ profMsg('No tienes foto de perfil.'); return; } if(!confirm('¿Quitar tu foto de perfil?')) return; myAvatar=''; avatarCleared=true; store('volka_avatar',''); pendingAvatar=true; refreshMine(); saveAvatar(); profMsg('Foto quitada.'); });
   $('nameIn').addEventListener('input',refreshMine);
   $('file').addEventListener('change',function(){
@@ -462,10 +465,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function closeSheet(){ $('sheet').classList.add('hidden'); }
   $('sheet').addEventListener('click',function(e){ if(e.target===this) closeSheet(); });
   function openSheet(uid,label,fb){
-    if(!uid||uid===myId) return;
-    var inn=$('sheetIn'); inn.textContent=''; var nm=nameOf(uid,fb), v=profiles[uid]||{}, src=pav(uid);
-    if(AVRE.test(src)){ var im=document.createElement('img'); im.className='big'; im.alt=''; im.src=src; inn.appendChild(im); }
-    else { var d=document.createElement('div'); d.className='av big'; d.textContent=nm.charAt(0).toUpperCase(); inn.appendChild(d); }
+    if(!uid) return;
+    var self=(uid===myId);
+    if(uid===myId&&!arguments[3]) return;
+    var inn=$('sheetIn'); inn.textContent=''; var nm=self?myName:nameOf(uid,fb), v=profiles[uid]||{}, src=self?(myAvatar||''):pav(uid);
+    if(self){ v=Object.assign({},v,{vis:$('vis').checked,gender:myGender,into:myInto,soc:mySoc,age:myAge,bio:myBio}); if(!myAge) delete v.age; }
+    var pw=document.createElement('div'); pw.className='pw';
+    if(AVRE.test(src)){ var im=document.createElement('img'); im.className='big'; im.alt=''; im.src=src; pw.appendChild(im); }
+    else { var d=document.createElement('div'); d.className='av big'; d.textContent=nm.charAt(0).toUpperCase(); pw.appendChild(d); }
+    var xb=document.createElement('button'); xb.type='button'; xb.className='xb'; xb.setAttribute('aria-label','Cerrar'); xb.textContent='✕'; xb.addEventListener('click',closeSheet); pw.appendChild(xb); inn.appendChild(pw);
+    if(self&&label==null) label='Así te ven los demás'+(v.vis===true?'':' (no apareces en Explorar)');
     var h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:1.2rem'; h.textContent=nm; inn.appendChild(h);
     if(label){ var l=document.createElement('div'); l.className='small'; l.textContent=label; inn.appendChild(l); }
     var info=[]; if(v.vis===true&&typeof v.gender==='string'&&v.gender) info.push(v.gender); if(num(v.age)) info.push(v.age+' años');
@@ -477,14 +486,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       Object.keys(URLS).forEach(function(k){ var h=v.soc[k]; if(typeof h==='string'&&SOCRE.test(h)){ var a=document.createElement('a'); a.href=URLS[k][1]+encodeURIComponent(h); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=URLS[k][0]+': @'+h; sc.appendChild(a); } });
       if(sc.childNodes.length) inn.appendChild(sc);
     }
-    if(v.vis===true) mk(inn,'Enviar mensaje privado',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
+    if(!self&&v.vis===true) mk(inn,'Enviar mensaje privado',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
     mk(inn,'Álbum público',function(){ openGallery(nm,uid,true); });
-    if(grantsToMe[uid]) mk(inn,'🔒 Su álbum privado',function(){ openGallery(nm+' · privado',uid,false); });
+    if(!self&&grantsToMe[uid]) mk(inn,'🔒 Su álbum privado',function(){ openGallery(nm+' · privado',uid,false); });
     var blocked=!!myBlocks[uid];
-    mk(inn,blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); });
+    if(!self){ mk(inn,blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); });
     mk(inn,'Denunciar perfil',function(){ if(!confirm('¿Denunciar este perfil a la moderación?')) return;
-      db.collection('reports').add({mid:'perfil',text:'Perfil denunciado: '+nm,name:nm,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');closeSheet();},function(){alert('No se pudo enviar la denuncia.');}); });
-    mk(inn,'Cerrar',closeSheet);
+      db.collection('reports').add({mid:'perfil',text:'Perfil denunciado: '+nm,name:nm,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');closeSheet();},function(){alert('No se pudo enviar la denuncia.');}); }); }
     $('sheet').classList.remove('hidden');
   }
 
