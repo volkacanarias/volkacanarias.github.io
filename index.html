@@ -1601,7 +1601,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(!db){ setNote('Para entrar al chat hace falta abrir esta página con sesión de Claude.'); return; }
       myId=(user&&user.id)?await user.id():localId;
       if(user&&user.can){ try{ if((await user.can('data.write'))===false) canWrite=false; }catch(e){} }
-      coll=db.collection('messages'); clearTimeout(timer); subscribeProfiles(); subscribeExtras(); saveAvatar();
+      coll=db.collection('messages'); clearTimeout(timer); subscribeProfiles(); subscribeExtras();
+      try{ var mg=await db.doc('merged/'+myId).get(); if(mg.exists){ erased=true; setTimeout(function(){ showToastText('Este perfil se unificó con otro de tu mismo nombre.',6000); },2500); } }catch(e){}
+      saveAvatar();
       var chInit=false, chT0=Date.now();
       coll.orderBy('ts','desc').limit(100).onSnapshot(function(snap){
         try{ if(chInit){ var best=null; snap.docChanges().forEach(function(c){ if(c.type!=='added') return; var x=c.doc.data(); if(!x||x.uid===myId||myBlocks[x.uid]||!num(x.ts)||x.ts<chT0-5000) return; if(!best||x.ts>best.ts) best=x; });

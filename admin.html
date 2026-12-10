@@ -162,6 +162,7 @@ async function mergeInto(kd0,od0){
     await ix[i].ref.delete(); }
   var patch={}; ['avatar','bio','age','gender','into','soc','island','lat','lon'].forEach(function(k){ var kv=kd[k], ov=od[k]; var empty=(kv===undefined||kv===null||kv===''||(Array.isArray(kv)&&!kv.length)); if(empty&&ov!==undefined&&ov!==null&&ov!==''&&!(Array.isArray(ov)&&!ov.length)) patch[k]=ov; });
   if(Object.keys(patch).length) await kd0.ref.update(patch);
+  await db.doc('merged/'+O).set({to:K,ts:Date.now()});
   await od0.ref.delete();
 }
 async function mergeGroups(grp){ var tip=$('tip'), t0=tip.textContent, n=0, tot=grp.reduce(function(a,g){return a+g.length-1;},0);
