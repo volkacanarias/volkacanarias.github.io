@@ -623,7 +623,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function pairOf(a,b){ return a<b?a+'_'+b:b+'_'+a; }
   function otherOf(p){ var a=p.split('_'); return a[0]===myId?a[1]:a[0]; }
   function nameOf(id,fb){ var v=profiles[id]; return String((v&&v.name)||fb||'Anónimo').slice(0,24); }
-  function online(v){ return num(v.seen)&&Date.now()-v.seen<10*60000; }
+  var ONL=25*60000;
+  function online(v){ return num(v.seen)&&Date.now()-v.seen<ONL; }
   function mk(parent,text,fn){ var b=document.createElement('button'); b.type='button'; b.className='main'; b.textContent=text; b.addEventListener('click',fn); parent.appendChild(b); return b; }
 
   function candidates(){
@@ -1144,7 +1145,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(btn) btn.disabled=true;
     db.collection('dms/'+pair+'/m').add({text:text,from:myId,ts:now}).then(function(){ return db.doc('dmindex/'+pair).set({users:pair.split('_'),last:text.slice(0,80),from:myId,ts:now}); }).then(function(){ g[uid]=now; store('volka_greeted',JSON.stringify(g)); if(btn){ btn.classList.add('ok'); btn.textContent='✓'; } showToastText('👋 Saludo enviado a '+nameOf(uid)); },function(){ if(btn) btn.disabled=false; alert('No se pudo saludar. Puede que te haya bloqueado.'); });
   }
-  function chBanUpd(){ var el=$('chOn'); if(!el) return; var now=Date.now(), n=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&num(v.seen)&&now-v.seen<10*60000&&!myBlocks[id]; }).length; el.textContent=n?('🟢 '+n+(n===1?' persona en línea ahora':' personas en línea ahora')):'🟢 La tribu está tranquila ahora mismo'; }
+  function chBanUpd(){ var el=$('chOn'); if(!el) return; var now=Date.now(), n=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&num(v.seen)&&now-v.seen<ONL&&!myBlocks[id]; }).length; el.textContent=n?('🟢 '+n+(n===1?' persona en línea ahora':' personas en línea ahora')):'🟢 La tribu está tranquila ahora mismo'; }
   setInterval(chBanUpd,30000);
   $('chHi').addEventListener('click',function(){ var b=this; if(!coll||sending) return; b.disabled=true; coll.add({text:'👋 ¡Hola, tribu!',name:myName,uid:myId,ts:Date.now()}).then(function(){ stickBottom(); },function(){}); setTimeout(function(){ b.disabled=false; },30000); });
   (function(){ var q=$('dmQuick'); ['👋 Hola','¿Qué tal?','😄','¿De dónde eres?','¿Estás cerca?','¿Quedamos?'].forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.addEventListener('click',function(){ sendDm('',t); }); q.appendChild(b); }); })();
@@ -1394,7 +1395,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('spots').limit(100).onSnapshot(function(sn){ SPOTS=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.name==='string'&&x.name;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);}); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
     db.collection('eventrsvp').limit(3000).onSnapshot(function(sn){ if(rsInit) chg(sn,function(x,id){ var ev=events.filter(function(z){return z._id===x.ev;})[0]; if(ev&&ev.uid===myId&&x.uid!==myId&&x.st!=='private'&&!myBlocks[x.uid]) notifyEvt('📅 '+nameOf(x.uid)+' responde a tu plan «'+String(ev.title).slice(0,30)+'»','','rs-'+id); }); rsInit=true; rsvps={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.ev==='string'&&['yes','maybe','no','private'].indexOf(x.st)>=0&&typeof x.uid==='string') rsvps[d.id]={ev:x.ev,uid:x.uid,st:x.st,ts:x.ts}; }); Object.keys(rsFns).forEach(function(k){ try{ rsFns[k](); }catch(e){} }); },function(){});
     db.collection('eventcomments').limit(1500).onSnapshot(function(sn){ if(ecInit) chg(sn,function(x,id){ var ev=events.filter(function(z){return z._id===x.ev;})[0]; if(ev&&ev.uid===myId&&x.uid!==myId&&!myBlocks[x.uid]) notifyEvt('💬 '+nameOf(x.uid,x.name)+' comentó en tu plan','','ec-'+id); }); ecInit=true; evComm=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.text==='string'&&typeof x.ev==='string'; }); Object.keys(cmFns).forEach(function(k){ try{ cmFns[k](); }catch(e){} }); },function(){});
-    setInterval(function(){ if(!document.hidden) saveAvatar(); },240000);
+    var lastBeat=Date.now();
+    function beat(){ if(document.hidden||!db||!myId||!canWrite||erased||store('volka_v2')!=='1') return; lastBeat=Date.now(); db.doc('profiles/'+myId).update({seen:Date.now()}).catch(function(){ saveAvatar(); }); }
+    setInterval(beat,15*60000);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&Date.now()-lastBeat>12*60000) beat(); });
   }
 
   function openDm(uid){
@@ -1518,7 +1522,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       try{ if(wasLoaded&&!document.hidden){ var nw=[],on=[],nowT=Date.now();
         Object.keys(profiles).forEach(function(id){ if(id===myId||myBlocks[id]) return; var v=profiles[id],o=prevP[id];
           if(!o){ if(num(v.joined)&&nowT-v.joined<3600000) nw.push(v.name||'Alguien'); }
-          else if(num(v.seen)&&nowT-v.seen<120000&&(!num(o.seen)||nowT-o.seen>600000)) on.push(v.name||'Alguien'); });
+          else if(num(v.seen)&&nowT-v.seen<180000&&(!num(o.seen)||nowT-o.seen>ONL)) on.push(v.name||'Alguien'); });
         if(nw.length) showToastText(nw.length===1?'🎉 '+nw[0]+' se ha unido a VOLKA':'🎉 '+nw.length+' personas nuevas se han unido',5000);
         else if(on.length&&nowT-(window.__onT||0)>45000){ window.__onT=nowT; showToastText(on.length===1?'🟢 '+on[0]+' se ha conectado':'🟢 '+on.slice(0,2).join(', ')+(on.length>2?' y '+(on.length-2)+' más':'')+' se han conectado',4500); } }
       }catch(e){} regFlag=false; try{ chBanUpd(); }catch(e){}
