@@ -26,7 +26,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v14</small></span><span style="display:flex;gap:8px"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="out" style="display:none">Salir</button></span></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v15</small></span><span style="display:flex;gap:8px"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b r" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">Salir</button></span></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -54,7 +54,7 @@ $('in').onclick=function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthPro
 $('out').onclick=function(){ auth.signOut(); };
 auth.onAuthStateChanged(function(u){
   var ok=u&&!u.isAnonymous&&u.email===window.ADMIN_EMAIL;
-  $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none';
+  $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none'; $('mrg').style.display=ok?'inline-block':'none';
   if(u&&!ok&&!u.isAnonymous) $('msg').textContent='Esta cuenta no es administradora.';
   if(ok){ db.collection('profiles').get().then(function(sn){ sn.forEach(function(d){ names[d.id]=(d.data()||{}).name||''; }); }).catch(function(){}).then(function(){ show('reports'); }); }
 });
@@ -138,13 +138,48 @@ function delPath(tab,mid,x){ mid=String(mid); if(tab==='reports'){ if(x.pair) re
     if(mid.indexOf('album:')===0) return 'albums/'+mid.slice(6).replace('/','/p/'); for(var k=1;k<P.length;k++) if(mid.indexOf(P[k][0])===0) return P[k][1]+mid.slice(P[k][0].length); return 'messages/'+mid; }
   return (tab==='evc'?'eventcomments/':tab==='scom'?'storycomments/':'messages/')+mid; }
 function dupGroups(docs){ var g={}; docs.forEach(function(d){ var k=String((d.data()||{}).name||'').trim().toLowerCase(); if(!k) return; (g[k]=g[k]||[]).push(d); }); return Object.keys(g).filter(function(k){return g[k].length>1;}).map(function(k){ return g[k].sort(function(a,b){ return ((b.data()||{}).seen||0)-((a.data()||{}).seen||0); }); }); }
-function cleanGroups(grp){ var del=[]; grp.forEach(function(g){ g.slice(1).forEach(function(d){ del.push(d.ref); }); }); return Promise.all(del.map(function(r){ return r.delete(); })); }
+async function qd(col,f,v){ return (await db.collection(col).where(f,'==',v).get()).docs; }
+async function moveDoc(col,oldId,newId,data){ if(oldId!==newId){ var ex=await db.doc(col+'/'+newId).get(); if(!ex.exists) await db.doc(col+'/'+newId).set(data); } await db.doc(col+'/'+oldId).delete(); }
+async function mergeInto(kd0,od0){
+  var K=kd0.id,O=od0.id,kd=kd0.data()||{},od=od0.data()||{},nm=String(kd.name||''),docs,i;
+  var upd=[['messages','name'],['stories','name'],['instantes','name'],['events','name'],['storycomments','name'],['eventcomments','name'],['spots','by']];
+  for(i=0;i<upd.length;i++){ docs=await qd(upd[i][0],'uid',O); for(var z=0;z<docs.length;z++){ var p={uid:K}; p[upd[i][1]]=nm; await docs[z].ref.update(p); } }
+  docs=await qd('eventrsvp','uid',O); for(i=0;i<docs.length;i++){ var d=docs[i].data(); await moveDoc('eventrsvp',docs[i].id,d.ev+'_'+K,Object.assign({},d,{uid:K})); }
+  docs=await qd('storylikes','uid',O); for(i=0;i<docs.length;i++){ var d2=docs[i].data(); await moveDoc('storylikes',docs[i].id,d2.story+'_'+K,Object.assign({},d2,{uid:K})); }
+  docs=await qd('fires','from',O); for(i=0;i<docs.length;i++){ var f=docs[i].data(); if(f.to===K) await docs[i].ref.delete(); else await moveDoc('fires',docs[i].id,f.to+'_'+K,Object.assign({},f,{from:K})); }
+  docs=await qd('fires','to',O); for(i=0;i<docs.length;i++){ var f2=docs[i].data(); if(f2.from===K) await docs[i].ref.delete(); else await moveDoc('fires',docs[i].id,K+'_'+f2.from,Object.assign({},f2,{to:K})); }
+  docs=(await db.collection('albums/'+O+'/p').get()).docs; for(i=0;i<docs.length;i++){ await db.doc('albums/'+K+'/p/'+docs[i].id).set(docs[i].data()); await docs[i].ref.delete(); }
+  docs=await qd('albumgrants','owner',O); for(i=0;i<docs.length;i++){ var g=docs[i].data(); if(g.to===K) await docs[i].ref.delete(); else await moveDoc('albumgrants',docs[i].id,K+'_'+g.to,{owner:K,to:g.to}); }
+  docs=await qd('albumgrants','to',O); for(i=0;i<docs.length;i++){ var g2=docs[i].data(); if(g2.owner===K) await docs[i].ref.delete(); else await moveDoc('albumgrants',docs[i].id,g2.owner+'_'+K,{owner:g2.owner,to:K}); }
+  docs=await qd('blocks','by',O); for(i=0;i<docs.length;i++){ var b=docs[i].data(); if(b.blocked===K) await docs[i].ref.delete(); else await moveDoc('blocks',docs[i].id,K+'_'+b.blocked,{by:K,blocked:b.blocked}); }
+  docs=await qd('blocks','blocked',O); for(i=0;i<docs.length;i++){ var b2=docs[i].data(); if(b2.by===K) await docs[i].ref.delete(); else await moveDoc('blocks',docs[i].id,b2.by+'_'+K,{by:b2.by,blocked:K}); }
+  var ix=(await db.collection('dmindex').where('users','array-contains',O).get()).docs;
+  for(i=0;i<ix.length;i++){ var x=ix[i].data(), other=(x.users||[]).filter(function(u){return u!==O;})[0], msgs=(await db.collection('dms/'+ix[i].id+'/m').get()).docs;
+    if(!other||other===K){ for(var a=0;a<msgs.length;a++) await msgs[a].ref.delete(); await ix[i].ref.delete(); continue; }
+    var np=K<other?K+'_'+other:other+'_'+K;
+    for(var m=0;m<msgs.length;m++){ var md=msgs[m].data(); await db.doc('dms/'+np+'/m/'+msgs[m].id).set(Object.assign({},md,{from:md.from===O?K:md.from})); await msgs[m].ref.delete(); }
+    var ex=await db.doc('dmindex/'+np).get(); if(!ex.exists||((ex.data()||{}).ts||0)<(x.ts||0)) await db.doc('dmindex/'+np).set({users:np.split('_'),last:x.last||'',from:x.from===O?K:x.from,ts:x.ts||0});
+    await ix[i].ref.delete(); }
+  var patch={}; ['avatar','bio','age','gender','into','soc','island','lat','lon'].forEach(function(k){ var kv=kd[k], ov=od[k]; var empty=(kv===undefined||kv===null||kv===''||(Array.isArray(kv)&&!kv.length)); if(empty&&ov!==undefined&&ov!==null&&ov!==''&&!(Array.isArray(ov)&&!ov.length)) patch[k]=ov; });
+  if(Object.keys(patch).length) await kd0.ref.update(patch);
+  await od0.ref.delete();
+}
+async function mergeGroups(grp){ var tip=$('tip'), t0=tip.textContent, n=0, tot=grp.reduce(function(a,g){return a+g.length-1;},0);
+  try{ for(var i=0;i<grp.length;i++){ var g=grp[i]; for(var j=1;j<g.length;j++){ n++; tip.textContent='🧬 Fusionando… '+n+' de '+tot+' ('+String((g[0].data()||{}).name||'')+')'; await mergeInto(g[0],g[j]); } }
+    tip.textContent='✅ Listo: '+tot+' perfiles fusionados. Todos sus me gusta, fuegos, mensajes, historias, instantes, planes, álbumes y chats pasaron al perfil más reciente.'; }
+  catch(e){ tip.textContent='⚠ Se paró en '+n+' de '+tot+': '+e.message+'. No se ha perdido nada: pulsa de nuevo para continuar.'; throw e; } }
+function cleanGroups(grp){ return mergeGroups(grp); }
+async function mergeAll(){ var sn=await db.collection('profiles').get(), grp=dupGroups(sn.docs); if(!grp.length){ alert('No hay perfiles repetidos.'); return; }
+  var extra=grp.reduce(function(a,g){return a+g.length-1;},0), lst=grp.slice(0,15).map(function(g){ return '• '+((g[0].data()||{}).name||'(sin nombre)')+' ×'+g.length; }).join('\n');
+  if(!confirm('FUSIONAR '+extra+' perfiles repetidos ('+grp.length+' nombres).\n\nSe conserva el más reciente de cada nombre y se le traspasa TODO lo de los antiguos (me gusta, fuegos, mensajes, historias, instantes, planes, álbumes, chats). Después se borran las fichas antiguas. No se bloquea a nadie.\n\n'+lst+(grp.length>15?'\n… y '+(grp.length-15)+' más':'')+'\n\n¿Seguro?')) return;
+  $('mrg').disabled=true; try{ await mergeGroups(grp); }catch(e){ alert(e.message); } $('mrg').disabled=false; }
+$('mrg').onclick=mergeAll;
 function draw(docs){ var m=$('main'); m.textContent='';
   var dupN={}; if(tab==='profiles'){ docs=docs.slice().sort(function(a,b){ return String((a.data()||{}).name||'').toLowerCase()<String((b.data()||{}).name||'').toLowerCase()?-1:1; }); docs.forEach(function(d){ var k=String((d.data()||{}).name||'').trim().toLowerCase(); dupN[k]=(dupN[k]||0)+1; });
     var grp=dupGroups(docs), extra=grp.reduce(function(n,g){return n+g.length-1;},0);
     if(extra){ var hb=document.createElement('div'); hb.className='card'; var ht=document.createElement('div'); ht.className='t'; ht.textContent='⚠ Hay '+extra+' perfiles repetidos ('+grp.length+' nombres). Cada vez que alguien entra desde otro navegador, en modo incógnito, o con los datos del navegador borrados, la app le crea un perfil nuevo.'; hb.appendChild(ht);
-      var ha=document.createElement('div'); ha.className='a'; var hbtn=document.createElement('button'); hbtn.className='b r'; hbtn.textContent='🧹 Limpiar repetidos ('+extra+')';
-      hbtn.onclick=function(){ var lst=grp.slice(0,15).map(function(g){ return '• '+((g[0].data()||{}).name||'(sin nombre)')+' ×'+g.length; }).join('\n'); if(!confirm('Se conservará SOLO el perfil más reciente de cada nombre y se borrarán las fichas más antiguas (no se bloquea a nadie; si esa persona sigue usando la app se recreará su ficha).\n\n'+lst+(grp.length>15?'\n… y '+(grp.length-15)+' más':'')+'\n\n¿Seguro?')) return; hbtn.disabled=true; cleanGroups(grp).catch(function(e){ alert(e.message); hbtn.disabled=false; }); };
+      var ha=document.createElement('div'); ha.className='a'; var hbtn=document.createElement('button'); hbtn.className='b r'; hbtn.textContent='🧬 Fusionar repetidos ('+extra+')';
+      hbtn.onclick=function(){ hbtn.disabled=true; mergeAll().then(function(){ hbtn.disabled=false; }); };
       ha.appendChild(hbtn); hb.appendChild(ha); m.appendChild(hb); } } if(!docs.length){ m.textContent='Nada por aquí.'; return; }
   docs.forEach(function(d){ var x=d.data(), c=document.createElement('div'), a=document.createElement('div'), t=document.createElement('div'), meta=document.createElement('div');
     c.className='card'; a.className='a'; t.className='t'; meta.className='m';
@@ -152,7 +187,7 @@ function draw(docs){ var m=$('main'); m.textContent='';
     if(tab==='profiles'){ if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.avatar||'')){ var im=document.createElement('img'); im.src=x.avatar; c.appendChild(im); }
       var dk=dupN[String(x.name||'').trim().toLowerCase()]||1; meta.textContent='Visto: '+when+(x.island?' · '+x.island:'')+(dk>1?' · ⚠ NOMBRE REPETIDO ×'+dk+' (posible duplicado)':'');
       var fg=fireMap[d.id]||[]; if(fg.length){ var fe=document.createElement('div'); fe.className='m'; fe.textContent='🔥 '+fg.length+' fuego(s) de: '+fg.slice(0,40).map(function(u){ return names[u]||u.slice(0,6); }).join(', '); c.appendChild(fe); } t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
-      a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); if(dk>1) a.appendChild(btn('Dejar solo el más reciente de «'+String(x.name||'').slice(0,20)+'»','g',function(){ var g=dupGroups(docs).filter(function(z){ return String((z[0].data()||{}).name||'').trim().toLowerCase()===String(x.name||'').trim().toLowerCase(); }); return cleanGroups(g); }));
+      a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); if(dk>1) a.appendChild(btn('Fusionar en el más reciente: «'+String(x.name||'').slice(0,20)+'»','g',function(){ var g=dupGroups(docs).filter(function(z){ return String((z[0].data()||{}).name||'').trim().toLowerCase()===String(x.name||'').trim().toLowerCase(); }); return cleanGroups(g); }));
       a.appendChild(btn('Eliminar perfil (sin bloquear)','r',function(){return d.ref.delete();})); a.appendChild(btn('Bloquear (y borrar su perfil)','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
     } else if(tab==='events'){ meta.textContent=(x.name?'Por '+x.name+' · ':'Admin · ')+(x.cat==='cruising'?'🔥 CRUISING · ':'📅 PLANES · ')+(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
       var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){ return Promise.all(['eventcomments','eventrsvp'].map(function(cn){ return db.collection(cn).where('ev','==',d.id).get().then(function(sn){ return Promise.all(sn.docs.map(function(z){return z.ref.delete();})); }); })).then(function(){ return d.ref.delete(); }); }));
