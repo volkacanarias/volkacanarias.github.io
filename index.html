@@ -626,9 +626,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       else { d=1e7; label=v.island?('En '+v.island):'Canarias'; }
       out.push({id:id,v:v,d:d,label:label});
     });
-    var seenK={}, mine=(myAvatar||'').length>100?(myName||'')+'|'+(myAvatar||'').slice(-60):'~';
+    var seenK={}; function mineK(hasA,u){ return (myName||'').trim().toLowerCase()+'|'+(hasA?(myAvatar||'').slice(-60):[myAge||'',myGender||'',island||'',String(myBio||'').slice(0,20)].join('/')); }
     out.sort(function(a,b){return (b.v.seen||0)-(a.v.seen||0)});
-    out=out.filter(function(u){ if(String(u.v.avatar||'').length<100) return true; var k=String(u.v.name||'')+'|'+String(u.v.avatar||'').slice(-60); if(k===mine||seenK[k]) return false; seenK[k]=1; return true; });
+    out=out.filter(function(u){ var hasA=String(u.v.avatar||'').length>=100, k=String(u.v.name||'').trim().toLowerCase()+'|'+(hasA?String(u.v.avatar).slice(-60):[u.v.age||'',u.v.gender||'',u.v.island||'',String(u.v.bio||'').slice(0,20)].join('/')); if(k===mineK(hasA,u)||seenK[k]) return false; seenK[k]=1; return true; });
     out.sort(exSort==='fire'?function(a,b){ return ((fireCnt[b.id]||0)-(fireCnt[a.id]||0))||(a.d-b.d); }:function(a,b){return a.d-b.d}); return out;
   }
   function adultGate(box){
