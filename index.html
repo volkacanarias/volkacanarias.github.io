@@ -131,7 +131,7 @@ button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:
 #stCmList{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:60px}#stCmList .ci{display:flex;gap:8px;align-items:flex-start}#stCmList .cn{font-size:.7rem;font-weight:800;opacity:.8}#stCmList .ct{font-size:.85rem;word-break:break-word}#stCmList .cb{flex:1;min-width:0}#stCmList .cx{background:none;border:0;color:inherit;opacity:.6;cursor:pointer}
 #stCmP .cf2{display:flex;gap:6px;align-items:center}#stCmP .cf2 input{padding:9px 12px;font-size:.9rem}
 #tabs button{transition:border-color .25s,opacity .25s,background-color .2s}
-#badge{animation:pulse 1.6s ease-in-out infinite}
+#badge,#inBadge{animation:pulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{height:100%;margin:0}
 body{transition:background-color .3s,color .3s;background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
@@ -197,10 +197,10 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #tabs button{flex:1 1 0!important;min-width:0;padding:6px 0 5px!important;display:flex!important;flex-direction:column;align-items:center;gap:1px;position:relative;text-transform:none!important;letter-spacing:0!important}
 #tabs .ti{font-size:1.35rem;line-height:1;filter:grayscale(1);transition:transform .2s,filter .2s}#tabs button.on .ti{filter:none;transform:scale(1.18)}
 #tabs .tl{font-size:.58rem!important;font-weight:800;line-height:1.1}
-#tabs #badge{position:absolute;top:1px;left:calc(50% + 6px);margin:0;font-size:.6rem;padding:0 5px}
+#tabs #inBadge,#tabs #badge{position:absolute;top:1px;left:calc(50% + 6px);margin:0;font-size:.6rem;padding:0 5px}
 #tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--fg);font:inherit;font-weight:800;padding:10px 4px;cursor:pointer;opacity:.6}
 #tabs button.on{border-bottom-color:var(--ink);opacity:1}
-#badge{background:#e5104e;color:#fff;border-radius:10px;font-size:.65rem;padding:1px 6px;margin-left:4px}
+#badge,#inBadge{background:#e5104e;color:#fff;border-radius:10px;font-size:.65rem;padding:1px 6px;margin-left:4px}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .card{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--ink);color:var(--bg);border:0;padding:0;cursor:pointer;font:inherit}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
@@ -372,7 +372,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <div id="near" class="hidden"></div>
     </div>
   </aside>
-  <nav id="tabs"><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti">🏠</span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti">💬</span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti">🧭</span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti">📅</span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti">🔥</span><span class="tl">Cruising</span></button><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti">🎬</span><span class="tl">Instantes</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti">🔒</span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
+  <nav id="tabs"><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti">🏠</span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti">💬</span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti">🧭</span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti">📅</span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti">🔥</span><span class="tl">Cruising</span></button><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti">🎬</span><span class="tl">Instantes</span><span id="inBadge" class="hidden"></span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti">🔒</span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
   <div id="vHome" class="view hidden">
     <div id="hmHello" style="font-weight:800;font-size:1.2rem"></div>
     <div class="hsec">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div>
@@ -498,10 +498,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('v2Go').addEventListener('click',function(){
     if(!$('v2Age').checked){ $('v2Msg').classList.remove('hidden'); $('v2Msg').textContent='Marca que tienes 18 años o más para continuar.'; return; }
     var b=this; b.disabled=true;
-    needLoc('v2Isl','v2Msg').then(function(ok){ b.disabled=false; if(!ok) return; store('volka_v2','1'); $('v2Ov').classList.add('hidden'); saveAvatar(); persistLoc(); });
+    needLoc('v2Isl','v2Msg').then(function(ok){ b.disabled=false; if(!ok) return; store('volka_v2','1'); $('v2Ov').classList.add('hidden'); saveAvatar(); persistLoc(); inBadge(); });
   });
   $('v2Del').addEventListener('click',function(){ $('v2Ov').classList.add('hidden'); openDrawer(); });
-  function checkV2(){ if(store('volka_v2')!=='1') $('v2Ov').classList.remove('hidden'); }
+  function checkV2(){ setTimeout(inBadge,1500); if(store('volka_v2')!=='1') $('v2Ov').classList.remove('hidden'); }
 
 
   var AVRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
@@ -1121,6 +1121,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var insts=[], inShown={}, inSeenMap={}, inTimer=null, inInit=false;
   try{ inSeenMap=JSON.parse(store('volka_inseen')||'{}')||{}; var _c=Date.now()-3*864e5; Object.keys(inSeenMap).forEach(function(k){ if(inSeenMap[k]<_c) delete inSeenMap[k]; }); }catch(e){ inSeenMap={}; }
   var VIDRE=/^data:video\/(webm|mp4)[;,]/;
+  function inBadge(){ var b=$('inBadge'); if(!b) return; var n=ageOk?inList().length:0, nw=store('volka_inintro')!=='1';
+    if(!ageOk||(!n&&!nw)){ b.classList.add('hidden'); return; } b.textContent=nw?'!':(n>9?'9+':String(n)); b.classList.remove('hidden'); }
+  setInterval(inBadge,5000);
   function inList(){ return insts.filter(function(x){ return x.uid!==myId&&!myBlocks[x.uid]&&!inSeenMap[x._id]&&(IMGRE.test(x.img||'')||VIDRE.test(x.vid||'')); }).sort(function(a,b){return (b.ts||0)-(a.ts||0);}); }
   function inEnd(){ var e=document.createElement('div'); e.className='ins end'; var h=document.createElement('div'); h.style.fontSize='3rem'; h.textContent='✨'; var p=document.createElement('p'); p.innerHTML='<b>Ya has visto todos los instantes.</b>'; var p2=document.createElement('p'); p2.className='small'; p2.style.color='#ccc'; p2.textContent='Vuelve más tarde o sube el tuyo.'; var b=document.createElement('button'); b.type='button'; b.className='main'; b.textContent='＋ Subir un instante'; b.addEventListener('click',newInstante); e.appendChild(h); e.appendChild(p); e.appendChild(p2); e.appendChild(b);
     var mine=insts.filter(function(x){return x.uid===myId;}); if(mine.length){ var d=document.createElement('button'); d.type='button'; d.className='lk'; d.style.cssText='background:none;border:0;color:#ccc;text-decoration:underline;font:inherit;font-size:.8rem'; d.textContent='🗑 Borrar mis instantes ('+mine.length+')'; d.addEventListener('click',function(){ if(!confirm('¿Borrar tus '+mine.length+' instantes?')) return; mine.forEach(function(x){ db.doc('instantes/'+x._id).delete().catch(function(){}); }); }); e.appendChild(d); } return e; }
@@ -1137,16 +1140,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var gone=0; for(var i=0;i<idx&&i<kids.length;i++){ if(kids[i].dataset.id){ kids[i].remove(); gone++; } }
     if(gone){ f.style.scrollSnapType='none'; f.scrollTop=f.scrollTop-gone*h; requestAnimationFrame(function(){ f.style.scrollSnapType=''; }); idx-=gone; kids=Array.prototype.slice.call(f.children); }
     kids.forEach(function(k,i){ var v=k.querySelector&&k.querySelector('video'); if(v){ if(i===idx){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } else { try{ v.pause(); }catch(e){} } } });
-    clearTimeout(inTimer); var cur=kids[idx]; if(cur&&cur.dataset.id){ var id=cur.dataset.id; inTimer=setTimeout(function(){ inSeenMap[id]=Date.now(); store('volka_inseen',JSON.stringify(inSeenMap)); },1000); }
+    clearTimeout(inTimer); var cur=kids[idx]; if(cur&&cur.dataset.id){ var id=cur.dataset.id; inTimer=setTimeout(function(){ inSeenMap[id]=Date.now(); store('volka_inseen',JSON.stringify(inSeenMap)); inBadge(); },1000); }
   }
   var inSt=null; $('inFeed').addEventListener('scroll',function(){ clearTimeout(inSt); inSt=setTimeout(inScroll,120); });
   function openInstantes(){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para ver los instantes.'); return; }
-    $('inOv').classList.remove('hidden'); inBuild(); if(store('volka_inintro')!=='1') $('inIntro').classList.remove('hidden');
+    $('inOv').classList.remove('hidden'); inBadge(); inBuild(); if(store('volka_inintro')!=='1') $('inIntro').classList.remove('hidden');
   }
   function closeInstantes(){ clearTimeout(inTimer); $('inOv').classList.add('hidden'); document.querySelectorAll('#inFeed video').forEach(function(v){ try{ v.pause(); }catch(e){} }); $('inFeed').textContent=''; inShown={}; }
   $('inX').addEventListener('click',closeInstantes); $('inAdd').addEventListener('click',newInstante);
-  $('inOk').addEventListener('click',function(){ store('volka_inintro','1'); $('inIntro').classList.add('hidden'); });
+  $('inOk').addEventListener('click',function(){ store('volka_inintro','1'); $('inIntro').classList.add('hidden'); inBadge(); });
   function inAppend(){ var f=$('inFeed'); if($('inOv').classList.contains('hidden')) return; var endEl=f.lastElementChild, fresh=inList().filter(function(x){ return !inShown[x._id]; }); fresh.forEach(function(x){ inShown[x._id]=1; f.insertBefore(inItem(x),endEl); }); if(endEl&&endEl.classList.contains('end')){ var ne=inEnd(); f.replaceChild(ne,endEl); } }
   function newInstante(){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
@@ -1312,7 +1315,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('stories').where('ts','>',cut).limit(300).onSnapshot(function(sn){ stories=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.uid==='string'&&IMGRE.test(x.img||'');}); if(!$('vHome').classList.contains('hidden')) renderStories(); if(!$('stOv').classList.contains('hidden')){ var c=curStory(); if(!c) closeStories(); } },function(){});
     db.collection('storylikes').where('ts','>',cut).limit(3000).onSnapshot(function(sn){ stLikes={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.story==='string'&&typeof x.uid==='string'&&!myBlocks[x.uid]) (stLikes[x.story]=stLikes[x.story]||{})[x.uid]=true; }); if(!$('stOv').classList.contains('hidden')) updStoryBtns(); },function(){});
     db.collection('storycomments').where('ts','>',cut).limit(2000).onSnapshot(function(sn){ stCom=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.text==='string'&&typeof x.story==='string';}); if(!$('stOv').classList.contains('hidden')) updStoryBtns(); },function(){});
-    db.collection('instantes').where('ts','>',cut).limit(200).onSnapshot(function(sn){ insts=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.uid==='string';}); inAppend(); },function(){});
+    db.collection('instantes').where('ts','>',cut).limit(200).onSnapshot(function(sn){ insts=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.uid==='string';}); inAppend(); inBadge(); },function(){});
     db.collection('fires').limit(5000).onSnapshot(function(sn){ fireCnt={}; fireBy={}; myFires={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to!=='string'||typeof x.from!=='string'||myBlocks[x.from]) return; fireCnt[x.to]=(fireCnt[x.to]||0)+1; (fireBy[x.to]=fireBy[x.to]||[]).push(x.from); if(x.from===myId) myFires[x.to]=true; }); try{ sheetFire(); }catch(e){} if(!$('vExplore').classList.contains('hidden')) renderExplore(true); },function(){});
     db.collection('spots').limit(100).onSnapshot(function(sn){ SPOTS=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.name==='string'&&x.name;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);}); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
     db.collection('eventrsvp').limit(3000).onSnapshot(function(sn){ rsvps={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.ev==='string'&&['yes','maybe','no','private'].indexOf(x.st)>=0&&typeof x.uid==='string') rsvps[d.id]={ev:x.ev,uid:x.uid,st:x.st,ts:x.ts}; }); Object.keys(rsFns).forEach(function(k){ try{ rsFns[k](); }catch(e){} }); },function(){});
