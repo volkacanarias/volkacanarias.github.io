@@ -1178,6 +1178,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function stNext(){ var g=stOrder[stGi]; if(stIi<g.items.length-1){ stIi++; showStory(); } else if(stGi<stOrder.length-1){ stGi++; stIi=0; showStory(); } else closeStories(); }
   function stPrev(){ if(stIi>0){ stIi--; showStory(); } else if(stGi>0){ stGi--; stIi=0; showStory(); } else showStory(); }
   function curStory(){ var g=stOrder[stGi]; return g&&g.items[stIi]; }
+  function stProfile(){ var g=stOrder[stGi]; if(!g) return; var u=g.uid; closeStories(); if(u===myId) openSheet(myId,null,null,true); else openSheet(u,'',nameOf(u)); }
+  $('stAv').style.cursor='pointer'; $('stName').style.cursor='pointer'; $('stAv').addEventListener('click',stProfile); $('stName').addEventListener('click',stProfile);
   function showStory(){
     clearTimeout(stTimer); var g=stOrder[stGi], x=curStory(); if(!x){ closeStories(); return; }
     stSeen[x._id]=1; var ks=Object.keys(stSeen); if(ks.length>400){ var o={}; ks.slice(-300).forEach(function(k){o[k]=1;}); stSeen=o; } store('volka_stseen',JSON.stringify(stSeen));
