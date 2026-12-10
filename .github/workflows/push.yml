@@ -88,12 +88,46 @@ jobs:
               const x = d.data(); const o = await owner('events', x.ev);
               if (o && x.uid && o !== x.uid) add(o, '💬 ' + await nm(x.uid) + ' comentó en tu plan', String(x.text || '').slice(0, 80), 'ec-' + d.id);
             }
+            // chat general: un solo aviso con lo nuevo
+            const tokSnap = await db.collection('pushtokens').get();
+            const allUids = tokSnap.docs.map(d => d.id);
+            const msgs = (await since('messages')).docs.map(d => d.data()).filter(x => x.uid && x.ts);
+            if (msgs.length) {
+              for (const u of allUids) {
+                const o = msgs.filter(m => m.uid !== u); if (!o.length) continue;
+                const who = [...new Set(o.map(m => String(m.name || 'Alguien').slice(0, 20)))];
+                const last = o[o.length - 1];
+                add(u, '💬 La Tribu', o.length === 1 ? who[0] + ': ' + String(last.text || '').slice(0, 80) : o.length + ' mensajes nuevos de ' + who.slice(0, 2).join(', ') + (who.length > 2 ? ' y ' + (who.length - 2) + ' más' : ''), 'chat');
+              }
+            }
+            // gente nueva en VOLKA
+            const nuevos = (await db.collection('profiles').where('joined', '>', last).limit(100).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.joined === 'number' && x.joined > last);
+            if (nuevos.length) {
+              for (const u of allUids) {
+                const o = nuevos.filter(x => x.id !== u); if (!o.length) continue;
+                add(u, o.length === 1 ? '🎉 ' + String(o[0].name || 'Alguien').slice(0, 24) + ' se ha unido a VOLKA' : '🎉 ' + o.length + ' personas nuevas en VOLKA', 'Entra a saludar 👋', 'new');
+              }
+            }
+            // gente que se conecta (máx. un aviso cada 20 min)
+            const prevOn = new Set(meta.data().onl || []);
+            const onSnap = await db.collection('profiles').where('seen', '>', now - 10 * 60000).limit(500).get();
+            const onNow = onSnap.docs.map(d => ({ id: d.id, name: String(d.data().name || 'Alguien').slice(0, 20) }));
+            const justOn = onNow.filter(x => !prevOn.has(x.id) && !nuevos.some(n => n.id === x.id));
+            let lastOnl = meta.data().lastOnl || 0;
+            if (justOn.length && now - lastOnl > 20 * 60000) {
+              lastOnl = now;
+              for (const u of allUids) {
+                const o = justOn.filter(x => x.id !== u); if (!o.length) continue;
+                const nms = o.slice(0, 2).map(x => x.name).join(', ');
+                add(u, '🟢 ' + (o.length === 1 ? nms + ' está en línea' : nms + (o.length > 2 ? ' y ' + (o.length - 2) + ' más' : '') + ' están en línea'), 'Entra y salúdales 👋', 'online');
+              }
+            }
             // enviar
             let sent = 0, fail = 0;
             for (const uid of Object.keys(out)) {
-              const t = await db.doc('pushtokens/' + uid).get(); if (!t.exists) continue;
+              const t = tokSnap.docs.find(z => z.id === uid); if (!t) continue;
               const token = t.data().token; const list = out[uid];
-              const msg = list.length > 3 ? { title: '🔔 Tienes ' + list.length + ' novedades en VOLKA', body: 'Ábrela para verlas', tag: 'resumen' } : null;
+              const msg = list.length > 4 ? { title: '🔔 Tienes ' + list.length + ' novedades en VOLKA', body: 'Ábrela para verlas', tag: 'resumen' } : null;
               for (const m of (msg ? [msg] : list)) {
                 try {
                   await admin.messaging().send({ token, data: { title: m.title, body: m.body, tag: m.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
@@ -104,7 +138,7 @@ jobs:
                 }
               }
             }
-            await metaRef.set({ last: now });
+            await metaRef.set({ last: now, onl: onNow.map(x => x.id), lastOnl }, { merge: true });
             console.log('Listo. Enviados:', sent, 'Fallos:', fail);
           })().catch(e => { console.error(e); process.exit(1); });
           EOF2
