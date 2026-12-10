@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#d4ff00">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
-    <p>Desde ahora <b>todos los perfiles aparecen en “Explorar”</b> (con foto, nombre, edad si la has puesto y distancia aproximada) y <b>todos tienen los mensajes privados activados</b>. Para usar VOLKA hace falta indicar tu ubicación.</p>
-    <label class="chk" style="max-width:320px;text-align:left"><input type="checkbox" id="v2Age"><span>Tengo 18 años o más y acepto estas condiciones, la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
+    <p>Todos los perfiles aparecen en “Explorar” y tienen los mensajes privados activados. Hace falta indicar tu ubicación.</p>
+    <label class="chk" style="max-width:320px;text-align:left"><input type="checkbox" id="v2Age"><span>Tengo 18 años o más y acepto las condiciones y la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
     <select id="v2Isl" class="hidden" aria-label="Tu isla"><option value="">Elige tu isla…</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
     <div class="small hidden" id="v2Msg" style="max-width:320px;font-weight:700"></div>
     <button class="main" id="v2Go" type="button">Aceptar y continuar</button>
@@ -76,6 +76,16 @@
 .thread,.evc,.near{animation:up .3s cubic-bezier(.2,.8,.2,1) backwards}
 button,.ib,.card,.pill,.thread,.cal .day,.chips label,.soc a{transition:transform .15s ease,background-color .2s,color .2s,border-color .2s,opacity .2s}
 button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:active{transform:scale(.95)}
+#inOv{position:fixed;inset:0;z-index:56;background:#000;color:#fff}#inOv:not(.hidden){animation:fin .2s ease}
+#inFeed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}#inFeed::-webkit-scrollbar{display:none}
+.ins{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#111;overflow:hidden}.ins>img,.ins>video{width:100%;height:100%;object-fit:cover;display:block}
+.ins .iw{position:absolute;left:0;right:0;bottom:0;padding:60px 16px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.75));display:flex;flex-direction:column;gap:6px}
+.ins .iu{display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer}.ins .ic{font-size:.95rem;line-height:1.35}.ins .ir{position:absolute;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:50%;width:42px;height:42px;font-size:1.1rem;cursor:pointer}
+.ins.end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:linear-gradient(160deg,#1c2410,#000)}.ins.end p{margin:0;max-width:300px}
+#inTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;z-index:3;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),transparent)}#inTop b{letter-spacing:.14em;font-size:.9rem}
+.inb{pointer-events:auto;background:rgba(0,0,0,.45);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+#inIntro{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}#inIntro.hidden{display:none}#inIntro .ii{font-size:3.4rem}#inIntro h2{margin:0;letter-spacing:.06em}#inIntro p{margin:0;max-width:320px;line-height:1.4}
+#fOv{z-index:65}
 #v2Ov{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto}#v2Ov.hidden{display:none}#v2Ov h2{margin:0;font-size:1.4rem;letter-spacing:.04em}#v2Ov p{margin:0;max-width:340px;font-size:.92rem;line-height:1.45}#v2Ov .main{width:min(100%,320px)}#v2Ov .lk{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;opacity:.8}
 #instOv{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #instOv:not(.hidden){animation:fin .3s ease}#instOv svg{width:min(52vw,220px);height:auto;animation:zoomin .6s cubic-bezier(.2,.8,.2,1)}
@@ -298,12 +308,10 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <select id="gIn" aria-label="Tu género"></select>
     <div class="small" style="text-align:left;margin:4px 0 2px">Estoy interesado en (opcional):</div>
     <div class="chips" id="intoIn" style="margin-bottom:6px"></div>
-    <div class="small" style="text-align:left;font-size:.68rem">Género e intereses son opcionales y datos sensibles: si los rellenas, aceptas expresamente que otros usuarios que te encuentren en “Explorar” los vean. Puedes quitarlos cuando quieras en tu perfil.</div>
-    <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="age18" required><span>Tengo 18 años o más.</span></label>
-    <div class="small" style="text-align:left;font-size:.68rem">📍 Para entrar necesitamos tu ubicación (se guarda con precisión de unos 10 m). Al registrarte apareces en “Explorar” con tu foto, nombre y distancia aproximada, y tienes los mensajes privados activados. Es obligatorio para usar VOLKA.</div>
+    <div class="small" style="text-align:left;font-size:.66rem">Género e intereses son opcionales: si los rellenas, aceptas que otros los vean. Al entrar te pediremos tu ubicación.</div>
     <select id="lIsl" class="hidden" aria-label="Tu isla"><option value="">Elige tu isla…</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
     <div class="small hidden" id="lMsg" style="text-align:left;font-size:.74rem;font-weight:700"></div>
-    <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo 14 años o más y acepto la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
+    <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo 18 años o más y acepto la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
     <button class="main" type="submit" id="nameGo">Entrar al chat</button>
   </form>
 </section>
@@ -364,7 +372,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <div id="near" class="hidden"></div>
     </div>
   </aside>
-  <nav id="tabs"><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti">🏠</span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti">💬</span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti">🧭</span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti">📅</span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti">🔥</span><span class="tl">Cruising</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti">🔒</span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
+  <nav id="tabs"><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti">🏠</span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti">💬</span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti">🧭</span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti">📅</span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti">🔥</span><span class="tl">Cruising</span></button><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti">🎬</span><span class="tl">Instantes</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti">🔒</span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
   <div id="vHome" class="view hidden">
     <div id="hmHello" style="font-weight:800;font-size:1.2rem"></div>
     <div class="hsec">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div>
@@ -378,7 +386,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <button class="main" id="send" type="button" disabled>Enviar</button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div class="small" style="margin-bottom:4px">Ordenar por:</div><div class="tabs2" id="exSort" style="margin-bottom:10px"><button type="button" data-s="dist">📍 Distancia</button><button type="button" data-s="fire">🔥 Popularidad</button></div><div class="small" style="margin-bottom:4px">Filtrar por género:</div><div class="chips" id="exFilter" style="margin-bottom:10px"></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="small" style="margin-bottom:4px">Ordenar por:</div><div class="tabs2" id="exSort" style="margin-bottom:10px"><button type="button" data-s="dist">📍 Distancia</button><button type="button" data-s="fire">🔥 Popularidad</button></div><div class="small" style="margin-bottom:4px">Mostrar:</div><div class="tabs2" id="exOn" style="margin-bottom:10px"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 Solo en línea</button></div><div class="small" style="margin-bottom:4px">Filtrar por género:</div><div class="chips" id="exFilter" style="margin-bottom:10px"></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -419,8 +427,13 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <div id="stProg"></div>
     <div id="stHead"><div class="av sm" id="stAv"></div><div style="flex:1;min-width:0"><div id="stName" style="font-weight:800;font-size:.9rem"></div><div id="stWhen" style="font-size:.7rem;opacity:.8"></div></div><button class="ib" id="stX" type="button" aria-label="Cerrar">✕</button></div>
     <div id="stImgW"><img id="stImg" alt=""><div id="stCap"></div><div id="stL"></div><div id="stR"></div></div>
-    <div id="stBot"><button class="stb" id="stLike" type="button"></button><button class="stb" id="stCm" type="button"></button><button class="stb" id="stDel" type="button"></button></div>
+    <div id="stBot"><button class="stb" id="stLike" type="button"></button><button class="stb" id="stWho" type="button" aria-label="Ver quién le ha dado me gusta">👀</button><button class="stb" id="stCm" type="button"></button><button class="stb" id="stDel" type="button"></button></div>
     <div id="stCmP" class="hidden"><div id="stCmList"></div><div class="cf2"><input id="stCmIn" maxlength="200" placeholder="Escribe un comentario…" autocomplete="off"><button class="main" id="stCmSend" type="button" style="padding:9px 14px;font-size:.85rem">Enviar</button><button class="ib" id="stCmClose" type="button" aria-label="Cerrar">✕</button></div></div>
+  </div>
+  <div id="inOv" class="hidden" role="dialog" aria-modal="true" aria-label="Instantes">
+    <div id="inFeed"></div>
+    <div id="inTop"><button class="inb" id="inX" type="button" aria-label="Cerrar">✕</button><b>INSTANTES</b><button class="inb" id="inAdd" type="button" aria-label="Subir un instante">＋</button></div>
+    <div id="inIntro" class="hidden"><div class="ii">🎬</div><h2>Instantes</h2><p>Fotos y vídeos cortos de la tribu, a pantalla completa.</p><p>👆 <b>Desliza</b> para ver el siguiente.</p><p>👁️ Cada instante se ve <b>una sola vez</b>: cuando lo has visto, desaparece para ti.</p><p>⏳ Duran 24 horas. Toca <b>＋</b> para subir el tuyo.</p><button class="main" id="inOk" type="button">¡Entendido!</button></div>
   </div>
   <div id="fOv" class="ov hidden"><div class="ovh"><button class="ib" id="fBack" type="button" aria-label="Cerrar">←</button><span id="fTitle"></span></div><div id="fBody" style="display:flex;flex-direction:column;gap:8px"></div></div>
   <div id="gal" class="ov hidden"><div class="ovh"><button class="ib" id="galBack" type="button">←</button><span id="galTitle"></span></div><div class="thumbs" id="galGrid"></div></div>
@@ -606,6 +619,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     Object.keys(profiles).forEach(function(id){
       var v=profiles[id]; if(id===myId||!v||myBlocks[id]) return;
       if(exFilter&&exFilter.length&&exFilter.indexOf(v.gender)<0) return;
+      if(exOnly&&!online(v)) return;
       var d=null,label='';
       if(loc&&num(v.lat)&&num(v.lon)){ d=km(loc,{lat:v.lat,lon:v.lon}); label=band(d); }
       else if(island&&island!=='Otra'&&v.island===island){ d=1e6; label='En tu isla: '+island; }
@@ -633,7 +647,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if((v==='chat'||v==='dm')&&typeof stickBottom==='function'){ stick.list=true; stick.dm=true; stickBottom(); }
     if(v==='explore') renderExplore(); if(v==='inbox') renderInbox(); if(v==='events') renderEvents(); if(v==='cruising') renderCruising(); if(v==='home') renderHome();
   }
-  document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.v); }); });
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ if(b.dataset.v==='instantes'){ openInstantes(); return; } showView(b.dataset.v); }); });
 
   function renderExFilter(){
     if(exFilter===null) exFilter=[];
@@ -642,11 +656,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   document.querySelectorAll('#exSort button').forEach(function(b){ b.addEventListener('click',function(){ exSort=b.dataset.s; store('volka_exsort',exSort); renderExplore(true); }); });
   function renderExplore(keep){
     document.querySelectorAll('#exSort button').forEach(function(b){ b.classList.toggle('on',b.dataset.s===exSort); });
+    document.querySelectorAll('#exOn button').forEach(function(b){ b.classList.toggle('on',(b.dataset.o==='1')===exOnly); });
     if(keep!==true) renderExFilter();
     var g=$('grid'), n=$('exNote'); g.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
     var c=candidates();
-    if(!c.length){ n.textContent='Todavía no hay perfiles que mostrar con este filtro.'; return; }
+    if(!c.length){ n.textContent=exOnly?'Ahora mismo no hay nadie en línea con este filtro.':'Todavía no hay perfiles que mostrar con este filtro.'; return; }
     if(keep!==true) exShown=100;
     n.textContent=c.length+(c.length===1?' perfil':' perfiles');
     c.slice(0,exShown).forEach(function(u){
@@ -662,7 +677,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(c.length>exShown){ var mb=document.createElement('button'); mb.type='button'; mb.className='main'; mb.style.cssText='grid-column:1/-1;margin:10px auto'; mb.textContent='Ver más perfiles ('+(c.length-exShown)+')'; mb.addEventListener('click',function(){ exShown+=100; renderExplore(true); }); g.appendChild(mb);
       if(window.IntersectionObserver){ var io=new IntersectionObserver(function(en){ if(en[0]&&en[0].isIntersecting){ io.disconnect(); if(mb.parentNode&&!$('vExplore').classList.contains('hidden')){ exShown+=100; renderExplore(true); } } },{rootMargin:'400px'}); io.observe(mb); } }
   }
-  var exShown=100;
+  var exShown=100, exOnly=store('volka_exon')==='1';
+  document.querySelectorAll('#exOn button').forEach(function(b){ b.addEventListener('click',function(){ exOnly=b.dataset.o==='1'; store('volka_exon',exOnly?'1':'0'); renderExplore(true); }); });
 
   var sheetFire=function(){};
   function toggleFire(uid){
@@ -1085,7 +1101,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   [['calPrev','ev',-1],['calNext','ev',1],['ccalPrev','cr',-1],['ccalNext','cr',1]].forEach(function(x){ $(x[0]).addEventListener('click',function(){ var K=CAL[x[1]]; K.m+=x[2]; if(K.m<0){ K.m=11; K.y--; } if(K.m>11){ K.m=0; K.y++; } renderCal(K); }); });
 
-  var stories=[], stLikes={}, stCom=[], stGi=0, stIi=0, stTimer=null, stOrder=[], stCmOpen=false, homePicks=[], stSeen={};
+  var stories=[], stLikes={}, stCom=[], stGi=0, stIi=0, stTimer=null, stOrder=[], stCmOpen=false, stWhoMode=false, homePicks=[], stSeen={};
   try{ stSeen=JSON.parse(store('volka_stseen')||'{}')||{}; }catch(e){ stSeen={}; }
   function stGroups(){
     if(!ageOk) return []; var by={}; stories.forEach(function(x){ if(myBlocks[x.uid]) return; (by[x.uid]=by[x.uid]||[]).push(x); });
@@ -1101,6 +1117,48 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var ab=document.createElement('button'); ab.type='button'; ab.className='sbb'; ab.innerHTML='<div class="ring add"><span>+</span></div><div class="nm">Añadir</div>'; ab.addEventListener('click',newStory); bar.appendChild(ab);
     if(mine) bub(myId,'Tu historia',true,mine.unseen,false,function(){ openStories(myId); });
     gs.forEach(function(g){ if(g.uid===myId) return; bub(g.uid,nameOf(g.uid),true,g.unseen,false,function(){ openStories(g.uid); }); });
+  }
+  var insts=[], inShown={}, inSeenMap={}, inTimer=null, inInit=false;
+  try{ inSeenMap=JSON.parse(store('volka_inseen')||'{}')||{}; var _c=Date.now()-3*864e5; Object.keys(inSeenMap).forEach(function(k){ if(inSeenMap[k]<_c) delete inSeenMap[k]; }); }catch(e){ inSeenMap={}; }
+  var VIDRE=/^data:video\/(webm|mp4)[;,]/;
+  function inList(){ return insts.filter(function(x){ return x.uid!==myId&&!myBlocks[x.uid]&&!inSeenMap[x._id]&&(IMGRE.test(x.img||'')||VIDRE.test(x.vid||'')); }).sort(function(a,b){return (b.ts||0)-(a.ts||0);}); }
+  function inEnd(){ var e=document.createElement('div'); e.className='ins end'; var h=document.createElement('div'); h.style.fontSize='3rem'; h.textContent='✨'; var p=document.createElement('p'); p.innerHTML='<b>Ya has visto todos los instantes.</b>'; var p2=document.createElement('p'); p2.className='small'; p2.style.color='#ccc'; p2.textContent='Vuelve más tarde o sube el tuyo.'; var b=document.createElement('button'); b.type='button'; b.className='main'; b.textContent='＋ Subir un instante'; b.addEventListener('click',newInstante); e.appendChild(h); e.appendChild(p); e.appendChild(p2); e.appendChild(b);
+    var mine=insts.filter(function(x){return x.uid===myId;}); if(mine.length){ var d=document.createElement('button'); d.type='button'; d.className='lk'; d.style.cssText='background:none;border:0;color:#ccc;text-decoration:underline;font:inherit;font-size:.8rem'; d.textContent='🗑 Borrar mis instantes ('+mine.length+')'; d.addEventListener('click',function(){ if(!confirm('¿Borrar tus '+mine.length+' instantes?')) return; mine.forEach(function(x){ db.doc('instantes/'+x._id).delete().catch(function(){}); }); }); e.appendChild(d); } return e; }
+  function inItem(x){
+    var e=document.createElement('div'); e.className='ins'; e.dataset.id=x._id;
+    if(VIDRE.test(x.vid||'')){ var v=document.createElement('video'); v.src=x.vid; v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute('playsinline',''); v.preload='auto'; v.addEventListener('click',function(){ v.muted=!v.muted; }); e.appendChild(v); }
+    else { var im=document.createElement('img'); im.alt=''; im.src=x.img; e.appendChild(im); }
+    var w=document.createElement('div'); w.className='iw'; var u=document.createElement('div'); u.className='iu'; var a=document.createElement('div'); a.className='av sm'; fillAv(a,pav(x.uid),nameOf(x.uid,x.name)); var n=document.createElement('span'); n.textContent=nameOf(x.uid,x.name); u.appendChild(a); u.appendChild(n); u.addEventListener('click',function(){ closeInstantes(); openSheet(x.uid,'',nameOf(x.uid,x.name)); }); w.appendChild(u);
+    if(x.cap){ var c=document.createElement('div'); c.className='ic'; c.textContent=String(x.cap).slice(0,120); w.appendChild(c); }
+    e.appendChild(w); var r=document.createElement('button'); r.type='button'; r.className='ir'; r.textContent='⚑'; r.setAttribute('aria-label','Denunciar'); r.addEventListener('click',function(){ reportItem('ins:'+x._id,{title:'Instante',desc:x.cap||'',name:x.name,uid:x.uid},'este instante'); }); e.appendChild(r); return e; }
+  function inBuild(){ var f=$('inFeed'); f.textContent=''; inShown={}; inList().forEach(function(x){ inShown[x._id]=1; f.appendChild(inItem(x)); }); f.appendChild(inEnd()); f.scrollTop=0; setTimeout(inScroll,50); }
+  function inScroll(){
+    var f=$('inFeed'); if(!f||$('inOv').classList.contains('hidden')) return; var h=f.clientHeight||1, idx=Math.round(f.scrollTop/h), kids=Array.prototype.slice.call(f.children);
+    var gone=0; for(var i=0;i<idx&&i<kids.length;i++){ if(kids[i].dataset.id){ kids[i].remove(); gone++; } }
+    if(gone){ f.style.scrollSnapType='none'; f.scrollTop=f.scrollTop-gone*h; requestAnimationFrame(function(){ f.style.scrollSnapType=''; }); idx-=gone; kids=Array.prototype.slice.call(f.children); }
+    kids.forEach(function(k,i){ var v=k.querySelector&&k.querySelector('video'); if(v){ if(i===idx){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } else { try{ v.pause(); }catch(e){} } } });
+    clearTimeout(inTimer); var cur=kids[idx]; if(cur&&cur.dataset.id){ var id=cur.dataset.id; inTimer=setTimeout(function(){ inSeenMap[id]=Date.now(); store('volka_inseen',JSON.stringify(inSeenMap)); },1000); }
+  }
+  var inSt=null; $('inFeed').addEventListener('scroll',function(){ clearTimeout(inSt); inSt=setTimeout(inScroll,120); });
+  function openInstantes(){
+    if(!ageOk){ alert('Confirma que tienes 18 años o más para ver los instantes.'); return; }
+    $('inOv').classList.remove('hidden'); inBuild(); if(store('volka_inintro')!=='1') $('inIntro').classList.remove('hidden');
+  }
+  function closeInstantes(){ clearTimeout(inTimer); $('inOv').classList.add('hidden'); document.querySelectorAll('#inFeed video').forEach(function(v){ try{ v.pause(); }catch(e){} }); $('inFeed').textContent=''; inShown={}; }
+  $('inX').addEventListener('click',closeInstantes); $('inAdd').addEventListener('click',newInstante);
+  $('inOk').addEventListener('click',function(){ store('volka_inintro','1'); $('inIntro').classList.add('hidden'); });
+  function inAppend(){ var f=$('inFeed'); if($('inOv').classList.contains('hidden')) return; var endEl=f.lastElementChild, fresh=inList().filter(function(x){ return !inShown[x._id]; }); fresh.forEach(function(x){ inShown[x._id]=1; f.insertBefore(inItem(x),endEl); }); if(endEl&&endEl.classList.contains('end')){ var ne=inEnd(); f.replaceChild(ne,endEl); } }
+  function newInstante(){
+    if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
+    var b=openForm('Nuevo instante'); var fi=fEl('input'); fi.type='file'; fi.accept='image/*,video/*'; var media={img:'',vid:''}, pv=document.createElement('img'); pv.style.cssText='max-width:100%;max-height:45vh;border-radius:14px;display:none;margin:0 auto';
+    var cap=fEl('input','Texto (opcional)',120); var st=fEl('div'); st.className='small'; st.textContent='Foto o vídeo corto (hasta 10 s). Dura 24 horas y cada persona lo ve una sola vez. Sin desnudos explícitos ni menores; la moderación puede retirarlo.';
+    var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar instante'; go.disabled=true;
+    fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; media={img:'',vid:''}; go.disabled=true; pv.style.display='none'; if(!f) return;
+      if(/^video\//.test(f.type)){ go.textContent='Preparando vídeo…'; compressVideo(f).then(function(o){ if(o.length>=900000){ alert('El vídeo es demasiado pesado. Prueba con uno más corto.'); go.textContent='Publicar instante'; return; } media.vid=o; go.textContent='Publicar instante'; go.disabled=false; st.textContent='✅ Vídeo listo.'; },function(){ go.textContent='Publicar instante'; alert('No se pudo preparar ese vídeo. Prueba con otro o con una foto.'); fi.value=''; }); }
+      else compressFile(f,150000).then(function(o){ media.img=o; pv.src=o; pv.style.display='block'; go.disabled=false; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
+    go.addEventListener('click',function(){ if(!media.img&&!media.vid) return; go.disabled=true; var d={uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:Date.now()}; if(media.vid) d.vid=media.vid; else d.img=media.img;
+      db.collection('instantes').add(d).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Instante publicado'); },function(){ go.disabled=false; alert('No se pudo publicar el instante.'); }); });
+    var l=fEl('div'); l.className='small'; l.textContent='Elige una foto o un vídeo:'; [l,fi,pv,cap,st,go].forEach(function(e){ b.appendChild(e); });
   }
   function newStory(){
     if(!(ageOk&&vis)){ alert('Para subir historias confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
@@ -1128,12 +1186,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function updStoryBtns(){
     var x=curStory(); if(!x) return; var n=Object.keys(stLikes[x._id]||{}).length, on=!!(stLikes[x._id]||{})[myId], cc=stCom.filter(function(c){return c.story===x._id&&!myBlocks[c.uid];}).length;
-    var lb=$('stLike'); lb.className='stb'+(on?' on':''); lb.textContent='🔥 '+n; $('stCm').textContent='💬 '+cc;
+    var lb=$('stLike'); lb.className='stb'+(on?' on':''); lb.textContent='❤️ '+n; $('stCm').textContent='💬 '+cc;
     var db2=$('stDel'); if(x.uid===myId){ db2.textContent='🗑'; } else db2.textContent='⚑';
     if(stCmOpen) drawStCm();
   }
   function drawStCm(){
     var x=curStory(); if(!x) return; var l=$('stCmList'); l.textContent='';
+    $('stCmIn').style.display=$('stCmSend').style.display=stWhoMode?'none':'';
+    if(stWhoMode){ var ids=Object.keys(stLikes[x._id]||{}); if(!ids.length){ var z=document.createElement('p'); z.className='small'; z.textContent='Todavía nadie le ha dado me gusta ❤️'; l.appendChild(z); return; }
+      var h2=document.createElement('div'); h2.style.cssText='font-weight:800;margin-bottom:6px'; h2.textContent='❤️ '+ids.length+(ids.length===1?' me gusta':' me gustas'); l.appendChild(h2);
+      ids.forEach(function(u){ var r=document.createElement('button'); r.type='button'; r.className='hp'; r.style.cssText='display:flex;align-items:center;gap:8px;width:100%;margin-top:4px'; var a=document.createElement('div'); a.className='av sm'; fillAv(a,u===myId?(myAvatar||pav(u)):pav(u),nameOf(u)); var t=document.createElement('b'); t.textContent=u===myId?'Tú':nameOf(u); r.appendChild(a); r.appendChild(t); if(u!==myId) r.addEventListener('click',function(){ stWhoMode=false; stCmOpen=false; $('stCmP').classList.add('hidden'); closeStories(); openSheet(u,'',nameOf(u)); }); l.appendChild(r); });
+      return; }
     var list=stCom.filter(function(c){return c.story===x._id&&!myBlocks[c.uid];}).sort(function(a,b){return a.ts-b.ts;});
     if(!list.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Sé el primero en comentar.'; l.appendChild(e); }
     list.forEach(function(c){ var it=document.createElement('div'); it.className='ci'; var av=document.createElement('div'); av.className='av sm'; fillAv(av,c.uid===myId?(myAvatar||pav(c.uid)):pav(c.uid),c.uid===myId?myName:String(c.name||'Anónimo')); var bd=document.createElement('div'); bd.className='cb'; var n=document.createElement('div'); n.className='cn'; n.textContent=c.uid===myId?'Tú':String(c.name||'Anónimo').slice(0,24); var t=document.createElement('div'); t.className='ct'; t.textContent=String(c.text||'').slice(0,200); bd.appendChild(n); bd.appendChild(t);
@@ -1146,8 +1209,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('stX').addEventListener('click',closeStories); $('stR').addEventListener('click',stNext); $('stL').addEventListener('click',stPrev);
   $('stLike').addEventListener('click',function(){ var x=curStory(); if(!x||!db) return; var id=x._id+'_'+myId, m=(stLikes[x._id]=stLikes[x._id]||{});
     if(m[myId]){ delete m[myId]; updStoryBtns(); db.doc('storylikes/'+id).delete().catch(function(){}); } else { m[myId]=true; updStoryBtns(); db.doc('storylikes/'+id).set({story:x._id,uid:myId,ts:Date.now()}).catch(function(){ delete m[myId]; updStoryBtns(); }); } });
-  $('stCm').addEventListener('click',function(){ stCmOpen=true; clearTimeout(stTimer); var c=document.querySelector('#stProg .cur'); if(c){ var w=getComputedStyle(c.firstChild).width; c.firstChild.style.transition='none'; c.firstChild.style.width=w; } $('stCmP').classList.remove('hidden'); drawStCm(); });
-  $('stCmClose').addEventListener('click',function(){ stCmOpen=false; $('stCmP').classList.add('hidden'); showStory(); });
+  $('stCm').addEventListener('click',function(){ stWhoMode=false; stCmOpen=true; clearTimeout(stTimer); var c=document.querySelector('#stProg .cur'); if(c){ var w=getComputedStyle(c.firstChild).width; c.firstChild.style.transition='none'; c.firstChild.style.width=w; } $('stCmP').classList.remove('hidden'); drawStCm(); });
+  $('stWho').addEventListener('click',function(){ stWhoMode=true; stCmOpen=true; clearTimeout(stTimer); var c=document.querySelector('#stProg .cur'); if(c){ var w=getComputedStyle(c.firstChild).width; c.firstChild.style.transition='none'; c.firstChild.style.width=w; } $('stCmP').classList.remove('hidden'); drawStCm(); });
+  $('stCmClose').addEventListener('click',function(){ stWhoMode=false; stCmOpen=false; $('stCmP').classList.add('hidden'); showStory(); });
   function sendStCm(){ var x=curStory(), v=$('stCmIn').value.trim(); if(!x||!v) return; var b=$('stCmSend'); b.disabled=true; db.collection('storycomments').add({story:x._id,text:v.slice(0,200),name:myName,uid:myId,ts:Date.now()}).then(function(){ $('stCmIn').value=''; b.disabled=false; },function(){ b.disabled=false; alert('No se pudo enviar el comentario.'); }); }
   $('stCmSend').addEventListener('click',sendStCm); $('stCmIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendStCm(); } });
   $('stDel').addEventListener('click',function(){ var x=curStory(); if(!x) return; clearTimeout(stTimer);
@@ -1248,6 +1312,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('stories').where('ts','>',cut).limit(300).onSnapshot(function(sn){ stories=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.uid==='string'&&IMGRE.test(x.img||'');}); if(!$('vHome').classList.contains('hidden')) renderStories(); if(!$('stOv').classList.contains('hidden')){ var c=curStory(); if(!c) closeStories(); } },function(){});
     db.collection('storylikes').where('ts','>',cut).limit(3000).onSnapshot(function(sn){ stLikes={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.story==='string'&&typeof x.uid==='string'&&!myBlocks[x.uid]) (stLikes[x.story]=stLikes[x.story]||{})[x.uid]=true; }); if(!$('stOv').classList.contains('hidden')) updStoryBtns(); },function(){});
     db.collection('storycomments').where('ts','>',cut).limit(2000).onSnapshot(function(sn){ stCom=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.text==='string'&&typeof x.story==='string';}); if(!$('stOv').classList.contains('hidden')) updStoryBtns(); },function(){});
+    db.collection('instantes').where('ts','>',cut).limit(200).onSnapshot(function(sn){ insts=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.uid==='string';}); inAppend(); },function(){});
     db.collection('fires').limit(5000).onSnapshot(function(sn){ fireCnt={}; fireBy={}; myFires={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to!=='string'||typeof x.from!=='string'||myBlocks[x.from]) return; fireCnt[x.to]=(fireCnt[x.to]||0)+1; (fireBy[x.to]=fireBy[x.to]||[]).push(x.from); if(x.from===myId) myFires[x.to]=true; }); try{ sheetFire(); }catch(e){} if(!$('vExplore').classList.contains('hidden')) renderExplore(true); },function(){});
     db.collection('spots').limit(100).onSnapshot(function(sn){ SPOTS=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.name==='string'&&x.name;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);}); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
     db.collection('eventrsvp').limit(3000).onSnapshot(function(sn){ rsvps={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.ev==='string'&&['yes','maybe','no','private'].indexOf(x.st)>=0&&typeof x.uid==='string') rsvps[d.id]={ev:x.ev,uid:x.uid,st:x.st,ts:x.ts}; }); Object.keys(rsFns).forEach(function(k){ try{ rsFns[k](); }catch(e){} }); },function(){});
