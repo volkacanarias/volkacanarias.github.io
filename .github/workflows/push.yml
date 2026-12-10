@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+    inputs:
+      probar:
+        description: 'Enviar un aviso de prueba a todos los móviles guardados (true/false)'
+        default: 'false'
 
 concurrency:
   group: avisos-push
@@ -34,8 +38,19 @@ jobs:
             return names[uid];
           }
           const out = {}; // uid -> [{title, body, tag}]
+          async function probar() {
+            const snap = await db.collection('pushtokens').get();
+            console.log('Móviles guardados (pushtokens):', snap.size);
+            let ok = 0;
+            for (const d of snap.docs) {
+              try { await admin.messaging().send({ token: d.data().token, data: { title: '🔔 Prueba de VOLKA', body: 'Si ves esto, los avisos con la web cerrada funcionan', tag: 'prueba' }, webpush: { headers: { Urgency: 'high', TTL: '600' } } }); ok++; }
+              catch (e) { console.log('Error:', d.id, e.code, e.message); }
+            }
+            console.log('Avisos de prueba enviados:', ok);
+          }
           function add(uid, title, body, tag) { (out[uid] = out[uid] || []).push({ title, body, tag }); }
           (async () => {
+            if (process.env.PROBAR === 'true') { await probar(); return; }
             const metaRef = db.doc('meta/push');
             const meta = await metaRef.get();
             const now = Date.now();
@@ -96,4 +111,5 @@ jobs:
       - name: Enviar avisos
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROBAR: ${{ github.event.inputs.probar }}
         run: node send.js
