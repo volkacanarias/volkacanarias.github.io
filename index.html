@@ -458,7 +458,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-(function(){var p=null;function boot(){if(!p)p=(async function(){firebase.initializeApp(window.FIREBASE_CONFIG);await firebase.auth().signInAnonymously();var fdb=firebase.firestore(); try{ await fdb.enablePersistence({synchronizeTabs:true}); }catch(e){} return fdb;})();return p;}
+(function(){var p=null;function boot(){if(!p)p=(async function(){firebase.initializeApp(window.FIREBASE_CONFIG);var A0=firebase.auth(); await new Promise(function(r){ var un=A0.onAuthStateChanged(function(){ un(); r(); }); }); if(!A0.currentUser) await A0.signInAnonymously();var fdb=firebase.firestore(); try{ await fdb.enablePersistence({synchronizeTabs:true}); }catch(e){} return fdb;})();return p;}
 window.claude={use:async function(n){try{if(n==='db')return await boot();if(n==='user'){await boot();return{id:async function(){return firebase.auth().currentUser.uid},can:async function(){return true}};}}catch(e){}return null;}};})();
 </script>
 <script>
