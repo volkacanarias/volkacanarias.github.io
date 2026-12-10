@@ -7,6 +7,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d4ff00">
+  <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
+    <h2>NOVEDAD EN VOLKA</h2>
+    <p>Desde ahora <b>todos los perfiles aparecen en “Explorar”</b> (con foto, nombre, edad si la has puesto y distancia aproximada) y <b>todos tienen los mensajes privados activados</b>. Para usar VOLKA hace falta indicar tu ubicación.</p>
+    <label class="chk" style="max-width:320px;text-align:left"><input type="checkbox" id="v2Age"><span>Tengo 18 años o más y acepto estas condiciones, la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
+    <select id="v2Isl" class="hidden" aria-label="Tu isla"><option value="">Elige tu isla…</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
+    <div class="small hidden" id="v2Msg" style="max-width:320px;font-weight:700"></div>
+    <button class="main" id="v2Go" type="button">Aceptar y continuar</button>
+    <button class="lk" id="v2Del" type="button">No acepto: quiero borrar mis datos</button>
+  </div>
   <div id="instOv" class="hidden" role="dialog" aria-modal="true" aria-label="Instalar VOLKA como aplicación">
     <svg><use href="#logo"/></svg>
     <h2>INSTALA VOLKA</h2>
@@ -67,6 +76,7 @@
 .thread,.evc,.near{animation:up .3s cubic-bezier(.2,.8,.2,1) backwards}
 button,.ib,.card,.pill,.thread,.cal .day,.chips label,.soc a{transition:transform .15s ease,background-color .2s,color .2s,border-color .2s,opacity .2s}
 button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:active{transform:scale(.95)}
+#v2Ov{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto}#v2Ov.hidden{display:none}#v2Ov h2{margin:0;font-size:1.4rem;letter-spacing:.04em}#v2Ov p{margin:0;max-width:340px;font-size:.92rem;line-height:1.45}#v2Ov .main{width:min(100%,320px)}#v2Ov .lk{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;opacity:.8}
 #instOv{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #instOv:not(.hidden){animation:fin .3s ease}#instOv svg{width:min(52vw,220px);height:auto;animation:zoomin .6s cubic-bezier(.2,.8,.2,1)}
 #instOv h2{margin:0;font-size:1.5rem;letter-spacing:.04em}#instOv p{margin:0;max-width:340px;font-size:.92rem;line-height:1.45}
@@ -289,8 +299,12 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <div class="small" style="text-align:left;margin:4px 0 2px">Estoy interesado en (opcional):</div>
     <div class="chips" id="intoIn" style="margin-bottom:6px"></div>
     <div class="small" style="text-align:left;font-size:.68rem">Género e intereses son opcionales y datos sensibles: si los rellenas, aceptas expresamente que otros usuarios que te encuentren en “Explorar” los vean. Puedes quitarlos cuando quieras en tu perfil.</div>
+    <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="age18" required><span>Tengo 18 años o más.</span></label>
+    <div class="small" style="text-align:left;font-size:.68rem">📍 Para entrar necesitamos tu ubicación (se guarda con precisión de unos 10 m). Al registrarte apareces en “Explorar” con tu foto, nombre y distancia aproximada, y tienes los mensajes privados activados. Es obligatorio para usar VOLKA.</div>
+    <select id="lIsl" class="hidden" aria-label="Tu isla"><option value="">Elige tu isla…</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
+    <div class="small hidden" id="lMsg" style="text-align:left;font-size:.74rem;font-weight:700"></div>
     <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo 14 años o más y acepto la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
-    <button class="main" type="submit">Entrar al chat</button>
+    <button class="main" type="submit" id="nameGo">Entrar al chat</button>
   </form>
 </section>
 
@@ -339,7 +353,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
         <option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option>
       </select>
       <label class="chk"><input type="checkbox" id="age"> Tengo 18 años o más</label>
-      <label class="chk"><input type="checkbox" id="vis" disabled> Aparecer en explorar y permitir los mensajes privados</label>
+      <label class="chk"><input type="checkbox" id="vis" disabled checked> Aparezco en explorar y tengo los mensajes privados activados (obligatorio)</label>
       <label class="chk"><input type="checkbox" id="notif"> Avisarme cuando me escriban en privado</label>
       <p class="small"><b>Importante:</b> los avisos solo llegan mientras la web esté abierta en segundo plano. Si cierras la web o el navegador del todo, no te saltará ninguna notificación.</p>
       <p class="small hidden" id="notifMsg"></p>
@@ -438,16 +452,43 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     login.classList.add('hidden'); chat.classList.remove('hidden');
     $('nameEdit').value=myName; refreshMine();
     if(!started){ started=true; init(); }
-    showView('home');
+    showView('home'); checkV2();
   }
   function showLogin(){ chat.classList.add('hidden'); $('intro').classList.add('hidden'); login.classList.remove('hidden'); $('nameIn').value=myName; $('nameIn').focus(); }
 
+  function needLoc(selId,msgId){
+    return new Promise(function(res){
+      var sel=$(selId), m=$(msgId);
+      function done(){ ageOk=true; vis=true; syncUi(); persistLoc(); res(true); }
+      function fallback(why){
+        if(sel.value){ island=sel.value; done(); return; }
+        sel.classList.remove('hidden'); m.classList.remove('hidden'); m.textContent=why+' Elige tu isla y pulsa de nuevo para entrar.'; res(false);
+      }
+      if(loc){ done(); return; }
+      if(sel.value&&sel.classList.contains('hidden')===false&&!navigator.geolocation){ island=sel.value; done(); return; }
+      if(!navigator.geolocation){ fallback('Este dispositivo no permite ubicación.'); return; }
+      m.classList.remove('hidden'); m.textContent='Buscando tu ubicación… acepta el permiso cuando el navegador te lo pida.';
+      navigator.geolocation.getCurrentPosition(function(p){ loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)}; if(sel.value) island=sel.value; m.classList.add('hidden'); done(); },
+        function(){ fallback('No hemos podido obtener tu ubicación.'); },{timeout:15000,maximumAge:600000,enableHighAccuracy:false});
+    });
+  }
   $('nameForm').addEventListener('submit',function(e){
     e.preventDefault();
     var n=$('nameIn').value.trim().slice(0,24);
     if(!n) return;
-    myName=n; store('volka_name',n); myGender=$('gIn').value; myInto=getChips($('intoIn')); persistProf(); fillGender($('gEdit'),myGender); mkChips($('intoEdit'),myInto); showChat(); saveAvatar();
+    var go=$('nameGo'); if(go.disabled) return; go.disabled=true; var t0=go.textContent; go.textContent='Un momento…';
+    needLoc('lIsl','lMsg').then(function(ok){
+      go.disabled=false; go.textContent=t0; if(!ok) return;
+      store('volka_v2','1'); myName=n; store('volka_name',n); myGender=$('gIn').value; myInto=getChips($('intoIn')); persistProf(); fillGender($('gEdit'),myGender); mkChips($('intoEdit'),myInto); showChat(); saveAvatar();
+    });
   });
+  $('v2Go').addEventListener('click',function(){
+    if(!$('v2Age').checked){ $('v2Msg').classList.remove('hidden'); $('v2Msg').textContent='Marca que tienes 18 años o más para continuar.'; return; }
+    var b=this; b.disabled=true;
+    needLoc('v2Isl','v2Msg').then(function(ok){ b.disabled=false; if(!ok) return; store('volka_v2','1'); $('v2Ov').classList.add('hidden'); saveAvatar(); persistLoc(); });
+  });
+  $('v2Del').addEventListener('click',function(){ $('v2Ov').classList.add('hidden'); openDrawer(); });
+  function checkV2(){ if(store('volka_v2')!=='1') $('v2Ov').classList.remove('hidden'); }
 
 
   var AVRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
@@ -483,12 +524,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function pav(id){ var v=profiles[id]; return v&&typeof v.avatar==='string'?v.avatar:''; }
   var saving=false, avatarCleared=false;
   async function saveAvatar(){
-    if(!db||!myId||!canWrite||!myName||saving||erased) return;
+    if(!db||!myId||!canWrite||!myName||saving||erased||!ageOk||store('volka_v2')!=='1') return;
     saving=true;
-    var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:!!(vis&&ageOk),seen:Date.now()};
+    var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:true,seen:Date.now()};
     if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
     if(myGender) d.gender=myGender; if(myInto.length) d.into=myInto; if(Object.keys(mySoc).length) d.soc=mySoc;
-    if(d.vis){ if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island; }
+    if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island;
     try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; avatarCleared=false; }catch(e){}
     saving=false;
   }
@@ -563,17 +604,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function candidates(){
     var out=[], now=Date.now();
     Object.keys(profiles).forEach(function(id){
-      var v=profiles[id]; if(id===myId||!v||v.vis!==true||!num(v.seen)||now-v.seen>7*864e5||myBlocks[id]) return;
+      var v=profiles[id]; if(id===myId||!v||myBlocks[id]) return;
       if(exFilter&&exFilter.length&&exFilter.indexOf(v.gender)<0) return;
       var d=null,label='';
       if(loc&&num(v.lat)&&num(v.lon)){ d=km(loc,{lat:v.lat,lon:v.lon}); label=band(d); }
       else if(island&&island!=='Otra'&&v.island===island){ d=1e6; label='En tu isla: '+island; }
-      else return;
+      else { d=1e7; label=v.island?('En '+v.island):'Canarias'; }
       out.push({id:id,v:v,d:d,label:label});
     });
-    var seenK={}, mine=(myName||'')+'|'+(myAvatar||'').slice(-60);
+    var seenK={}, mine=(myAvatar||'').length>100?(myName||'')+'|'+(myAvatar||'').slice(-60):'~';
     out.sort(function(a,b){return (b.v.seen||0)-(a.v.seen||0)});
-    out=out.filter(function(u){ var k=String(u.v.name||'')+'|'+String(u.v.avatar||'').slice(-60); if(k===mine||seenK[k]) return false; seenK[k]=1; return true; });
+    out=out.filter(function(u){ if(String(u.v.avatar||'').length<100) return true; var k=String(u.v.name||'')+'|'+String(u.v.avatar||'').slice(-60); if(k===mine||seenK[k]) return false; seenK[k]=1; return true; });
     out.sort(exSort==='fire'?function(a,b){ return ((fireCnt[b.id]||0)-(fireCnt[a.id]||0))||(a.d-b.d); }:function(a,b){return a.d-b.d}); return out;
   }
   function adultGate(box){
@@ -595,7 +636,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.v); }); });
 
   function renderExFilter(){
-    if(exFilter===null) exFilter=myInto.slice();
+    if(exFilter===null) exFilter=[];
     mkChips($('exFilter'),exFilter,function(){ exFilter=getChips($('exFilter')); store('volka_exf',JSON.stringify(exFilter)); renderExplore(true); });
   }
   document.querySelectorAll('#exSort button').forEach(function(b){ b.addEventListener('click',function(){ exSort=b.dataset.s; store('volka_exsort',exSort); renderExplore(true); }); });
@@ -604,10 +645,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(keep!==true) renderExFilter();
     var g=$('grid'), n=$('exNote'); g.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
-    if(!loc&&!island){ n.textContent='Indica tu ubicación o tu isla en el menú ☰ para ver perfiles cercanos.'; return; }
     var c=candidates();
-    if(!c.length){ n.textContent='Ahora mismo no hay nadie cerca que haya activado “Aparecer”.'; return; }
-    c.forEach(function(u){
+    if(!c.length){ n.textContent='Todavía no hay perfiles que mostrar con este filtro.'; return; }
+    if(keep!==true) exShown=100;
+    n.textContent=c.length+(c.length===1?' perfil':' perfiles');
+    c.slice(0,exShown).forEach(function(u){
       var b=document.createElement('button'); b.type='button'; b.className='card'; var src=pav(u.id);
       if(AVRE.test(src)){ var im=document.createElement('img'); im.alt=''; im.src=src; b.appendChild(im); }
       else { var d=document.createElement('div'); d.className='ini'; d.textContent=nameOf(u.id).charAt(0).toUpperCase(); b.appendChild(d); }
@@ -617,7 +659,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var sm=document.createElement('div'); sm.textContent=u.label; sm.style.opacity='.85'; cap.appendChild(sm);
       b.appendChild(cap); if(fireCnt[u.id]){ var fc=document.createElement('div'); fc.className='fcnt'; fc.textContent='🔥 '+fireCnt[u.id]; b.appendChild(fc); } b.addEventListener('click',function(){ openSheet(u.id,u.label); }); g.appendChild(b);
     });
+    if(c.length>exShown){ var mb=document.createElement('button'); mb.type='button'; mb.className='main'; mb.style.cssText='grid-column:1/-1;margin:10px auto'; mb.textContent='Ver más perfiles ('+(c.length-exShown)+')'; mb.addEventListener('click',function(){ exShown+=100; renderExplore(true); }); g.appendChild(mb);
+      if(window.IntersectionObserver){ var io=new IntersectionObserver(function(en){ if(en[0]&&en[0].isIntersecting){ io.disconnect(); if(mb.parentNode&&!$('vExplore').classList.contains('hidden')){ exShown+=100; renderExplore(true); } } },{rootMargin:'400px'}); io.observe(mb); } }
   }
+  var exShown=100;
 
   var sheetFire=function(){};
   function toggleFire(uid){
@@ -627,6 +672,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function closeSheet(){ $('sheet').classList.add('hidden'); }
   $('sheet').addEventListener('click',function(e){ if(e.target===this) closeSheet(); });
+  function lastSeen(t){ var m=Math.max(0,Math.floor((Date.now()-t)/60000)); if(m<5) return '🟢 En línea ahora'; if(m<60) return 'Última vez en línea: hace '+m+' min'; var h=Math.floor(m/60); if(h<24) return 'Última vez en línea: hace '+h+(h===1?' hora':' horas'); var d=Math.floor(h/24); if(d===1) return 'Última vez en línea: ayer'; if(d<30) return 'Última vez en línea: hace '+d+' días'; return 'Última vez en línea: '+new Date(t).toLocaleDateString('es-ES'); }
   function openSheet(uid,label,fb){
     if(!uid) return;
     var self=(uid===myId);
@@ -639,9 +685,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var xb=document.createElement('button'); xb.type='button'; xb.className='xb'; xb.setAttribute('aria-label','Cerrar'); xb.textContent='✕'; xb.addEventListener('click',closeSheet); pw.appendChild(xb);
     var fb=document.createElement('button'); fb.type='button'; fb.className='fb'; sheetFire=function(){ var n=fireCnt[uid]||0, on=!self&&!!myFires[uid]; fb.className='fb'+(on?' on':''); fb.textContent=''; var i=document.createElement('span'); i.className='fi'; i.textContent='🔥'; var c=document.createElement('span'); c.textContent=n; fb.appendChild(i); fb.appendChild(c); fb.setAttribute('aria-label',self?'Fuegos recibidos':(on?'Quitar fuego':'Dar fuego')); fb.disabled=self; };
     sheetFire(); if(!self) fb.addEventListener('click',function(){ toggleFire(uid); }); pw.appendChild(fb); inn.appendChild(pw);
-    if(self&&label==null) label='Así te ven los demás'+(v.vis===true?'':' (no apareces en Explorar)');
+    if(self&&label==null) label='Así te ven los demás'+'';
     var h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:1.2rem'; h.textContent=nm; inn.appendChild(h);
     if(label){ var l=document.createElement('div'); l.className='small'; l.textContent=label; inn.appendChild(l); }
+    if(!self&&num(v.seen)){ var ls2=document.createElement('div'); ls2.className='small'; ls2.textContent=lastSeen(v.seen); inn.appendChild(ls2); }
     var info=[]; if(v.vis===true&&typeof v.gender==='string'&&v.gender) info.push(v.gender); if(num(v.age)) info.push(v.age+' años');
     if(info.length){ var ag=document.createElement('div'); ag.className='small'; ag.textContent=info.join(' · '); inn.appendChild(ag); }
     if(v.vis===true&&Array.isArray(v.into)&&v.into.length){ var it=document.createElement('div'); it.className='small'; it.textContent='Le interesa: '+v.into.filter(function(x){return typeof x==='string';}).slice(0,10).join(', '); inn.appendChild(it); }
@@ -651,7 +698,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       Object.keys(URLS).forEach(function(k){ var h=v.soc[k]; if(typeof h==='string'&&SOCRE.test(h)){ var a=document.createElement('a'); a.href=URLS[k][1]+encodeURIComponent(h); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=URLS[k][0]+': @'+h; sc.appendChild(a); } });
       if(sc.childNodes.length) inn.appendChild(sc);
     }
-    if(!self&&v.vis===true) mk(inn,'Enviar mensaje privado',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
+    var fl=fireBy[uid]||[]; if(fl.length){ var fw=document.createElement('div'); fw.style.cssText='width:100%'; var fx=document.createElement('div'); mk(fw,'🔥 Ver quién le dio fuego ('+fl.length+')',function(){ if(fx.childNodes.length){ fx.textContent=''; return; } fl.slice(0,60).forEach(function(f){ var r=document.createElement('button'); r.type='button'; r.className='hp'; r.style.cssText='display:flex;align-items:center;gap:8px;width:100%;margin-top:4px'; var a=document.createElement('div'); a.className='av sm'; fillAv(a,f===myId?(myAvatar||pav(f)):pav(f),nameOf(f)); var t=document.createElement('b'); t.textContent=f===myId?'Tú':nameOf(f); r.appendChild(a); r.appendChild(t); if(f!==myId) r.addEventListener('click',function(){ openSheet(f,'',nameOf(f)); }); fx.appendChild(r); }); }); fw.appendChild(fx); inn.appendChild(fw); }
+    if(!self) mk(inn,'Enviar mensaje privado',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
     mk(inn,'Álbum público',function(){ openGallery(nm,uid,true); });
     if(!self&&grantsToMe[uid]) mk(inn,'🔒 Su álbum privado',function(){ openGallery(nm+' · privado',uid,false); });
     var blocked=!!myBlocks[uid];
@@ -682,7 +730,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
   }
   var SOCRE=/^[A-Za-z0-9._]{1,30}$/;
-  var exSort=(store('volka_exsort')==='fire')?'fire':'dist', fires={}, fireCnt={}, myFires={};
+  var fireBy={}; var exSort=(store('volka_exsort')==='fire')?'fire':'dist', fires={}, fireCnt={}, myFires={};
   var GEN=['Hombre','Mujer','Hombre trans','Mujer trans','No binario','Género fluido','Agénero','Queer','Intersex','Otro'], SOCK=['instagram','tiktok','x','telegram','snapchat'];
   var myGender='', myInto=[], mySoc={}, exFilter=[];
   var myAge=null, myBio='', myGrants={}, grantsToMe={}, albTab='pub', myPhotos=[], albUnsub=null;
@@ -822,7 +870,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('dmVidBtn').addEventListener('click',function(){ alert('Los vídeos se reducen a baja calidad y se envían los primeros 10 segundos.'); $('dmVidFile').click(); });
   $('dmVidFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
-    if(!vis||!ageOk){ alert('Para enviar mensajes privados activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰ (solo mayores de 18 años).'); return; }
+    if(!ageOk){ alert('Confirma que tienes 18 años o más para enviar mensajes privados.'); return; }
     var b=$('dmVidBtn'); b.disabled=true; b.textContent='⏳';
     compressVideo(f).then(function(d){ return sendDm('','',d); }).catch(vidErr).then(function(){ b.disabled=false; b.textContent='🎥'; });
   });
@@ -1106,7 +1154,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(x.uid===myId){ if(confirm('¿Borrar esta historia?')){ db.doc('stories/'+x._id).delete().then(function(){ stories=stories.filter(function(y){return y._id!==x._id;}); stOrder=stGroups(); if(!stOrder.some(function(g){return g.uid===myId;})&&stOrder[stGi]&&stOrder[stGi].uid===myId){ closeStories(); return; } var gi=stOrder.findIndex(function(g){return g.uid===x.uid;}); if(gi<0){ closeStories(); return; } stGi=gi; stIi=Math.min(stIi,stOrder[gi].items.length-1); showStory(); },function(){ alert('No se pudo borrar.'); showStory(); }); } else showStory(); }
     else { reportItem('story:'+x._id,{title:'Historia',desc:x.cap||'',name:x.name,uid:x.uid},'esta historia'); showStory(); } });
   function pickShuffle(){
-    var pool=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&v.vis===true&&num(v.seen)&&Date.now()-v.seen<7*864e5&&!myBlocks[id]; });
+    var pool=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&!myBlocks[id]; });
     var pref=pool.filter(function(id){ return !myInto.length||myInto.indexOf(profiles[id].gender)>=0; });
     var src=pref.length?pref:pool, a=src.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } homePicks=a.slice(0,10); return pref.length>0||!myInto.length;
   }
@@ -1126,9 +1174,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     $('hmHello').textContent='Hola, '+(myName||'')+' 👋';
     renderStories();
     var box=$('hmToday'); box.textContent=''; var td=todayStr(), now=Date.now();
-    var online=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&v.vis===true&&num(v.seen)&&now-v.seen<10*60000&&!myBlocks[id]; }).length;
+    var online=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return v&&num(v.seen)&&now-v.seen<864e5&&(id===myId||!myBlocks[id]); }).length;
     function row(t,sub,fn){ var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=t; d.appendChild(h); if(sub){ var s2=document.createElement('div'); s2.className='s'; s2.textContent=sub; d.appendChild(s2); } b.appendChild(d); if(fn) b.addEventListener('click',fn); box.appendChild(b); }
-    row('🟢 '+online+(online===1?' persona conectada':' personas conectadas')+' ahora','Toca para explorar perfiles',function(){ showView('explore'); });
+    row('🟢 '+online+(online===1?' usuario':' usuarios')+' en línea en las últimas 24 h en la tribu','Toca para explorar perfiles',function(){ showView('explore'); });
     function prow(label,e,cat){ var w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='+'; pb.setAttribute('aria-label','Añadir'); pb.addEventListener('click',function(){ newEvent(cat); }); w.appendChild(pb);
       var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=e?label+' · '+e.title:label; d.appendChild(h); var s2=document.createElement('div'); s2.className='s';
       s2.textContent=e?((e.date===td?'Hoy':fmtDay(e.date))+(e.time?' · '+e.time:'')+(e.place?' · '+e.place:(e.island?' · '+e.island:''))):'Todavía no hay ninguno. ¡Crea el primero con el +!'; d.appendChild(s2); b.appendChild(d);
@@ -1200,7 +1248,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('stories').where('ts','>',cut).limit(300).onSnapshot(function(sn){ stories=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.uid==='string'&&IMGRE.test(x.img||'');}); if(!$('vHome').classList.contains('hidden')) renderStories(); if(!$('stOv').classList.contains('hidden')){ var c=curStory(); if(!c) closeStories(); } },function(){});
     db.collection('storylikes').where('ts','>',cut).limit(3000).onSnapshot(function(sn){ stLikes={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.story==='string'&&typeof x.uid==='string'&&!myBlocks[x.uid]) (stLikes[x.story]=stLikes[x.story]||{})[x.uid]=true; }); if(!$('stOv').classList.contains('hidden')) updStoryBtns(); },function(){});
     db.collection('storycomments').where('ts','>',cut).limit(2000).onSnapshot(function(sn){ stCom=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.text==='string'&&typeof x.story==='string';}); if(!$('stOv').classList.contains('hidden')) updStoryBtns(); },function(){});
-    db.collection('fires').limit(5000).onSnapshot(function(sn){ fireCnt={}; myFires={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to!=='string'||typeof x.from!=='string'||myBlocks[x.from]) return; fireCnt[x.to]=(fireCnt[x.to]||0)+1; if(x.from===myId) myFires[x.to]=true; }); try{ sheetFire(); }catch(e){} if(!$('vExplore').classList.contains('hidden')) renderExplore(true); },function(){});
+    db.collection('fires').limit(5000).onSnapshot(function(sn){ fireCnt={}; fireBy={}; myFires={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to!=='string'||typeof x.from!=='string'||myBlocks[x.from]) return; fireCnt[x.to]=(fireCnt[x.to]||0)+1; (fireBy[x.to]=fireBy[x.to]||[]).push(x.from); if(x.from===myId) myFires[x.to]=true; }); try{ sheetFire(); }catch(e){} if(!$('vExplore').classList.contains('hidden')) renderExplore(true); },function(){});
     db.collection('spots').limit(100).onSnapshot(function(sn){ SPOTS=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}).filter(function(x){return typeof x.name==='string'&&x.name;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);}); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
     db.collection('eventrsvp').limit(3000).onSnapshot(function(sn){ rsvps={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.ev==='string'&&['yes','maybe','no','private'].indexOf(x.st)>=0&&typeof x.uid==='string') rsvps[d.id]={ev:x.ev,uid:x.uid,st:x.st,ts:x.ts}; }); Object.keys(rsFns).forEach(function(k){ try{ rsFns[k](); }catch(e){} }); },function(){});
     db.collection('eventcomments').limit(1500).onSnapshot(function(sn){ evComm=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.text==='string'&&typeof x.ev==='string'; }); Object.keys(cmFns).forEach(function(k){ try{ cmFns[k](); }catch(e){} }); },function(){});
@@ -1241,7 +1289,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   async function sendDm(img,forced,vid){
     var t=$('dmTxt'), v=(typeof img==='string'?(forced||''):t.value.trim()); img=(typeof img==='string')?img:''; vid=vid||'';
     if((!v&&!img&&!vid)||!curPair) return;
-    if(!vis||!ageOk){ alert('Para enviar mensajes privados activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰ (solo mayores de 18 años).'); return; }
+    if(!ageOk){ alert('Confirma que tienes 18 años o más para enviar mensajes privados.'); return; }
     $('dmSend').disabled=true;
     try{ var now=Date.now(), doc={text:v.slice(0,500),from:myId,ts:now}; if(img) doc.img=img; if(vid) doc.vid=vid;
       await db.collection('dms/'+curPair+'/m').add(doc);
@@ -1306,7 +1354,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function closeDrawer(){ $('drawer').classList.remove('open'); $('scrim').classList.add('hidden'); $('drawer').setAttribute('aria-hidden','true'); }
   $('menuBtn').addEventListener('click',openDrawer); $('dClose').addEventListener('click',closeDrawer); $('scrim').addEventListener('click',closeDrawer);
   function persistLoc(){ store('volka_loc',JSON.stringify({loc:loc,island:island,vis:vis,age:ageOk})); }
-  function syncUi(){ $('age').checked=ageOk; $('vis').disabled=!ageOk; $('vis').checked=vis&&ageOk; $('island').value=island; }
+  function syncUi(){ vis=ageOk; $('age').checked=ageOk; $('age').disabled=ageOk; $('vis').disabled=true; $('vis').checked=ageOk; $('island').value=island; }
   $('locBtn').addEventListener('click',function(){
     var m=$('locMsg'); m.textContent='Buscando tu ubicación…';
     if(!navigator.geolocation){ m.textContent='Este dispositivo no permite ubicación. Elige tu isla abajo.'; return; }
@@ -1396,7 +1444,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   send.addEventListener('click',submit);
   txt.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submit(); } });
 
-  try{ var ls=JSON.parse(store('volka_loc')||'null'); if(ls){ loc=(ls.loc&&num(ls.loc.lat)&&num(ls.loc.lon))?ls.loc:null; island=typeof ls.island==='string'?ls.island:''; ageOk=!!ls.age; vis=!!ls.vis&&ageOk; } }catch(e){}
+  try{ var ls=JSON.parse(store('volka_loc')||'null'); if(ls){ loc=(ls.loc&&num(ls.loc.lat)&&num(ls.loc.lon))?ls.loc:null; island=typeof ls.island==='string'?ls.island:''; ageOk=!!ls.age; vis=ageOk; } }catch(e){}
   function themeNow(){ var t=document.documentElement.getAttribute('data-theme'); if(t) return t; return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; }
   function applyTheme(t){
     if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t); else document.documentElement.removeAttribute('data-theme');
@@ -1422,7 +1470,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('instGo').addEventListener('click',async function(){
     if(deferredInstall){ try{ deferredInstall.prompt(); var ch=await deferredInstall.userChoice; if(ch&&ch.outcome==='accepted'){ store('volka_inst','never'); closeInst(); } }catch(x){} deferredInstall=null; $('installBtn').classList.add('hidden'); return; }
     var st=$('instSteps'); st.classList.remove('hidden'); st.textContent='';
-    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent), steps=ios?['Pulsa el botón Compartir (el cuadrado con la flecha).','Elige “Añadir a pantalla de inicio”.','Pulsa Añadir.']:['Abre el menú del navegador (⋮ o ☰, arriba o abajo a la derecha).','Pulsa “Instalar aplicación” o “Añadir a pantalla de inicio”.','Confirma con Instalar.'];
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent), steps=ios?['Pulsa el botón Compartir (el cuadrado con la flecha).','Elige “Añadir a pantalla de inicio”.','Pulsa Añadir.']:['Abre el menú del navegador (en Brave: los tres puntos ⋮ o ☰ abajo a la derecha).','Pulsa “Instalar aplicación” o “Añadir a pantalla de inicio”.','Confirma con Instalar o Añadir.'];
     steps.forEach(function(t,i){ var d=document.createElement('div'); d.textContent=(i+1)+'. '+t; d.style.marginTop=i?'4px':'0'; st.appendChild(d); });
   });
   (function(){ var v=store('volka_inst'); if(isStandalone||v==='never') return; if(v&&Date.now()-(+v||0)<2*86400000) return; setTimeout(function(){ if(!deferredInstall&&!/android|iphone|ipad|ipod/i.test(navigator.userAgent)) return; $('instOv').classList.remove('hidden'); },4500); })();

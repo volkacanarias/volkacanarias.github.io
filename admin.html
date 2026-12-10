@@ -26,7 +26,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v11</small></span><span style="display:flex;gap:8px"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="out" style="display:none">Salir</button></span></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v12</small></span><span style="display:flex;gap:8px"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="out" style="display:none">Salir</button></span></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -44,7 +44,7 @@ var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias'}},
 var TIPS={reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',stories:'Historias (duran 24 h para los usuarios; aquí ves las últimas 100).',scom:'Comentarios de las historias.',messages:'Últimos 200 mensajes del chat La Tribu.',
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
  albums:'Fotos y vídeos de álbumes (públicos y privados) de todos los usuarios, los más recientes primero.',
- profiles:'Perfiles registrados. Puedes quitar fotos o bloquear.',banned:'Usuarios bloqueados.',events:'Planes y quedadas de cruising: elige la categoría al crear.',spots:'Lugares de la pestaña CRUISING. Si no hay ninguno, la app muestra 3 lugares iniciales.'};
+ profiles:'Perfiles registrados (ordenados por nombre; los repetidos llevan ⚠). “Eliminar perfil (sin bloquear)” borra solo la ficha: la persona puede seguir escribiendo; si sigue usando la app, su ficha se recreará sola.',banned:'Usuarios bloqueados.',events:'Planes y quedadas de cruising: elige la categoría al crear.',spots:'Lugares de la pestaña CRUISING. Si no hay ninguno, la app muestra 3 lugares iniciales.'};
 var deferred=null, standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
 window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; if(!standalone) $('inst').style.display='inline-block'; });
@@ -74,8 +74,10 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   if(t==='stories') q=q.orderBy('ts','desc').limit(100);
   if(t==='reports'||t==='messages'||t==='convs'||t==='evc'||t==='scom') q=q.orderBy('ts','desc').limit(200);
   if(t==='events') q=q.orderBy('date','desc').limit(200);
-  unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; });
+  var go=function(){ if(tab!==t) return; unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; }); };
+  if(t==='profiles') db.collection('fires').get().then(function(sn){ fireMap={}; sn.forEach(function(z){ var f=z.data()||{}; if(typeof f.to==='string'&&typeof f.from==='string') (fireMap[f.to]=fireMap[f.to]||[]).push(f.from); }); }).catch(function(){}).then(go); else go();
 }
+var fireMap={};
 
 var SEED=[
  {name:'Dunas y playas de Corralejo',island:'Fuerteventura',zone:'Corralejo · Parque Natural de las Dunas de Corralejo',desc:'Gran extensión de arena blanca y dunas, con zonas nudistas. Según guías turísticas LGBT es un punto habitual de encuentro entre hombres, de día y de noche.',tips:'Es un espacio natural protegido: no dejes basura, no pises la vegetación y evita zonas con familias. Lleva agua y cuidado con el sol y el viento.'},
@@ -135,13 +137,15 @@ async function ban(uid,name){ var q=await db.collection('messages').where('uid',
 function delPath(tab,mid,x){ mid=String(mid); if(tab==='reports'){ if(x.pair) return 'dms/'+x.pair+'/m/'+mid; var P=[['album:',null],['ev:','events/'],['spot:','spots/'],['evc:','eventcomments/'],['story:','stories/'],['scom:','storycomments/']];
     if(mid.indexOf('album:')===0) return 'albums/'+mid.slice(6).replace('/','/p/'); for(var k=1;k<P.length;k++) if(mid.indexOf(P[k][0])===0) return P[k][1]+mid.slice(P[k][0].length); return 'messages/'+mid; }
   return (tab==='evc'?'eventcomments/':tab==='scom'?'storycomments/':'messages/')+mid; }
-function draw(docs){ var m=$('main'); m.textContent=''; if(!docs.length){ m.textContent='Nada por aquí.'; return; }
+function draw(docs){ var m=$('main'); m.textContent='';
+  var dupN={}; if(tab==='profiles'){ docs=docs.slice().sort(function(a,b){ return String((a.data()||{}).name||'').toLowerCase()<String((b.data()||{}).name||'').toLowerCase()?-1:1; }); docs.forEach(function(d){ var k=String((d.data()||{}).name||'').trim().toLowerCase(); dupN[k]=(dupN[k]||0)+1; }); } if(!docs.length){ m.textContent='Nada por aquí.'; return; }
   docs.forEach(function(d){ var x=d.data(), c=document.createElement('div'), a=document.createElement('div'), t=document.createElement('div'), meta=document.createElement('div');
     c.className='card'; a.className='a'; t.className='t'; meta.className='m';
     var when=x.ts?new Date(x.ts).toLocaleString('es-ES'):(x.seen?new Date(x.seen).toLocaleString('es-ES'):'');
     if(tab==='profiles'){ if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.avatar||'')){ var im=document.createElement('img'); im.src=x.avatar; c.appendChild(im); }
-      meta.textContent='Visto: '+when+' · '+(x.vis?'visible':'oculto')+(x.island?' · '+x.island:''); t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
-      a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Bloquear','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
+      var dk=dupN[String(x.name||'').trim().toLowerCase()]||1; meta.textContent='Visto: '+when+(x.island?' · '+x.island:'')+(dk>1?' · ⚠ NOMBRE REPETIDO ×'+dk+' (posible duplicado)':'');
+      var fg=fireMap[d.id]||[]; if(fg.length){ var fe=document.createElement('div'); fe.className='m'; fe.textContent='🔥 '+fg.length+' fuego(s) de: '+fg.slice(0,40).map(function(u){ return names[u]||u.slice(0,6); }).join(', '); c.appendChild(fe); } t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
+      a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); a.appendChild(btn('Eliminar perfil (sin bloquear)','r',function(){return d.ref.delete();})); a.appendChild(btn('Bloquear (y borrar su perfil)','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
     } else if(tab==='events'){ meta.textContent=(x.name?'Por '+x.name+' · ':'Admin · ')+(x.cat==='cruising'?'🔥 CRUISING · ':'📅 PLANES · ')+(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
       var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){ return Promise.all(['eventcomments','eventrsvp'].map(function(cn){ return db.collection(cn).where('ev','==',d.id).get().then(function(sn){ return Promise.all(sn.docs.map(function(z){return z.ref.delete();})); }); })).then(function(){ return d.ref.delete(); }); }));
     } else if(tab==='stories'){ meta.textContent=(x.name||'')+' · '+when; t.textContent=x.cap||''; if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var si=document.createElement('img'); si.className='big'; si.src=x.img; c.appendChild(si); }
