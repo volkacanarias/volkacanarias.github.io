@@ -452,6 +452,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 (function(){var p=null;function boot(){if(!p)p=(async function(){firebase.initializeApp(window.FIREBASE_CONFIG);await firebase.auth().signInAnonymously();return firebase.firestore();})();return p;}
@@ -1337,6 +1338,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       sysNotify('VOLKA Canarias','Aviso de prueba: ¡funciona!','test').then(function(){ say('Aviso de prueba enviado. Si no lo ves, revisa los permisos de notificaciones de Brave en los ajustes del móvil.'); }).catch(function(e){ say('Error: '+(e&&e.message||e)+'. Desmarca y vuelve a marcar la casilla.'); });
     });
     if(notifOn()) navigator.serviceWorker.register('sw.js').catch(function(){});
+    window.__regPush=regPush;
+    async function regPush(){
+      try{ if(!window.VAPID_KEY||!window.firebase||!firebase.messaging||!db||!myId||!notifOn()) return;
+        if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported())) return;
+        var reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+        var tk=await firebase.messaging().getToken({vapidKey:window.VAPID_KEY,serviceWorkerRegistration:reg});
+        if(tk&&tk!==store('volka_ptok')+''||tk&&!store('volka_ptoksaved')){ await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now()}); store('volka_ptok',tk); store('volka_ptoksaved','1'); }
+      }catch(e){ try{ console.log('push',e&&e.message); }catch(x){} }
+    }
+    cb.addEventListener('change',function(){ if(cb.checked){ setTimeout(regPush,1500); } else { try{ if(db&&myId) db.doc('pushtokens/'+myId).delete(); store('volka_ptoksaved',''); }catch(e){} } });
+    setTimeout(regPush,6000);
   })();
   function subscribeExtras(){
     db.collection('blocks').where('by','==',myId).onSnapshot(function(sn){
