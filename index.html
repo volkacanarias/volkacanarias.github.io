@@ -368,8 +368,8 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       </select>
       <label class="chk"><input type="checkbox" id="age"> Tengo 18 años o más</label>
       <label class="chk"><input type="checkbox" id="vis" disabled checked> Aparezco en explorar y tengo los mensajes privados activados (obligatorio)</label>
-      <label class="chk"><input type="checkbox" id="notif"> Avisarme cuando me escriban en privado</label>
-      <p class="small"><b>Importante:</b> los avisos solo llegan mientras la web esté abierta en segundo plano. Si cierras la web o el navegador del todo, no te saltará ninguna notificación.</p>
+      <label class="chk"><input type="checkbox" id="notif"> 🔔 Avisarme de todo: mensajes privados, fuegos, me gusta, comentarios y planes</label>
+      <p class="small">Los avisos llegan también con la web cerrada, con un retraso de unos minutos. Necesitas aceptar el permiso de notificaciones y tener activadas las notificaciones de Brave en los ajustes del móvil.</p>
       <p class="small hidden" id="notifMsg"></p>
       <button class="main" id="notifTest" type="button" style="font-size:.8rem;padding:8px 14px">Probar aviso</button>
       <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
@@ -1316,12 +1316,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function notifyDm(x){
     if(!document.hidden){ showToast(x); return; }
-    if(notifOn()) sysNotify('VOLKA Canarias','Tienes un mensaje privado de '+nameOf(x.from)+'.','dm-'+x.id).catch(function(){});
+    if(notifOn()) sysNotify('VOLKA Canarias','Tienes un mensaje privado de '+nameOf(x.from)+'.','dm-'+x.from).catch(function(){});
   }
   (function(){
     var cb=$('notif'), msg=$('notifMsg');
     function say(t){ msg.textContent=t; msg.classList.toggle('hidden',!t); }
-    if(typeof Notification==='undefined'||!('serviceWorker' in navigator)){ cb.disabled=true; $('notifTest').classList.add('hidden'); say('Tu navegador no admite avisos del sistema. Dentro de la web seguirás viendo un aviso cuando te escriban.'); return; }
+    if(typeof Notification==='undefined'||!('serviceWorker' in navigator)){ cb.disabled=true; $('notifTest').classList.add('hidden'); say('Tu navegador no admite avisos del sistema. Dentro de la web seguirás viendo avisos dentro de la app.'); return; }
     cb.checked=notifOn();
     cb.addEventListener('change',async function(){
       if(!cb.checked){ store('volka_notif','0'); say(''); return; }
@@ -1331,7 +1331,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       }catch(e){ cb.checked=false; store('volka_notif','0'); say('No se pudo pedir el permiso: '+(e&&e.message||e)); return; }
       try{ await navigator.serviceWorker.register('sw.js'); }
       catch(e){ cb.checked=false; store('volka_notif','0'); say('Falta el archivo sw.js en la web. Súbelo a GitHub junto a index.html. ('+(e&&e.message||e)+')'); return; }
-      store('volka_notif','1'); say('Avisos activados. Pulsa “Probar aviso” para comprobar que te llegan.');
+      store('volka_notif','1'); say('Avisos activados para todo. Pulsa “Probar aviso” para comprobar que te llegan.');
     });
     $('notifTest').addEventListener('click',function(){
       if(!notifOn()){ say('Primero marca la casilla de avisos.'); return; }
