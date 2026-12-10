@@ -848,26 +848,26 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     }).catch(function(){ alert('No se pudo subir la foto. Prueba con otra imagen.'); });
   });
 
-  function compressVideo(file){
+  function compressVideo(file,o){ o=o||{};
     return new Promise(function(res,rej){
       if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){ rej(new Error('norec')); return; }
-      var MAXS=10, url=URL.createObjectURL(file), v=document.createElement('video'), done=false, rec=null, raf=0, ac=null, started=false;
+      var MAXS=o.maxs||10, url=URL.createObjectURL(file), v=document.createElement('video'), done=false, rec=null, raf=0, ac=null, started=false;
       v.playsInline=true; v.preload='auto'; v.src=url;
       function cleanup(){ cancelAnimationFrame(raf); try{ v.pause(); }catch(e){} URL.revokeObjectURL(url); try{ if(ac) ac.close(); }catch(e){} }
       function fail(e){ if(done) return; done=true; cleanup(); try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(x){} rej(e); }
       v.onerror=function(){ fail(new Error('read')); };
       v.onloadedmetadata=function(){
         if(!v.videoWidth){ fail(new Error('read')); return; }
-        var sc=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight)), w=Math.max(2,Math.round(v.videoWidth*sc/2)*2), h=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
+        var sc=Math.min(1,(o.dim||360)/Math.max(v.videoWidth,v.videoHeight)), w=Math.max(2,Math.round(v.videoWidth*sc/2)*2), h=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
         var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'), stream=c.captureStream(15);
         try{ var AC=window.AudioContext||window.webkitAudioContext; ac=new AC(); if(ac.resume) ac.resume(); var src=ac.createMediaElementSource(v), dest=ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); }); }catch(e){}
         var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].filter(function(m){ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })[0];
-        try{ rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:300000,audioBitsPerSecond:24000}:{videoBitsPerSecond:300000}); }catch(e){ fail(new Error('norec')); return; }
+        try{ rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:o.vbps||300000,audioBitsPerSecond:24000}:{videoBitsPerSecond:o.vbps||300000}); }catch(e){ fail(new Error('norec')); return; }
         var chunks=[]; rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
         rec.onstop=function(){
           if(done) return; done=true; var type=(rec.mimeType||mime||'video/webm').split(';')[0]; if(type!=='video/mp4') type='video/webm';
           var blob=new Blob(chunks,{type:type}); cleanup();
-          if(blob.size>650000){ rej(new Error('big')); return; }
+          if(blob.size>(o.maxBlob||650000)){ rej(new Error('big')); return; }
           var fr=new FileReader(); fr.onload=function(){ res(String(fr.result)); }; fr.onerror=function(){ rej(new Error('read')); }; fr.readAsDataURL(blob);
         };
         function draw(){ g.drawImage(v,0,0,w,h); if(!v.ended&&v.currentTime<MAXS){ raf=requestAnimationFrame(draw); } else if(rec.state!=='inactive'){ rec.stop(); } }
@@ -1022,8 +1022,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
    {name:'Playa de Mal Nombre',island:'Fuerteventura',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'}
   ];
 
-  function compressFile(file,maxLen){ return new Promise(function(res,rej){ var url=URL.createObjectURL(file), im=new Image();
-    im.onload=function(){ var out='', dims=[1000,800,640,480]; for(var i=0;i<dims.length&&!out;i++){ var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc)); var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h); for(var q=0.8;q>=0.45;q-=0.1){ var d=c.toDataURL('image/jpeg',q); if(d.length<maxLen){ out=d; break; } } }
+  function compressFile(file,maxLen,dimsX,q0){ return new Promise(function(res,rej){ var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){ var out='', dims=dimsX||[1000,800,640,480]; for(var i=0;i<dims.length&&!out;i++){ var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc)); var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h); for(var q=q0||0.8;q>=0.45;q-=0.1){ var d=c.toDataURL('image/jpeg',q); if(d.length<maxLen){ out=d; break; } } }
       URL.revokeObjectURL(url); out?res(out):rej(); }; im.onerror=function(){ URL.revokeObjectURL(url); rej(); }; im.src=url; }); }
   function fEl(tag,ph,max){ var e=document.createElement(tag); if(ph) e.placeholder=ph; if(max) e.maxLength=max; return e; }
   function openForm(title){ $('fTitle').textContent=title; $('fBody').textContent=''; $('fOv').classList.remove('hidden'); return $('fBody'); }
@@ -1154,11 +1154,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function newInstante(){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
     var b=openForm('Nuevo instante'); var fi=fEl('input'); fi.type='file'; fi.accept='image/*,video/*'; var media={img:'',vid:''}, pv=document.createElement('img'); pv.style.cssText='max-width:100%;max-height:45vh;border-radius:14px;display:none;margin:0 auto';
-    var cap=fEl('input','Texto (opcional)',120); var st=fEl('div'); st.className='small'; st.textContent='Foto o vídeo corto (hasta 10 s). Dura 24 horas y cada persona lo ve una sola vez. Sin desnudos explícitos ni menores; la moderación puede retirarlo.';
+    var cap=fEl('input','Texto (opcional)',120); var st=fEl('div'); st.className='small'; st.textContent='Foto o vídeo corto (hasta 8–10 s), en alta calidad. Dura 24 horas y cada persona lo ve una sola vez. Sin desnudos explícitos ni menores; la moderación puede retirarlo.';
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar instante'; go.disabled=true;
     fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; media={img:'',vid:''}; go.disabled=true; pv.style.display='none'; if(!f) return;
-      if(/^video\//.test(f.type)){ go.textContent='Preparando vídeo…'; compressVideo(f).then(function(o){ if(o.length>=900000){ alert('El vídeo es demasiado pesado. Prueba con uno más corto.'); go.textContent='Publicar instante'; return; } media.vid=o; go.textContent='Publicar instante'; go.disabled=false; st.textContent='✅ Vídeo listo.'; },function(){ go.textContent='Publicar instante'; alert('No se pudo preparar ese vídeo. Prueba con otro o con una foto.'); fi.value=''; }); }
-      else compressFile(f,150000).then(function(o){ media.img=o; pv.src=o; pv.style.display='block'; go.disabled=false; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
+      if(/^video\//.test(f.type)){ go.textContent='Preparando vídeo…'; compressVideo(f,{dim:540,vbps:650000,maxs:8,maxBlob:700000}).catch(function(){ return compressVideo(f,{dim:480,vbps:420000,maxs:10,maxBlob:700000}); }).then(function(o){ if(o.length>=980000){ alert('El vídeo es demasiado pesado. Prueba con uno más corto.'); go.textContent='Publicar instante'; return; } media.vid=o; go.textContent='Publicar instante'; go.disabled=false; st.textContent='✅ Vídeo listo.'; },function(){ go.textContent='Publicar instante'; alert('No se pudo preparar ese vídeo. Prueba con otro o con una foto.'); fi.value=''; }); }
+      else compressFile(f,900000,[1600,1440,1280,1080,900,720],0.92).then(function(o){ media.img=o; pv.src=o; pv.style.display='block'; go.disabled=false; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
     go.addEventListener('click',function(){ if(!media.img&&!media.vid) return; go.disabled=true; var d={uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:Date.now()}; if(media.vid) d.vid=media.vid; else d.img=media.img;
       db.collection('instantes').add(d).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Instante publicado'); },function(){ go.disabled=false; alert('No se pudo publicar el instante.'); }); });
     var l=fEl('div'); l.className='small'; l.textContent='Elige una foto o un vídeo:'; [l,fi,pv,cap,st,go].forEach(function(e){ b.appendChild(e); });
