@@ -69,6 +69,7 @@
 .ecm .cf{display:flex;gap:6px;margin-top:8px}.ecm .cf input{padding:8px 12px;font-size:.9rem}
 .crdet summary{font-weight:800;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.crdet summary::-webkit-details-marker{display:none}.crdet summary::after{content:'▼';font-size:.7rem;transition:transform .2s}.crdet[open] summary::after{transform:rotate(180deg)}
 .spisl{font-weight:800;font-size:1.05rem;margin-top:8px}.sparea{font-weight:800;font-size:.8rem;opacity:.85;margin-top:2px}
+.spar{margin:6px 0;border:2px solid var(--ink);border-radius:14px;padding:0 10px}.spar>summary.sparea{cursor:pointer;padding:12px 2px;margin:0;font-size:.9rem;list-style:none}.spar>summary.sparea::-webkit-details-marker{display:none}.spar>summary.sparea::after{content:'▾';float:right}.spar[open]>summary.sparea::after{content:'▴'}.spar[open]{padding-bottom:4px}.evpl{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;font-weight:700}.evpl img{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none}
 .sprow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sprow::-webkit-scrollbar{display:none}
 .spc{flex:none;width:min(78vw,300px);scroll-snap-align:start;background:var(--other);color:var(--otherfg);border:2px solid var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;animation:up .3s cubic-bezier(.2,.8,.2,1) backwards}
 .spph{height:140px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:3rem}.spph img{width:100%;height:100%;object-fit:cover;cursor:pointer}
@@ -982,7 +983,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var c=document.createElement('div'); c.className='evc';
     var t=document.createElement('b'); t.textContent=e.title; c.appendChild(t);
     var d=document.createElement('div'); d.textContent='🗓 '+fmtDay(e.date)+(e.time?' · '+e.time:''); c.appendChild(d);
-    if(e.place||e.island){ var p=document.createElement('div'); p.textContent='📍 '+(e.place||'')+(e.place&&e.island?' · ':'')+(e.island||''); c.appendChild(p); }
+    var sx=e.place?findSpot(e.place):null;
+    if(sx){ var pb=document.createElement('button'); pb.type='button'; pb.className='evpl'; if(typeof sx.img==='string'&&IMGRE.test(sx.img)){ var pi=document.createElement('img'); pi.src=sx.img; pi.alt=''; pb.appendChild(pi); } var pt2=document.createElement('span'); pt2.textContent='📍 '+e.place+(e.island?' · '+e.island:''); pb.appendChild(pt2); pb.addEventListener('click',function(){ spotDetail(sx); }); c.appendChild(pb); }
+    else if(e.place||e.island){ var p=document.createElement('div'); p.textContent='📍 '+(e.place||'')+(e.place&&e.island?' · ':'')+(e.island||''); c.appendChild(p); }
     if(typeof e.img==='string'&&IMGRE.test(e.img)){ var im=document.createElement('img'); im.src=e.img; im.alt='Foto del evento'; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:8px;cursor:pointer;display:block'; im.addEventListener('click',function(){ showViewer(e.img,null); }); c.appendChild(im); }
     if(e.desc){ var q=document.createElement('p'); q.textContent=e.desc; c.appendChild(q); }
     var ST=[['yes','✅ Voy a asistir'],['maybe','🤔 Me lo estoy pensando'],['no','❌ Esta vez no puedo'],['private','🤐 Prefiero no decirlo']], rs=document.createElement('div'); rs.className='rsv'; c.appendChild(rs);
@@ -1056,6 +1059,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function openForm(title){ $('fTitle').textContent=title; $('fBody').textContent=''; $('fOv').classList.remove('hidden'); return $('fBody'); }
   $('fBack').addEventListener('click',function(){ $('fOv').classList.add('hidden'); });
   function allSpots(){ return SPOTS.length?SPOTS:DEFAULT_SPOTS; }
+  function findSpot(n){ n=String(n||'').trim().toLowerCase(); if(!n) return null; var l=allSpots(); for(var i=0;i<l.length;i++){ if(String(l[i].name||'').trim().toLowerCase()===n) return l[i]; } return null; }
+  function spotDetail(x){
+    var b=openForm(String(x.name||'').slice(0,80)); b.style.gap='10px';
+    if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.src=x.img; im.alt=''; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:14px;cursor:pointer'; im.addEventListener('click',function(){ showViewer(x.img,null); }); b.appendChild(im); }
+    function line(t,cls){ var d=document.createElement('div'); d.textContent=t; if(cls) d.className=cls; b.appendChild(d); }
+    if(x.zone||x.island) line('📍 '+String(x.zone||'').slice(0,60)+(x.zone&&x.island?' · ':'')+String(x.island||''),'small');
+    if(x.desc) line(String(x.desc).slice(0,600)); if(x.tips) line('💡 '+String(x.tips).slice(0,400));
+    var hp=(typeof x.lat==='number'&&typeof x.lon==='number'&&okPt(x.lat,x.lon)); var a=document.createElement('a'); a.className='main'; a.style.cssText='text-align:center;text-decoration:none;display:block;padding:14px'; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=hp?'📍 Ver punto exacto en el mapa':'Ver en el mapa';
+    a.href=hp?('https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon):('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' '+String(x.island||''))); b.appendChild(a);
+  }
   function newEvent(cat){
     if(!db||!myId){ alert('Espera un momento y vuelve a intentarlo.'); return; }
     if(cat==='cruising'&&!(ageOk&&vis)){ alert('Para crear quedadas de cruising confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
@@ -1143,8 +1156,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     ISLANDS.filter(function(i){return byIsl[i];}).forEach(function(isl){
       var ih=document.createElement('div'); ih.className='spisl'; ih.textContent='🏝️ '+isl; box.appendChild(ih);
       Object.keys(byIsl[isl]).forEach(function(ar){
-        var ah=document.createElement('div'); ah.className='sparea'; ah.textContent='📍 '+ar; box.appendChild(ah);
-        var row=document.createElement('div'); row.className='sprow'; box.appendChild(row);
+        var det=document.createElement('details'); det.className='spar'; var spKey=isl+'|'+ar; window.__spOpen=window.__spOpen||{}; det.open=!!window.__spOpen[spKey]; det.addEventListener('toggle',function(){ window.__spOpen[spKey]=det.open; });
+        var ah=document.createElement('summary'); ah.className='sparea'; ah.textContent='📍 '+ar+' · '+byIsl[isl][ar].length+(byIsl[isl][ar].length===1?' sitio':' sitios'); det.appendChild(ah);
+        var row=document.createElement('div'); row.className='sprow'; det.appendChild(row); box.appendChild(det);
         byIsl[isl][ar].forEach(function(x){ var c=document.createElement('div'); c.className='spc';
           var ph=document.createElement('div'); ph.className='spph'; if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.alt=''; im.src=x.img; im.addEventListener('click',function(){ showViewer(x.img,null); }); ph.appendChild(im); } else { ph.textContent='🌋'; } c.appendChild(ph);
           var bd=document.createElement('div'); bd.className='spbd'; var t=document.createElement('b'); t.textContent=String(x.name||'').slice(0,80); bd.appendChild(t);
