@@ -1081,6 +1081,37 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var els=[ti,da,ho]; if(sp){ var l=fEl('div'); l.className='small'; l.textContent='Lugar:'; els.push(l,sp); } els.push(pl,is,de,fi,pv,note,go); els.forEach(function(e){ b.appendChild(e); });
   }
   var ISLANDS=['Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'];
+
+  var ISL_C={'Fuerteventura':[28.35,-14.0],'Lanzarote':[29.04,-13.63],'Gran Canaria':[27.96,-15.58],'Tenerife':[28.29,-16.55],'La Gomera':[28.1,-17.22],'La Palma':[28.68,-17.85],'El Hierro':[27.74,-18.0],'La Graciosa':[29.25,-13.5]};
+  function loadLeaf(cb,er){ if(window.L){ cb(); return; } if(!document.getElementById('leafCss')){ var l=document.createElement('link'); l.id='leafCss'; l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(l); } var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; sc.onload=cb; sc.onerror=er; document.head.appendChild(sc); }
+  function parsePt(t){ t=String(t||'').trim(); var m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||t.match(/[?&](?:q|query|ll)=(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/)||t.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/); if(!m) return null; var a=+m[1], b=+m[2]; return okPt(a,b)?{lat:a,lon:b}:null; }
+  function okPt(a,b){ return isFinite(a)&&isFinite(b)&&a>=26&&a<=30&&b>=-19&&b<=-12; }
+  function pickOnMap(isl,cur,done){
+    var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:90;background:#10131a;display:flex;flex-direction:column;color:#fff';
+    var top=document.createElement('div'); top.style.cssText='padding:10px 14px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap'; top.textContent='Toca el mapa para marcar el punto exacto';
+    var mp=document.createElement('div'); mp.style.cssText='flex:1;position:relative;z-index:0;min-height:200px';
+    var bar=document.createElement('div'); bar.style.cssText='padding:10px;display:flex;gap:8px;flex-wrap:wrap;background:#16181d';
+    function mk(t,primary){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.style.cssText='flex:1;min-width:120px;padding:14px 10px;border-radius:14px;border:0;font:inherit;font-weight:800;'+(primary?'background:#d4ff00;color:#111':'background:#2c313b;color:#fff'); return b; }
+    var bGps=mk('📡 Mi ubicación'), bSat=mk('🛰 Satélite'), bOk=mk('✔ Confirmar punto',true), bNo=mk('Cancelar');
+    bar.appendChild(bGps); bar.appendChild(bSat); bar.appendChild(bOk); bar.appendChild(bNo); ov.appendChild(top); ov.appendChild(mp); ov.appendChild(bar); document.body.appendChild(ov);
+    function close(){ try{ if(map) map.remove(); }catch(e){} ov.remove(); }
+    var map=null, mk1=null, pt=cur||null;
+    bNo.addEventListener('click',close);
+    loadLeaf(function(){
+      var c=pt?[pt.lat,pt.lon]:(ISL_C[isl]||[28.3,-15.5]);
+      map=L.map(mp,{zoomControl:true}).setView(c,pt?17:10);
+      var osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+      var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
+      osm.addTo(map); var isSat=false;
+      bSat.addEventListener('click',function(){ isSat=!isSat; if(isSat){ map.removeLayer(osm); sat.addTo(map); bSat.textContent='🗺 Mapa'; } else { map.removeLayer(sat); osm.addTo(map); bSat.textContent='🛰 Satélite'; } });
+      var ic=L.divIcon({html:'<div style="font-size:40px;line-height:40px;transform:translate(-50%,-100%)">📍</div>',className:'',iconSize:[0,0]});
+      function put(ll){ pt={lat:+ll.lat.toFixed(5),lon:+ll.lng.toFixed(5)}; if(mk1) mk1.setLatLng(ll); else { mk1=L.marker(ll,{icon:ic,draggable:true}).addTo(map); mk1.on('dragend',function(){ var p=mk1.getLatLng(); pt={lat:+p.lat.toFixed(5),lon:+p.lng.toFixed(5)}; }); } top.textContent='Punto marcado. Puedes arrastrarlo o tocar otro sitio.'; }
+      if(pt) put(L.latLng(pt.lat,pt.lon));
+      map.on('click',function(e){ put(e.latlng); });
+      bGps.addEventListener('click',function(){ if(!navigator.geolocation){ alert('Tu navegador no permite obtener la ubicación.'); return; } navigator.geolocation.getCurrentPosition(function(p){ var ll=L.latLng(p.coords.latitude,p.coords.longitude); put(ll); map.setView(ll,18); },function(){ alert('No se pudo obtener tu ubicación. Toca el mapa para marcar el punto.'); },{enableHighAccuracy:true,timeout:15000}); });
+      bOk.addEventListener('click',function(){ if(!pt){ alert('Toca el mapa para marcar el punto.'); return; } if(!okPt(pt.lat,pt.lon)){ alert('Ese punto está fuera de Canarias.'); return; } var r=pt; close(); done(r); });
+    },function(){ top.textContent='No se pudo cargar el mapa. Revisa tu conexión.'; });
+  }
   function newSpot(){
     if(!(ageOk&&vis)){ alert('Para añadir zonas de cruising confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
     var b=openForm('Nueva zona de cruising');
@@ -1089,11 +1120,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var fi=fEl('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:12px;display:none';
     fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!f) return; compressFile(f,150000).then(function(o){ photo=o; pv.src=o; pv.style.display='block'; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
     var note=fEl('div'); note.className='small'; note.textContent='Solo lugares públicos, fotos del paisaje o la zona. No subas fotos de personas, de casas ni de matrículas. No se admiten zonas con menores ni propiedad privada. La moderación puede borrar lo que incumpla las normas.';
+    var pin=null, pst=fEl('div'); pst.className='small'; pst.textContent='📍 Sin punto exacto: se buscará por el nombre.';
+    function setPin(p){ pin=p; pst.textContent=p?('✅ Punto marcado: '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)):'📍 Sin punto exacto: se buscará por el nombre.'; }
+    var bm=fEl('button'); bm.type='button'; bm.className='main'; bm.textContent='📍 Marcar el punto en el mapa'; bm.addEventListener('click',function(){ pickOnMap(is.value,pin,setPin); });
+    var lk=fEl('input','…o pega aquí un enlace de Google Maps o las coordenadas',300); lk.addEventListener('input',function(){ var v=lk.value.trim(); if(!v) return; var p=parsePt(v); if(p){ setPin(p); } else if(/goo\.gl|maps\.app/.test(v)){ pst.textContent='⚠️ Ese enlace corto no se puede leer. Ábrelo, copia el enlace largo o usa el botón del mapa.'; } });
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Añadir zona';
     go.addEventListener('click',function(){ if(!n.value.trim()||!d.value.trim()||!z.value.trim()){ alert('Falta la zona, el nombre o la descripción.'); return; } go.disabled=true;
-      db.collection('spots').add({island:is.value,name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,60),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),img:photo,uid:myId,by:myName,ts:Date.now()}).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
+      db.collection('spots').add(Object.assign({island:is.value,name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,60),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),img:photo,uid:myId,by:myName,ts:Date.now()},pin?{lat:pin.lat,lon:pin.lon}:{})).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
     var l1=fEl('div'); l1.className='small'; l1.textContent='Isla:'; var l2=fEl('div'); l2.className='small'; l2.textContent='Foto de la zona (opcional):';
-    [l1,is,z,n,d,t,l2,fi,pv,note,go].forEach(function(e){ b.appendChild(e); });
+    [l1,is,z,n,d,t,bm,lk,pst,l2,fi,pv,note,go].forEach(function(e){ b.appendChild(e); });
   }
   $('newPlan').addEventListener('click',function(){ newEvent(''); }); $('newMeet').addEventListener('click',function(){ newEvent('cruising'); }); $('newSpot').addEventListener('click',newSpot);
   function reportItem(mid,x,what){ if(!confirm('¿Denunciar '+what+' a la moderación?')) return; db.collection('reports').add({mid:mid,text:String((x.title||x.name||'')+' — '+(x.desc||'')).slice(0,500),name:String(x.name||x.by||'').slice(0,24),uid:String(x.uid||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); }
@@ -1116,7 +1151,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
           if(x.zone){ var z=document.createElement('div'); z.className='spz'; z.textContent='📍 '+String(x.zone).slice(0,60); bd.appendChild(z); }
           if(x.desc){ var p=document.createElement('p'); p.textContent=String(x.desc).slice(0,600); bd.appendChild(p); }
           if(x.tips){ var q=document.createElement('p'); q.textContent='💡 '+String(x.tips).slice(0,400); bd.appendChild(q); }
-          var a=document.createElement('a'); a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' '+isl); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Ver en el mapa'; a.className='spmap'; bd.appendChild(a);
+          var a=document.createElement('a'); var hp=(typeof x.lat==='number'&&typeof x.lon==='number'&&okPt(x.lat,x.lon)); a.href=hp?('https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon):('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' '+isl)); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=hp?'📍 Ver punto exacto':'Ver en el mapa'; a.className='spmap'; bd.appendChild(a);
           if(x._id){ if(x.by){ var ob=document.createElement('div'); ob.className='own'; ob.textContent='Añadido por '+String(x.by).slice(0,24); bd.appendChild(ob); }
             var rb=document.createElement('div'); rb.className='rowb';
             if(x.uid===myId){ var db1=document.createElement('button'); db1.type='button'; db1.textContent='🗑 Borrar mi zona'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
