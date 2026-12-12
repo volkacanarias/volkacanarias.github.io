@@ -390,7 +390,9 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <div id="hmHello" style="font-weight:800;font-size:1.2rem"></div><button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button><div id="hmStreak"></div>
     <div class="hsec" id="stHdr">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div>
     <div class="hsec">HOY EN LA TRIBU</div><div id="hmToday" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="hsec" style="display:flex;justify-content:space-between;align-items:center"><span>PARA TI</span><button class="ib" id="hmShuffle" type="button" aria-label="Otros perfiles" style="width:34px;height:34px;font-size:1rem">🔀</button></div><div id="hmPicksNote" class="small hidden"></div><div id="hmPicks"></div>
+    <div class="hsec">AHORA EN LÍNEA</div><div id="hmPicksNote" class="small hidden"></div><div id="hmPicks"></div>
+    <div class="hsec">PLANES</div><div id="hmPlans" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="hsec">INVITA A UN AMIGO</div><div id="hmInv" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
   <div id="vChat" style="flex:1;display:flex;flex-direction:column;min-height:0">
   <div id="chBan"><span id="chOn"></span><button type="button" id="chHi">👋 Saludar</button></div>
@@ -1379,15 +1381,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(x.uid===myId){ if(confirm('¿Borrar esta historia?')){ db.doc('stories/'+x._id).delete().then(function(){ stories=stories.filter(function(y){return y._id!==x._id;}); stOrder=stGroups(); if(!stOrder.some(function(g){return g.uid===myId;})&&stOrder[stGi]&&stOrder[stGi].uid===myId){ closeStories(); return; } var gi=stOrder.findIndex(function(g){return g.uid===x.uid;}); if(gi<0){ closeStories(); return; } stGi=gi; stIi=Math.min(stIi,stOrder[gi].items.length-1); showStory(); },function(){ alert('No se pudo borrar.'); showStory(); }); } else showStory(); }
     else { reportItem('story:'+x._id,{title:'Historia',desc:x.cap||'',name:x.name,uid:x.uid},'esta historia'); showStory(); } });
   function pickShuffle(){
-    var pool=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&!myBlocks[id]; });
-    var pref=pool.filter(function(id){ return !myInto.length||myInto.indexOf(profiles[id].gender)>=0; });
-    var src=pref.length?pref:pool, a=src.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } homePicks=a.slice(0,10); return pref.length>0||!myInto.length;
+    homePicks=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&!myBlocks[id]&&online(v); }).sort(function(a,b){ return profiles[b].seen-profiles[a].seen; }).slice(0,15); return true;
   }
   function renderPicks(){
     var box=$('hmPicks'), nt=$('hmPicksNote'); box.textContent=''; nt.classList.add('hidden');
-    if(!ageOk){ nt.textContent='Confirma que tienes 18 años en Explorar para ver perfiles recomendados.'; nt.classList.remove('hidden'); return; }
+    if(!ageOk){ nt.textContent='Confirma que tienes 18 años en Explorar para ver quién está en línea.'; nt.classList.remove('hidden'); return; }
     homePicks=homePicks.filter(function(id){ return profiles[id]&&!myBlocks[id]; });
-    if(!homePicks.length){ nt.textContent='Todavía no hay perfiles que mostrar. ¡Vuelve en un rato!'; nt.classList.remove('hidden'); return; }
+    if(!homePicks.length){ nt.textContent='Ahora mismo no hay nadie más en línea. ¡Vuelve en un rato!'; nt.classList.remove('hidden'); return; }
     var row=document.createElement('div'); row.className='hrow';
     homePicks.forEach(function(id,i){ var v=profiles[id], b=document.createElement('button'); b.type='button'; b.className='pk'; b.style.animationDelay=(i*.04)+'s'; var pa=document.createElement('div'); pa.className='pa'; var src=pav(id); if(AVRE.test(src)){ var im=document.createElement('img'); im.alt=''; im.src=src; pa.appendChild(im); } else pa.textContent=nameOf(id).charAt(0).toUpperCase(); b.appendChild(pa);
       var n=document.createElement('div'); n.className='pn'; n.textContent=nameOf(id)+(num(v.age)?', '+v.age:''); b.appendChild(n);
@@ -1401,8 +1401,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var box=$('hmToday'); box.textContent=''; var td=todayStr(), now=Date.now();
     var online=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return v&&num(v.seen)&&now-v.seen<864e5&&(id===myId||!myBlocks[id]); }).length; if(on24!==null&&on24>online) online=on24;
     function row(t,sub,fn){ var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=t; d.appendChild(h); if(sub){ var s2=document.createElement('div'); s2.className='s'; s2.textContent=sub; d.appendChild(s2); } b.appendChild(d); if(fn) b.addEventListener('click',fn); box.appendChild(b); }
-    row('🟢 '+online+(online===1?' usuario':' usuarios')+' en línea en las últimas 24 h en la tribu','Toca para explorar · 📲 invita por WhatsApp',function(){ showView('explore'); });
-    (function(){ var lb=box.lastChild, w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='📲'; pb.setAttribute('aria-label','Invitar a un amigo por WhatsApp'); pb.addEventListener('click',inviteFriend); box.removeChild(lb); w.appendChild(pb); w.appendChild(lb); box.appendChild(w); })();
+    row('🟢 '+online+(online===1?' usuario':' usuarios')+' en línea en las últimas 24 h en la tribu','Toca para explorar',function(){ showView('explore'); });
+    box=$('hmPlans'); box.textContent='';
     function prow(label,e,cat){ var w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='+'; pb.setAttribute('aria-label','Añadir'); pb.addEventListener('click',function(){ newEvent(cat); }); w.appendChild(pb);
       var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=e?label+' · '+e.title:label; d.appendChild(h); var s2=document.createElement('div'); s2.className='s';
       s2.textContent=e?((e.date===td?'Hoy':fmtDay(e.date))+(e.time?' · '+e.time:'')+(e.place?' · '+e.place:(e.island?' · '+e.island:''))):'Todavía no hay ninguno. ¡Crea el primero con el +!'; d.appendChild(s2); b.appendChild(d);
@@ -1410,9 +1410,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function nextOf(cat){ return events.filter(function(e){ return (cat==='cruising'?e.cat==='cruising':e.cat!=='cruising')&&e.date>=td; })[0]; }
     prow('📅 Próximo plan',nextOf(''),'');
     if(ageOk) prow('🔥 Próxima quedada cruising',nextOf('cruising'),'cruising');
-    if(!homePicks.length) pickShuffle(); renderPicks();
+    var iv=$('hmInv'); iv.textContent=''; var ib=document.createElement('button'); ib.type='button'; ib.className='hp'; var idv=document.createElement('div'); var ih=document.createElement('b'); ih.textContent='📲 Invitar por WhatsApp'; idv.appendChild(ih); var is2=document.createElement('div'); is2.className='s'; is2.textContent='Comparte VOLKA con un amigo'; idv.appendChild(is2); ib.appendChild(idv); ib.addEventListener('click',inviteFriend); iv.appendChild(ib);
+    pickShuffle(); renderPicks();
   }
-  $('hmShuffle').addEventListener('click',function(){ pickShuffle(); renderPicks(); });
   var firstDm=true;
   function notifOn(){ return store('volka_notif')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'; }
   var toastT=null;
@@ -1659,7 +1659,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(pav(myId)&&!pendingAvatar){ myAvatar=pav(myId); refreshMine(); }
     var mp=profiles[myId]; if(mp){ if(myAge===null&&num(mp.age)) myAge=mp.age; if(!myBio&&typeof mp.bio==='string') myBio=mp.bio; if(!myGender&&typeof mp.gender==='string'&&GEN.indexOf(mp.gender)>=0){ myGender=mp.gender; $('gEdit').value=myGender; } if(!myInto.length&&Array.isArray(mp.into)){ myInto=mp.into.filter(function(x){return GEN.indexOf(x)>=0;}); mkChips($('intoEdit'),myInto); } if(!Object.keys(mySoc).length&&mp.soc&&typeof mp.soc==='object'){ SOCK.forEach(function(k){ if(typeof mp.soc[k]==='string'&&SOCRE.test(mp.soc[k])){ mySoc[k]=mp.soc[k]; var e=$('soc'+k.charAt(0).toUpperCase()+k.slice(1)); if(e&&!e.value) e.value=mySoc[k]; } }); } if(document.activeElement!==$('ageIn')&&document.activeElement!==$('bioIn')){ $('ageIn').value=myAge||''; $('bioIn').value=myBio; } }
     render(lastDocs); renderNear();
-    if(!$('vHome').classList.contains('hidden')){ var hp=homePicks.length; renderHome(); if(!hp&&homePicks.length) renderPicks(); }
+    if(!$('vHome').classList.contains('hidden')){ renderHome(); }
     if(!$('vExplore').classList.contains('hidden')) renderExplore(true);
   }
   var exCur=null, exDone=false, exPhase=1, exP2=null, exBusy=false;
