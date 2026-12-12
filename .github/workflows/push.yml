@@ -51,6 +51,7 @@ jobs:
           function add(uid, title, body, tag) { (out[uid] = out[uid] || []).push({ title, body, tag }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
+            console.log('Cartero v5 con avisos del administrador');
             const metaRef = db.doc('meta/push');
             const meta = await metaRef.get();
             const now = Date.now();
@@ -131,6 +132,20 @@ jobs:
                 const nms = o.slice(0, 2).map(x => x.name).join(', ');
                 add(u, '🟢 ' + (o.length === 1 ? nms + ' está en línea' : nms + (o.length > 2 ? ' y ' + (o.length - 2) + ' más' : '') + ' están en línea'), 'Entra y salúdales 👋', 'online');
               }
+            }
+            // avisos del administrador para todos
+            const bcs = (await since('broadcasts')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title).sort((a, b) => a.ts - b.ts).slice(-3);
+            let bsent = 0;
+            console.log('Avisos del administrador pendientes:', bcs.length);
+            if (bcs.length) {
+              await loadToks();
+              for (const b of bcs) {
+                for (const t of tokSnap.docs) {
+                  try { await admin.messaging().send({ token: t.data().token, data: { title: String(b.title).slice(0, 80), body: String(b.body || '').slice(0, 200), tag: 'bc-' + b.id }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } }); bsent++; }
+                  catch (e) { console.log('Error aviso general', t.id, e.code); if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete(); }
+                }
+              }
+              console.log('Avisos del administrador enviados:', bsent);
             }
             // enviar
             let sent = 0, fail = 0;
