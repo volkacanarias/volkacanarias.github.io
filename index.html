@@ -378,6 +378,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
       <div class="hidden"><input type="checkbox" id="notif"></div>
       <p class="small hidden" id="notifMsg"></p>
       <button class="main" id="notifTest" type="button" style="font-size:.8rem;padding:8px 14px">Probar aviso</button>
+      <button class="main" id="notifFix" type="button" style="font-size:.8rem;padding:8px 14px;margin-top:6px">🔧 Reparar avisos</button>
       <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
             <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
       <p class="small">Mira quién hay cerca en la pestaña “Explorar”.</p>
@@ -1467,6 +1468,21 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
     if(notifOn()) navigator.serviceWorker.register('sw.js').catch(function(){});
     window.__regPush=regPush;
+    $('notifFix').addEventListener('click',async function(){
+      var b=$('notifFix'); b.disabled=true; b.textContent='⏳ Reparando…';
+      try{
+        if(!notifOn()){ alert('Primero activa los avisos con el botón grande.'); return; }
+        var reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+        try{ var sub=await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
+        try{ await firebase.messaging().deleteToken(); }catch(e){}
+        store('volka_ptok',''); store('volka_ptoksaved','');
+        var tk=await firebase.messaging().getToken({vapidKey:window.VAPID_KEY,serviceWorkerRegistration:reg});
+        if(!tk) throw new Error('sin dirección de avisos');
+        await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now()}); store('volka_ptok',tk); store('volka_ptoksaved',myId);
+        alert('✅ Avisos reparados. Ya puedes cerrar la app y probar.');
+      }catch(e){ alert('No se pudo reparar: '+(e&&e.message||e)); }
+      b.disabled=false; b.textContent='🔧 Reparar avisos';
+    });
     async function regPush(){
       try{ if(!window.VAPID_KEY||!window.firebase||!firebase.messaging||!db||!myId||!notifOn()) return;
         if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported())) return;
