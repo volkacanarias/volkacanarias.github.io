@@ -251,6 +251,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 .ov{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;gap:10px;padding:12px;overflow-y:auto;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .ovh{display:flex;align-items:center;gap:10px;font-weight:800}
 .tabs2{display:flex;gap:8px}.tabs2 button{flex:1;border:2px solid var(--ink);background:none;color:var(--fg);font:inherit;font-weight:800;border-radius:999px;padding:8px;cursor:pointer}#thAuto,#thLight,#thDark{font-size:.76rem!important;padding:8px 2px!important;white-space:nowrap}
+.exf{flex:none;display:flex;gap:6px;margin-bottom:6px}.exf .tabs2{flex:1;gap:4px}.exf .tabs2 button{padding:5px 2px;font-size:.7rem;white-space:nowrap}.exf2{flex:none;display:flex;gap:6px;align-items:center;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}.exf2::-webkit-scrollbar{display:none}.exf2 .chips{flex-wrap:nowrap;flex:none}.exf2 .chips label{padding:4px 9px;font-size:.68rem;white-space:nowrap}.exph{flex:none;border:2px solid var(--ink);background:none;color:var(--fg);font:inherit;font-size:.68rem;font-weight:800;border-radius:999px;padding:4px 9px;cursor:pointer;white-space:nowrap}.exph.on{background:var(--ink);color:var(--bg)}
 .tabs2 button.on{background:var(--ink);color:var(--bg)}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;cursor:pointer}
@@ -398,7 +399,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
     <button class="main" id="send" type="button" disabled>Enviar</button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div class="small" style="margin-bottom:4px">Ordenar por:</div><div class="tabs2" id="exSort" style="margin-bottom:10px"><button type="button" data-s="dist">📍 Distancia</button><button type="button" data-s="fire">🔥 Popularidad</button></div><div class="small" style="margin-bottom:4px">Mostrar:</div><div class="tabs2" id="exOn" style="margin-bottom:10px"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 Solo en línea</button></div><div class="small" style="margin-bottom:4px">Filtrar por género:</div><div class="chips" id="exFilter" style="margin-bottom:10px"></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="exf"><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -645,6 +646,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var v=profiles[id]; if(id===myId||!v||myBlocks[id]) return;
       if(exFilter&&exFilter.length&&exFilter.indexOf(v.gender)<0) return;
       if(exOnly&&!online(v)) return;
+      if(exPhoto&&String(v.avatar||'').length<100) return;
       var d=null,label='';
       if(loc&&num(v.lat)&&num(v.lon)){ d=km(loc,{lat:v.lat,lon:v.lon}); label=band(d); }
       else if(island&&island!=='Otra'&&v.island===island){ d=1e6; label='En tu isla: '+island; }
@@ -706,7 +708,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       mb.textContent=c.length>exShown?'Ver más perfiles ('+(c.length-exShown)+')':'Cargando más perfiles…'; mb.addEventListener('click',more); g.appendChild(mb);
       if(window.IntersectionObserver){ var io=new IntersectionObserver(function(en){ if(en[0]&&en[0].isIntersecting){ io.disconnect(); if(mb.parentNode&&!$('vExplore').classList.contains('hidden')) more(); } },{rootMargin:'400px'}); io.observe(mb); } }
   }
-  var exShown=60, exOnly=store('volka_exon')==='1';
+  var exShown=60, exOnly=store('volka_exon')==='1', exPhoto=store('volka_exph')==='1';
+  $('exPh').classList.toggle('on',exPhoto); $('exPh').addEventListener('click',function(){ exPhoto=!exPhoto; store('volka_exph',exPhoto?'1':'0'); $('exPh').classList.toggle('on',exPhoto); renderExplore(true); });
   document.querySelectorAll('#exOn button').forEach(function(b){ b.addEventListener('click',function(){ exOnly=b.dataset.o==='1'; store('volka_exon',exOnly?'1':'0'); renderExplore(true); }); });
 
   var sheetFire=function(){};
@@ -1469,7 +1472,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported())) return;
         var reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
         var tk=await firebase.messaging().getToken({vapidKey:window.VAPID_KEY,serviceWorkerRegistration:reg});
-        if(tk&&tk!==store('volka_ptok')+''||tk&&!store('volka_ptoksaved')){ await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now()}); store('volka_ptok',tk); store('volka_ptoksaved','1'); }
+        if(tk&&(tk!==store('volka_ptok')+''||store('volka_ptoksaved')!==myId)){ await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now()}); store('volka_ptok',tk); store('volka_ptoksaved',myId); }
       }catch(e){ try{ console.log('push',e&&e.message); }catch(x){} }
     }
     cb.addEventListener('change',function(){ if(cb.checked){ setTimeout(regPush,1500); } else { try{ if(db&&myId) db.doc('pushtokens/'+myId).delete(); store('volka_ptoksaved',''); }catch(e){} } });
