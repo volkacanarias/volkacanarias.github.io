@@ -1,0 +1,173 @@
+name: Avisos push
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      probar:
+        description: 'Enviar un aviso de prueba a todos los móviles guardados (true/false)'
+        default: 'false'
+
+concurrency:
+  group: avisos-push
+  cancel-in-progress: false
+
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar firebase-admin
+        run: npm install firebase-admin@12 --no-audit --no-fund
+      - name: Crear script
+        run: |
+          cat > send.js <<'EOF2'
+          const admin = require('firebase-admin');
+          const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+          admin.initializeApp({ credential: admin.credential.cert(sa) });
+          const db = admin.firestore();
+          const names = {};
+          async function nm(uid) {
+            if (names[uid] !== undefined) return names[uid];
+            const d = await db.doc('profiles/' + uid).get();
+            names[uid] = d.exists ? String(d.data().name || 'Alguien').slice(0, 24) : 'Alguien';
+            return names[uid];
+          }
+          const out = {}; // uid -> [{title, body, tag}]
+          async function probar() {
+            const snap = await db.collection('pushtokens').get();
+            console.log('Móviles guardados (pushtokens):', snap.size);
+            let ok = 0;
+            for (const d of snap.docs) {
+              try { await admin.messaging().send({ token: d.data().token, data: { title: '🔔 Prueba de VOLKA', body: 'Si ves esto, los avisos con la web cerrada funcionan', tag: 'prueba' }, webpush: { headers: { Urgency: 'high', TTL: '600' } } }); ok++; }
+              catch (e) { console.log('Error:', d.id, e.code, e.message); }
+            }
+            console.log('Avisos de prueba enviados:', ok);
+          }
+          function add(uid, title, body, tag) { (out[uid] = out[uid] || []).push({ title, body, tag }); }
+          (async () => {
+            if (process.env.PROBAR === 'true') { await probar(); return; }
+            const metaRef = db.doc('meta/push');
+            const meta = await metaRef.get();
+            const now = Date.now();
+            if (!meta.exists) { await metaRef.set({ last: now }); console.log('Primera ejecución: guardo la hora y salgo.'); return; }
+            let last = meta.data().last || now;
+            if (now - last > 3 * 3600 * 1000) last = now - 3 * 3600 * 1000;
+            console.log('Buscando novedades desde', new Date(last).toISOString());
+            const since = (col) => db.collection(col).where('ts', '>', last).limit(300).get();
+            // mensajes privados
+            for (const d of (await since('dmindex')).docs) {
+              const x = d.data(); const to = (x.users || []).find(u => u !== x.from);
+              if (to && x.from) add(to, '💬 ' + await nm(x.from), 'Te ha escrito en privado', 'dm-' + x.from);
+            }
+            // fuegos
+            for (const d of (await since('fires')).docs) {
+              const x = d.data(); if (x.to && x.from && x.to !== x.from) add(x.to, '🔥 ' + await nm(x.from) + ' te ha dado fuego', 'Mira tu perfil en VOLKA', 'fire-' + d.id);
+            }
+            // me gusta y comentarios de historias
+            const storyOwner = {};
+            async function owner(col, id) { const k = col + id; if (storyOwner[k] !== undefined) return storyOwner[k]; const d = await db.doc(col + '/' + id).get(); storyOwner[k] = d.exists ? (d.data().uid || null) : null; return storyOwner[k]; }
+            for (const d of (await since('storylikes')).docs) {
+              const x = d.data(); const o = await owner('stories', x.story);
+              if (o && x.uid && o !== x.uid) add(o, '❤️ A ' + await nm(x.uid) + ' le gusta tu historia', 'Ábrela en VOLKA', 'sl-' + d.id);
+            }
+            for (const d of (await since('storycomments')).docs) {
+              const x = d.data(); const o = await owner('stories', x.story);
+              if (o && x.uid && o !== x.uid) add(o, '💬 ' + await nm(x.uid) + ' comentó tu historia', String(x.text || '').slice(0, 80), 'sc-' + d.id);
+            }
+            // respuestas y comentarios de planes
+            for (const d of (await since('eventrsvp')).docs) {
+              const x = d.data(); if (x.st === 'private') continue; const o = await owner('events', x.ev);
+              if (o && x.uid && o !== x.uid) add(o, '📅 ' + await nm(x.uid) + ' responde a tu plan', 'Ábrelo en VOLKA', 'rs-' + d.id);
+            }
+            for (const d of (await since('eventcomments')).docs) {
+              const x = d.data(); const o = await owner('events', x.ev);
+              if (o && x.uid && o !== x.uid) add(o, '💬 ' + await nm(x.uid) + ' comentó en tu plan', String(x.text || '').slice(0, 80), 'ec-' + d.id);
+            }
+            // chat general: un solo aviso con lo nuevo
+            let tokSnap = null, allUids = [];
+            async function loadToks() { if (!tokSnap) { tokSnap = await db.collection('pushtokens').get(); allUids = tokSnap.docs.map(d => d.id); } }
+            const msgs = (await since('messages')).docs.map(d => d.data()).filter(x => x.uid && x.ts);
+            if (msgs.length) {
+              await loadToks();
+              for (const u of allUids) {
+                const o = msgs.filter(m => m.uid !== u); if (!o.length) continue;
+                const who = [...new Set(o.map(m => String(m.name || 'Alguien').slice(0, 20)))];
+                const last = o[o.length - 1];
+                add(u, '💬 La Tribu', o.length === 1 ? who[0] + ': ' + String(last.text || '').slice(0, 80) : o.length + ' mensajes nuevos de ' + who.slice(0, 2).join(', ') + (who.length > 2 ? ' y ' + (who.length - 2) + ' más' : ''), 'chat');
+              }
+            }
+            // gente nueva en VOLKA
+            const nuevos = (await db.collection('profiles').where('joined', '>', last).limit(100).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.joined === 'number' && x.joined > last);
+            if (nuevos.length) {
+              await loadToks();
+              for (const u of allUids) {
+                const o = nuevos.filter(x => x.id !== u); if (!o.length) continue;
+                add(u, o.length === 1 ? '🎉 ' + String(o[0].name || 'Alguien').slice(0, 24) + ' se ha unido a VOLKA' : '🎉 ' + o.length + ' personas nuevas en VOLKA', 'Entra a saludar 👋', 'new');
+              }
+            }
+            // gente que se conecta (máx. un aviso cada 20 min)
+            let prevOnArr = meta.data().onl || [];
+            let onNow = prevOnArr.map(id => ({ id, name: '' }));
+            let lastOnl = meta.data().lastOnl || 0;
+            let lastOnlChk = meta.data().lastOnlChk || 0;
+            let justOn = [];
+            if (now - lastOnlChk > 14 * 60000) {
+              lastOnlChk = now;
+              const prevOn = new Set(prevOnArr);
+              const onSnap = await db.collection('profiles').where('seen', '>', now - 25 * 60000).limit(500).get();
+              onNow = onSnap.docs.map(d => ({ id: d.id, name: String(d.data().name || 'Alguien').slice(0, 20) }));
+              justOn = onNow.filter(x => !prevOn.has(x.id) && !nuevos.some(n => n.id === x.id));
+            }
+            if (justOn.length && now - lastOnl > 20 * 60000) {
+              lastOnl = now;
+              await loadToks();
+              for (const u of allUids) {
+                const o = justOn.filter(x => x.id !== u); if (!o.length) continue;
+                const nms = o.slice(0, 2).map(x => x.name).join(', ');
+                add(u, '🟢 ' + (o.length === 1 ? nms + ' está en línea' : nms + (o.length > 2 ? ' y ' + (o.length - 2) + ' más' : '') + ' están en línea'), 'Entra y salúdales 👋', 'online');
+              }
+            }
+            // avisos del administrador para todos
+            const bcs = (await since('broadcasts')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title).sort((a, b) => a.ts - b.ts).slice(-3);
+            let bsent = 0;
+            if (bcs.length) {
+              await loadToks();
+              for (const b of bcs) {
+                for (const t of tokSnap.docs) {
+                  try { await admin.messaging().send({ token: t.data().token, data: { title: String(b.title).slice(0, 80), body: String(b.body || '').slice(0, 200), tag: 'bc-' + b.id }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } }); bsent++; }
+                  catch (e) { console.log('Error aviso general', t.id, e.code); if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete(); }
+                }
+              }
+              console.log('Avisos del administrador enviados:', bsent);
+            }
+            // enviar
+            let sent = 0, fail = 0;
+            if (Object.keys(out).length) await loadToks();
+            for (const uid of Object.keys(out)) {
+              const t = tokSnap.docs.find(z => z.id === uid); if (!t) continue;
+              const token = t.data().token; const list = out[uid];
+              const msg = list.length > 4 ? { title: '🔔 Tienes ' + list.length + ' novedades en VOLKA', body: 'Ábrela para verlas', tag: 'resumen' } : null;
+              for (const m of (msg ? [msg] : list)) {
+                try {
+                  await admin.messaging().send({ token, data: { title: m.title, body: m.body, tag: m.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+                  sent++;
+                } catch (e) {
+                  fail++; console.log('Error con', uid, e.code);
+                  if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete();
+                }
+              }
+            }
+            await metaRef.set({ last: now, onl: onNow.map(x => x.id), lastOnl, lastOnlChk }, { merge: true });
+            console.log('Listo. Enviados:', sent, 'Fallos:', fail);
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF2
+      - name: Enviar avisos
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROBAR: ${{ github.event.inputs.probar }}
+        run: node send.js

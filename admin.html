@@ -26,7 +26,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v16</small></span><span style="display:flex;gap:8px"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b r" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">Salir</button></span></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v16</small></span><span style="display:flex;gap:8px"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b g" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b r" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">Salir</button></span></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -54,7 +54,7 @@ $('in').onclick=function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthPro
 $('out').onclick=function(){ auth.signOut(); };
 auth.onAuthStateChanged(function(u){
   var ok=u&&!u.isAnonymous&&u.email===window.ADMIN_EMAIL;
-  $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none'; $('mrg').style.display=ok?'inline-block':'none'; $('und').style.display=ok?'inline-block':'none';
+  $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none'; $('mrg').style.display=ok?'inline-block':'none'; $('und').style.display=ok?'inline-block':'none'; $('bcb').style.display=ok?'inline-block':'none';
   if(u&&!ok&&!u.isAnonymous) $('msg').textContent='Esta cuenta no es administradora.';
   if(ok){ db.collection('profiles').get().then(function(sn){ sn.forEach(function(d){ names[d.id]=(d.data()||{}).name||''; }); }).catch(function(){}).then(function(){ show('reports'); }); }
 });
@@ -175,6 +175,11 @@ async function mergeAll(){ var sn=await db.collection('profiles').get(), grp=dup
   if(!confirm('FUSIONAR '+extra+' perfiles repetidos ('+grp.length+' nombres).\n\nSe conserva el más reciente de cada nombre y se le traspasa TODO lo de los antiguos (me gusta, fuegos, mensajes, historias, instantes, planes, álbumes, chats). Después se borran las fichas antiguas. No se bloquea a nadie.\n\n'+lst+(grp.length>15?'\n… y '+(grp.length-15)+' más':'')+'\n\n¿Seguro?')) return;
   $('mrg').disabled=true; try{ await mergeGroups(grp); }catch(e){ alert(e.message); } $('mrg').disabled=false; }
 $('mrg').onclick=mergeAll;
+$('bcb').onclick=async function(){
+  var ti=prompt('📣 AVISO A TODOS\n\nTítulo del aviso (máx. 80 letras):',''); if(!ti||!ti.trim()) return;
+  var bo=prompt('Mensaje (máx. 200 letras). Puedes dejarlo vacío:',''); if(bo===null) return;
+  if(!confirm('Se enviará a TODOS los móviles con avisos activados (tarda hasta 5 minutos):\n\n'+ti.trim().slice(0,80)+'\n'+(bo||'').trim().slice(0,200)+'\n\n¿Enviar?')) return;
+  try{ await db.collection('broadcasts').add({title:ti.trim().slice(0,80),body:(bo||'').trim().slice(0,200),ts:Date.now()}); alert('✅ Aviso programado. Saldrá en los próximos 5 minutos.'); }catch(e){ alert('No se pudo: '+e.message); } };
 $('und').onclick=async function(){
   var sn=await db.collection('merged').get(); if(sn.empty){ alert('No hay unificaciones guardadas.'); return; }
   var list=[],i; for(i=0;i<sn.docs.length;i++){ var d=sn.docs[i].data(), p=await db.doc('profiles/'+d.to).get(); list.push({id:sn.docs[i].id,to:d.to,name:p.exists?String((p.data()||{}).name||''):'(perfil borrado)',ts:d.ts||0}); }
