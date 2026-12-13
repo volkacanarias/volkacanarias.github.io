@@ -288,10 +288,8 @@ function drawConvs(docs){
       for(var gk=1;gk<cc.length;gk++) list.push({O:cc[gk].d.id,K:cc[0].d.id,kn:String((cc[0].d.data()||{}).name||''),oex:true,ts:0,dup:true,kc:cc[0].n,oc:cc[gk].n}); }
     var known={}; pall.forEach(function(d){ known[d.id]=1; }); sn.docs.forEach(function(d){ known[d.id]=1; }); var orf={};
     function addO(id,nm,src){ if(!id||known[id]) return; var o=orf[id]=orf[id]||{n:0,name:'',src:{}}; o.n++; if(nm&&!o.name) o.name=String(nm); o.src[src]=1; }
-    try{ (await db.collection('pushtokens').get()).docs.forEach(function(d){ addO(d.id,'','aviso'); });
-      (await db.collection('instcomments').get()).docs.forEach(function(d){ var q=d.data()||{}; addO(q.uid,q.name,'comentario'); });
-      (await db.collection('instlikes').get()).docs.forEach(function(d){ addO((d.data()||{}).uid,'','me gusta'); });
-      (await db.collection('storyviews').get()).docs.forEach(function(d){ addO((d.data()||{}).uid,'','vista'); }); }catch(e){}
+    var OC=[['instcomments','comentario'],['instlikes','me gusta'],['storyviews','vista'],['instseen','vista']];
+    for(var oi=0;oi<OC.length;oi++){ try{ (await db.collection(OC[oi][0]).get()).docs.forEach(function(d){ var q=d.data()||{}; addO(q.uid||(OC[oi][0]==='instseen'?d.id.split('_').pop():''),q.name,OC[oi][1]); }); }catch(e){} }
     Object.keys(orf).forEach(function(id){ list.push({orphan:true,O:id,K:'',kn:orf[id].name,oex:false,ts:0,info:orf[id]}); });
     if(!list.length){ alert('No hay fusiones guardadas ni perfiles con el mismo nombre.'); return; }
     var txt=list.slice(0,25).map(function(x,k){ if(x.dup) return (k+1)+') DOS PERFILES «'+x.kn+'»: ficha '+x.K.slice(0,5)+' (tiene '+x.kc+' cosas) y ficha '+x.O.slice(0,5)+' (tiene '+x.oc+'). Se saca lo del primero hacia el segundo.'; if(x.orphan) return (k+1)+') SIN FICHA (posible persona fusionada): ficha '+x.O.slice(0,5)+(x.kn?' · nombre visto: «'+x.kn+'»':'')+' · rastros: '+Object.keys(x.info.src).join(', '); return (k+1)+') '+x.kn+' · fusionado '+new Date(x.ts).toLocaleString('es-ES')+' · ficha '+x.O.slice(0,5)+(x.oex?' (ya recreada ✔)':' (aún no recreada)'); }).join('\n');
