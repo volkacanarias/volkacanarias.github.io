@@ -279,10 +279,15 @@ function drawConvs(docs){
 (function(){
   function el(t,css,tx){ var e=document.createElement(t); if(css) e.style.cssText=css; if(tx!=null) e.textContent=tx; return e; }
   async function openSplit(){
-    var sn=await db.collection('merged').get(); if(sn.empty){ alert('No hay fusiones guardadas.'); return; }
+    var sn=await db.collection('merged').get();
     var list=[],i; for(i=0;i<sn.docs.length;i++){ var d=sn.docs[i].data(), pk=await db.doc('profiles/'+d.to).get(), po=await db.doc('profiles/'+sn.docs[i].id).get(); list.push({O:sn.docs[i].id,K:d.to,kn:pk.exists?String((pk.data()||{}).name||''):'(borrado)',oex:po.exists,ts:d.ts||0}); }
     list.sort(function(a,b){return b.ts-a.ts;});
-    var txt=list.slice(0,25).map(function(x,k){ return (k+1)+') '+x.kn+' · fusionado '+new Date(x.ts).toLocaleString('es-ES')+' · ficha '+x.O.slice(0,5)+(x.oex?' (ya recreada ✔)':' (aún no recreada)'); }).join('\n');
+    async function cn2(id){ var t=0; try{ var cs=['messages','stories','instantes']; for(var q=0;q<cs.length;q++){ t+=(await db.collection(cs[q]).where('uid','==',id).count().get()).data().count; } t+=(await db.collection('albums/'+id+'/p').get()).size; }catch(e){} return t; }
+    var pall=(await db.collection('profiles').get()).docs, dg=dupGroups(pall);
+    for(var gi=0;gi<dg.length;gi++){ var g=dg[gi], cc=[]; for(var gj=0;gj<g.length;gj++) cc.push({d:g[gj],n:await cn2(g[gj].id)}); cc.sort(function(a,b){return b.n-a.n;});
+      for(var gk=1;gk<cc.length;gk++) list.push({O:cc[gk].d.id,K:cc[0].d.id,kn:String((cc[0].d.data()||{}).name||''),oex:true,ts:0,dup:true,kc:cc[0].n,oc:cc[gk].n}); }
+    if(!list.length){ alert('No hay fusiones guardadas ni perfiles con el mismo nombre.'); return; }
+    var txt=list.slice(0,25).map(function(x,k){ if(x.dup) return (k+1)+') DOS PERFILES «'+x.kn+'»: ficha '+x.K.slice(0,5)+' (tiene '+x.kc+' cosas) y ficha '+x.O.slice(0,5)+' (tiene '+x.oc+'). Se saca lo del primero hacia el segundo.'; return (k+1)+') '+x.kn+' · fusionado '+new Date(x.ts).toLocaleString('es-ES')+' · ficha '+x.O.slice(0,5)+(x.oex?' (ya recreada ✔)':' (aún no recreada)'); }).join('\n');
     var n=prompt('Elige el NÚMERO de la fusión que quieres separar:\n\n'+txt); if(!n) return; var x=list[parseInt(n,10)-1]; if(!x){ alert('Número no válido'); return; }
     var K=x.K, O=x.O, kn=x.kn, on;
     if(x.oex){ on=String(((await db.doc('profiles/'+O).get()).data()||{}).name||'Perfil 2'); }
