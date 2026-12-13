@@ -31,10 +31,11 @@ jobs:
           admin.initializeApp({ credential: admin.credential.cert(sa) });
           const db = admin.firestore();
           const names = {};
+          const hnd = (n) => (String(n || '').replace(/[^\p{L}\p{N}._-]+/gu, '').slice(0, 24) || 'anonimo');
           async function nm(uid) {
             if (names[uid] !== undefined) return names[uid];
             const d = await db.doc('profiles/' + uid).get();
-            names[uid] = d.exists ? String(d.data().name || 'Alguien').slice(0, 24) : 'Alguien';
+            names[uid] = '@' + hnd(d.exists ? (d.data().name || 'Alguien') : 'Alguien');
             return names[uid];
           }
           const out = {}; // uid -> [{title, body, tag}]
@@ -108,6 +109,28 @@ jobs:
             }
             for (const d of (await since('instcomments')).docs) {
               const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id);
+            }
+            // menciones @usuario en chat, comentarios de historias, planes e instantes
+            {
+              const men = [];
+              for (const m of (await since('messages')).docs) { const x = m.data(); if (x.uid && x.text) men.push({ from: x.uid, text: String(x.text), id: m.id }); }
+              for (const col of ['storycomments', 'eventcomments', 'instcomments']) {
+                for (const m of (await since(col)).docs) { const x = m.data(); if (x.uid && x.text) men.push({ from: x.uid, text: String(x.text), id: col + m.id }); }
+              }
+              const RX = /@([\p{L}\p{N}._-]{1,24})/gu;
+              const withM = men.filter(x => x.text.includes('@'));
+              if (withM.length) {
+                const hmap = {};
+                for (const p of (await db.collection('profiles').get()).docs) { const n = p.data().name; if (n) hmap[hnd(n).toLowerCase()] = p.id; }
+                for (const x of withM) {
+                  const seen = new Set();
+                  for (const mt of x.text.matchAll(RX)) {
+                    const u = hmap[mt[1].toLowerCase()];
+                    if (!u || u === x.from || seen.has(u)) continue; seen.add(u);
+                    add(u, '📣 ' + await nm(x.from) + ' te ha mencionado', x.text.slice(0, 90), 'men-' + x.id + '-' + u);
+                  }
+                }
+              }
             }
             // planes y quedadas de cruising nuevos (para todos)
             const evNew = (await since('events')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title && x.uid);
