@@ -284,8 +284,11 @@ function drawConvs(docs){
     list.sort(function(a,b){return b.ts-a.ts;});
     var txt=list.slice(0,25).map(function(x,k){ return (k+1)+') '+x.kn+' · fusionado '+new Date(x.ts).toLocaleString('es-ES')+' · ficha '+x.O.slice(0,5)+(x.oex?' (ya recreada ✔)':' (aún no recreada)'); }).join('\n');
     var n=prompt('Elige el NÚMERO de la fusión que quieres separar:\n\n'+txt); if(!n) return; var x=list[parseInt(n,10)-1]; if(!x){ alert('Número no válido'); return; }
-    if(!x.oex){ if(!confirm('Paso previo: hay que recrear la ficha del segundo perfil.\n\nSe quitará la marca de fusión; después abre la app en el móvil de la otra persona, espera 10 segundos y vuelve a pulsar «Separar perfiles». No se borra nada.\n\n¿Seguir?')) return; await db.doc('merged/'+x.O).delete(); alert('Hecho. Abre la app en el móvil de la otra persona, espera 10 segundos y vuelve a pulsar Separar perfiles.'); return; }
-    var po=(await db.doc('profiles/'+x.O).get()).data()||{}, K=x.K, O=x.O, on=String(po.name||'Perfil 2'), kn=x.kn;
+    var K=x.K, O=x.O, kn=x.kn, on;
+    if(x.oex){ on=String(((await db.doc('profiles/'+O).get()).data()||{}).name||'Perfil 2'); }
+    else { on=prompt('No hace falta el móvil de la otra persona.\n\nEscribe el NOMBRE con el que quedará el segundo perfil (ej. Omar 2):',kn); if(!on||!on.trim()) return; on=on.trim().slice(0,24);
+      if(!confirm('Se reservará la identidad del segundo perfil (ficha '+O.slice(0,5)+') con el nombre «'+on+'». Cuando esa persona abra la app, entrará con su contenido ya separado. No se borra nada.\n\n¿Seguir?')) return;
+    }
     var ov=el('div','position:fixed;inset:0;z-index:99;background:#14161b;color:#fff;overflow:auto;padding:12px;box-sizing:border-box'); document.body.appendChild(ov);
     ov.appendChild(el('h3','margin:0 0 4px','✂️ Separar: «'+kn+'» (ficha '+K.slice(0,5)+') → «'+on+'» (ficha '+O.slice(0,5)+')'));
     ov.appendChild(el('p','font-size:.85rem;opacity:.8;margin:4px 0 10px','Marca lo que pertenece a «'+on+'» (el segundo perfil). Lo marcado pasará a ese perfil; lo no marcado se queda en «'+kn+'». No se borra nada.'));
@@ -313,6 +316,7 @@ function drawConvs(docs){
           for(var m=0;m<mm.length;m++){ var md=mm[m].data(); await db.doc('dms/'+np+'/m/'+mm[m].id).set(Object.assign({},md,{from:md.from===K?O:md.from})); await mm[m].ref.delete(); }
           var ex=await db.doc('dmindex/'+np).get(); if(!ex.exists||((ex.data()||{}).ts||0)<(p.data.ts||0)) await db.doc('dmindex/'+np).set({users:np.split('_'),last:p.data.last||'',from:p.data.from===K?O:p.data.from,ts:p.data.ts||0}); await db.doc('dmindex/'+p.id).delete(); }
         done++; }
+        if(!x.oex) await db.doc('merged/'+O).delete();
         alert('✅ Listo: '+done+' elementos movidos a «'+on+'».'); ov.remove(); }
       catch(e){ alert('⚠ Se paró tras '+done+': '+e.message+'\nNo se ha perdido nada; puedes volver a abrir la herramienta.'); go.disabled=false; go.textContent='Reintentar'; } };
   }
