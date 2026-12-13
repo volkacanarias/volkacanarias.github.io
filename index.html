@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b61">
+<meta name="volka-build" content="b62">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -591,6 +591,18 @@ body.msgs #nvSplit{display:flex}body.msgs #nvMsg{display:none!important}
 #nvSplit #badge2.hidden{display:none}
 #tabs button.on:not([data-v=create]):not([data-v=profile]){background:color-mix(in srgb,var(--btn) 34%,transparent)!important;border-radius:999px!important}
 #tabs button[data-v=create].on{background:none!important}
+
+/* ===== b62: pastilla Mensajes ===== */
+#tabs button:not([data-v=create]) .ti.sv svg,#nvSplit .ti.sv svg,#tabs button[data-v=chat] .ti.sv svg{width:24px!important;height:24px!important}
+#tabs .av.sm{width:25px;height:25px}
+#nvSplit{background:color-mix(in srgb,var(--btn) 30%,transparent);border-radius:999px;padding:2px;gap:2px;transform-origin:center}
+body.msgs #nvSplit{animation:splIn .38s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes splIn{from{flex-grow:1;opacity:0;transform:scaleX(.55)}to{flex-grow:2.1;opacity:1;transform:none}}
+#nvSplit button{padding:6px 0!important;border-radius:999px!important;transition:background .22s}
+#nvSplit button.on{background:var(--btn)!important}
+#nvSplit button:not(.on){background:none!important}
+#nvSplit button .ti{height:26px}
+#tabs #nvSplit button.on:not([data-v=x]){background:var(--btn)!important}
 </style>
 </head>
 <body>
@@ -722,7 +734,7 @@ body.msgs #nvSplit{display:flex}body.msgs #nvMsg{display:none!important}
 <button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6"/><path d="M12 3.2c2.5 2.4 3.8 5.4 3.8 8.8s-1.3 6.4-3.8 8.8c-2.5-2.4-3.8-5.4-3.8-8.8S9.5 5.6 12 3.2z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8zM4.9 11.2h3.2c.1-2 .5-3.800 1.200-5.200a7.200 7.200 0 0 0-4.400 5.200zm5.100 0h4c-.1-1.900-.6-3.600-1.400-4.900a.8.8 0 0 0-1.200 0c-.8 1.300-1.300 3-1.400 4.900zm5.900 0h3.200a7.200 7.200 0 0 0-4.400-5.200c.7 1.400 1.100 3.200 1.200 5.200zM4.900 12.800a7.200 7.200 0 0 0 4.400 5.200c-.7-1.400-1.100-3.200-1.200-5.200zm5.100 0c.1 1.900.6 3.600 1.400 4.900.3.500.9.500 1.200 0 .8-1.300 1.300-3 1.400-4.900zm5.900 0c-.1 2-.5 3.800-1.200 5.200a7.200 7.200 0 0 0 4.400-5.200z"/></svg></span></button>
 <button data-v="create" type="button" aria-label="Crear"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
 <button id="nvMsg" data-v="chat" type="button" aria-label="Mensajes"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.4 1.6 9.8 12.2l1.9 1.9 10.7-12.5zM21.6 2.4 14.9 22l-3.7-8.4L2.8 9.9z" style="display:none"/><path d="M21.8 2.2 2.4 9.1l8.9 3.6 3.6 8.9z"/></svg></span><span id="badge" class="hidden"></span></button>
-<div id="nvSplit"><button data-v="chat" type="button" aria-label="La Tribu"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H9.5L5 19.5V16H4z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 4.8h17.6v12H10L5.5 20.5v-3.7H3.2z"/></svg></span><span class="sl">Tribu</span></button><button data-v="inbox" type="button" aria-label="Mensajes privados"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 2.2 2.4 9.1l8.9 3.6 3.6 8.9z"/></svg></span><span class="sl">Privados</span><span id="badge2" class="hidden"></span></button></div>
+<div id="nvSplit"><button data-v="chat" type="button" aria-label="La Tribu"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H9.5L5 19.5V16H4z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 4.8h17.6v12H10L5.5 20.5v-3.7H3.2z"/></svg></span></button><button data-v="inbox" type="button" aria-label="Mensajes privados"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 2.2 2.4 9.1l8.9 3.6 3.6 8.9z"/></svg></span><span id="badge2" class="hidden"></span></button></div>
 <button data-v="profile" type="button" aria-label="Mi perfil"><span class="ti"><span class="av sm" id="navMe"></span></span></button>
   </nav>
   <div id="vHome" class="view hidden">
