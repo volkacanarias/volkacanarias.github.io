@@ -284,6 +284,16 @@ body.nonav #tabs{transform:translate(-50%,170%);opacity:0;pointer-events:none}bo
 #attBtn{flex:none}
 #sheetIn .pgstar{position:absolute;top:28px;right:12px;z-index:4;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-weight:800;font-size:.8rem;padding:0 14px;height:40px;display:flex;align-items:center;gap:5px;cursor:pointer;line-height:1;width:auto!important}
 #tabs .ti.sv{filter:none!important;color:var(--fg);display:flex;align-items:center;justify-content:center;height:1.4rem}#tabs .ti.sv svg{width:25px;height:25px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tabs button.on .ti.sv{color:var(--bg)}
+.tutO{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0 14px 24px;box-sizing:border-box}.tutO.dim{background:rgba(0,0,0,.8)}
+.tutH{position:fixed;border-radius:999px;box-shadow:0 0 0 9999px rgba(0,0,0,.8);border:2px solid #d4ff00;pointer-events:none;transition:all .25s}
+.tutC{position:absolute;left:14px;right:14px;max-width:420px;margin:0 auto;background:var(--bg);color:var(--fg);border:3px solid var(--ink);border-radius:20px;padding:16px;box-sizing:border-box;animation:zoomin .25s ease}
+.tutC h3{margin:0 0 6px;font-size:1.05rem}.tutC p{margin:0 0 10px;font-size:.9rem;line-height:1.4}
+.tutD{display:flex;gap:5px;justify-content:center;margin:0 0 12px}.tutD i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.25}.tutD i.on{opacity:1}
+.tutB{display:flex;gap:10px;align-items:center;justify-content:space-between}.tutB .sk{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;opacity:.8;padding:8px}.tutB .main{padding:11px 22px;font-size:.9rem}
+.tutDemo{height:74px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;position:relative;overflow:hidden}
+.tutDemo .tp{width:200px;height:12px;border-radius:99px;background:var(--ink);opacity:.2}.tutDemo .hd{position:absolute;font-size:2.3rem;line-height:1}
+.tutDemo .hd.x{animation:tutX 1.8s ease-in-out infinite}.tutDemo .hd.y{animation:tutY 1.8s ease-in-out infinite}
+@keyframes tutX{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}@keyframes tutY{0%{transform:translateY(-20px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(24px);opacity:0}}
 </style>
 </head>
 <body>
@@ -398,13 +408,14 @@ body.nonav #tabs{transform:translate(-50%,170%);opacity:0;pointer-events:none}bo
       <p class="small hidden" id="notifMsg"></p>
       <button class="main" id="notifTest" type="button" style="font-size:.8rem;padding:8px 14px">Probar aviso</button>
       <button class="main" id="notifFix" type="button" style="font-size:.8rem;padding:8px 14px;margin-top:6px">🔧 Reparar avisos</button>
+      <button class="main" id="tutAgain" type="button" style="font-size:.8rem;padding:8px 14px;margin-top:6px">❓ Ver el tutorial</button>
       <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
             <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
       <p class="small">Mira quién hay cerca en la pestaña “Explorar”.</p>
       <div id="near" class="hidden"></div>
     </div>
   </aside>
-  <nav id="tabs"><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.2"/><rect x="6.6" y="5.1" width="10.8" height="10.2" rx=".8" fill="currentColor" stroke="none" opacity=".9"/><path d="M8 19h8"/></svg></span><span class="tl">Instantes</span><span id="inBadge" class="hidden"></span></button><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti">🏠</span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti">💬</span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti">🧭</span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti">📅</span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti">🔥</span><span class="tl">Cruising</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
+  <nav id="tabs"><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.2"/><rect x="6.6" y="5.1" width="10.8" height="10.2" rx=".8" fill="currentColor" stroke="none" opacity=".9"/><path d="M8 19h8"/></svg></span><span class="tl">Instantes</span><span id="inBadge" class="hidden"></span></button><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg></span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.5-4.6A8 8 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2 13.6 13.6 8.2 15.8l2.2-5.4z"/></svg></span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.2h.01M12 17.2h.01"/></svg></span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-2.6 1.6-4.3 2.9-6 .8-1 1.4-2.2 1.4-3.8 2.6 1.4 4.2 3.7 4.5 6 .7-.6 1-1.5 1.1-2.4 1.8 1.7 3.1 3.6 3.1 6.2 0 3.6-2.6 6.2-6.5 6.2z"/><path d="M12 21.5c-1.7 0-2.8-1.2-2.8-2.8 0-1.5 1.2-2.4 2.8-4 1.6 1.600 2.8 2.500 2.800 4 0 1.600-1.100 2.800-2.800 2.800z"/></svg></span><span class="tl">Cruising</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
   <div id="vHome" class="view hidden">
     <div id="hmHello" style="font-weight:800;font-size:1.2rem"></div><button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button><div id="hmStreak"></div>
     <div class="hsec" id="stHdr">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div>
@@ -1703,6 +1714,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       t0={x:t.clientX,y:t.clientY,t:Date.now(),b:blocked,el:el}; },{passive:true});
     document.addEventListener('touchend',function(e){ if(!t0) return; var t=e.changedTouches[0], dx=t.clientX-t0.x, dy=t.clientY-t0.y, ax=Math.abs(dx), ay=Math.abs(dy), s0=t0; t0=null;
       if(Date.now()-s0.t>900) return;
+      if($('tutOv')) return;
       var H=ax>70&&ax>ay*1.7, D=dy>90&&ay>ax*1.7;
       if(!H&&!D) return;
       var R=H&&dx>0, L=H&&dx<0;
@@ -1728,6 +1740,43 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     nb.addEventListener('touchstart',function(e){ var t=e.touches[0]; scr={x:t.clientX,mv:false,last:null}; },{passive:true});
     nb.addEventListener('touchmove',function(e){ if(!scr) return; var t=e.touches[0]; if(!scr.mv&&Math.abs(t.clientX-scr.x)<12) return; scr.mv=true; var b=btnAt(t.clientX,nb.getBoundingClientRect().top+nb.offsetHeight/2); if(!b||b===scr.last) return; scr.last=b; try{ if(navigator.vibrate) navigator.vibrate(6); }catch(x){} document.querySelectorAll('#tabs button').forEach(function(z){ z.classList.toggle('on',z===b); }); if(b.dataset.v!=='instantes') showView(b.dataset.v); },{passive:true});
     nb.addEventListener('touchend',function(e){ if(!scr) return; var m=scr.mv, b=scr.last; scr=null; if(m){ e.preventDefault(); if(b&&b.dataset.v==='instantes') openInstantes(); else { var c=curV(); document.querySelectorAll('#tabs button').forEach(function(z){ z.classList.toggle('on',z.dataset.v===(c==='dm'?'inbox':c)); }); } } },{passive:false});
+  })();
+
+  /* v38: tutorial de primera vez */
+  (function(){
+    var STEPS=[
+      {v:'instantes',t:'📸 Instantes',x:'Fotos y vídeos cortos de la tribu a pantalla completa. Desliza para ver el siguiente.'},
+      {v:'home',t:'🏠 Inicio',x:'Historias, quién está en línea ahora y los próximos planes.'},
+      {v:'chat',t:'💬 Chat',x:'La Tribu: el chat general de todos, con fotos y vídeos.'},
+      {v:'explore',t:'🧭 Explorar',x:'Perfiles cerca de ti. Saluda 👋 o dales fuego 🔥.'},
+      {v:'events',t:'📅 Planes',x:'Quedadas y planes de la comunidad.'},
+      {v:'cruising',t:'🔥 Cruising',x:'Zonas y quedadas de ambiente, con el punto exacto en el mapa.'},
+      {v:'inbox',t:'✈️ Privados',x:'Tus mensajes privados, de tú a tú.'},
+      {g:'x',t:'👈👉 Desliza por la pantalla',x:'En cualquier sección, desliza el dedo hacia los lados desde el centro para pasar a la siguiente. En un chat privado, hacia la derecha vuelves atrás.'},
+      {g:'bar',t:'🫳 Desliza por la barra',x:'Pasa el dedo por la barra de abajo para cambiar de sección rápido.'},
+      {g:'y',t:'👇 Cierra deslizando',x:'En un perfil, una historia o una foto, desliza hacia abajo para cerrarlo.'}
+    ];
+    var ov=null, hole=null, card=null, idx=0;
+    function end(){ store('volka_tut1','1'); if(ov){ ov.remove(); ov=null; } try{ showView('home'); }catch(e){} }
+    function show(){
+      var st=STEPS[idx]; card.textContent=''; var tabs=document.querySelectorAll('#tabs button'), b=null;
+      if(st.v){ tabs.forEach(function(x){ if(x.dataset.v===st.v) b=x; }); if(st.v!=='instantes') try{ showView(st.v); }catch(e){} }
+      ov.className='tutO'+(b?'':' dim');
+      if(b){ var r=b.getBoundingClientRect(); hole.style.display='block'; hole.style.left=(r.left-3)+'px'; hole.style.top=(r.top-3)+'px'; hole.style.width=(r.width+6)+'px'; hole.style.height=(r.height+6)+'px'; card.style.bottom=(window.innerHeight-r.top+16)+'px'; card.style.top='auto'; }
+      else { hole.style.display='none'; card.style.top='50%'; card.style.bottom='auto'; card.style.transform='translateY(-50%)'; }
+      if(b) card.style.transform='';
+      var h=document.createElement('h3'); h.textContent=st.t; var p=document.createElement('p'); p.textContent=st.x; card.appendChild(h); card.appendChild(p);
+      if(st.g){ var d=document.createElement('div'); d.className='tutDemo'; var tp=document.createElement('div'); tp.className='tp'; d.appendChild(tp); var hd=document.createElement('div'); hd.className='hd '+(st.g==='y'?'y':'x'); hd.textContent='👆'; if(st.g==='bar') hd.style.top='auto'; d.appendChild(hd); card.appendChild(d); }
+      var dots=document.createElement('div'); dots.className='tutD'; STEPS.forEach(function(_,i){ var q=document.createElement('i'); if(i===idx) q.className='on'; dots.appendChild(q); }); card.appendChild(dots);
+      var bar=document.createElement('div'); bar.className='tutB'; var sk=document.createElement('button'); sk.type='button'; sk.className='sk'; sk.textContent='Omitir'; sk.addEventListener('click',end);
+      var nx=document.createElement('button'); nx.type='button'; nx.className='main'; nx.textContent=idx===STEPS.length-1?'¡Entendido!':'Siguiente'; nx.addEventListener('click',function(){ if(idx>=STEPS.length-1){ end(); return; } idx++; show(); });
+      bar.appendChild(sk); bar.appendChild(nx); card.appendChild(bar);
+    }
+    function start(){ if(ov) return; idx=0; ov=document.createElement('div'); ov.id='tutOv'; hole=document.createElement('div'); hole.className='tutH'; card=document.createElement('div'); card.className='tutC'; ov.appendChild(hole); ov.appendChild(card); document.body.appendChild(ov); show(); }
+    window.startTutorial=start;
+    function free(){ var ids=['intro','login','v2Ov','instOv','nbOv','fOv','sheet','stOv','inOv','viewer','gal']; for(var i=0;i<ids.length;i++){ var e=$(ids[i]); if(e&&!e.classList.contains('hidden')) return false; } if($('drawer').classList.contains('open')) return false; var c=$('chat'); return !!(c&&!c.classList.contains('hidden')); }
+    var okN=0, iv=setInterval(function(){ if(store('volka_tut1')==='1'){ clearInterval(iv); return; } if(ov||!myId){ okN=0; return; } if(free()){ okN++; if(okN>=3){ clearInterval(iv); start(); } } else okN=0; },2000);
+    var tb=$('tutAgain'); if(tb) tb.addEventListener('click',function(){ closeDrawer(); setTimeout(start,350); });
   })();
   $('dmSend').addEventListener('click',function(){ sendDm(); });
   $('dmTxt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendDm(); } });
