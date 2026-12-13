@@ -334,6 +334,9 @@ button.sendc{width:42px;height:42px;border-radius:50%;border:0;background:var(--
 .ntr{display:flex;align-items:center;gap:8px;width:100%}.ntr .hp{flex:1;min-width:0}.ntr .tx{flex:1;min-width:0;font-size:.82rem;line-height:1.25;text-align:left}.ntr .tx i{display:block;font-style:normal;font-size:.66rem;opacity:.7;margin-top:2px}.ntr.nw .hp{box-shadow:0 0 0 2px #ff5a00 inset}
 #icP .hp{color:#16181d}
 #icP .ntr .ib{border-color:#fff;color:#fff}
+.exfw{position:sticky;top:-10px;z-index:6;background:var(--bg);padding:10px 0 0;margin-top:-10px;box-shadow:0 8px 10px -8px rgba(0,0,0,.35)}.exfw .exf{position:static!important;box-shadow:0 1px 0 var(--line)!important;margin-bottom:6px}.exfw .exf2{margin-bottom:6px}.exclr svg{stroke-width:1.9!important;width:16px!important;height:16px!important}
+.ntp{flex:none;width:44px;height:44px;border-radius:10px;background:#222 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;margin-left:auto}.ntp.ex{background:rgba(0,0,0,.15);color:inherit;font-size:1.3rem}
+#shCard .ac button.main{width:100%}
 </style>
 </head>
 <body>
@@ -473,7 +476,7 @@ button.sendc{width:42px;height:42px;border-radius:50%;border:0;background:var(--
     <button class="sendc" id="send" type="button" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="exfw"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg></button></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -520,7 +523,7 @@ button.sendc{width:42px;height:42px;border-radius:50%;border:0;background:var(--
   </div>
   <div id="inOv" class="hidden" role="dialog" aria-modal="true" aria-label="Instantes">
     <div id="inFeed"></div>
-    <div id="inTop"><button class="inb" id="inX" type="button" aria-label="Cerrar">✕</button><b>INSTANTES</b><span style="width:42px"></span></div>
+    <div id="inTop"><span style="width:42px"></span><b>INSTANTES</b><button class="inb" id="inX" type="button" aria-label="Cerrar">✕</button></div>
     <button id="inAdd" type="button" aria-label="Subir un instante"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <div id="icP" class="hidden"><div class="icH"><b id="icT">Comentarios</b><button class="inb" id="icX" type="button" aria-label="Cerrar">✕</button></div><div id="icL"></div><div class="icF"><input id="icIn" maxlength="200" placeholder="Escribe un comentario…" autocomplete="off"><button class="sendc" id="icSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
     <div id="inIntro" class="hidden"><div class="ii">🎬</div><h2>Instantes</h2><p>Fotos y vídeos cortos de la tribu, a pantalla completa.</p><p>👆 <b>Desliza</b> para ver el siguiente.</p><p>❤️ Da me gusta y 💬 comenta.</p><p>📸 Tus instantes se quedan en tu perfil. Toca <b>＋</b> para subir el tuyo, y si lo haces <b>💣 efímero</b> cada persona lo ve una sola vez.</p><button class="main" id="inOk" type="button">¡Entendido!</button></div>
@@ -1364,16 +1367,26 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   (function(){ var q=$('dmQuick'); ['👋 Hola','¿Qué tal?','😄','¿De dónde eres?','¿Estás cerca?','¿Quedamos?'].forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.addEventListener('click',function(){ sendDm('',t); }); q.appendChild(b); }); })();
   function notifyEvt(title,body,tag){ if(!document.hidden){ showToastText(title); try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){} return; } if(notifOn()) sysNotify(title,body||'VOLKA Canarias',tag).catch(function(){}); }
   function chg(sn,fn){ try{ sn.docChanges().forEach(function(c){ if(c.type==='added') fn(c.doc.data()||{},c.doc.id); }); }catch(e){} }
-  function shareInstImage(src,cb){
+  function makeInstFile(src){ return new Promise(function(res,rej){
     var im=new Image(); im.onload=function(){
       var W=1080,H=1920,c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d'); g.fillStyle='#16181d'; g.fillRect(0,0,W,H);
       var sc=Math.max(W/im.width,H/im.height), w=im.width*sc, h=im.height*sc; g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
       var gr=g.createLinearGradient(0,H-520,0,H); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.8)'); g.fillStyle=gr; g.fillRect(0,H-520,W,520);
-      var lg=new Image(); lg.onload=function(){ g.drawImage(lg,70,H-330,150,150); g.fillStyle='#d4ff00'; g.font='900 64px sans-serif'; g.fillText('VOLKA Canarias',250,H-250); g.fillStyle='#fff'; g.font='700 40px sans-serif'; g.fillText('volkacanarias.com',250,H-190); fin(); }; lg.onerror=function(){ g.fillStyle='#d4ff00'; g.font='900 64px sans-serif'; g.fillText('VOLKA Canarias',70,H-250); g.fillStyle='#fff'; g.font='700 40px sans-serif'; g.fillText('volkacanarias.com',70,H-190); fin(); }; lg.src='icon-192.png';
-      function fin(){ c.toBlob(function(b){ if(!b){ alert('No se pudo preparar la imagen.'); return; } var f=new File([b],'instante-volka.jpg',{type:'image/jpeg'});
-        if(navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f],text:'Mi instante en VOLKA Canarias 🌋 volkacanarias.com'}).catch(function(){}); }
-        else { var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='instante-volka.jpg'; document.body.appendChild(a); a.click(); a.remove(); showToastText('Imagen descargada: súbela a tu story'); } if(cb) cb(); },'image/jpeg',0.92); }
-    }; im.onerror=function(){ alert('No se pudo preparar la imagen.'); }; im.src=src; }
+      function txt(x){ g.fillStyle='#d4ff00'; g.font='900 64px sans-serif'; g.fillText('VOLKA Canarias',x,H-250); g.fillStyle='#fff'; g.font='700 40px sans-serif'; g.fillText('volkacanarias.com',x,H-190); }
+      function fin(){ c.toBlob(function(b){ if(!b){ rej(new Error('blob')); return; } res({blob:b,file:new File([b],'instante-volka.jpg',{type:'image/jpeg'})}); },'image/jpeg',0.92); }
+      var lg=new Image(); lg.onload=function(){ g.drawImage(lg,70,H-330,150,150); txt(250); fin(); }; lg.onerror=function(){ txt(70); fin(); }; lg.src='icon-192.png';
+    }; im.onerror=function(){ rej(new Error('img')); }; im.src=src; }); }
+  function instShareCard(src){
+    var old=$('shCard'); if(old) old.remove(); var ov=document.createElement('div'); ov.id='attOv'; ov.className='shc'; var b=document.createElement('div'); b.className='ac'; ov.appendChild(b); document.body.appendChild(ov); ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
+    var gh=document.createElement('div'); gh.className='gh'; var h=document.createElement('h3'); h.textContent='📸 ¿Compartir en Instagram?'; var p=document.createElement('div'); p.className='small'; p.style.textAlign='center'; p.textContent='Se crea una imagen para tus stories con el logo de VOLKA.';
+    var go=document.createElement('button'); go.type='button'; go.className='main'; go.textContent='Preparando…'; go.disabled=true; var no=document.createElement('button'); no.type='button'; no.className='eph'; no.style.borderStyle='solid'; no.textContent='Ahora no'; no.addEventListener('click',function(){ ov.remove(); });
+    [gh,h,p,go,no].forEach(function(e){ b.appendChild(e); }); var made=null;
+    makeInstFile(src).then(function(m){ made=m; go.disabled=false; go.textContent='📤 Compartir'; },function(){ go.textContent='No se pudo preparar'; });
+    go.addEventListener('click',function(){ if(!made) return; var f=made.file;
+      if(navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f],text:'Mi instante en VOLKA Canarias 🌋 volkacanarias.com'}).then(function(){ ov.remove(); },function(err){ if(err&&err.name==='AbortError') return; saveIt(); }); }
+      else saveIt();
+      function saveIt(){ var a=document.createElement('a'); a.href=URL.createObjectURL(made.blob); a.download='instante-volka.jpg'; document.body.appendChild(a); a.click(); a.remove(); showToastText('Imagen guardada: súbela a tu story de Instagram',4500); ov.remove(); } });
+  }
   var VIDRE=/^data:video\/(webm|mp4)[;,]/;
   var fireRaw=[], slRaw=[], ilRaw=[], icRaw=[];
   var IF={items:[],last:null,done:false,busy:false,mode:'all',gen:0}, imCache={}, inSeenE={}, inIO=null, inGrid={};
@@ -1504,24 +1517,35 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     go.addEventListener('click',function(){ if(!media.img&&!media.vid) return; go.disabled=true; go.textContent='Publicando…'; var isV=!!media.vid, src=media.vid||media.img;
       thumbOf(src,isV).then(function(th){ var id=db.collection('instantes').doc().id, now=Date.now(), md={uid:myId,ts:now}; md[isV?'vid':'img']=src;
         return db.doc('instmedia/'+id).set(md).then(function(){ return db.doc('instantes/'+id).set({uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:now,k:isV?'vid':'img',th:th,eph:eph}); }).then(function(){ return id; }); })
-      .then(function(){ inGrid={}; $('fOv').classList.add('hidden'); showToastText(eph?'💣 Instante efímero publicado':'✅ Instante publicado'); if(!eph&&!isV) setTimeout(function(){ if(confirm('¿Compartirlo también en tus stories de Instagram con el logo de VOLKA?')) shareInstImage(src); },600); if(!$('inOv').classList.contains('hidden')&&IF.mode==='all'){ openInstantes(); } },function(){ go.disabled=false; go.textContent='Publicar instante'; alert('No se pudo publicar el instante.'); }); });
+      .then(function(){ inGrid={}; $('fOv').classList.add('hidden'); showToastText(eph?'💣 Instante efímero publicado':'✅ Instante publicado'); if(!eph&&!isV) setTimeout(function(){ instShareCard(src); },500); if(!$('inOv').classList.contains('hidden')&&IF.mode==='all'){ openInstantes(); } },function(){ go.disabled=false; go.textContent='Publicar instante'; alert('No se pudo publicar el instante.'); }); });
     var l=fEl('div'); l.className='small'; l.textContent='Haz una foto o un vídeo, o elígelo de tu galería:'; [l,pk,pv,cap,tg,st,go].forEach(function(e){ b.appendChild(e); });
   }
 
   /* centro de notificaciones */
-  function personRow(u,flag,closeFn,cls){ var r=document.createElement('div'); r.className='ntr'+(cls?' '+cls:''); var who=document.createElement('button'); who.type='button'; who.className='hp'; who.style.cssText='display:flex;align-items:center;gap:8px;min-width:0'; var av=document.createElement('div'); av.className='av sm'; fillAv(av,pav(u),nameOf(u)); who.appendChild(av);
+  function personRow(u,flag,closeFn,cls,onOpen){ var r=document.createElement('div'); r.className='ntr'+(cls?' '+cls:''); var who=document.createElement('button'); who.type='button'; who.className='hp'; who.style.cssText='display:flex;align-items:center;gap:8px;min-width:0'; var av=document.createElement('div'); av.className='av sm'; fillAv(av,pav(u),nameOf(u)); who.appendChild(av);
     var tx=document.createElement('div'); tx.className='tx'; var nb=document.createElement('b'); nb.textContent=nameOf(u); tx.appendChild(nb); who.appendChild(tx); if(flag){ var fi=document.createElement('span'); fi.textContent=flag; fi.style.cssText='font-size:1.2rem;margin-left:auto'; who.appendChild(fi); }
-    who.addEventListener('click',function(){ closeFn(); openSheet(u,'',nameOf(u)); });
+    who.addEventListener('click',function(){ closeFn(); if(onOpen) onOpen(); else openSheet(u,'',nameOf(u)); });
     var mb=document.createElement('button'); mb.type='button'; mb.className='ib sv'; mb.setAttribute('aria-label','Enviar mensaje'); mb.style.flex='none'; mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>'; mb.addEventListener('click',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más para enviar mensajes.'); return; } closeFn(); openDm(u); });
-    r.appendChild(who); r.appendChild(mb); return {row:r,tx:tx}; }
+    r.appendChild(who); r.appendChild(mb); return {row:r,tx:tx,who:who}; }
+  var imThumb={}, ntLog={}; try{ ntLog=JSON.parse(store('volka_ntlog')||'{}')||{}; }catch(e){ ntLog={}; }
   function buildNotifs(){
-    var out=[], ok=function(u){ return u&&u!==myId&&!myBlocks[u]; };
-    fireRaw.forEach(function(x){ if(x.to===myId&&ok(x.from)) out.push({ts:x.ts,uid:x.from,t:'🔥 te ha dado fuego'}); });
-    slRaw.forEach(function(x){ var st=stories.filter(function(z){return z._id===x.story;})[0]; if(st&&st.uid===myId&&ok(x.uid)) out.push({ts:+x.ts||0,uid:x.uid,t:'🔥 ha dado fuego a tu historia'}); });
-    stCom.forEach(function(x){ var st=stories.filter(function(z){return z._id===x.story;})[0]; if(st&&st.uid===myId&&ok(x.uid)) out.push({ts:+x.ts||0,uid:x.uid,t:'💬 comentó tu historia: «'+String(x.text).slice(0,60)+'»'}); });
-    ilRaw.forEach(function(x){ if(ok(x.uid)) out.push({ts:+x.ts||0,uid:x.uid,t:'❤️ le ha gustado tu instante'}); });
-    icRaw.forEach(function(x){ if(ok(x.uid)) out.push({ts:+x.ts||0,uid:x.uid,t:'💬 comentó tu instante: «'+String(x.text||'').slice(0,60)+'»'}); });
-    out.sort(function(a,b){ return b.ts-a.ts; }); return out.slice(0,60);
+    var ok=function(u){ return u&&u!==myId&&!myBlocks[u]; }, fresh=[];
+    function add(k,x,o){ o.kind=k; o.id=k+'|'+o.uid+'|'+o.ts+'|'+(o.ref||''); fresh.push(o); }
+    fireRaw.forEach(function(x){ if(x.to===myId&&ok(x.from)) add('fire',x,{ts:x.ts,uid:x.from,t:'🔥 te ha dado fuego'}); });
+    slRaw.forEach(function(x){ var st=stories.filter(function(z){return z._id===x.story;})[0]; if(st&&st.uid===myId&&ok(x.uid)) add('sfire',x,{ts:+x.ts||0,uid:x.uid,ref:x.story,t:'🔥 ha dado fuego a tu historia'}); });
+    stCom.forEach(function(x){ var st=stories.filter(function(z){return z._id===x.story;})[0]; if(st&&st.uid===myId&&ok(x.uid)) add('scom',x,{ts:+x.ts||0,uid:x.uid,ref:x.story,t:'💬 comentó tu historia: «'+String(x.text).slice(0,60)+'»'}); });
+    ilRaw.forEach(function(x){ if(ok(x.uid)) add('ilike',x,{ts:+x.ts||0,uid:x.uid,ref:x.inst,t:'❤️ le ha gustado tu instante'}); });
+    icRaw.forEach(function(x){ if(ok(x.uid)) add('icom',x,{ts:+x.ts||0,uid:x.uid,ref:x.inst,t:'💬 comentó tu instante: «'+String(x.text||'').slice(0,60)+'»'}); });
+    var ch=false; fresh.forEach(function(o){ if(!ntLog[o.id]){ ntLog[o.id]=o; ch=true; } });
+    var all=Object.keys(ntLog).map(function(k){ return ntLog[k]; }).sort(function(a,b){ return b.ts-a.ts; });
+    if(all.length>80){ all.slice(80).forEach(function(o){ delete ntLog[o.id]; }); all=all.slice(0,80); ch=true; }
+    if(ch) store('volka_ntlog',JSON.stringify(ntLog));
+    return all.filter(function(o){ return ok(o.uid); }).slice(0,60);
+  }
+  function ntOpen(x){
+    if(x.kind==='fire'){ openSheet(x.uid,'',nameOf(x.uid)); return; }
+    if(x.kind==='sfire'||x.kind==='scom'){ var st=stories.filter(function(z){return z._id===x.ref&&z.uid===myId;})[0]; if(!st){ showToastText('⌛ Esta historia ha expirado',3500); return; } openStories(myId); var g=stOrder[stGi], ix=g?g.items.findIndex(function(z){return z._id===x.ref;}):-1; if(ix>=0){ stIi=ix; showStory(); } if(x.kind==='scom') setTimeout(function(){ $('stCm').click(); },350); return; }
+    if(x.kind==='ilike'||x.kind==='icom'){ db.doc('instantes/'+x.ref).get().then(function(d){ if(!d.exists){ showToastText('Este instante ya no existe',3500); return; } var it=d.data()||{}; it._id=d.id; openInstantes({items:[it],start:0}); if(x.kind==='icom') setTimeout(function(){ var e=document.querySelector('#inFeed .ins'); if(e) openIcP(it,e); },500); },function(){ showToastText('No se pudo abrir',3000); }); }
   }
   function ntSeen(){ var v=store('volka_ntseen'); if(!v){ v=String(Date.now()); store('volka_ntseen',v); } return +v; }
   function ntBadge(){ var b=$('bellN'); if(!b||!myId) return; var sn=ntSeen(), n=buildNotifs().filter(function(x){ return x.ts>sn; }).length; b.textContent=n>9?'9+':String(n); b.classList.toggle('hidden',!n); }
@@ -1530,7 +1554,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function openNt(){
     var l=$('ntList'); l.textContent=''; var sn=ntSeen(), arr=buildNotifs();
     if(!arr.length){ var z=document.createElement('p'); z.className='small'; z.textContent='Aún no tienes notificaciones. Aquí verás fuegos, me gusta y comentarios.'; l.appendChild(z); }
-    arr.forEach(function(x){ var pr=personRow(x.uid,'',closeNt,x.ts>sn?'nw':''); var t=document.createElement('span'); t.textContent=' '+x.t; pr.tx.appendChild(t); if(x.ts){ var i=document.createElement('i'); i.textContent=ago(x.ts); pr.tx.appendChild(i); } l.appendChild(pr.row); });
+    arr.forEach(function(x){ var pr=personRow(x.uid,'',closeNt,x.ts>sn?'nw':'',function(){ ntOpen(x); }); var t=document.createElement('span'); t.textContent=' '+x.t; pr.tx.appendChild(t); if(x.ts){ var i=document.createElement('i'); i.textContent=ago(x.ts); pr.tx.appendChild(i); }
+      var pv=null; if(x.kind==='sfire'||x.kind==='scom'){ pv=document.createElement('span'); pv.className='ntp'; var st=stories.filter(function(z){return z._id===x.ref;})[0]; if(st&&IMGRE.test(st.img||'')) pv.style.backgroundImage='url("'+st.img+'")'; else if(st){ pv.textContent='🎬'; } else { pv.className='ntp ex'; pv.textContent='⌛'; } }
+      else if(x.kind==='ilike'||x.kind==='icom'){ pv=document.createElement('span'); pv.className='ntp'; pv.textContent='📸'; (function(pvx){ var c=imThumb[x.ref]; if(c){ pvx.textContent=''; pvx.style.backgroundImage='url("'+c+'")'; } else if(Object.keys(imThumb).length<40) db.doc('instantes/'+x.ref).get().then(function(d){ var v=d.exists?(d.data()||{}):null; if(v&&v.th){ imThumb[x.ref]=v.th; pvx.textContent=''; pvx.style.backgroundImage='url("'+v.th+'")'; } else { pvx.className='ntp ex'; pvx.textContent='⌛'; } },function(){}); })(pv); }
+      if(pv) pr.who.appendChild(pv); l.appendChild(pr.row); });
     $('ntOv').classList.remove('hidden'); store('volka_ntseen',String(Date.now())); ntBadge();
   }
   $('bellBtn').addEventListener('click',openNt); $('ntBack').addEventListener('click',closeNt);
@@ -1603,7 +1630,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       it.appendChild(av); it.appendChild(bd); it.appendChild(xb); l.appendChild(it); });
     l.scrollTop=l.scrollHeight;
   }
-  $('stX').addEventListener('click',closeStories); $('stR').addEventListener('click',stNext); $('stL').addEventListener('click',stPrev);
+  $('stX').addEventListener('click',closeStories); $('stR').addEventListener('click',function(){ if(stCmOpen){ $('stCmClose').click(); return; } stNext(); }); $('stL').addEventListener('click',function(){ if(stCmOpen){ $('stCmClose').click(); return; } stPrev(); });
   $('stLike').addEventListener('click',function(){ var x=curStory(); if(!x||!db) return; var id=x._id+'_'+myId, m=(stLikes[x._id]=stLikes[x._id]||{});
     if(m[myId]){ delete m[myId]; updStoryBtns(); db.doc('storylikes/'+id).delete().catch(function(){}); } else { m[myId]=true; updStoryBtns(); db.doc('storylikes/'+id).set({story:x._id,uid:myId,ts:Date.now()}).catch(function(){ delete m[myId]; updStoryBtns(); }); } });
   $('stCm').addEventListener('click',function(){ stWhoMode=false; stCmOpen=true; clearTimeout(stTimer); try{ $('stVid').pause(); }catch(e){} var c=document.querySelector('#stProg .cur'); if(c){ var w=getComputedStyle(c.firstChild).width; c.firstChild.style.transition='none'; c.firstChild.style.width=w; } $('stCmP').classList.remove('hidden'); drawStCm(); });
@@ -1901,18 +1928,18 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     document.addEventListener('touchend',function(e){ if(!t0) return; var t=e.changedTouches[0], dx=t.clientX-t0.x, dy=t.clientY-t0.y, ax=Math.abs(dx), ay=Math.abs(dy), s0=t0; t0=null;
       if(Date.now()-s0.t>900) return;
       if($('tutOv')) return;
-      var H=ax>70&&ax>ay*1.7, D=dy>90&&ay>ax*1.7;
-      if(!H&&!D) return;
+      var H=ax>70&&ax>ay*1.7, D=dy>90&&ay>ax*1.7, U=dy<-90&&ay>ax*1.7;
+      if(!H&&!D&&!U) return;
       var R=H&&dx>0, L=H&&dx<0;
       // capas de arriba a abajo
       if($('attOv')){ if(D||R) closeAtt(); return; }
       if(vis('viewer')){ if(R||D) $('viewer').click(); return; }
-      if(vis('stOv')){ if(stCmOpen){ if(D||R) $('stCmClose').click(); return; } if(D){ closeStories(); return; } if(s0.b&&H) return; if(L){ stNext(); return; } if(R){ stPrev(); return; } return; }
+      if(vis('stOv')){ if(U){ if(stCmOpen) return; var cs=curStory(); if(cs&&cs.uid===myId) $('stWho').click(); else $('stCm').click(); return; } if(stCmOpen){ if(D||R) $('stCmClose').click(); return; } if(D){ closeStories(); return; } if(s0.b&&H) return; if(L){ stNext(); return; } if(R){ stPrev(); return; } return; }
       if(vis('ntOv')){ if(R||D) closeNt(); return; }
       if(vis('fOv')){ if(s0.b&&H) return; if(R||D) $('fOv').classList.add('hidden'); return; }
       if(vis('gal')){ if(R||D) $('gal').classList.add('hidden'); return; }
       if($('icP')&&!$('icP').classList.contains('hidden')){ if(D||R) closeIcP(); return; }
-      if(vis('inOv')){ var ff=$('inFeed'); if(R||(D&&(ff.scrollTop<=2||s0.y<120))) closeInstantes(); return; }
+      if(vis('inOv')){ var ff=$('inFeed'); if(R||(D&&(ff.scrollTop<=2||s0.y<120||dy>innerHeight*0.4))) closeInstantes(); return; }
       if(vis('sheet')){ var sc=$('sheet').querySelector('#sheetIn'); if(D&&(!sc||sc.scrollTop<=2)&&!(s0.el.closest&&s0.el.closest('textarea,input'))){ closeSheet(); return; } if(R&&!s0.b){ closeSheet(); } return; }
       if($('drawer').classList.contains('open')){ if(L||D&&false){ closeDrawer(); } return; }
       if(vis('instOv')||vis('v2Ov')||vis('intro')||vis('login')) return;
