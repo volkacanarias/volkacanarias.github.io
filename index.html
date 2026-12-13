@@ -426,6 +426,19 @@ b,strong{font-weight:600}
 #vHome .hp,#vHome .note2,.hp{font-size:.86rem}
 #vHome .hp b,.hp b,.note2 b{font-weight:600}
 #vHome .hp .small,.hp span{font-weight:400}
+
+#dHi{display:flex;flex-direction:column;gap:6px;padding:4px 0 6px}
+#dHi #hmHello{font-size:1.15rem!important;font-weight:600}
+#dHi #hmStreak:empty{display:none}
+#dHi #hmToday{margin-top:4px!important}
+#dHi #hmInv{margin-top:0!important}
+.hmf{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:2px 14px 14px;margin:0 0 12px;flex:none}
+.hmf .hsec{margin:12px 0 8px!important}
+#hmFeed{display:flex;flex-direction:column;gap:12px;flex:none}
+#hmFeed .ins{height:min(74dvh,160vw);border-radius:22px;scroll-snap-align:none;scroll-snap-stop:normal;flex:none}
+#hmFeed .ins .iw{padding-bottom:18px}
+#hmFeedNote{text-align:center;padding:12px 0 24px;color:var(--mu)}
+#icP{position:fixed!important;z-index:58!important}
 </style>
 </head>
 <body>
@@ -502,6 +515,7 @@ b,strong{font-weight:600}
   <aside id="drawer" aria-hidden="true">
     <div class="dh"><span>MENÚ</span><button class="ib" id="dClose" type="button" aria-label="Cerrar">✕</button></div>
     <div class="dbody">
+      <div id="dHi"><div id="hmHello"></div><div id="hmStreak"></div><div id="hmToday"></div><div id="hmInv"></div></div>
       <a class="contact" href="contacto.html">📣 Contacto<small>Instagram · Email</small></a>
       <button class="main hidden" id="installBtn" type="button" style="font-size:.85rem;padding:9px 14px">📲 Instalar VOLKA como app</button>
       <p class="small" id="installHelp">Instálala desde el menú del navegador (⋮).</p>
@@ -550,14 +564,15 @@ b,strong{font-weight:600}
             <div id="near" class="hidden"></div>
     </div>
   </aside>
-  <nav id="tabs"><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti sv"><svg viewBox="-1.41 -1.41 26.82 26.82" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.2"/><rect x="6.6" y="5.1" width="10.8" height="10.2" rx=".8" fill="currentColor" stroke="none"/><path d="M8 19h8"/></svg></span><span class="tl">Instantes</span><span id="inBadge" class="hidden"></span></button><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti sv"><svg viewBox="-0.71 -0.96 25.41 25.41" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg></span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti sv"><svg viewBox="0.50 0.54 24.00 24.00" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.5-4.6A8 8 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg viewBox="-0.71 -0.71 25.41 25.41" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2 13.6 13.6 8.2 15.8l2.2-5.4z"/></svg></span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti sv"><svg viewBox="-0.35 -0.60 24.71 24.71" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.2h.01M12 17.2h.01"/></svg></span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti sv"><svg viewBox="0.71 2.21 22.59 22.59" aria-hidden="true"><path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-2.6 1.6-4.3 2.9-6 .8-1 1.4-2.2 1.4-3.8 2.6 1.4 4.2 3.7 4.5 6 .7-.6 1-1.5 1.1-2.4 1.8 1.7 3.1 3.6 3.1 6.2 0 3.6-2.6 6.2-6.5 6.2z"/><path d="M12 21.5c-1.7 0-2.8-1.2-2.8-2.8 0-1.5 1.2-2.4 2.8-4 1.6 1.600 2.8 2.500 2.800 4 0 1.600-1.100 2.800-2.800 2.800z"/></svg></span><span class="tl">Cruising</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti sv"><svg viewBox="-2.12 -2.12 28.24 28.24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
+  <nav id="tabs"><button data-v="camera" type="button" aria-label="Cámara"><span class="ti sv"><svg viewBox="0.7 1.35 22.6 22.6" aria-hidden="true"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3V19H4z"/><circle cx="12" cy="13.6" r="3.6"/></svg></span><span class="tl">Cámara</span></button><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti sv"><svg viewBox="-0.71 -0.96 25.41 25.41" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg></span><span class="tl">Inicio</span><span id="inBadge" class="hidden"></span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti sv"><svg viewBox="0.50 0.54 24.00 24.00" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.5-4.6A8 8 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg viewBox="-0.71 -0.71 25.41 25.41" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2 13.6 13.6 8.2 15.8l2.2-5.4z"/></svg></span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti sv"><svg viewBox="-0.35 -0.60 24.71 24.71" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.2h.01M12 17.2h.01"/></svg></span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti sv"><svg viewBox="0.71 2.21 22.59 22.59" aria-hidden="true"><path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-2.6 1.6-4.3 2.9-6 .8-1 1.4-2.2 1.4-3.8 2.6 1.4 4.2 3.7 4.5 6 .7-.6 1-1.5 1.1-2.4 1.8 1.7 3.1 3.6 3.1 6.2 0 3.6-2.6 6.2-6.5 6.2z"/><path d="M12 21.5c-1.7 0-2.8-1.2-2.8-2.8 0-1.5 1.2-2.4 2.8-4 1.6 1.600 2.8 2.500 2.800 4 0 1.600-1.100 2.800-2.800 2.800z"/></svg></span><span class="tl">Cruising</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti sv"><svg viewBox="-2.12 -2.12 28.24 28.24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
   <div id="vHome" class="view hidden">
     <div id="stBand"><div class="hsec" id="stHdr">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div></div>
-    <div id="hmHello" style="font-weight:600;font-size:1.2rem"></div><button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button><div id="hmStreak"></div>
-    <div id="hmToday" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
-    <div class="hsec">AHORA EN LÍNEA</div><div id="hmPicksNote" class="small hidden"></div><div id="hmPicks"></div>
-    <div class="hsec">HOY EN LA TRIBU</div><div id="hmPlans" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div id="hmInv" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+    <button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button>
+    <div id="hmFicha" class="hmf">
+      <div class="hsec">AHORA EN LÍNEA</div><div id="hmPicksNote" class="small hidden"></div><div id="hmPicks"></div>
+      <div class="hsec">HOY EN LA TRIBU</div><div id="hmPlans" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div id="hmFeed"></div><div id="hmFeedNote" class="small"></div>
   </div>
   <div id="vChat" style="flex:1;display:flex;flex-direction:column;min-height:0">
   <div id="chBan"><span id="chOn"></span><button type="button" id="chHi">👋 Saludar</button></div>
@@ -599,6 +614,7 @@ b,strong{font-weight:600}
     <div id="dmQuick"></div>
     <div style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)"><button class="ib sv" id="dmAttBtn" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><button class="ib" id="dmImgBtn" type="button" style="display:none">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><button class="ib sv" id="dmLocBtn" type="button" aria-label="Enviar ubicación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.2 7-11.8a7 7 0 1 0-14 0c0 5.6 7 11.8 7 11.8z"/><circle cx="12" cy="9.5" r="2.6"/></svg></button><button class="ib" id="dmVidBtn" type="button" style="display:none">🎥</button><input type="file" id="dmVidFile" accept="video/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="sendc" id="dmSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
   </div>
+    <div id="icP" class="hidden"><div class="icH"><b id="icT">Comentarios</b><button class="inb" id="icX" type="button" aria-label="Cerrar">✕</button></div><div id="icL"></div><div class="icF"><input id="icIn" maxlength="200" placeholder="Escribe un comentario…" autocomplete="off"><button class="sendc" id="icSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
   <div id="camOv" class="hidden" role="dialog" aria-modal="true" aria-label="Cámara"><video id="camV" playsinline muted autoplay></video>
     <div id="camTop"><button class="camb" id="camX" type="button" aria-label="Cerrar cámara">✕</button><button class="camb" id="camFlip" type="button" aria-label="Girar cámara">🔄</button></div>
     <div id="camHint">Toca para foto · mantén pulsado para vídeo</div>
@@ -621,7 +637,6 @@ b,strong{font-weight:600}
     <div id="inFeed"></div>
     <div id="inTop"><span style="width:42px"></span><b>INSTANTES</b><button class="inb" id="inX" type="button" aria-label="Cerrar">✕</button></div>
     <button id="inAdd" type="button" aria-label="Subir un instante"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <div id="icP" class="hidden"><div class="icH"><b id="icT">Comentarios</b><button class="inb" id="icX" type="button" aria-label="Cerrar">✕</button></div><div id="icL"></div><div class="icF"><input id="icIn" maxlength="200" placeholder="Escribe un comentario…" autocomplete="off"><button class="sendc" id="icSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
     <div id="inIntro" class="hidden"><div class="ii">🎬</div><h2>Instantes</h2><p>Fotos y vídeos cortos de la tribu, a pantalla completa.</p><p>👆 <b>Desliza</b> para ver el siguiente.</p><p>❤️ Da me gusta y 💬 comenta.</p><p>📸 Tus instantes se quedan en tu perfil. Toca <b>＋</b> para subir el tuyo, y si lo haces <b>💣 efímero</b> cada persona lo ve una sola vez.</p><button class="main" id="inOk" type="button">¡Entendido!</button></div>
   </div>
   <div id="fOv" class="ov hidden"><div class="ovh"><button class="ib" id="fBack" type="button" aria-label="Cerrar">←</button><span id="fTitle"></span></div><div id="fBody" style="display:flex;flex-direction:column;gap:8px"></div></div>
@@ -873,7 +888,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if((v==='chat'||v==='dm')&&typeof stickBottom==='function'){ stick.list=true; stick.dm=true; stickBottom(); }
     if(v==='chat') chBanUpd(); if(v==='explore') renderExplore(); if(v==='inbox') renderInbox(); if(v==='events') renderEvents(); if(v==='cruising') renderCruising(); if(v==='home') renderHome();
   }
-  document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ if(b.dataset.v==='instantes'){ openInstantes(); return; } showView(b.dataset.v); }); });
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ if(b.dataset.v==='camera'){ openCam(); return; } showView(b.dataset.v); }); });
 
   function renderExFilter(){
     if(exFilter===null) exFilter=[];
@@ -1501,7 +1516,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var fireRaw=[], slRaw=[], ilRaw=[], icRaw=[];
   var IF={items:[],last:null,done:false,busy:false,mode:'all',gen:0}, imCache={}, inSeenE={}, inIO=null, inGrid={};
   var inNew=0, inNewT=0;
-  function inBadge(){ var b=$('inBadge'); if(!b) return; var nw=store('volka_inintro')!=='1'; if(!ageOk){ b.classList.add('hidden'); return; } if(nw){ b.textContent='!'; b.classList.remove('hidden'); return; } if(inNew>0){ b.textContent=inNew>9?'9+':String(inNew); b.classList.remove('hidden'); } else b.classList.add('hidden'); }
+  function inBadge(){ var b=$('inBadge'); if(!b) return; var nw=false; if(!ageOk){ b.classList.add('hidden'); return; } if(nw){ b.textContent='!'; b.classList.remove('hidden'); return; } if(inNew>0){ b.textContent=inNew>9?'9+':String(inNew); b.classList.remove('hidden'); } else b.classList.add('hidden'); }
   function inCheck(){ if(!ageOk||!db||!myId||document.hidden) return; var last=+store('volka_inlast')||0; if(!last){ store('volka_inlast',String(Date.now())); return; }
     cnt(db.collection('instantes').where('ts','>',last)).then(function(n){ inNew=n||0; inBadge(); },function(){}); }
   setInterval(inBadge,5000); setInterval(inCheck,90000); setTimeout(inCheck,4000);
@@ -1545,7 +1560,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         inLoadMedia(e,x).then(function(){ if(!e.classList.contains('shown')){ ov.dataset.busy=''; return; } inSeenE[x._id]=1; ov.remove(); e.classList.add('revealed'); db.doc('instseen/'+x._id+'_'+myId).set({inst:x._id,uid:myId,ts:Date.now()}).catch(function(){}); }); },function(){ ov.dataset.busy=''; alert('No se pudo cargar.'); }); };
   }
   function inItemEl(x){
-    var e=document.createElement('div'); e.className='ins'; e.dataset.id=x._id; var mine=x.uid===myId;
+    var e=document.createElement('div'); e.className='ins'; e.dataset.id=x._id; e._x=x; var mine=x.uid===myId;
     var bg=document.createElement('img'); bg.className='ithb'; bg.alt=''; bg.src=x.th||''; e.appendChild(bg);
     var med=document.createElement('div'); med.className='imd'; e.appendChild(med);
     if(x.eph){ var ov=document.createElement('div'); ov.className='ibomb'; ov.innerHTML='<div class="bb">💣</div><div class="bt"></div><div class="bs"></div>'; e.appendChild(ov); e.classList.add('eph'); }
@@ -1561,11 +1576,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     return e;
   }
   function inActivate(e){
-    var f=$('inFeed'); Array.prototype.forEach.call(f.children,function(k){ if(k!==e){ k.classList.remove('act'); var v=k.querySelector('video'); if(v) try{ v.pause(); }catch(x){} } });
-    e.classList.add('act'); var id=e.dataset.id, x=IF.items.filter(function(z){return z._id===id;})[0]; if(!x) return;
+    var f=e.parentNode||$('inFeed'); Array.prototype.forEach.call(f.children,function(k){ if(k!==e){ k.classList.remove('act'); var v=k.querySelector('video'); if(v) try{ v.pause(); }catch(x){} } });
+    e.classList.add('act'); var id=e.dataset.id, x=e._x||IF.items.filter(function(z){return z._id===id;})[0]; if(!x) return;
     inCounts(e,x); if(x.eph) inEph(e,x); else inLoadMedia(e,x).then(function(){ var v=e.querySelector('video'); if(v&&e.classList.contains('act')){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } });
     var kids=Array.prototype.slice.call(f.children), i=kids.indexOf(e);
-    if(IF.mode==='all'&&i>=kids.length-3) inMore();
+    if(f.id==='hmFeed'){ if(i>=kids.length-3) homeMore(); } else if(IF.mode==='all'&&i>=kids.length-3) inMore();
   }
   function inEmpty(){ var f=$('inFeed'); f.textContent=''; var e=document.createElement('div'); e.className='ins end'; e.innerHTML='<div style="font-size:3rem">📸</div><p><b>Aún no hay instantes.</b></p><p class="small" style="color:#ccc">¡Sube el primero con el botón ＋!</p>'; f.appendChild(e); }
   function inMore(){
@@ -1587,13 +1602,26 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     else inMore();
   }
 
+  /* feed de instantes dentro de Inicio */
+  var HI={items:[],last:null,done:false,busy:false,gen:0,t:0}, hIO=null;
+  function homeFeedReset(){ var f=$('hmFeed'); if(!f||!ageOk||!db) return; HI.gen++; HI.items=[]; HI.last=null; HI.done=false; HI.busy=false; HI.t=Date.now(); f.textContent=''; $('hmFeedNote').textContent='';
+    if(hIO) hIO.disconnect();
+    hIO=window.IntersectionObserver?new IntersectionObserver(function(en){ en.forEach(function(r){ if(r.isIntersecting&&r.intersectionRatio>=.6) inActivate(r.target); else if(!r.isIntersecting){ var v=r.target.querySelector('video'); if(v) try{ v.pause(); }catch(x){} } }); },{root:$('vHome'),threshold:[0,.6]}):null;
+    store('volka_inlast',String(Date.now())); inNew=0; inBadge(); homeMore(); }
+  function homeMore(){ if(!ageOk||!db||HI.busy||HI.done) return; HI.busy=true; var g=HI.gen;
+    var q=db.collection('instantes').orderBy('ts','desc').limit(6); if(HI.last) q=q.startAfter(HI.last);
+    q.get().then(function(sn){ if(g!==HI.gen) return; HI.busy=false; if(sn.docs.length<6) HI.done=true; if(sn.docs.length) HI.last=sn.docs[sn.docs.length-1];
+      var f=$('hmFeed'), add=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; });
+      add.forEach(function(x){ HI.items.push(x); var el=inItemEl(x); f.appendChild(el); if(hIO) hIO.observe(el); });
+      $('hmFeedNote').textContent=(!HI.items.length&&HI.done)?'📸 Aún no hay instantes. ¡Sé el primero con el icono de la cámara!':''; if(!add.length&&!HI.done) homeMore(); },function(){ HI.busy=false; }); }
+
   /* cámara dentro de la web (deslizar a la derecha desde Instantes) */
   var camStream=null, camFace='environment', camRec=null, camChunks=[], camTimer=null, camHold=null, camDown=0;
   function camStop(){ try{ if(camRec&&camRec.state!=='inactive'){ camRec.onstop=null; camRec.stop(); } }catch(e){} camRec=null; clearTimeout(camTimer); clearTimeout(camHold); $('camSh').classList.remove('rec'); if(camStream){ try{ camStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} camStream=null; } try{ $('camV').srcObject=null; }catch(e){} }
   function closeCam(){ camStop(); $('camOv').classList.add('hidden'); }
   function camStart(){ camStop(); var v=$('camV'); var md=navigator.mediaDevices;
-    md.getUserMedia({video:{facingMode:camFace,width:{ideal:1280},height:{ideal:1920}},audio:true}).catch(function(){ return md.getUserMedia({video:{facingMode:camFace},audio:false}); })
-    .then(function(st){ camStream=st; v.srcObject=st; v.muted=true; v.classList.toggle('mir',camFace==='user'); var p=v.play(); if(p&&p.catch) p.catch(function(){}); },function(){ closeCam(); newInstante(); }); }
+    md.getUserMedia({video:{facingMode:camFace,width:{ideal:1080},height:{ideal:1920},aspectRatio:{ideal:9/16}},audio:true}).catch(function(){ return md.getUserMedia({video:{facingMode:camFace},audio:false}); })
+    .then(function(st){ camStream=st; v.srcObject=st; v.muted=true; v.classList.toggle('mir',camFace==='user'); v.onloadedmetadata=function(){ var ar=v.videoWidth/(v.videoHeight||1), sr=innerWidth/innerHeight; v.style.objectFit=(Math.abs(Math.log(ar/sr))<0.2)?'cover':'contain'; }; var p=v.play(); if(p&&p.catch) p.catch(function(){}); },function(){ closeCam(); newInstante(); }); }
   function openCam(){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
     if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ newInstante(); return; }
@@ -1661,7 +1689,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     go.addEventListener('click',function(){ if(!media.img&&!media.vid) return; go.disabled=true; go.textContent='Publicando…'; var isV=!!media.vid, src=media.vid||media.img;
       thumbOf(src,isV).then(function(th){ var id=db.collection('instantes').doc().id, now=Date.now(), md={uid:myId,ts:now}; store('volka_inlast',String(now)); inNew=0; md[isV?'vid':'img']=src;
         return db.doc('instmedia/'+id).set(md).then(function(){ return db.doc('instantes/'+id).set({uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:now,k:isV?'vid':'img',th:th,eph:eph}); }).then(function(){ return id; }); })
-      .then(function(){ inGrid={}; $('fOv').classList.add('hidden'); showToastText(eph?'💣 Instante efímero publicado':'✅ Instante publicado'); if(!eph&&!isV) setTimeout(function(){ instShareCard(src); },500); if(!$('inOv').classList.contains('hidden')&&IF.mode==='all'){ openInstantes(); } },function(){ go.disabled=false; go.textContent='Publicar instante'; alert('No se pudo publicar el instante.'); }); });
+      .then(function(){ inGrid={}; $('fOv').classList.add('hidden'); showToastText(eph?'💣 Instante efímero publicado':'✅ Instante publicado'); if(!eph&&!isV) setTimeout(function(){ instShareCard(src); },500); if(!$('inOv').classList.contains('hidden')&&IF.mode==='all'){ openInstantes(); } homeFeedReset(); },function(){ go.disabled=false; go.textContent='Publicar instante'; alert('No se pudo publicar el instante.'); }); });
     var l=fEl('div'); l.className='small'; l.textContent='Haz una foto o un vídeo, o elígelo de tu galería:'; [l,pk,pv,cap,tg,st,go].forEach(function(e){ b.appendChild(e); });
     if(pre&&typeof pre==='object'&&pre.size) onF(pre);
   }
@@ -1810,7 +1838,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var box=$('hmToday'); box.textContent=''; var td=todayStr(), now=Date.now();
     var online=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return v&&num(v.seen)&&now-v.seen<864e5&&(id===myId||!myBlocks[id]); }).length; if(on24!==null&&on24>online) online=on24;
     function row(t,sub,fn){ var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=t; d.appendChild(h); if(sub){ var s2=document.createElement('div'); s2.className='s'; s2.textContent=sub; d.appendChild(s2); } b.appendChild(d); if(fn) b.addEventListener('click',fn); box.appendChild(b); }
-    row('🟢 '+online+(online===1?' usuario':' usuarios')+' en línea en las últimas 24 h en la tribu','Toca para explorar',function(){ showView('explore'); });
+    row('🟢 '+online+(online===1?' usuario':' usuarios')+' en línea en las últimas 24 h en la tribu','Toca para explorar',function(){ closeDrawer(); showView('explore'); });
     box=$('hmPlans'); box.textContent='';
     function prow(label,e,cat){ var w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='+'; pb.setAttribute('aria-label','Añadir'); pb.addEventListener('click',function(){ newEvent(cat); }); w.appendChild(pb);
       var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=e?label+' · '+e.title:label; d.appendChild(h); var s2=document.createElement('div'); s2.className='s';
@@ -1821,6 +1849,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(ageOk) prow('🔥 Próxima quedada cruising',nextOf('cruising'),'cruising');
     var iv=$('hmInv'); iv.textContent=''; var ib=document.createElement('button'); ib.type='button'; ib.className='hp'; var idv=document.createElement('div'); var ih=document.createElement('b'); ih.textContent='📲 Invitar por WhatsApp'; idv.appendChild(ih); var is2=document.createElement('div'); is2.className='s'; is2.textContent='Comparte VOLKA con un amigo'; idv.appendChild(is2); ib.appendChild(idv); ib.addEventListener('click',inviteFriend); iv.appendChild(ib);
     pickShuffle(); renderPicks();
+    if(ageOk&&db&&(!HI.t||(Date.now()-HI.t>180000&&$('vHome').scrollTop<80))) homeFeedReset();
   }
   var firstDm=true;
   function notifOn(){ return store('volka_notif')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'; }
@@ -2090,7 +2119,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(vis('gal')){ if(R||D) $('gal').classList.add('hidden'); return; }
       if(vis('camOv')){ if(L||D) closeCam(); return; }
       if($('icP')&&!$('icP').classList.contains('hidden')){ if(D||R) closeIcP(); return; }
-      if(vis('inOv')){ var ff=$('inFeed'); if(R){ if(!vis('inIntro')) openCam(); return; } if(L||(D&&(ff.scrollTop<=2||s0.y<120||dy>innerHeight*0.4))) closeInstantes(); return; }
+      if(vis('inOv')){ var ff=$('inFeed'); if(R||(D&&(ff.scrollTop<=2||s0.y<120||dy>innerHeight*0.4))) closeInstantes(); return; }
       if(vis('sheet')&&exNav&&H&&!s0.b&&!(s0.el.closest&&s0.el.closest('textarea,input,select'))){ var jn=exNav.i+(L?1:-1); if(jn>=0&&jn<exNav.ids.length){ exNav.i=jn; exKeep=true; exDir=L?'l':'r'; var itn=exNav.ids[jn]; openSheet(itn.id,itn.label); $('sheetIn').scrollTop=0; return; } if(L) return; }
       if(vis('sheet')){ var sc=$('sheet').querySelector('#sheetIn'); if(D&&(!sc||sc.scrollTop<=2)&&!(s0.el.closest&&s0.el.closest('textarea,input'))){ closeSheet(); return; } if(R&&!s0.b){ closeSheet(); } return; }
       if($('drawer').classList.contains('open')){ if(L||D&&false){ closeDrawer(); } return; }
@@ -2099,7 +2128,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var v=curV();
       if(v==='dm'){ if(R) showView('inbox'); return; }
       var i=ORDER.indexOf(v); if(i<0) return;
-      if(R){ if(s0.x<28&&i===0){ openDrawer(); return; } if(i>0) showView(ORDER[i-1]); else openInstantes(); }
+      if(R){ if(s0.x<28&&i===0){ openDrawer(); return; } if(i>0) showView(ORDER[i-1]); else openCam(); }
       else if(L){ if(i<ORDER.length-1) showView(ORDER[i+1]); }
     },{passive:true});
     // deslizar el dedo por la barra flotante
@@ -2107,14 +2136,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function btnAt(x,y){ var e=document.elementFromPoint(x,y); return e&&e.closest?e.closest('#tabs button'):null; }
     nb.addEventListener('touchstart',function(e){ var t=e.touches[0]; scr={x:t.clientX,mv:false,last:null}; },{passive:true});
     nb.addEventListener('touchmove',function(e){ if(!scr) return; var t=e.touches[0]; if(!scr.mv&&Math.abs(t.clientX-scr.x)<12) return; scr.mv=true; var b=btnAt(t.clientX,nb.getBoundingClientRect().top+nb.offsetHeight/2); if(!b||b===scr.last) return; scr.last=b; try{ if(navigator.vibrate) navigator.vibrate(6); }catch(x){} document.querySelectorAll('#tabs button').forEach(function(z){ z.classList.toggle('on',z===b); }); if(b.dataset.v!=='instantes') showView(b.dataset.v); },{passive:true});
-    nb.addEventListener('touchend',function(e){ if(!scr) return; var m=scr.mv, b=scr.last; scr=null; if(m){ e.preventDefault(); if(b&&b.dataset.v==='instantes') openInstantes(); else { var c=curV(); document.querySelectorAll('#tabs button').forEach(function(z){ z.classList.toggle('on',z.dataset.v===(c==='dm'?'inbox':c)); }); } } },{passive:false});
+    nb.addEventListener('touchend',function(e){ if(!scr) return; var m=scr.mv, b=scr.last; scr=null; if(m){ e.preventDefault(); if(b&&b.dataset.v==='camera') openCam(); else { var c=curV(); document.querySelectorAll('#tabs button').forEach(function(z){ z.classList.toggle('on',z.dataset.v===(c==='dm'?'inbox':c)); }); } } },{passive:false});
   })();
 
   /* v38: tutorial de primera vez */
   (function(){
     var STEPS=[
-      {v:'instantes',t:'📸 Instantes',x:'El feed de la tribu: fotos y vídeos a pantalla completa. Da ❤️, comenta 💬 y sube los tuyos con ＋.'},
-      {v:'home',t:'🏠 Inicio',x:'Historias, quién está en línea ahora y los próximos planes.'},
+      {v:'camera',t:'📸 Cámara',x:'Haz una foto o un vídeo y compártelo como instante. También deslizando a la derecha en Inicio.'},
+      {v:'home',t:'🏠 Inicio',x:'Historias, quién está en línea, los próximos planes y debajo los instantes de la tribu.'},
       {v:'chat',t:'💬 Chat',x:'La Tribu: el chat general de todos, con fotos y vídeos.'},
       {v:'explore',t:'🧭 Explorar',x:'Perfiles cerca de ti. Saluda 👋 o dales fuego 🔥.'},
       {v:'events',t:'📅 Planes',x:'Quedadas y planes de la comunidad.'},
@@ -2128,7 +2157,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function end(){ store('volka_tut1','1'); if(ov){ ov.remove(); ov=null; } try{ showView('home'); }catch(e){} }
     function show(){
       var st=STEPS[idx]; card.textContent=''; var tabs=document.querySelectorAll('#tabs button'), b=null;
-      if(st.v){ tabs.forEach(function(x){ if(x.dataset.v===st.v) b=x; }); if(st.v!=='instantes') try{ showView(st.v); }catch(e){} }
+      if(st.v){ tabs.forEach(function(x){ if(x.dataset.v===st.v) b=x; }); if(st.v!=='camera') try{ showView(st.v); }catch(e){} }
       ov.className='tutO'+(b?'':' dim');
       if(b){ var r=b.getBoundingClientRect(); hole.style.display='block'; hole.style.left=(r.left-3)+'px'; hole.style.top=(r.top-3)+'px'; hole.style.width=(r.width+6)+'px'; hole.style.height=(r.height+6)+'px'; card.style.bottom=(window.innerHeight-r.top+16)+'px'; card.style.top='auto'; }
       else { hole.style.display='none'; card.style.top='50%'; card.style.bottom='auto'; card.style.transform='translateY(-50%)'; }
