@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b47">
+<meta name="volka-build" content="b51">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -418,7 +418,7 @@ button.main{font-size:.92rem;padding:10px 18px;font-weight:600}
 #camTop{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:2}
 #camBot{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;align-items:center;justify-content:space-around;z-index:2}
 #camHint{position:absolute;left:0;right:0;bottom:calc(128px + env(safe-area-inset-bottom,0px));text-align:center;font-size:.72rem;opacity:.85;z-index:2;text-shadow:0 1px 4px #000}
-.camb{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.45);border:0;color:#fff;font-size:1.25rem;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.camb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.38);border:1.5px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:1.25rem;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 #camSh{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.22);padding:0;touch-action:none;cursor:pointer}
 #camSh.rec{background:#e5104e;border-color:#fff;animation:pulse 1s ease-in-out infinite}
 b,strong{font-weight:600}
@@ -442,6 +442,15 @@ b,strong{font-weight:600}
 
 .hbig{position:absolute;z-index:5;font-size:5.5rem;line-height:1;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:hbig .9s ease forwards;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
 @keyframes hbig{0%{transform:translate(-50%,-50%) scale(0) rotate(-14deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1.3) rotate(-8deg);opacity:1}34%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}75%{transform:translate(-50%,-55%) scale(1.05) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-95%) scale(1.15) rotate(-6deg);opacity:0}}
+
+.camb svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#camFlip.spin svg{animation:cspin .45s ease}@keyframes cspin{to{transform:rotate(180deg)}}
+
+#updOv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;animation:fin .2s ease}
+#updOv .updc{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:22px;padding:22px 20px 16px;width:min(100%,340px);text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:popin .25s cubic-bezier(.2,.8,.2,1)}
+#updOv h3{margin:0;font-size:1.1rem;font-weight:600}#updOv p{margin:0;font-size:.86rem;color:var(--mu)}
+#updOv .main{width:100%;margin-top:6px}
+#updOv .updl{background:none;border:0;color:var(--mu);font:inherit;font-size:.82rem;padding:8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -619,9 +628,9 @@ b,strong{font-weight:600}
   </div>
     <div id="icP" class="hidden"><div class="icH"><b id="icT">Comentarios</b><button class="inb" id="icX" type="button" aria-label="Cerrar">✕</button></div><div id="icL"></div><div class="icF"><input id="icIn" maxlength="200" placeholder="Escribe un comentario…" autocomplete="off"><button class="sendc" id="icSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
   <div id="camOv" class="hidden" role="dialog" aria-modal="true" aria-label="Cámara"><video id="camV" playsinline muted autoplay></video>
-    <div id="camTop"><button class="camb" id="camX" type="button" aria-label="Cerrar cámara">✕</button><button class="camb" id="camFlip" type="button" aria-label="Girar cámara">🔄</button></div>
-    <div id="camHint">Toca para foto · mantén pulsado para vídeo</div>
-    <div id="camBot"><label class="camb" id="camGal" aria-label="Elegir de la galería">🖼️<input type="file" id="camFile" accept="image/*,video/*" class="hidden"></label><button id="camSh" type="button" aria-label="Disparador"></button><span style="width:48px"></span></div>
+    <div id="camTop"><button class="camb" id="camX" type="button" aria-label="Cerrar cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="camb" id="camFlip" type="button" aria-label="Girar cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg></button></div>
+    <div id="camHint">Toca: foto · Mantén: vídeo · Doble toque: girar cámara</div>
+    <div id="camBot"><label class="camb" id="camGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><input type="file" id="camFile" accept="image/*,video/*" class="hidden"></label><button id="camSh" type="button" aria-label="Disparador"></button><span style="width:48px"></span></div>
   </div>
   <div id="toast" class="hidden"></div>
   <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button></div>
@@ -1660,7 +1669,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function up(e){ e.preventDefault(); clearTimeout(camHold); if(camRec&&camRec.state==='recording'){ camRecStop(); } else if(Date.now()-camDown<700&&camDown){ camShot(); } camDown=0; }
     sh.addEventListener('touchstart',dn,{passive:false}); sh.addEventListener('touchend',up,{passive:false}); sh.addEventListener('touchcancel',function(){ clearTimeout(camHold); },{passive:true});
     sh.addEventListener('mousedown',dn); sh.addEventListener('mouseup',up);
-    $('camX').addEventListener('click',closeCam); $('camFlip').addEventListener('click',function(){ camFace=camFace==='user'?'environment':'user'; camStart(); });
+    var cdt=0; $('camOv').addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('button,label,input')) return; var n=Date.now(); if(n-cdt<320){ cdt=0; $('camFlip').click(); } else cdt=n; });
+    $('camX').addEventListener('click',closeCam); $('camFlip').addEventListener('click',function(){ var b=$('camFlip'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); camFace=camFace==='user'?'environment':'user'; camStart(); });
     $('camFile').addEventListener('change',function(){ var f=this.files&&this.files[0]; try{ this.value=''; }catch(e){} if(f){ closeCam(); camChoose(f); } });
   })();
   function closeInstantes(){ closeCam(); closeIcP(); $('inOv').classList.add('hidden'); document.querySelectorAll('#inFeed video').forEach(function(v){ try{ v.pause(); }catch(e){} }); if(inIO) inIO.disconnect(); $('inFeed').textContent=''; IF.gen++; }
@@ -2391,16 +2401,21 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   (function(){ var v=store('volka_inst'); if(isStandalone||v==='never') return; if(v&&Date.now()-(+v||0)<2*86400000) return; setTimeout(function(){ if(!deferredInstall&&!/android|iphone|ipad|ipod/i.test(navigator.userAgent)) return; $('instOv').classList.remove('hidden'); },4500); })();
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)) $('installHelp').textContent='En iPhone/iPad: pulsa Compartir y luego “Añadir a pantalla de inicio”.';
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
-  /* auto-actualización: si hay una versión más nueva en el servidor, recarga sola */
-  try{ var cur=(document.querySelector('meta[name="volka-build"]')||{}).content, lastChk=0;
+  /* aviso de versión nueva: si el servidor tiene otra versión, sale un pop-up para actualizar */
+  try{ var cur=(document.querySelector('meta[name="volka-build"]')||{}).content, lastChk=0, updShown=false;
+    var doUpd=function(){ var go=function(){ location.replace(location.pathname+'?u='+Date.now()); };
+      if(window.caches&&caches.keys) caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go); else go(); };
+    var showUpd=function(nb){ if(updShown||document.getElementById('updOv')) return; try{ var sn=+sessionStorage.getItem('volka_updsnooze_'+nb)||0; if(Date.now()-sn<30*60000) return; }catch(e){}
+      updShown=true; var o=document.createElement('div'); o.id='updOv'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
+      var c=document.createElement('div'); c.className='updc'; var t=document.createElement('h3'); t.textContent='🔄 Hay una versión nueva'; var p=document.createElement('p'); p.textContent='Actualiza VOLKA para ver las últimas mejoras.';
+      var b1=document.createElement('button'); b1.type='button'; b1.className='main'; b1.textContent='Actualizar'; b1.addEventListener('click',function(){ b1.disabled=true; b1.textContent='Actualizando…'; doUpd(); });
+      var b2=document.createElement('button'); b2.type='button'; b2.className='updl'; b2.textContent='Ahora no'; b2.addEventListener('click',function(){ try{ sessionStorage.setItem('volka_updsnooze_'+nb,String(Date.now())); }catch(e){} o.remove(); updShown=false; });
+      c.appendChild(t); c.appendChild(p); c.appendChild(b1); c.appendChild(b2); o.appendChild(c); document.body.appendChild(o); };
     var chkUpd=function(){ if(Date.now()-lastChk<20000) return; lastChk=Date.now();
       fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-        var m=t.match(/name="volka-build" content="([^"]+)"/); if(!m||!cur||m[1]===cur) return;
-        if(sessionStorage.getItem('volka_autoupd')===m[1]) return; sessionStorage.setItem('volka_autoupd',m[1]);
-        var go=function(){ location.replace(location.pathname+'?u='+Date.now()); };
-        if(window.caches&&caches.keys) caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go); else go();
+        var m=t.match(/name="volka-build" content="([^"]+)"/); if(!m||!cur||m[1]===cur) return; showUpd(m[1]);
       }).catch(function(){}); };
-    chkUpd(); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chkUpd(); });
+    chkUpd(); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chkUpd(); }); setInterval(chkUpd,15*60000);
   }catch(e){}
   syncUi();
   try{ if(vis&&navigator.geolocation&&navigator.permissions){ navigator.permissions.query({name:'geolocation'}).then(function(st){ if(st.state==='granted') navigator.geolocation.getCurrentPosition(function(p){ loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)}; persistLoc(); saveAvatar(); },function(){},{timeout:10000,maximumAge:300000}); }).catch(function(){}); } }catch(e){}
