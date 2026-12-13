@@ -1407,8 +1407,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var VIDRE=/^data:video\/(webm|mp4)[;,]/;
   var fireRaw=[], slRaw=[], ilRaw=[], icRaw=[];
   var IF={items:[],last:null,done:false,busy:false,mode:'all',gen:0}, imCache={}, inSeenE={}, inIO=null, inGrid={};
-  function inBadge(){ var b=$('inBadge'); if(!b) return; var nw=store('volka_inintro')!=='1'; if(!ageOk||!nw){ b.classList.add('hidden'); return; } b.textContent='!'; b.classList.remove('hidden'); }
-  setInterval(inBadge,5000);
+  var inNew=0, inNewT=0;
+  function inBadge(){ var b=$('inBadge'); if(!b) return; var nw=store('volka_inintro')!=='1'; if(!ageOk){ b.classList.add('hidden'); return; } if(nw){ b.textContent='!'; b.classList.remove('hidden'); return; } if(inNew>0){ b.textContent=inNew>9?'9+':String(inNew); b.classList.remove('hidden'); } else b.classList.add('hidden'); }
+  function inCheck(){ if(!ageOk||!db||!myId||document.hidden) return; var last=+store('volka_inlast')||0; if(!last){ store('volka_inlast',String(Date.now())); return; }
+    cnt(db.collection('instantes').where('ts','>',last)).then(function(n){ inNew=n||0; inBadge(); },function(){}); }
+  setInterval(inBadge,5000); setInterval(inCheck,90000); setTimeout(inCheck,4000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) inCheck(); });
   function cnt(q){ try{ if(typeof q.count==='function') return q.count().get().then(function(r){ return r.data().count; }); }catch(e){} return q.get().then(function(r){ return r.size; }); }
   var ICO={heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.700 4 4.500 7.200 4.500c1.900 0 3.500 1 4.800 2.800 1.300-1.800 2.900-2.800 4.800-2.800 3.200 0 5.600 3.200 4.400 6.700-1.700 4.700-9.200 9.300-9.200 9.300z"/></svg>',
     chat:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-11.600 7.100L4 20l1.500-4.600A8 8 0 1 1 21 11.500z"/></svg>',
@@ -1485,7 +1489,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var f=$('inFeed'); f.textContent=''; IF.gen++; IF.items=[]; IF.last=null; IF.done=false; IF.busy=false; IF.mode=(opts&&opts.items)?'list':'all';
     if(inIO) inIO.disconnect();
     inIO=window.IntersectionObserver?new IntersectionObserver(function(en){ en.forEach(function(r){ if(r.isIntersecting&&r.intersectionRatio>=.6) inActivate(r.target); }); },{root:f,threshold:[.6]}):null;
-    $('inOv').classList.remove('hidden'); inBadge(); if(store('volka_inintro')!=='1') $('inIntro').classList.remove('hidden');
+    $('inOv').classList.remove('hidden'); store('volka_inlast',String(Date.now())); inNew=0; inBadge(); if(store('volka_inintro')!=='1') $('inIntro').classList.remove('hidden');
     if(IF.mode==='list'){ opts.items.forEach(function(x){ IF.items.push(x); var el=inItemEl(x); f.appendChild(el); if(inIO) inIO.observe(el); }); var si=Math.max(0,opts.start||0); setTimeout(function(){ f.scrollTop=si*f.clientHeight; if(f.children[si]) inActivate(f.children[si]); },30); }
     else inMore();
   }
@@ -1533,7 +1537,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(/^video\//.test(f.type)){ go.textContent='Preparando vídeo…'; compressVideo(f,{dim:540,vbps:650000,maxs:8,maxBlob:700000}).catch(function(){ return compressVideo(f,{dim:480,vbps:420000,maxs:10,maxBlob:700000}); }).then(function(o){ if(o.length>=980000){ alert('El vídeo es demasiado pesado. Prueba con uno más corto.'); go.textContent='Publicar instante'; return; } media.vid=o; go.textContent='Publicar instante'; go.disabled=false; st.textContent='✅ Vídeo listo.'; },function(){ go.textContent='Publicar instante'; alert('No se pudo preparar ese vídeo. Prueba con otro o con una foto.'); }); }
       else compressFile(f,900000,[1600,1440,1280,1080,900,720],0.92).then(function(o){ media.img=o; pv.src=o; pv.style.display='block'; go.disabled=false; },function(){ alert('No se pudo usar esa imagen.'); }); }
     go.addEventListener('click',function(){ if(!media.img&&!media.vid) return; go.disabled=true; go.textContent='Publicando…'; var isV=!!media.vid, src=media.vid||media.img;
-      thumbOf(src,isV).then(function(th){ var id=db.collection('instantes').doc().id, now=Date.now(), md={uid:myId,ts:now}; md[isV?'vid':'img']=src;
+      thumbOf(src,isV).then(function(th){ var id=db.collection('instantes').doc().id, now=Date.now(), md={uid:myId,ts:now}; store('volka_inlast',String(now)); inNew=0; md[isV?'vid':'img']=src;
         return db.doc('instmedia/'+id).set(md).then(function(){ return db.doc('instantes/'+id).set({uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:now,k:isV?'vid':'img',th:th,eph:eph}); }).then(function(){ return id; }); })
       .then(function(){ inGrid={}; $('fOv').classList.add('hidden'); showToastText(eph?'💣 Instante efímero publicado':'✅ Instante publicado'); if(!eph&&!isV) setTimeout(function(){ instShareCard(src); },500); if(!$('inOv').classList.contains('hidden')&&IF.mode==='all'){ openInstantes(); } },function(){ go.disabled=false; go.textContent='Publicar instante'; alert('No se pudo publicar el instante.'); }); });
     var l=fEl('div'); l.className='small'; l.textContent='Haz una foto o un vídeo, o elígelo de tu galería:'; [l,pk,pv,cap,tg,st,go].forEach(function(e){ b.appendChild(e); });
