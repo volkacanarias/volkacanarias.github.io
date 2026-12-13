@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b66">
+<meta name="volka-build" content="b68">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1087,6 +1087,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var NDV=['chat','events','cruising','explore'];
   NDV.forEach(function(v){ var b=document.querySelector('#tabs button[data-v='+v+'],header button[data-v='+v+']'); if(b&&!b.querySelector('.nd')){ var i=document.createElement('i'); i.className='nd hidden'; b.appendChild(i); } });
   (function(){ var b=document.querySelector('#nvSplit button[data-v=chat]'); if(b&&!b.querySelector('.nd')){ var i=document.createElement('i'); i.className='nd hidden'; i.id='ndT'; b.appendChild(i); } })();
+  function seenNow(v){ var t=Date.now(); if(v==='explore') Object.keys(profiles||{}).forEach(function(id){ var j=profiles[id]&&profiles[id].joined; if(num(j)&&j>t) t=j; }); return String(t); }
   function vSeen(v){ var k='volka_vs_'+v, x=store(k); if(!x){ x=String(Date.now()); store(k,x); } return +x; }
   function navDots(){ if(!myId) return; var cur=window.__v, now={};
     var c=0, sc=vSeen('chat'); (lastDocs||[]).forEach(function(d){ var x=d.data?d.data():d; if(x&&x.uid&&x.uid!==myId&&!myBlocks[x.uid]&&typeof x.text==='string'&&num(x.ts)&&x.ts>sc) c++; }); now.chat=c;
@@ -1096,7 +1097,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     }
   window.navDots=navDots; setInterval(navDots,2500);
   function showView(v){
-    var _pv=window.__v; if(_pv&&_pv!==v&&['chat','events','cruising','explore'].indexOf(_pv)>=0) store('volka_vs_'+_pv,String(Date.now())); window.__v=v; navUpd(); if(['chat','events','cruising','explore'].indexOf(v)>=0){ store('volka_vs_'+v,String(Date.now())); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
+    var _pv=window.__v; if(_pv&&_pv!==v&&['chat','events','cruising','explore'].indexOf(_pv)>=0) store('volka_vs_'+_pv,seenNow(_pv)); window.__v=v; navUpd(); if(['chat','events','cruising','explore'].indexOf(v)>=0){ store('volka_vs_'+v,seenNow(v)); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
     ['home','chat','explore','events','cruising','inbox','dm','profile'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
     document.body.classList.toggle('msgs',v==='chat'||v==='inbox'||v==='dm'); var TT={home:'VOLKA',chat:'La Tribu',explore:'Explorar',events:'Planes',cruising:'Cruising',inbox:'Mensajes',dm:'Mensajes',profile:'Perfil'}; if($('ttlTx')) $('ttlTx').textContent=TT[v]||'VOLKA'; document.querySelector('header').dataset.w=(v==='events'?'e':v==='cruising'?'c':'h'); $('hdEv').classList.toggle('act',v==='events'); $('hdCr').classList.toggle('act',v==='cruising'); $('ttlBtn').classList.toggle('off',v==='events'||v==='cruising'); var hh=document.querySelector('header'); if(hh) hh.style.display=(v==='profile')?'none':'';
     document.querySelectorAll('#tabs button').forEach(function(b){ var on=b.dataset.v===(v==='dm'?'inbox':v)||(b.id==='nvMsg'&&(v==='inbox'||v==='dm')); b.classList.toggle('on',on); if(on&&b.scrollIntoView) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
@@ -1952,12 +1953,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   // cuadrícula en el perfil
   window.instGridInto=function(inn,uid,self){
     var box=document.createElement('div'); box.style.cssText='width:100%'; inn.appendChild(box);
-    function draw(arr){ box.textContent=''; if(!arr.length&&!self) return;
+    function draw(arr){ box.textContent=''; if(!arr.length&&!self) return; var hq=[];
       var h=document.createElement('div'); h.className='igh'; h.textContent='INSTANTES'; box.appendChild(h); var g=document.createElement('div'); g.className='ig'; box.appendChild(g);
       if(self){ var ad=document.createElement('button'); ad.type='button'; ad.className='igi igadd'; ad.innerHTML=ICO.plus; ad.setAttribute('aria-label','Subir un instante'); ad.addEventListener('click',function(){ newInstante(); }); g.appendChild(ad); }
       arr.forEach(function(x,i){ var t=document.createElement('button'); t.type='button'; t.className='igi'+(x.eph?' eph':''); var im=document.createElement('img'); im.alt=''; im.src=x.th; t.appendChild(im);
         if(x.eph){ var bm=document.createElement('span'); bm.className='igb'; bm.textContent='💣'; t.appendChild(bm); } else if(x.k==='vid'){ var pv=document.createElement('span'); pv.className='igp'; pv.innerHTML=ICO.play; t.appendChild(pv); }
-        t.addEventListener('click',function(){ openInstantes({items:arr,start:i}); }); g.appendChild(t); }); }
+        t.addEventListener('click',function(){ openInstantes({items:arr,start:i}); }); g.appendChild(t); if(x.k==='img'&&!x.eph&&i<9){ hq.push([x,im]); } }); (function(){ if(!('IntersectionObserver' in window)) return; var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(!en.isIntersecting) return; io.unobserve(en.target); var p=en.target._hq; if(!p) return; var pr=imCache[p[0]._id]?Promise.resolve(imCache[p[0]._id]):db.doc('instmedia/'+p[0]._id).get().then(function(d){ var v=d.exists?(d.data()||{}):null; if(v) imCache[p[0]._id]=v; return v; }); pr.then(function(m){ if(m&&typeof m.img==='string'&&IMGRE.test(m.img)) p[1].src=m.img; }).catch(function(){}); }); },{rootMargin:'100px'}); hq.forEach(function(p){ p[1].parentNode._hq=p; io.observe(p[1].parentNode); }); })(); }
     var c=inGrid[uid]; if(c&&Date.now()-c.t<180000){ draw(c.arr); return; }
     db.collection('instantes').where('uid','==',uid).get().then(function(sn){ var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.th; }).sort(function(a,b){ return (b.ts||0)-(a.ts||0); }); inGrid[uid]={t:Date.now(),arr:arr}; draw(arr); },function(){ if(self) draw([]); });
   };
