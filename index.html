@@ -473,6 +473,7 @@ html,body{overscroll-behavior-y:contain}
       <p class="small hidden" id="notifMsg"></p>
       <button class="main" id="notifTest" type="button" style="font-size:.8rem;padding:8px 14px">Probar aviso</button>
       <button class="main" id="notifFix" type="button" style="font-size:.8rem;padding:8px 14px;margin-top:6px">🔧 Reparar avisos</button>
+      <button class="main" id="updApp" type="button" style="font-size:.8rem;padding:8px 14px;margin-top:6px">🔄 Actualizar la app</button>
       <button class="main" id="tutAgain" type="button" style="font-size:.8rem;padding:8px 14px;margin-top:6px">❓ Ver el tutorial</button>
       <button class="main" id="delMe" type="button" style="font-size:.8rem;padding:8px 14px">Borrar mis datos y mensajes</button>
             <a class="small" href="legal.html" target="_blank" style="color:inherit">Aviso legal · Privacidad · Denunciar contenido</a>
@@ -2026,6 +2027,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     window.startTutorial=start;
     function free(){ var ids=['intro','login','v2Ov','instOv','nbOv','fOv','sheet','stOv','inOv','viewer','gal']; for(var i=0;i<ids.length;i++){ var e=$(ids[i]); if(e&&!e.classList.contains('hidden')) return false; } if($('drawer').classList.contains('open')) return false; var c=$('chat'); return !!(c&&!c.classList.contains('hidden')); }
     var okN=0, iv=setInterval(function(){ if(store('volka_tut1')==='1'){ clearInterval(iv); return; } if(ov||!myId){ okN=0; return; } if(free()){ okN++; if(okN>=3){ clearInterval(iv); start(); } } else okN=0; },2000);
+    var ub=$('updApp'); if(ub) ub.addEventListener('click',function(){ ub.disabled=true; ub.textContent='Actualizando…'; var go=function(){ location.replace(location.pathname+'?u='+Date.now()+location.hash); }; try{ if(window.caches&&caches.keys) caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(go,go); else go(); }catch(e){ go(); } setTimeout(go,2500); });
     var tb=$('tutAgain'); if(tb) tb.addEventListener('click',function(){ closeDrawer(); setTimeout(start,350); });
   })();
   $('dmSend').addEventListener('click',function(){ sendDm(); });
