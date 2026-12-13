@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b54">
+<meta name="volka-build" content="b55">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -527,6 +527,17 @@ header .nd{position:absolute;top:2px;right:0;min-width:15px;height:15px;border-r
 #tabs button[data-v=chat] .ti.sv svg{width:24px!important;height:24px!important}
 #tabs .av.sm{width:26px;height:26px}
 #tabs #inBadge,#tabs #badge,#tabs .nd{top:2px}
+
+/* ===== b55 ===== */
+header #hdEv,header #hdCr{justify-self:auto}
+.hdC{display:flex;align-items:center;gap:10px;justify-self:center}
+header .hdq{width:36px;height:36px;border-radius:50%;border:0;background:var(--btn);color:var(--btnfg);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none;position:relative}
+header .hdq svg{width:20px;height:20px;fill:none;stroke:var(--btnfg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header .hdq .nd{top:-3px;right:-3px}
+body{padding-bottom:0!important}
+.view{padding-bottom:96px!important}
+#vChat #bar{margin-bottom:74px}
+header .hdq svg{stroke:#0D0F0B!important}
 </style>
 </head>
 <body>
@@ -593,10 +604,11 @@ header .nd{position:absolute;top:2px;right:0;min-width:15px;height:15px;border-r
 
 <section id="chat" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0">
   <header>
-    <button class="ib sv" id="hdEv" data-v="events" type="button" aria-label="Planes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+    <button class="ib sv" id="createBtn" type="button" aria-label="Crear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="hdC"><button class="hdq" id="hdEv" data-v="events" type="button" aria-label="Planes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
     <button id="ttlBtn" type="button" aria-label="Inicio"><svg class="lgo"><use href="#logo"/></svg><span id="ttlTx">VOLKA</span></button>
-    <div class="hdR"><button class="ib sv" id="hdCr" data-v="cruising" type="button" aria-label="Cruising"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 1.8 2C10 8 11 5.5 12 3z"/></svg></button>
-    <button class="ib sv" id="bellBtn" type="button" aria-label="Notificaciones" style="position:relative"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span id="bellN" class="hidden"></span></button></div>
+    <button class="hdq" id="hdCr" data-v="cruising" type="button" aria-label="Cruising"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 1.8 2C10 8 11 5.5 12 3z"/></svg></button></div>
+    <button class="ib sv" id="bellBtn" type="button" aria-label="Notificaciones" style="position:relative;justify-self:end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span id="bellN" class="hidden"></span></button>
     <button class="ib hidden" id="menuBtn" type="button" aria-label="Ajustes">☰</button><button class="av hidden" id="avHead" type="button" aria-label="Mi perfil"></button>
   </header>
   <div id="scrim" class="hidden"></div>
@@ -1456,6 +1468,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function closeCr(){ $('crOv').classList.add('hidden'); }
   $('crOv').querySelector('.crd').addEventListener('click',closeCr);
   $('crOv').querySelectorAll('button[data-k]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.k; closeCr(); setTimeout(function(){ if(k==='inst') newInstante(); else if(k==='story') openCam('story'); else if(k==='plan') newEvent(''); else if(k==='cruise') newEvent('cruising'); },60); }); });
+  $('createBtn').addEventListener('click',openCr);
   $('hdEv').addEventListener('click',function(){ showView('events'); }); $('hdCr').addEventListener('click',function(){ showView('cruising'); });
   $('ttlBtn').addEventListener('click',function(){ showView('home'); });
   function renderProfile(){
