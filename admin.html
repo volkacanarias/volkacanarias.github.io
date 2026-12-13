@@ -34,7 +34,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v17</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="spl" style="display:none">✂️ Separar perfiles</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v19</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="spl" style="display:none">✂️ Separar perfiles</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><div id="navw"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav></div><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -173,6 +173,23 @@ async function mergeInto(kd0,od0){
   await db.doc('merged/'+O).set({to:K,ts:Date.now()});
   await od0.ref.delete();
 }
+
+async function wipeUser(uid,name){
+  if(!confirm('⚠ BORRADO TOTAL de «'+String(name||'')+'» (ficha '+uid.slice(0,5)+').\n\nSe borra su perfil y TODO lo suyo: mensajes, fotos y álbum, historias, instantes, comentarios, me gusta, fuegos, chats privados, planes apuntados, bloqueos y permisos de álbum.\n\nNO se puede deshacer. La persona, si vuelve a abrir la app, entrará como nueva y vacía.\n\n¿Seguro?')) return;
+  if(prompt('Para confirmar escribe BORRAR:')!=='BORRAR') return;
+  var tip=$('tip'), fails=0, n=0;
+  async function del(docs){ for(var i=0;i<docs.length;i++){ try{ await docs[i].ref.delete(); n++; }catch(e){ fails++; } } }
+  var byUid=['messages','stories','storycomments','eventcomments','instcomments','instlikes','storyviews','storylikes','eventrsvp','events'];
+  var inst=await qd('instantes','uid',uid); for(var k=0;k<inst.length;k++){ try{ await db.doc('instmedia/'+inst[k].id).delete(); }catch(e){} var il=await qd('instlikes','inst',inst[k].id); await del(il); var ic=await qd('instcomments','inst',inst[k].id); await del(ic); } await del(inst);
+  for(var c=0;c<byUid.length;c++){ tip.textContent='🧨 Borrando '+byUid[c]+'…'; try{ await del(await qd(byUid[c],'uid',uid)); }catch(e){ fails++; } }
+  var pairs=[['fires','from'],['fires','to'],['albumgrants','owner'],['albumgrants','to'],['blocks','by'],['blocks','blocked'],['instlikes','to'],['instcomments','to']];
+  for(var q=0;q<pairs.length;q++){ try{ await del(await qd(pairs[q][0],pairs[q][1],uid)); }catch(e){ fails++; } }
+  tip.textContent='🧨 Borrando álbum…'; try{ await del((await db.collection('albums/'+uid+'/p').get()).docs); }catch(e){ fails++; }
+  tip.textContent='🧨 Borrando chats privados…'; try{ var ix=(await db.collection('dmindex').where('users','array-contains',uid).get()).docs; for(var z=0;z<ix.length;z++){ await del((await db.collection('dms/'+ix[z].id+'/m').get()).docs); await del([ix[z]]); } }catch(e){ fails++; }
+  try{ await db.doc('profiles/'+uid).delete(); n++; }catch(e){ fails++; }
+  tip.textContent=fails?('⚠ Borrado casi completo: '+n+' elementos, '+fails+' fallos.'):('✅ Borrado total: '+n+' elementos.');
+  alert(tip.textContent);
+}
 async function mergeGroups(grp){ var tip=$('tip'), t0=tip.textContent, n=0, tot=grp.reduce(function(a,g){return a+g.length-1;},0);
   try{ for(var i=0;i<grp.length;i++){ var g=grp[i]; for(var j=1;j<g.length;j++){ n++; tip.textContent='🧬 Fusionando… '+n+' de '+tot+' ('+String((g[0].data()||{}).name||'')+')'; await mergeInto(g[0],g[j]); } }
     tip.textContent='✅ Listo: '+tot+' perfiles fusionados. Todos sus me gusta, fuegos, mensajes, historias, instantes, planes, álbumes y chats pasaron al perfil más reciente.'; }
@@ -220,6 +237,7 @@ function draw(docs){ var m=$('main'); m.textContent='';
       var dk=dupN[String(x.name||'').trim().toLowerCase()]||1; meta.textContent='Visto: '+when+(x.island?' · '+x.island:'')+(x.ref&&names[x.ref]?' · invitado por '+names[x.ref]:'')+(dk>1?' · ⚠ NOMBRE REPETIDO ×'+dk+' (posible duplicado)':'');
       var fg=fireMap[d.id]||[]; if(fg.length){ var fe=document.createElement('div'); fe.className='m'; fe.textContent='🔥 '+fg.length+' fuego(s) de: '+fg.slice(0,40).map(function(u){ return names[u]||u.slice(0,6); }).join(', '); c.appendChild(fe); } t.textContent=(x.name||'(sin nombre)')+(x.age?', '+x.age:'')+(x.bio?' — '+x.bio:'');
       a.appendChild(btn('Quitar foto','',function(){return d.ref.update({avatar:''});})); if(dk>1) a.appendChild(btn('Fusionar en el más reciente: «'+String(x.name||'').slice(0,20)+'»','g',function(){ var g=dupGroups(docs).filter(function(z){ return String((z[0].data()||{}).name||'').trim().toLowerCase()===String(x.name||'').trim().toLowerCase(); }); return cleanGroups(g); }));
+      a.appendChild(btn('🧨 Borrar perfil y TODO su contenido','r',function(){ return wipeUser(d.id,x.name); }));
       a.appendChild(btn('Eliminar perfil (sin bloquear)','r',function(){return d.ref.delete();})); a.appendChild(btn('Bloquear (y borrar su perfil)','r',function(){return ban(d.id,x.name).then(function(){return d.ref.delete();});}));
     } else if(tab==='events'){ meta.textContent=(x.name?'Por '+x.name+' · ':'Admin · ')+(x.cat==='cruising'?'🔥 CRUISING · ':'📅 PLANES · ')+(x.date||'')+(x.time?' · '+x.time:'')+(x.island?' · '+x.island:''); t.textContent=(x.title||'')+(x.place?' — '+x.place:'')+(x.desc?'\n'+x.desc:''); t.style.whiteSpace='pre-wrap';
       var eb=document.createElement('button'); eb.className='b g'; eb.textContent='Editar'; eb.onclick=function(){ buildEvForm(true,d); }; a.appendChild(eb); a.appendChild(btn('Borrar evento','r',function(){ return Promise.all(['eventcomments','eventrsvp'].map(function(cn){ return db.collection(cn).where('ev','==',d.id).get().then(function(sn){ return Promise.all(sn.docs.map(function(z){return z.ref.delete();})); }); })).then(function(){ return d.ref.delete(); }); }));
