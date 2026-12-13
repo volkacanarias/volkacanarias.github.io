@@ -51,7 +51,7 @@ jobs:
           function add(uid, title, body, tag) { (out[uid] = out[uid] || []).push({ title, body, tag }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
-            console.log('Cartero v5 con avisos del administrador');
+            console.log('Cartero v6: sin avisos de en línea ni de nuevos usuarios');
             const metaRef = db.doc('meta/push');
             const meta = await metaRef.get();
             const now = Date.now();
@@ -102,35 +102,49 @@ jobs:
                 add(u, '💬 La Tribu', o.length === 1 ? who[0] + ': ' + String(last.text || '').slice(0, 80) : o.length + ' mensajes nuevos de ' + who.slice(0, 2).join(', ') + (who.length > 2 ? ' y ' + (who.length - 2) + ' más' : ''), 'chat');
               }
             }
-            // gente nueva en VOLKA
-            const nuevos = (await db.collection('profiles').where('joined', '>', last).limit(100).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.joined === 'number' && x.joined > last);
-            if (nuevos.length) {
+            // instantes: me gusta y comentarios
+            for (const d of (await since('instlikes')).docs) {
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '❤️ A ' + await nm(x.uid) + ' le gusta tu instante', 'Míralo en VOLKA', 'il-' + d.id);
+            }
+            for (const d of (await since('instcomments')).docs) {
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id);
+            }
+            // planes y quedadas de cruising nuevos (para todos)
+            const evNew = (await since('events')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title && x.uid);
+            if (evNew.length) {
               await loadToks();
-              for (const u of allUids) {
-                const o = nuevos.filter(x => x.id !== u); if (!o.length) continue;
-                add(u, o.length === 1 ? '🎉 ' + String(o[0].name || 'Alguien').slice(0, 24) + ' se ha unido a VOLKA' : '🎉 ' + o.length + ' personas nuevas en VOLKA', 'Entra a saludar 👋', 'new');
+              for (const u of allUids) for (const e of evNew) {
+                if (e.uid === u) continue;
+                const cr = e.cat === 'cruising';
+                add(u, (cr ? '🔥 Nueva quedada cruising' : '📅 Nuevo plan') + ' · ' + String(e.title).slice(0, 50), [e.date, e.time, e.place].filter(Boolean).join(' · ').slice(0, 100), 'ev-' + e.id);
               }
             }
-            // gente que se conecta (máx. un aviso cada 20 min)
-            let prevOnArr = meta.data().onl || [];
-            let onNow = prevOnArr.map(id => ({ id, name: '' }));
-            let lastOnl = meta.data().lastOnl || 0;
-            let lastOnlChk = meta.data().lastOnlChk || 0;
-            let justOn = [];
-            if (now - lastOnlChk > 14 * 60000) {
-              lastOnlChk = now;
-              const prevOn = new Set(prevOnArr);
-              const onSnap = await db.collection('profiles').where('seen', '>', now - 25 * 60000).limit(500).get();
-              onNow = onSnap.docs.map(d => ({ id: d.id, name: String(d.data().name || 'Alguien').slice(0, 20) }));
-              justOn = onNow.filter(x => !prevOn.has(x.id) && !nuevos.some(n => n.id === x.id));
+            // zonas de cruising nuevas
+            const spNew = (await since('spots')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.name && x.uid);
+            if (spNew.length) {
+              await loadToks();
+              for (const u of allUids) for (const p of spNew) {
+                if (p.uid === u) continue;
+                add(u, '📍 Nueva zona de cruising', String(p.name).slice(0, 60) + (p.zone ? ' · ' + String(p.zone).slice(0, 40) : ''), 'sp-' + p.id);
+              }
             }
-            if (justOn.length && now - lastOnl > 20 * 60000) {
-              lastOnl = now;
+            // historias nuevas (un aviso agrupado por persona que sube)
+            const stNew = (await since('stories')).docs.map(d => d.data()).filter(x => x.uid && x.name);
+            if (stNew.length) {
               await loadToks();
               for (const u of allUids) {
-                const o = justOn.filter(x => x.id !== u); if (!o.length) continue;
-                const nms = o.slice(0, 2).map(x => x.name).join(', ');
-                add(u, '🟢 ' + (o.length === 1 ? nms + ' está en línea' : nms + (o.length > 2 ? ' y ' + (o.length - 2) + ' más' : '') + ' están en línea'), 'Entra y salúdales 👋', 'online');
+                const o = stNew.filter(x => x.uid !== u); if (!o.length) continue;
+                const who = [...new Set(o.map(x => String(x.name).slice(0, 20)))];
+                add(u, who.length === 1 ? '📖 ' + who[0] + ' ha subido una historia' : '📖 ' + who.length + ' personas han subido historias', 'Velas en VOLKA', 'story');
+              }
+            }
+            // instantes nuevos (un aviso agrupado)
+            const inNew = (await since('instantes')).docs.map(d => d.data()).filter(x => x.uid);
+            if (inNew.length) {
+              await loadToks();
+              for (const u of allUids) {
+                const o = inNew.filter(x => x.uid !== u); if (!o.length) continue;
+                add(u, o.length === 1 ? '📸 Nuevo instante en VOLKA' : '📸 ' + o.length + ' instantes nuevos en VOLKA', 'Míralos a pantalla completa', 'inst');
               }
             }
             // avisos del administrador para todos
@@ -164,7 +178,7 @@ jobs:
                 }
               }
             }
-            await metaRef.set({ last: now, onl: onNow.map(x => x.id), lastOnl, lastOnlChk }, { merge: true });
+            await metaRef.set({ last: now }, { merge: true });
             console.log('Listo. Enviados:', sent, 'Fallos:', fail);
           })().catch(e => { console.error(e); process.exit(1); });
           EOF2
