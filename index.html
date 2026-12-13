@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b59">
+<meta name="volka-build" content="b60">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2347,7 +2347,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(s0.b) return;
       var v=curV();
       if(v==='dm'){ if(R) showView('inbox'); return; }
-      if(v==='home'){ if(R) openCam(); else if(L) showView('chat'); return; }
+      if(v==='home'){ if(R) openCam(); else if(L) showView('explore'); return; }
+      if(v==='explore'){ if(R) showView('home'); else if(L) showView('chat'); return; }
+      if(v==='chat'){ if(R) showView('explore'); else if(L) showView('inbox'); return; }
       if(v==='inbox'){ if(R) showView('chat'); return; }
       if(R) showView('home');
     },{passive:true});
@@ -2362,7 +2364,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       {v:'chat',t:'✈️ Mensajes',x:'El chat de La Tribu. Arriba tienes el botón ✉️ Privados para tus mensajes privados.'},
       {v:'profile',t:'👤 Tu perfil',x:'Abre tu perfil para editarlo y ver tus instantes. Los ajustes están en el ☰ de tu perfil.'},
       {g:'title',t:'📅 Planes · 🔥 Cruising',x:'Arriba a la izquierda tienes Planes y a la derecha Cruising. Toca VOLKA para volver a Inicio.'},
-      {g:'x',t:'👈👉 Desliza por la pantalla',x:'En Inicio, desliza a la derecha para abrir la cámara y a la izquierda para ir a Mensajes. En un chat privado, a la derecha vuelves atrás.'},
+      {g:'x',t:'👈👉 Desliza por la pantalla',x:'Desliza el dedo hacia la izquierda para ir avanzando: Inicio → Explorar → La Tribu → Mensajes privados. Hacia la derecha vuelves atrás, y en Inicio abre la cámara.'},
       {g:'y',t:'👇 Cierra deslizando',x:'En un perfil, una historia o una foto, desliza hacia abajo para cerrarlo.'}
     ];
     var ov=null, hole=null, card=null, idx=0;
