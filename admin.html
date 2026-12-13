@@ -286,9 +286,17 @@ function drawConvs(docs){
     var pall=(await db.collection('profiles').get()).docs, dg=dupGroups(pall);
     for(var gi=0;gi<dg.length;gi++){ var g=dg[gi], cc=[]; for(var gj=0;gj<g.length;gj++) cc.push({d:g[gj],n:await cn2(g[gj].id)}); cc.sort(function(a,b){return b.n-a.n;});
       for(var gk=1;gk<cc.length;gk++) list.push({O:cc[gk].d.id,K:cc[0].d.id,kn:String((cc[0].d.data()||{}).name||''),oex:true,ts:0,dup:true,kc:cc[0].n,oc:cc[gk].n}); }
+    var known={}; pall.forEach(function(d){ known[d.id]=1; }); sn.docs.forEach(function(d){ known[d.id]=1; }); var orf={};
+    function addO(id,nm,src){ if(!id||known[id]) return; var o=orf[id]=orf[id]||{n:0,name:'',src:{}}; o.n++; if(nm&&!o.name) o.name=String(nm); o.src[src]=1; }
+    try{ (await db.collection('pushtokens').get()).docs.forEach(function(d){ addO(d.id,'','aviso'); });
+      (await db.collection('instcomments').get()).docs.forEach(function(d){ var q=d.data()||{}; addO(q.uid,q.name,'comentario'); });
+      (await db.collection('instlikes').get()).docs.forEach(function(d){ addO((d.data()||{}).uid,'','me gusta'); });
+      (await db.collection('storyviews').get()).docs.forEach(function(d){ addO((d.data()||{}).uid,'','vista'); }); }catch(e){}
+    Object.keys(orf).forEach(function(id){ list.push({orphan:true,O:id,K:'',kn:orf[id].name,oex:false,ts:0,info:orf[id]}); });
     if(!list.length){ alert('No hay fusiones guardadas ni perfiles con el mismo nombre.'); return; }
-    var txt=list.slice(0,25).map(function(x,k){ if(x.dup) return (k+1)+') DOS PERFILES «'+x.kn+'»: ficha '+x.K.slice(0,5)+' (tiene '+x.kc+' cosas) y ficha '+x.O.slice(0,5)+' (tiene '+x.oc+'). Se saca lo del primero hacia el segundo.'; return (k+1)+') '+x.kn+' · fusionado '+new Date(x.ts).toLocaleString('es-ES')+' · ficha '+x.O.slice(0,5)+(x.oex?' (ya recreada ✔)':' (aún no recreada)'); }).join('\n');
+    var txt=list.slice(0,25).map(function(x,k){ if(x.dup) return (k+1)+') DOS PERFILES «'+x.kn+'»: ficha '+x.K.slice(0,5)+' (tiene '+x.kc+' cosas) y ficha '+x.O.slice(0,5)+' (tiene '+x.oc+'). Se saca lo del primero hacia el segundo.'; if(x.orphan) return (k+1)+') SIN FICHA (posible persona fusionada): ficha '+x.O.slice(0,5)+(x.kn?' · nombre visto: «'+x.kn+'»':'')+' · rastros: '+Object.keys(x.info.src).join(', '); return (k+1)+') '+x.kn+' · fusionado '+new Date(x.ts).toLocaleString('es-ES')+' · ficha '+x.O.slice(0,5)+(x.oex?' (ya recreada ✔)':' (aún no recreada)'); }).join('\n');
     var n=prompt('Elige el NÚMERO de la fusión que quieres separar:\n\n'+txt); if(!n) return; var x=list[parseInt(n,10)-1]; if(!x){ alert('Número no válido'); return; }
+    if(x.orphan){ var nm0=prompt('Esta ficha ('+x.O.slice(0,5)+') no tiene perfil. Escribe el NOMBRE EXACTO del perfil fusionado donde está todo su contenido (ej. Omar):',x.kn||''); if(!nm0) return; var cand=pall.filter(function(d){ return String((d.data()||{}).name||'').trim().toLowerCase()===nm0.trim().toLowerCase(); }); if(!cand.length){ alert('No hay ningún perfil con ese nombre.'); return; } var bestc=cand[0],bn=-1; for(var ci=0;ci<cand.length;ci++){ var c2=await cn2(cand[ci].id); if(c2>bn){ bn=c2; bestc=cand[ci]; } } x.K=bestc.id; x.kn=String((bestc.data()||{}).name||''); }
     var K=x.K, O=x.O, kn=x.kn, on;
     if(x.oex){ on=String(((await db.doc('profiles/'+O).get()).data()||{}).name||'Perfil 2'); }
     else { on=prompt('No hace falta el móvil de la otra persona.\n\nEscribe el NOMBRE con el que quedará el segundo perfil (ej. Omar 2):',kn); if(!on||!on.trim()) return; on=on.trim().slice(0,24);
