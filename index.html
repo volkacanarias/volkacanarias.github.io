@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b52">
+<meta name="volka-build" content="b53">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -506,6 +506,13 @@ body{padding-bottom:58px}
 .pfG{padding:2px 2px 0}.pfG .igh{display:none}.pfG .ig{gap:2px}.pfG .igi{position:relative;aspect-ratio:1;border:0;border-radius:0;overflow:hidden;padding:0;background:var(--ink);cursor:pointer}
 .pfG .igi img{width:100%;height:100%;object-fit:cover;display:block}.pfG .igi.eph img{filter:blur(9px);transform:scale(1.2)}
 .pfLk{text-align:center;padding:30px 20px;color:var(--mu);font-size:.85rem}.pfLk .main{margin-top:14px;background:var(--btn);color:var(--btnfg);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+
+/* ===== pastilla flotante (b53) ===== */
+#tabs{left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(92vw,480px)!important;border-radius:999px!important;border:1px solid var(--line)!important;background:var(--panel)!important;box-shadow:0 10px 30px rgba(0,0,0,.22)!important;padding:4px 6px!important}
+body.nonav #tabs{transform:translate(-50%,170%)!important}
+body{padding-bottom:76px}
+#tabs button{padding:7px 0!important}
+#chBan #chDm{background:none;border:1.5px solid var(--bd2);color:var(--fg);border-radius:999px;font:inherit;font-weight:600;font-size:.75rem;padding:5px 11px;cursor:pointer;margin-left:auto;margin-right:6px}
 </style>
 </head>
 <body>
@@ -633,9 +640,9 @@ body{padding-bottom:58px}
   </aside>
   <nav id="tabs">
 <button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3 2.4 11.2l1.3 1.5L5 11.6V20.5h5.3v-6h3.4v6H19V11.6l1.3 1.1 1.3-1.5z"/></svg></span><span id="inBadge" class="hidden"></span></button>
-<button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2 20.5 20.5"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 3.2a7.8 7.8 0 1 0 4.6 14l3.9 3.9 1.4-1.4-3.9-3.9A7.8 7.8 0 0 0 11 3.2zm0 2.4a5.4 5.4 0 1 1 0 10.8 5.4 5.4 0 0 1 0-10.8z"/></svg></span></button>
+<button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6"/><path d="M12 3.2c2.5 2.4 3.8 5.4 3.8 8.8s-1.3 6.4-3.8 8.8c-2.5-2.4-3.8-5.4-3.8-8.8S9.5 5.6 12 3.2z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8zM4.9 11.2h3.2c.1-2 .5-3.800 1.200-5.200a7.200 7.200 0 0 0-4.400 5.200zm5.100 0h4c-.1-1.900-.6-3.600-1.400-4.900a.8.8 0 0 0-1.200 0c-.8 1.300-1.300 3-1.400 4.900zm5.900 0h3.200a7.200 7.200 0 0 0-4.400-5.200c.7 1.400 1.100 3.200 1.200 5.200zM4.900 12.800a7.200 7.200 0 0 0 4.400 5.200c-.7-1.400-1.100-3.200-1.200-5.200zm5.100 0c.1 1.900.6 3.600 1.400 4.900.3.500.9.500 1.200 0 .8-1.300 1.300-3 1.400-4.900zm5.900 0c-.1 2-.5 3.800-1.200 5.200a7.200 7.200 0 0 0 4.400-5.200z"/></svg></span></button>
 <button data-v="create" type="button" aria-label="Crear"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
-<button data-v="inbox" type="button" aria-label="Mensajes"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.4 1.6 9.8 12.2l1.9 1.9 10.7-12.5zM21.6 2.4 14.9 22l-3.7-8.4L2.8 9.9z" style="display:none"/><path d="M21.8 2.2 2.4 9.1l8.9 3.6 3.6 8.9z"/></svg></span><span id="badge" class="hidden"></span></button>
+<button data-v="chat" type="button" aria-label="Mensajes"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.4 1.6 9.8 12.2l1.9 1.9 10.7-12.5zM21.6 2.4 14.9 22l-3.7-8.4L2.8 9.9z" style="display:none"/><path d="M21.8 2.2 2.4 9.1l8.9 3.6 3.6 8.9z"/></svg></span><span id="badge" class="hidden"></span></button>
 <button data-v="profile" type="button" aria-label="Mi perfil"><span class="ti"><span class="av sm" id="navMe"></span></span></button>
   </nav>
   <div id="vHome" class="view hidden">
@@ -649,7 +656,7 @@ body{padding-bottom:58px}
   </div>
   <div id="vProfile" class="view hidden"></div>
   <div id="vChat" style="flex:1;display:flex;flex-direction:column;min-height:0">
-  <div id="chBan"><span id="chOn"></span><button type="button" id="chHi">👋 Saludar</button></div>
+  <div id="chBan"><span id="chOn"></span><button type="button" id="chDm">✉️ Privados</button><button type="button" id="chHi">👋 Saludar</button></div>
   <div id="list"><div id="note">Cargando chat…</div></div>
   <div id="bar">
     <button class="ib sv" id="attBtn" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><input id="txt" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off" disabled>
@@ -966,12 +973,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var _pv=window.__v; if(_pv&&_pv!==v&&['chat','events','cruising'].indexOf(_pv)>=0) store('volka_vs_'+_pv,String(Date.now())); window.__v=v; navUpd(); if(['chat','events','cruising'].indexOf(v)>=0){ store('volka_vs_'+v,String(Date.now())); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
     ['home','chat','explore','events','cruising','inbox','dm','profile'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
     var TT={home:'VOLKA',chat:'La Tribu',explore:'Explorar',events:'Planes',cruising:'Cruising',inbox:'Mensajes',dm:'Mensajes',profile:'Perfil'}; if($('ttlTx')) $('ttlTx').textContent=TT[v]||'VOLKA'; var vs=$('vsw'); if(vs) vs.classList.add('hidden'); var hh=document.querySelector('header'); if(hh) hh.style.display=(v==='profile')?'none':'';
-    document.querySelectorAll('#tabs button').forEach(function(b){ var on=b.dataset.v===(v==='dm'?'inbox':v); b.classList.toggle('on',on); if(on&&b.scrollIntoView) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
+    document.querySelectorAll('#tabs button').forEach(function(b){ var on=b.dataset.v===((v==='dm'||v==='inbox')?'chat':v); b.classList.toggle('on',on); if(on&&b.scrollIntoView) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
     if(v!=='dm'&&dmUnsub){ dmUnsub(); dmUnsub=null; } if(v!=='dm'&&dmRdUnsub){ dmRdUnsub(); dmRdUnsub=null; }
     if((v==='chat'||v==='dm')&&typeof stickBottom==='function'){ stick.list=true; stick.dm=true; stickBottom(); }
     if(v==='chat') chBanUpd(); if(v==='explore') renderExplore(); if(v==='inbox') renderInbox(); if(v==='events') renderEvents(); if(v==='cruising') renderCruising(); if(v==='home') renderHome(); if(v==='profile') renderProfile();
   }
-  document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ if(b.dataset.v==='create'){ openCr(); return; } showView(b.dataset.v); }); });
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ if(b.dataset.v==='create'){ openCr(); return; } if(b.dataset.v==='profile'){ openSheet(myId,null,null,true); return; } showView(b.dataset.v); }); });
 
   function renderExFilter(){
     if(exFilter===null) exFilter=[];
@@ -1430,6 +1437,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
 
   // ===== Estilo Instagram: crear, título desplegable, perfil =====
+  $('chDm').addEventListener('click',function(){ showView('inbox'); });
   function openCr(){ $('crOv').classList.remove('hidden'); }
   function closeCr(){ $('crOv').classList.add('hidden'); }
   $('crOv').querySelector('.crd').addEventListener('click',closeCr);
@@ -2273,8 +2281,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(s0.b) return;
       var v=curV();
       if(v==='dm'){ if(R) showView('inbox'); return; }
-      if(v==='home'){ if(R) openCam(); else if(L) showView('inbox'); return; }
-      if(v==='inbox'){ if(R) showView('home'); return; }
+      if(v==='home'){ if(R) openCam(); else if(L) showView('chat'); return; }
+      if(v==='inbox'){ if(R) showView('chat'); return; }
       if(R) showView('home');
     },{passive:true});
   })();
@@ -2285,8 +2293,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       {v:'home',t:'🏠 Inicio',x:'Historias, quién está en línea, los próximos planes y debajo los instantes de la tribu.'},
       {v:'explore',t:'🔍 Explorar',x:'Perfiles cerca de ti. Saluda 👋 o dales fuego 🔥.'},
       {v:'create',t:'➕ Crear',x:'Sube un instante, una historia, un plan o una quedada.'},
-      {v:'inbox',t:'✈️ Mensajes',x:'Tus mensajes privados y, arriba, el chat de La Tribu.'},
-      {v:'profile',t:'👤 Tu perfil',x:'Tu foto, tus instantes y los ajustes (☰).'},
+      {v:'chat',t:'✈️ Mensajes',x:'El chat de La Tribu. Arriba tienes el botón ✉️ Privados para tus mensajes privados.'},
+      {v:'profile',t:'👤 Tu perfil',x:'Abre tu perfil para editarlo y ver tus instantes. Los ajustes están en el ☰ de tu perfil.'},
       {g:'title',t:'VOLKA ▾',x:'Toca el título de arriba para ir a Planes, Cruising o La Tribu.'},
       {g:'x',t:'👈👉 Desliza por la pantalla',x:'En Inicio, desliza a la derecha para abrir la cámara y a la izquierda para ir a Mensajes. En un chat privado, a la derecha vuelves atrás.'},
       {g:'y',t:'👇 Cierra deslizando',x:'En un perfil, una historia o una foto, desliza hacia abajo para cerrarlo.'}
@@ -2295,7 +2303,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function end(){ store('volka_tut1','1'); if(ov){ ov.remove(); ov=null; } try{ showView('home'); }catch(e){} }
     function show(){
       var st=STEPS[idx]; card.textContent=''; var tabs=document.querySelectorAll('#tabs button'), b=null;
-      if(st.v){ tabs.forEach(function(x){ if(x.dataset.v===st.v) b=x; }); if(st.v!=='create') try{ showView(st.v); }catch(e){} }
+      if(st.v){ tabs.forEach(function(x){ if(x.dataset.v===st.v) b=x; }); if(st.v!=='create'&&st.v!=='profile') try{ showView(st.v); }catch(e){} }
       ov.className='tutO'+(b?'':' dim');
       if(b){ var r=b.getBoundingClientRect(); hole.style.display='block'; hole.style.left=(r.left-3)+'px'; hole.style.top=(r.top-3)+'px'; hole.style.width=(r.width+6)+'px'; hole.style.height=(r.height+6)+'px'; card.style.bottom=(window.innerHeight-r.top+16)+'px'; card.style.top='auto'; }
       else { hole.style.display='none'; card.style.top='50%'; card.style.bottom='auto'; card.style.transform='translateY(-50%)'; }
