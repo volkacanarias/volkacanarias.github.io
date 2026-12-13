@@ -34,7 +34,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v17</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v17</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="spl" style="display:none">✂️ Separar perfiles</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><div id="navw"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav></div><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -62,7 +62,7 @@ $('in').onclick=function(){ auth.signInWithPopup(new firebase.auth.GoogleAuthPro
 $('out').onclick=function(){ auth.signOut(); };
 auth.onAuthStateChanged(function(u){
   var ok=u&&!u.isAnonymous&&u.email===window.ADMIN_EMAIL;
-  $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none'; $('tbtn').style.display=u?'inline-block':'none'; $('mrg').style.display=ok?'inline-block':'none'; $('und').style.display=ok?'inline-block':'none'; $('bcb').style.display=ok?'inline-block':'none'; $('thb').style.display=ok?'inline-block':'none';
+  $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none'; $('tbtn').style.display=u?'inline-block':'none'; $('mrg').style.display=ok?'inline-block':'none'; $('spl').style.display=ok?'inline-block':'none'; $('und').style.display=ok?'inline-block':'none'; $('bcb').style.display=ok?'inline-block':'none'; $('thb').style.display=ok?'inline-block':'none';
   if(u&&!ok&&!u.isAnonymous) $('msg').textContent='Esta cuenta no es administradora.';
   if(ok){ db.collection('profiles').get().then(function(sn){ sn.forEach(function(d){ names[d.id]=(d.data()||{}).name||''; }); }).catch(function(){}).then(function(){ show('reports'); }); }
 });
@@ -274,4 +274,48 @@ function drawConvs(docs){
     a.appendChild(btn('Bloquear a '+nm(u[0]),'r',function(){ return ban(u[0],names[u[0]]); })); a.appendChild(btn('Bloquear a '+nm(u[1]),'r',function(){ return ban(u[1],names[u[1]]); }));
     c.appendChild(meta); c.appendChild(t); c.appendChild(a); c.appendChild(box); m.appendChild(c); });
 }
+
+/* v23: separar perfiles fusionados */
+(function(){
+  function el(t,css,tx){ var e=document.createElement(t); if(css) e.style.cssText=css; if(tx!=null) e.textContent=tx; return e; }
+  async function openSplit(){
+    var sn=await db.collection('merged').get(); if(sn.empty){ alert('No hay fusiones guardadas.'); return; }
+    var list=[],i; for(i=0;i<sn.docs.length;i++){ var d=sn.docs[i].data(), pk=await db.doc('profiles/'+d.to).get(), po=await db.doc('profiles/'+sn.docs[i].id).get(); list.push({O:sn.docs[i].id,K:d.to,kn:pk.exists?String((pk.data()||{}).name||''):'(borrado)',oex:po.exists,ts:d.ts||0}); }
+    list.sort(function(a,b){return b.ts-a.ts;});
+    var txt=list.slice(0,25).map(function(x,k){ return (k+1)+') '+x.kn+' · fusionado '+new Date(x.ts).toLocaleString('es-ES')+' · ficha '+x.O.slice(0,5)+(x.oex?' (ya recreada ✔)':' (aún no recreada)'); }).join('\n');
+    var n=prompt('Elige el NÚMERO de la fusión que quieres separar:\n\n'+txt); if(!n) return; var x=list[parseInt(n,10)-1]; if(!x){ alert('Número no válido'); return; }
+    if(!x.oex){ if(!confirm('Paso previo: hay que recrear la ficha del segundo perfil.\n\nSe quitará la marca de fusión; después abre la app en el móvil de la otra persona, espera 10 segundos y vuelve a pulsar «Separar perfiles». No se borra nada.\n\n¿Seguir?')) return; await db.doc('merged/'+x.O).delete(); alert('Hecho. Abre la app en el móvil de la otra persona, espera 10 segundos y vuelve a pulsar Separar perfiles.'); return; }
+    var po=(await db.doc('profiles/'+x.O).get()).data()||{}, K=x.K, O=x.O, on=String(po.name||'Perfil 2'), kn=x.kn;
+    var ov=el('div','position:fixed;inset:0;z-index:99;background:#14161b;color:#fff;overflow:auto;padding:12px;box-sizing:border-box'); document.body.appendChild(ov);
+    ov.appendChild(el('h3','margin:0 0 4px','✂️ Separar: «'+kn+'» (ficha '+K.slice(0,5)+') → «'+on+'» (ficha '+O.slice(0,5)+')'));
+    ov.appendChild(el('p','font-size:.85rem;opacity:.8;margin:4px 0 10px','Marca lo que pertenece a «'+on+'» (el segundo perfil). Lo marcado pasará a ese perfil; lo no marcado se queda en «'+kn+'». No se borra nada.'));
+    var picks=[]; // {kind,id,data,cb}
+    function sec(t){ ov.appendChild(el('h4','margin:14px 0 6px;color:#d4ff00',t)); var box=el('div','display:flex;flex-direction:column;gap:6px'); ov.appendChild(box); return box; }
+    function row(box,kind,id,data,thumb,label){ var r=el('label','display:flex;gap:8px;align-items:center;background:#22252c;border-radius:10px;padding:6px 8px'); var cb=document.createElement('input'); cb.type='checkbox'; r.appendChild(cb);
+      if(thumb){ var im=document.createElement('img'); im.src=thumb; im.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px'; r.appendChild(im); }
+      r.appendChild(el('span','font-size:.82rem;flex:1;word-break:break-word',label)); box.appendChild(r); picks.push({kind:kind,id:id,data:data,cb:cb}); }
+    var b1=sec('📷 Fotos y vídeos del álbum'); (await db.collection('albums/'+K+'/p').get()).docs.forEach(function(d){ var q=d.data()||{}; row(b1,'album',d.id,q,/^data:image/.test(q.img||'')?q.img:'',(q.vid?'🎬 vídeo':'foto')+(q.pub?' · pública':' · privada')+' · '+(d.id==='main'?'PRINCIPAL':new Date(q.ts||0).toLocaleDateString('es-ES'))); });
+    var b2=sec('⭕ Historias'); (await qd('stories','uid',K)).forEach(function(d){ var q=d.data()||{}; row(b2,'story',d.id,q,/^data:image/.test(q.img||'')?q.img:'',(q.cap||'')+' · '+new Date(q.ts||0).toLocaleString('es-ES')); });
+    var b3=sec('🎞 Instantes'); (await qd('instantes','uid',K)).forEach(function(d){ var q=d.data()||{}; row(b3,'inst',d.id,q,/^data:image/.test(q.th||'')?q.th:'',(q.cap||'')+' · '+(q.k||'')+' · '+new Date(q.ts||0).toLocaleString('es-ES')); });
+    var b4=sec('✉️ Chats privados (se pasa la conversación entera)'); var ix=(await db.collection('dmindex').where('users','array-contains',K).get()).docs;
+    for(i=0;i<ix.length;i++){ var o2=(ix[i].data().users||[]).filter(function(u){return u!==K;})[0]; var pp=o2?await db.doc('profiles/'+o2).get():null; row(b4,'dm',ix[i].id,ix[i].data(),'','Chat con «'+(pp&&pp.exists?String((pp.data()||{}).name||''):'?')+'» · último: '+String(ix[i].data().last||'').slice(0,50)); }
+    var b5=sec('💬 Mensajes del chat general (últimos 150)'); var ms=(await db.collection('messages').where('uid','==',K).get()).docs.sort(function(a,b){return ((b.data()||{}).ts||0)-((a.data()||{}).ts||0);}).slice(0,150);
+    ms.forEach(function(d){ var q=d.data()||{}; row(b5,'msg',d.id,q,'',new Date(q.ts||0).toLocaleString('es-ES')+' · '+String(q.text||q.m||'').slice(0,80)); });
+    var bar=el('div','position:sticky;bottom:0;background:#14161b;padding:10px 0;display:flex;gap:8px;margin-top:14px'); var go=el('button','flex:1;font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px;background:#d4ff00;color:#000','Mover lo marcado a «'+on+'»'), cn=el('button','font:inherit;border:0;border-radius:12px;padding:12px;background:#2c2f36;color:#fff','Cerrar');
+    bar.appendChild(go); bar.appendChild(cn); ov.appendChild(bar); cn.onclick=function(){ ov.remove(); };
+    go.onclick=async function(){ var sel=picks.filter(function(p){return p.cb.checked;}); if(!sel.length){ alert('No has marcado nada.'); return; } if(!confirm('Se moverán '+sel.length+' elementos a «'+on+'». ¿Seguro?')) return; go.disabled=true; var done=0;
+      try{ for(var k=0;k<sel.length;k++){ var p=sel[k]; go.textContent='Moviendo '+(k+1)+' de '+sel.length+'…';
+        if(p.kind==='album'){ await db.doc('albums/'+O+'/p/'+p.id).set(p.data); await db.doc('albums/'+K+'/p/'+p.id).delete(); }
+        else if(p.kind==='story'){ await db.doc('stories/'+p.id).update({uid:O,name:on}); }
+        else if(p.kind==='inst'){ await db.doc('instantes/'+p.id).update({uid:O,name:on}); var l=await qd('instlikes','inst',p.id); for(var a=0;a<l.length;a++) await l[a].ref.update({to:O}); var c=await qd('instcomments','inst',p.id); for(var b=0;b<c.length;b++) await c[b].ref.update({to:O}); }
+        else if(p.kind==='msg'){ await db.doc('messages/'+p.id).update({uid:O,name:on}); }
+        else if(p.kind==='dm'){ var oth=(p.data.users||[]).filter(function(u){return u!==K;})[0]; if(!oth||oth===O) continue; var np=O<oth?O+'_'+oth:oth+'_'+O, mm=(await db.collection('dms/'+p.id+'/m').get()).docs;
+          for(var m=0;m<mm.length;m++){ var md=mm[m].data(); await db.doc('dms/'+np+'/m/'+mm[m].id).set(Object.assign({},md,{from:md.from===K?O:md.from})); await mm[m].ref.delete(); }
+          var ex=await db.doc('dmindex/'+np).get(); if(!ex.exists||((ex.data()||{}).ts||0)<(p.data.ts||0)) await db.doc('dmindex/'+np).set({users:np.split('_'),last:p.data.last||'',from:p.data.from===K?O:p.data.from,ts:p.data.ts||0}); await db.doc('dmindex/'+p.id).delete(); }
+        done++; }
+        alert('✅ Listo: '+done+' elementos movidos a «'+on+'».'); ov.remove(); }
+      catch(e){ alert('⚠ Se paró tras '+done+': '+e.message+'\nNo se ha perdido nada; puedes volver a abrir la herramienta.'); go.disabled=false; go.textContent='Reintentar'; } };
+  }
+  $('spl').onclick=function(){ openSplit().catch(function(e){ alert(e.message); }); };
+})();
 </script></body></html>
