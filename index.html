@@ -439,6 +439,9 @@ b,strong{font-weight:600}
 #hmFeed .ins .iw{padding-bottom:18px}
 #hmFeedNote{text-align:center;padding:12px 0 24px;color:var(--mu)}
 #icP{position:fixed!important;z-index:58!important}
+
+.hbig{position:absolute;z-index:5;font-size:5.5rem;line-height:1;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:hbig .9s ease forwards;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+@keyframes hbig{0%{transform:translate(-50%,-50%) scale(0) rotate(-14deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1.3) rotate(-8deg);opacity:1}34%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}75%{transform:translate(-50%,-55%) scale(1.05) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-95%) scale(1.15) rotate(-6deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -1573,6 +1576,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(mine) col.appendChild(icoBtn('idl',ICO.tr,'',function(){ if(!confirm('¿Borrar este instante?')) return; db.doc('instantes/'+x._id).delete().then(function(){ db.doc('instmedia/'+x._id).delete().catch(function(){}); inGrid={}; IF.items=IF.items.filter(function(z){return z._id!==x._id;}); e.remove(); showToastText('Instante borrado'); if(!$('inFeed').children.length) inEmpty(); },function(){ alert('No se pudo borrar.'); }); }));
     else col.appendChild(icoBtn('ifl',ICO.flag,'',function(){ reportItem('ins:'+x._id,{title:'Instante',desc:x.cap||'',name:x.name,uid:x.uid},'este instante'); }));
     e.appendChild(col);
+    var lt=0,lx=0,ly=0;
+    e.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('.irc,.iu,.ibomb,button,a')) return; if(e.classList.contains('eph')&&!e.classList.contains('shown')) return;
+      var n=Date.now(), r=e.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top;
+      if(n-lt<320&&Math.abs(px-lx)<70&&Math.abs(py-ly)<70){ lt=0; var h=document.createElement('div'); h.className='hbig'; h.textContent='❤️'; h.style.left=px+'px'; h.style.top=py+'px'; e.appendChild(h); setTimeout(function(){ h.remove(); },900); if(!mine&&!lk.classList.contains('on')) lk.click(); }
+      else { lt=n; lx=px; ly=py; } });
     return e;
   }
   function inActivate(e){
