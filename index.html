@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b63">
+<meta name="volka-build" content="b64">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2507,7 +2507,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var msgs=(docs||[]).map(function(d){var x=d.data()||{}; x._id=d.id; return x;})
       .filter(function(m){ if(typeof m.text!=='string'||myBlocks[m.uid]) return false; if(m.exp&&m.exp<Date.now()){ if(m.uid===myId&&m._id&&!window.__pg[m._id]){ window.__pg[m._id]=1; try{ coll.doc(m._id).delete().catch(function(){}); if(m.m) db.doc('chatmedia/'+m._id).delete().catch(function(){}); }catch(e){} } return false; } return true; })
       .sort(function(a,b){return (a.ts||0)-(b.ts||0)});
-    var wnow=Date.now(); Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||myBlocks[id]||!num(v.joined)||wnow-v.joined>48*36e5) return; msgs.push({sys:true,uid:id,ts:v.joined,name:v.name,island:v.island}); });
+    var wnow=Date.now(), wdn={}; try{ wdn=JSON.parse(store('volka_welc')||'{}'); }catch(e){} Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||myBlocks[id]||!num(v.joined)||wnow-v.joined>48*36e5||wdn[id]) return; msgs.push({sys:true,uid:id,ts:v.joined,name:v.name,island:v.island}); });
     msgs.sort(function(a,b){return (a.ts||0)-(b.ts||0)});
     list.textContent=''; var gst={k:''};
     if(!msgs.length){ setNote('Aún no hay mensajes. ¡Di hola!'); return; }
