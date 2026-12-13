@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b62">
+<meta name="volka-build" content="b63">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -603,6 +603,20 @@ body.msgs #nvSplit{animation:splIn .38s cubic-bezier(.2,.9,.3,1.2)}
 #nvSplit button:not(.on){background:none!important}
 #nvSplit button .ti{height:26px}
 #tabs #nvSplit button.on:not([data-v=x]){background:var(--btn)!important}
+
+/* ===== b63: misma altura + color de icono ===== */
+#tabs{align-items:stretch!important;height:52px;box-sizing:border-box}
+#tabs>button,#nvSplit{height:42px!important;align-self:center!important;box-sizing:border-box}
+#tabs>button{padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#nvSplit{padding:0!important;gap:0;align-items:stretch}
+#nvSplit button{height:100%!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:999px!important}
+#tabs .ti,#tabs .ti.sv,#nvSplit button .ti{height:26px!important;margin:0!important}
+#nvSplit{--act:#3d7a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #nvSplit{--act:#C8F23A}}
+:root[data-theme=dark] #nvSplit{--act:#C8F23A}
+#tabs #nvSplit button.on:not([data-v=x]){background:color-mix(in srgb,var(--btn) 38%,transparent)!important}
+#nvSplit button.on .ti.sv svg.f{fill:var(--act)!important}
+#nvSplit button.on .ti.sv svg{color:var(--act)}
 </style>
 </head>
 <body>
@@ -2376,7 +2390,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(v==='home'){ if(R) openCam(); else if(L) showView('explore'); return; }
       if(v==='explore'){ if(R) showView('home'); else if(L) showView('chat'); return; }
       if(v==='chat'){ if(R) showView('explore'); else if(L) showView('inbox'); return; }
-      if(v==='inbox'){ if(R) showView('chat'); return; }
+      if(v==='inbox'){ if(R) showView('chat'); else if(L) openSheet(myId,null,null,true); return; }
       if(R) showView('home');
     },{passive:true});
   })();
