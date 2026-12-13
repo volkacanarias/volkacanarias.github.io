@@ -1619,20 +1619,32 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var camStream=null, camFace='environment', camRec=null, camChunks=[], camTimer=null, camHold=null, camDown=0;
   function camStop(){ try{ if(camRec&&camRec.state!=='inactive'){ camRec.onstop=null; camRec.stop(); } }catch(e){} camRec=null; clearTimeout(camTimer); clearTimeout(camHold); $('camSh').classList.remove('rec'); if(camStream){ try{ camStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} camStream=null; } try{ $('camV').srcObject=null; }catch(e){} }
   function closeCam(){ camStop(); $('camOv').classList.add('hidden'); }
-  function camStart(){ camStop(); var v=$('camV'); var md=navigator.mediaDevices;
-    md.getUserMedia({video:{facingMode:camFace,width:{ideal:1080},height:{ideal:1920},aspectRatio:{ideal:9/16}},audio:true}).catch(function(){ return md.getUserMedia({video:{facingMode:camFace},audio:false}); })
-    .then(function(st){ camStream=st; v.srcObject=st; v.muted=true; v.classList.toggle('mir',camFace==='user'); v.onloadedmetadata=function(){ var ar=v.videoWidth/(v.videoHeight||1), sr=innerWidth/innerHeight; v.style.objectFit=(Math.abs(Math.log(ar/sr))<0.2)?'cover':'contain'; }; var p=v.play(); if(p&&p.catch) p.catch(function(){}); },function(){ closeCam(); newInstante(); }); }
+  function camStart(att){ att=att||0; camStop(); var v=$('camV'), md=navigator.mediaDevices;
+    var dims=att===0?{width:{ideal:1920},height:{ideal:1080}}:{width:{ideal:1080},height:{ideal:1920}};
+    function vc(){ return Object.assign({facingMode:camFace},dims); }
+    md.getUserMedia({video:vc(),audio:true}).catch(function(){ return md.getUserMedia({video:vc(),audio:false}); })
+    .then(function(st){ camStream=st; v.srcObject=st; v.muted=true; v.classList.toggle('mir',camFace==='user');
+      v.onloadedmetadata=function(){ var ar=v.videoWidth/(v.videoHeight||1), sr=innerWidth/innerHeight;
+        if(att===0&&sr<1&&ar>1.05){ camStart(1); return; }
+        v.style.objectFit=(Math.abs(Math.log(ar/sr))<0.25)?'cover':'contain'; };
+      var p=v.play(); if(p&&p.catch) p.catch(function(){}); },function(){ closeCam(); newInstante(); }); }
   function openCam(){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
     if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ newInstante(); return; }
     $('camOv').classList.remove('hidden'); camStart();
   }
+  function camChoose(f){ var b=openForm('¿Dónde lo publicas?'); b.style.gap='12px'; var isV=/^video\//.test(f.type), url=URL.createObjectURL(f);
+    var pv=document.createElement(isV?'video':'img'); pv.src=url; if(isV){ pv.muted=true; pv.loop=true; pv.autoplay=true; pv.setAttribute('playsinline',''); }
+    pv.style.cssText='max-width:100%;max-height:46vh;border-radius:16px;display:block;margin:0 auto'; b.appendChild(pv);
+    function opt(t,sub,fn){ var x=document.createElement('button'); x.type='button'; x.className='main'; x.style.cssText='width:100%;text-align:left;padding:13px 16px;border-radius:18px'; var a=document.createElement('div'); a.textContent=t; var c=document.createElement('div'); c.textContent=sub; c.style.cssText='font-size:.74rem;font-weight:400;opacity:.8;margin-top:2px'; x.appendChild(a); x.appendChild(c); x.addEventListener('click',function(){ try{ URL.revokeObjectURL(url); }catch(e){} fn(f); }); b.appendChild(x); }
+    opt('📸 Instante','Se queda en tu perfil y en el feed de la tribu',function(g){ newInstante(g); });
+    opt('⭕ Historia','Dura 24 horas',function(g){ newStory(null,g); }); }
   function camShot(){ var v=$('camV'); if(!v.videoWidth){ return; } var c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-    c.toBlob(function(b){ if(!b) return; closeCam(); newInstante(new File([b],'foto.jpg',{type:'image/jpeg'})); },'image/jpeg',.92); }
+    c.toBlob(function(b){ if(!b) return; closeCam(); camChoose(new File([b],'foto.jpg',{type:'image/jpeg'})); },'image/jpeg',.92); }
   function camRecStart(){ if(!camStream||typeof MediaRecorder==='undefined') return; var mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].filter(function(t){ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } })[0];
     try{ camRec=mt?new MediaRecorder(camStream,{mimeType:mt}):new MediaRecorder(camStream); }catch(e){ camRec=null; return; }
     camChunks=[]; camRec.ondataavailable=function(e){ if(e.data&&e.data.size) camChunks.push(e.data); };
-    camRec.onstop=function(){ var ty=(camRec&&camRec.mimeType)||mt||'video/webm', bl=new Blob(camChunks,{type:ty}); closeCam(); if(bl.size>0) newInstante(new File([bl],'video.'+(/mp4/.test(ty)?'mp4':'webm'),{type:ty})); };
+    camRec.onstop=function(){ var ty=(camRec&&camRec.mimeType)||mt||'video/webm', bl=new Blob(camChunks,{type:ty}); closeCam(); if(bl.size>0) camChoose(new File([bl],'video.'+(/mp4/.test(ty)?'mp4':'webm'),{type:ty})); };
     camRec.start(); $('camSh').classList.add('rec'); camTimer=setTimeout(camRecStop,8000); }
   function camRecStop(){ clearTimeout(camTimer); try{ if(camRec&&camRec.state!=='inactive') camRec.stop(); }catch(e){} }
   (function(){ var sh=$('camSh');
@@ -1641,7 +1653,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     sh.addEventListener('touchstart',dn,{passive:false}); sh.addEventListener('touchend',up,{passive:false}); sh.addEventListener('touchcancel',function(){ clearTimeout(camHold); },{passive:true});
     sh.addEventListener('mousedown',dn); sh.addEventListener('mouseup',up);
     $('camX').addEventListener('click',closeCam); $('camFlip').addEventListener('click',function(){ camFace=camFace==='user'?'environment':'user'; camStart(); });
-    $('camFile').addEventListener('change',function(){ var f=this.files&&this.files[0]; try{ this.value=''; }catch(e){} if(f){ closeCam(); newInstante(f); } });
+    $('camFile').addEventListener('change',function(){ var f=this.files&&this.files[0]; try{ this.value=''; }catch(e){} if(f){ closeCam(); camChoose(f); } });
   })();
   function closeInstantes(){ closeCam(); closeIcP(); $('inOv').classList.add('hidden'); document.querySelectorAll('#inFeed video').forEach(function(v){ try{ v.pause(); }catch(e){} }); if(inIO) inIO.disconnect(); $('inFeed').textContent=''; IF.gen++; }
   $('inX').addEventListener('click',closeInstantes); $('inAdd').addEventListener('click',function(){ newInstante(); });
@@ -1734,7 +1746,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     $('ntOv').classList.remove('hidden'); store('volka_ntseen',String(Date.now())); ntBadge();
   }
   $('bellBtn').addEventListener('click',openNt); $('ntBack').addEventListener('click',closeNt);
-  function newStory(th){
+  function newStory(th,pre){
     if(!(ageOk&&vis)){ alert('Para subir historias confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
     if(th&&!th.title) th=null;
     var b=openForm(th?(th.emoji+' Historia: '+th.title):'Nueva historia'); var fi={value:''}, pk=mediaPicker(function(f){ onF(f); }); var media={img:'',vid:''}, pv=document.createElement('img'), pvv=document.createElement('video'); pv.style.cssText=pvv.style.cssText='max-width:100%;max-height:50vh;border-radius:14px;display:none;margin:0 auto'; pvv.controls=true; pvv.muted=true; pvv.setAttribute('playsinline','');
@@ -1746,6 +1758,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     go.addEventListener('click',function(){ if(!media.img&&!media.vid) return; go.disabled=true; var d={uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:Date.now()}; if(media.vid) d.vid=media.vid; else d.img=media.img; if(th) d.th=String(th.title).slice(0,40);
       db.collection('stories').add(d).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Historia publicada'); },function(){ go.disabled=false; alert('No se pudo publicar la historia.'); }); });
     var l=fEl('div'); l.className='small'; l.textContent='Haz una foto o un vídeo, o elígelo de tu galería:'; [l,pk,pv,pvv,cap,note,go].forEach(function(e){ b.appendChild(e); });
+    if(pre&&typeof pre==='object'&&pre.size) onF(pre);
   }
   function ago(ts){ var m=Math.max(0,Math.round((Date.now()-ts)/60000)); return m<1?'ahora':m<60?'hace '+m+' min':'hace '+Math.round(m/60)+' h'; }
   function openStories(uid){ stOrder=stGroups(); stGi=stOrder.findIndex(function(g){return g.uid===uid;}); if(stGi<0) return; var it=stOrder[stGi].items; stIi=0; for(var i=0;i<it.length;i++){ if(!stSeen[it[i]._id]){ stIi=i; break; } } $('stOv').classList.remove('hidden'); stCmOpen=false; $('stCmP').classList.add('hidden'); showStory(); }
