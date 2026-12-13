@@ -294,6 +294,12 @@ body.nonav #tabs{transform:translate(-50%,170%);opacity:0;pointer-events:none}bo
 .tutDemo .tp{width:200px;height:12px;border-radius:99px;background:var(--ink);opacity:.2}.tutDemo .hd{position:absolute;font-size:2.3rem;line-height:1}
 .tutDemo .hd.x{animation:tutX 1.8s ease-in-out infinite}.tutDemo .hd.y{animation:tutY 1.8s ease-in-out infinite}
 @keyframes tutX{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}@keyframes tutY{0%{transform:translateY(-20px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+.ib.sv{display:flex;align-items:center;justify-content:center}.ib svg,.sendc svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+button.sendc{width:42px;height:42px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);padding:0;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}button.sendc:disabled{opacity:.45}
+.exf{flex-direction:column!important;gap:6px!important;background:var(--bub);border-radius:18px;padding:8px 10px;box-shadow:0 1px 0 var(--line)}.exg{display:flex;align-items:center;gap:8px}.exl2{font-size:.58rem;font-weight:800;letter-spacing:.08em;opacity:.7;width:56px;flex:none}.exg .tabs2{flex:1}
+#attOv{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fin .2s ease}
+#attOv .ac{width:100%;background:var(--bg);color:var(--fg);border-radius:22px 22px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;display:flex;flex-direction:column;gap:10px;animation:sheetup .3s cubic-bezier(.2,.8,.2,1);border-top:3px solid var(--ink)}
+#attOv .gh{width:42px;height:4px;border-radius:3px;background:var(--ink);opacity:.3;margin:0 auto 2px}#attOv h3{margin:0;font-size:1rem;text-align:center}
 </style>
 </head>
 <body>
@@ -428,11 +434,11 @@ body.nonav #tabs{transform:translate(-50%,170%);opacity:0;pointer-events:none}bo
   <div id="chBan"><span id="chOn"></span><button type="button" id="chHi">👋 Saludar</button></div>
   <div id="list"><div id="note">Cargando chat…</div></div>
   <div id="bar">
-    <button class="ib" id="attBtn" type="button" aria-label="Adjuntar foto o vídeo">📎</button><input id="txt" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off" disabled>
-    <button class="main" id="send" type="button" disabled>Enviar</button>
+    <button class="ib sv" id="attBtn" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><input id="txt" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off" disabled>
+    <button class="sendc" id="send" type="button" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div class="exf"><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -462,7 +468,7 @@ body.nonav #tabs{transform:translate(-50%,170%);opacity:0;pointer-events:none}bo
     </div>
     <div id="dmList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
     <div id="dmQuick"></div>
-    <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><button class="ib" id="dmAttBtn" type="button" aria-label="Adjuntar foto o vídeo">📎</button><button class="ib" id="dmImgBtn" type="button" style="display:none">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><button class="ib" id="dmLocBtn" type="button" aria-label="Enviar ubicación">📍</button><button class="ib" id="dmVidBtn" type="button" style="display:none">🎥</button><input type="file" id="dmVidFile" accept="video/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="main" id="dmSend" type="button">Enviar</button></div>
+    <div style="display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line)"><button class="ib sv" id="dmAttBtn" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><button class="ib" id="dmImgBtn" type="button" style="display:none">📷</button><input type="file" id="dmFile" accept="image/*" class="hidden"><button class="ib sv" id="dmLocBtn" type="button" aria-label="Enviar ubicación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.2 7-11.8a7 7 0 1 0-14 0c0 5.6 7 11.8 7 11.8z"/><circle cx="12" cy="9.5" r="2.6"/></svg></button><button class="ib" id="dmVidBtn" type="button" style="display:none">🎥</button><input type="file" id="dmVidFile" accept="video/*" class="hidden"><input id="dmTxt" maxlength="500" placeholder="Mensaje privado…" autocomplete="off"><button class="sendc" id="dmSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
   </div>
   <div id="toast" class="hidden"></div>
   <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button></div>
@@ -856,7 +862,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       nm.style.fontWeight='800'; nm.textContent=nameOf(o); var st=seenTxt(profiles[o]); if(st){ var ss=document.createElement('span'); ss.style.cssText='font-weight:600;font-size:.68rem;opacity:.7;margin-left:6px'; ss.textContent=st.replace('Últ. vez ','· '); nm.appendChild(ss); } l.className='l'; l.textContent=String(t.last||'').slice(0,80);
       w.style.flex='1'; w.style.minWidth='0'; w.appendChild(nm); w.appendChild(l); b.appendChild(av); b.appendChild(w); b.addEventListener('click',function(){ openDm(o); });
       var wrap=document.createElement('div'); wrap.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px'; b.style.marginBottom='0'; b.style.flex='1'; b.style.minWidth='0';
-      var del=document.createElement('button'); del.type='button'; del.className='ib'; del.textContent='🗑'; del.setAttribute('aria-label','Borrar conversación'); del.addEventListener('click',function(){ clearConv(t.id); });
+      var del=document.createElement('button'); del.type='button'; del.className='ib sv'; del.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg>'; del.setAttribute('aria-label','Borrar conversación'); del.addEventListener('click',function(){ clearConv(t.id); });
       wrap.appendChild(b); wrap.appendChild(del); box.appendChild(wrap);
     });
   }
@@ -1676,12 +1682,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     im.onerror=function(){ URL.revokeObjectURL(url); alert('No se pudo leer esa imagen.'); };
     im.src=url;
   });
-  var attExp=false;
+  var attExp=false, CLIPSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>';
+  function closeAtt(){ var o=$('attOv'); if(o) o.remove(); }
+  window.closeAtt=closeAtt;
   function openAttach(ctx){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para enviar fotos y vídeos.'); return; }
     if((ctx==='dm'&&!curPair)||(ctx==='chat'&&!coll)) return;
-    attExp=false; var b=openForm('Adjuntar');
-    var pk=mediaPicker(function(f){ $('fOv').classList.add('hidden'); handleAttach(ctx,f,attExp); });
+    attExp=false; closeAtt(); var ov=document.createElement('div'); ov.id='attOv'; var b=document.createElement('div'); b.className='ac'; ov.appendChild(b); document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){ if(e.target===ov) closeAtt(); });
+    var gh=document.createElement('div'); gh.className='gh'; var hh=document.createElement('h3'); hh.textContent='Adjuntar'; b.appendChild(gh); b.appendChild(hh);
+    var pk=mediaPicker(function(f){ closeAtt(); handleAttach(ctx,f,attExp); });
     var tg=fEl('button'); tg.type='button'; function ut(){ tg.className='eph'+(attExp?' on':''); tg.textContent=attExp?'⏳ Efímero activado: se borra 1 hora después':'⏳ Hacerlo efímero (se borra 1 hora después)'; } ut(); tg.addEventListener('click',function(){ attExp=!attExp; ut(); });
     var n=fEl('div'); n.className='small'; n.textContent='Los vídeos se reducen de calidad y se envían los primeros 10 segundos.';
     [pk,tg,n].forEach(function(e){ b.appendChild(e); });
@@ -1698,7 +1708,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         await ref.set(m); txt.value=''; stickBottom();
       }
     }catch(e){ if(e&&(e.message==='norec'||e.message==='big'||e.message==='play'||e.message==='read')) vidErr(e); else alert('No se pudo enviar.'); }
-    btn.disabled=false; btn.textContent='📎';
+    btn.disabled=false; btn.innerHTML=CLIPSVG;
   }
   $('attBtn').addEventListener('click',function(){ openAttach('chat'); }); $('dmAttBtn').addEventListener('click',function(){ openAttach('dm'); });
 
@@ -1719,6 +1729,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(!H&&!D) return;
       var R=H&&dx>0, L=H&&dx<0;
       // capas de arriba a abajo
+      if($('attOv')){ if(D||R) closeAtt(); return; }
       if(vis('viewer')){ if(R||D) $('viewer').click(); return; }
       if(vis('stOv')){ if(stCmOpen){ if(D||R) $('stCmClose').click(); return; } if(D){ closeStories(); return; } if(s0.b&&H) return; if(L){ stNext(); return; } if(R){ stPrev(); return; } return; }
       if(vis('fOv')){ if(s0.b&&H) return; if(R||D) $('fOv').classList.add('hidden'); return; }
