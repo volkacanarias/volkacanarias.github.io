@@ -342,14 +342,24 @@ button.sendc{width:42px;height:42px;border-radius:50%;border:0;background:var(--
 .pbb.lk .c{overflow:hidden;border-color:#fff;box-shadow:0 0 0 2px var(--ink)}.pbb.lk .c .im{position:absolute;inset:-6px;background-size:cover;background-position:center;filter:blur(10px);display:block}.pbb.lk .c svg{width:24px;height:24px;stroke-width:2}
 .pebox{width:100%;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;background:var(--bub);border:2px solid var(--ink);border-radius:16px;padding:12px;line-height:1.3;text-align:left}
 html,body{overscroll-behavior-y:contain}
-#stBand{margin:-10px -10px 16px;padding:10px 10px 10px;position:relative;background:var(--panel);border-bottom:2px solid var(--line)}#vHome #stBand .hsec{margin:0 0 8px}
+.tk{font-size:.7rem;font-weight:900;letter-spacing:-.18em;margin-left:5px;opacity:.75}.tk.s{opacity:1;color:#4dff94}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tk.s{color:#0a8a3e}}:root[data-theme="dark"] .tk.s{color:#0a8a3e}
+
+#tabs .ti.sv svg *{vector-effect:non-scaling-stroke}
+#tabs .nd{position:absolute;top:2px;left:calc(50% + 8px);min-width:15px;height:15px;border-radius:999px;background:#ff2d55;color:#fff;font-size:.58rem;font-weight:900;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--bg);box-sizing:content-box;animation:pulse 1.6s ease-in-out infinite;z-index:3}
+#bellN{animation:pulse 1.6s ease-in-out infinite;border:2px solid var(--bg);box-sizing:content-box}
+
+.pbr2{display:flex;justify-content:center;gap:18px;width:100%;margin:2px 0 4px}.pbr2:empty{display:none}
+#sheetIn .pbb.sm{flex-direction:row;gap:5px;width:auto!important;opacity:.85}#sheetIn .pbb.sm .c{width:28px;height:28px;border-width:1.5px}#sheetIn .pbb.sm .c svg{width:14px;height:14px}#sheetIn .pbb.sm .l{font-size:.62rem}
+
+#stBand{margin:-10px -10px 16px;padding:10px 10px 10px;position:relative;background:rgba(128,128,128,.16);border-bottom:2px solid var(--line)}#vHome #stBand .hsec{margin:0 0 8px}
 #stBar{gap:7px!important;padding:2px 2px 4px!important}#stBand .sbb{width:58px}#stBand .sbb .nm{font-size:.62rem;max-width:58px}
 #stBand .sbb .ring{width:56px;height:56px;padding:2.5px}#stBand .sbb .ring.add{font-size:1.7rem}
 #stBand .sbb .ring .pvw{width:100%;height:100%;border-radius:50%;background:#222 center/cover no-repeat;border:2px solid var(--bg)}
 #stBand .sbb .mini{position:absolute;top:34px;right:3px;width:22px;height:22px;border:2px solid var(--bg);font-size:.6rem;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 #stBand .sbb.th{width:80px}#stBand .sbb.th .tq{width:72px;height:56px}#stBand .sbb.th .nm{max-width:80px}
 
-#tabs button[data-v=instantes] .ti{position:relative;overflow:visible}#tabs button[data-v=instantes] .ti::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(circle at 30% 80%,#feda75,#d62976 50%,#962fbf 80%,transparent);filter:blur(9px);opacity:.75;z-index:0;animation:igp 2.6s ease-in-out infinite}#tabs button[data-v=instantes] .ti svg{position:relative;z-index:1;width:27px;height:27px;filter:drop-shadow(0 0 3px rgba(214,41,118,.8))}#tabs button[data-v=instantes].on{background:none!important}
+#tabs button[data-v=instantes] .ti{position:relative;overflow:visible}#tabs button[data-v=instantes] .ti::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(circle at 30% 80%,#feda75,#d62976 50%,#962fbf 80%,transparent);filter:blur(9px);opacity:.75;z-index:0;animation:igp 2.6s ease-in-out infinite}#tabs button[data-v=instantes] .ti svg{position:relative;z-index:1;filter:drop-shadow(0 0 3px rgba(214,41,118,.8))}#tabs button[data-v=instantes].on{background:none!important}
 @keyframes igp{50%{opacity:.4;transform:scale(.85)}}
 @keyframes swl{from{opacity:.2;transform:translateX(34px)}}@keyframes swr{from{opacity:.2;transform:translateX(-34px)}}
 
@@ -480,7 +490,7 @@ html,body{overscroll-behavior-y:contain}
       <div id="near" class="hidden"></div>
     </div>
   </aside>
-  <nav id="tabs"><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="4" y="2.5" width="16" height="19" rx="2.2" stroke="url(#igG)"/><rect x="6.6" y="5.1" width="10.8" height="10.2" rx=".8" fill="url(#igG)" stroke="none"/><path d="M8 19h8" stroke="url(#igG)"/></svg></span><span class="tl">Instantes</span><span id="inBadge" class="hidden"></span></button><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg></span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.5-4.6A8 8 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2 13.6 13.6 8.2 15.8l2.2-5.4z"/></svg></span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.2h.01M12 17.2h.01"/></svg></span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-2.6 1.6-4.3 2.9-6 .8-1 1.4-2.2 1.4-3.8 2.6 1.4 4.2 3.7 4.5 6 .7-.6 1-1.5 1.1-2.4 1.8 1.7 3.1 3.6 3.1 6.2 0 3.6-2.6 6.2-6.5 6.2z"/><path d="M12 21.5c-1.7 0-2.8-1.2-2.8-2.8 0-1.5 1.2-2.4 2.8-4 1.6 1.600 2.8 2.500 2.800 4 0 1.600-1.100 2.800-2.800 2.800z"/></svg></span><span class="tl">Cruising</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
+  <nav id="tabs"><button data-v="instantes" type="button" aria-label="Instantes"><span class="ti sv"><svg viewBox="-1.41 -1.41 26.82 26.82" aria-hidden="true"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="4" y="2.5" width="16" height="19" rx="2.2" stroke="url(#igG)"/><rect x="6.6" y="5.1" width="10.8" height="10.2" rx=".8" fill="url(#igG)" stroke="none"/><path d="M8 19h8" stroke="url(#igG)"/></svg></span><span class="tl">Instantes</span><span id="inBadge" class="hidden"></span></button><button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti sv"><svg viewBox="-0.71 -0.96 25.41 25.41" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg></span><span class="tl">Inicio</span></button><button data-v="chat" type="button" aria-label="Chat La Tribu"><span class="ti sv"><svg viewBox="0.50 0.54 24.00 24.00" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.5-4.6A8 8 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></span><span class="tl">Chat</span></button><button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg viewBox="-0.71 -0.71 25.41 25.41" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2 13.6 13.6 8.2 15.8l2.2-5.4z"/></svg></span><span class="tl">Explorar</span></button><button data-v="events" type="button" aria-label="Planes"><span class="ti sv"><svg viewBox="-0.35 -0.60 24.71 24.71" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.2h.01M12 17.2h.01"/></svg></span><span class="tl">Planes</span></button><button data-v="cruising" type="button" aria-label="Cruising"><span class="ti sv"><svg viewBox="0.71 2.21 22.59 22.59" aria-hidden="true"><path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-2.6 1.6-4.3 2.9-6 .8-1 1.4-2.2 1.4-3.8 2.6 1.4 4.2 3.7 4.5 6 .7-.6 1-1.5 1.1-2.4 1.8 1.7 3.1 3.6 3.1 6.2 0 3.6-2.6 6.2-6.5 6.2z"/><path d="M12 21.5c-1.7 0-2.8-1.2-2.8-2.8 0-1.5 1.2-2.4 2.8-4 1.6 1.600 2.8 2.500 2.800 4 0 1.600-1.100 2.800-2.800 2.800z"/></svg></span><span class="tl">Cruising</span></button><button data-v="inbox" type="button" aria-label="Chats privados"><span class="ti sv"><svg viewBox="-2.12 -2.12 28.24 28.24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><span class="tl">Privados</span><span id="badge" class="hidden"></span></button></nav>
   <div id="vHome" class="view hidden">
     <div id="stBand"><div class="hsec" id="stHdr">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div></div>
     <div id="hmHello" style="font-weight:800;font-size:1.2rem"></div><button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button><div id="hmStreak"></div>
@@ -717,7 +727,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
 
   var dmSeen={}, dmInit=false, chSeen={}, chInit=false;
-  var erased=false, myBlocks={}, threads=[], curPair=null, dmUnsub=null, dmDocs=[];
+  var erased=false, myBlocks={}, threads=[], curPair=null, dmUnsub=null, dmDocs=[], dmRdUnsub=null, peerRd={}, rdSent={};
   $('delMe').addEventListener('click',async function(){
     if(!db||!myId||!confirm('¿Borrar tu perfil, tu foto y todos tus mensajes (públicos y privados enviados)? No se puede deshacer.')) return;
     try{
@@ -781,11 +791,20 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var kbF=false; function navUpd(){ document.body.classList.toggle('nonav',window.__v==='dm'||kbF); }
   document.addEventListener('focusin',function(e){ var t=e.target; if(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search|email|password|number|url|tel|)$/.test(t.type||'')))){ kbF=true; navUpd(); } });
   document.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement; kbF=!!(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&/^(text|search|email|password|number|url|tel|)$/.test(a.type||'')))); navUpd(); },120); });
+
+  var NDV=['chat','events','cruising'];
+  NDV.forEach(function(v){ var b=document.querySelector('#tabs button[data-v='+v+']'); if(b&&!b.querySelector('.nd')){ var i=document.createElement('i'); i.className='nd hidden'; b.appendChild(i); } });
+  function vSeen(v){ var k='volka_vs_'+v, x=store(k); if(!x){ x=String(Date.now()); store(k,x); } return +x; }
+  function navDots(){ if(!myId) return; var cur=window.__v, now={};
+    var c=0, sc=vSeen('chat'); (lastDocs||[]).forEach(function(d){ var x=d.data?d.data():d; if(x&&x.uid&&x.uid!==myId&&!myBlocks[x.uid]&&typeof x.text==='string'&&num(x.ts)&&x.ts>sc) c++; }); now.chat=c;
+    var ce=0,cc2=0,se=vSeen('events'),sr=vSeen('cruising'); (events||[]).forEach(function(e){ if(!e||e.uid===myId||!num(e.ts)||myBlocks[e.uid]) return; if(e.cat==='cruising'){ if(e.ts>sr) cc2++; } else if(e.ts>se) ce++; }); now.events=ce; now.cruising=cc2;
+    NDV.forEach(function(v){ var b=document.querySelector('#tabs button[data-v='+v+'] .nd'); if(!b) return; var n=(cur===v)?0:now[v]; b.textContent=n>9?'9+':String(n); b.classList.toggle('hidden',!n); }); }
+  window.navDots=navDots; setInterval(navDots,4000);
   function showView(v){
-    window.__v=v; navUpd();
+    var _pv=window.__v; if(_pv&&_pv!==v&&['chat','events','cruising'].indexOf(_pv)>=0) store('volka_vs_'+_pv,String(Date.now())); window.__v=v; navUpd(); if(['chat','events','cruising'].indexOf(v)>=0){ store('volka_vs_'+v,String(Date.now())); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
     ['home','chat','explore','events','cruising','inbox','dm'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
     document.querySelectorAll('#tabs button').forEach(function(b){ var on=b.dataset.v===(v==='dm'?'inbox':v); b.classList.toggle('on',on); if(on&&b.scrollIntoView) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
-    if(v!=='dm'&&dmUnsub){ dmUnsub(); dmUnsub=null; }
+    if(v!=='dm'&&dmUnsub){ dmUnsub(); dmUnsub=null; } if(v!=='dm'&&dmRdUnsub){ dmRdUnsub(); dmRdUnsub=null; }
     if((v==='chat'||v==='dm')&&typeof stickBottom==='function'){ stick.list=true; stick.dm=true; stickBottom(); }
     if(v==='chat') chBanUpd(); if(v==='explore') renderExplore(); if(v==='inbox') renderInbox(); if(v==='events') renderEvents(); if(v==='cruising') renderCruising(); if(v==='home') renderHome();
   }
@@ -902,8 +921,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       Object.keys(URLS).forEach(function(k){ var h=v.soc[k]; if(typeof h==='string'&&SOCRE.test(h)){ var a=document.createElement('a'); a.href=URLS[k][1]+encodeURIComponent(h); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=URLS[k][0]+': @'+h; sc.appendChild(a); } });
       if(sc.childNodes.length) inn.appendChild(sc);
     }
-    var pbr=document.createElement('div'); pbr.className='pbr'; inn.appendChild(pbr);
-    function bub(ic,lb,fn,cls){ var bt=document.createElement('button'); bt.type='button'; bt.className='pbb'+(cls?' '+cls:''); var c=document.createElement('span'); c.className='c'; if(ic.charAt(0)==='<') c.innerHTML=ic; else { var em=document.createElement('span'); em.className='em'; em.textContent=ic; c.appendChild(em); } var l=document.createElement('span'); l.className='l'; l.textContent=lb; bt.appendChild(c); bt.appendChild(l); bt.addEventListener('click',function(){ fn.call(bt); }); pbr.appendChild(bt); return bt; }
+    var pbr=document.createElement('div'); pbr.className='pbr'; inn.appendChild(pbr); var pbr2=document.createElement('div'); pbr2.className='pbr2'; inn.appendChild(pbr2);
+    function bub(ic,lb,fn,cls){ var bt=document.createElement('button'); bt.type='button'; bt.className='pbb'+(cls?' '+cls:''); var c=document.createElement('span'); c.className='c'; if(ic.charAt(0)==='<') c.innerHTML=ic; else { var em=document.createElement('span'); em.className='em'; em.textContent=ic; c.appendChild(em); } var l=document.createElement('span'); l.className='l'; l.textContent=lb; bt.appendChild(c); bt.appendChild(l); bt.addEventListener('click',function(){ fn.call(bt); }); (cls&&/(^| )sm( |$)/.test(cls)?pbr2:pbr).appendChild(bt); return bt; }
     if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','Editar datos',function(){ var bx=$('profEditBox'); bx.classList.toggle('hidden'); if(!bx.classList.contains('hidden')) setTimeout(function(){ bx.scrollIntoView({block:'start',behavior:'smooth'}); },60); });
     if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>','Mi álbum privado',function(){ $('albBtn').click(); });
     // historia: globo de pensamiento
@@ -915,9 +934,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!self) bub('👋','Saludar',function(){ greetUser(uid,this); });
     if(!self){ var gr0=!!grantsToMe[uid], lb=bub('<span class="im"></span><svg viewBox="0 0 24 24" aria-hidden="true" style="position:relative;z-index:1;stroke:#fff;filter:drop-shadow(0 1px 3px #000)"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>','Álbum privado',function(){ if(gr0) openGallery(nm+' · privado',uid,false); else showToastText('🔒 Pídele acceso a su álbum privado por mensaje'); },'lk'); var im0=lb.querySelector('.im'); if(AVRE.test(src)) im0.style.backgroundImage='url("'+src+'")'; else im0.style.background='#333'; if(gr0) im0.style.filter='blur(3px)'; }
     var blocked=!!myBlocks[uid];
-    if(!self){ bub('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); },'dng');
+    if(!self){ bub('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); },'dng sm');
     bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>','Denunciar',function(){ if(!confirm('¿Denunciar este perfil a la moderación?')) return;
-      db.collection('reports').add({mid:'perfil',text:'Perfil denunciado: '+nm,name:nm,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');closeSheet();},function(){alert('No se pudo enviar la denuncia.');}); },'dng'); }
+      db.collection('reports').add({mid:'perfil',text:'Perfil denunciado: '+nm,name:nm,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');closeSheet();},function(){alert('No se pudo enviar la denuncia.');}); },'dng sm'); }
     if(self){ var bx2=$('profEditBox'); if(bx2) inn.appendChild(bx2); }
     if(window.instGridInto) window.instGridInto(inn,uid,self);
     $('sheet').classList.remove('hidden');
@@ -1799,6 +1818,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         if(x.from&&x.from!==myId&&!myBlocks[x.from]&&num(x.ts)&&x.ts>clearedAt(x.id)&&x.ts>readTs(x.id)&&(document.hidden||curPair!==x.id||$('vDm').classList.contains('hidden'))) notifyDm(x); }); }
       firstDm=false;
       threads=sn.docs.map(function(d){ var x=d.data()||{}; x.id=d.id; return x; }); updateBadge();
+      threads.forEach(function(t){ if(t.from&&t.from!==myId&&num(t.ts)&&t.ts>(rdSent[t.id]||+store('volka_dts_'+t.id)||0)){ rdSent[t.id]=t.ts; store('volka_dts_'+t.id,String(t.ts)); try{ db.doc('dmread/'+t.id+'/u/'+myId).set({dts:t.ts},{merge:true}).catch(function(){}); }catch(e){} } });
       if(!$('vInbox').classList.contains('hidden')) renderInbox();
     },function(){});
     db.collection('albumgrants').where('owner','==',myId).onSnapshot(function(sn){ myGrants={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to==='string') myGrants[x.to]=1; }); updateDmBtns(); },function(){});
@@ -1831,9 +1851,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     closeSheet(); curPair=pairOf(myId,uid); dmSeen={}; dmInit=false;
     $('dmName').textContent=nameOf(uid); fillAv($('dmAv'),pav(uid),nameOf(uid));
     showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge(); updateDmBtns(); stick.dm=true;
-    if(dmUnsub) dmUnsub();
+    if(dmUnsub) dmUnsub(); if(dmRdUnsub) dmRdUnsub(); peerRd={}; var pr0=curPair;
+    try{ dmRdUnsub=db.doc('dmread/'+curPair+'/u/'+uid).onSnapshot(function(d){ if(curPair!==pr0) return; peerRd=d.exists?(d.data()||{}):{}; if(!$('vDm').classList.contains('hidden')) renderDm(); },function(){}); }catch(e){}
     dmUnsub=db.collection('dms/'+curPair+'/m').orderBy('ts','desc').limit(200).onSnapshot(function(sn){
       dmDocs=sn.docs; renderDm(); store('volka_read_'+curPair,String(Date.now())); updateBadge();
+      var mx=0; sn.docs.forEach(function(d){ var x=d.data()||{}; if(x.from!==myId&&num(x.ts)&&x.ts>mx) mx=x.ts; }); if(mx>(rdSent[pr0]||0)){ rdSent[pr0]=mx; try{ db.doc('dmread/'+pr0+'/u/'+myId).set({rts:mx,dts:mx},{merge:true}).catch(function(){}); }catch(e){} }
     },function(){ $('dmList').textContent='No se pudo cargar la conversación.'; });
   }
   function hm(ts){ var d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
@@ -1856,7 +1878,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
       var hasVid=typeof m.vid==='string'&&VIDRE.test(m.vid);
       if(hasVid){ var pv=document.createElement('video'); pv.className='dmimg'; pv.controls=true; pv.setAttribute('playsinline',''); pv.preload='metadata'; pv.src=m.vid; el.appendChild(pv); }
-      addTm(el,m.ts); row.appendChild(el);
+      addTm(el,m.ts); if(mine&&num(m.ts)){ var tmE=el.lastChild, st=(m.ts<=(peerRd.rts||0))?3:(m.ts<=(peerRd.dts||0)?2:1); if(tmE&&tmE.className==='tm'){ var tk=document.createElement('span'); tk.className='tk'+(st===3?' s':''); tk.textContent=st===1?'✓':'✓✓'; tk.title=st===3?'Visto':(st===2?'Recibido':'Enviado'); tmE.appendChild(tk); } } row.appendChild(el);
       if(!mine){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.setAttribute('aria-label','Denunciar mensaje');
         f.addEventListener('click',function(){ if(!confirm('¿Denunciar este mensaje privado? La moderación podrá leer este mensaje.')) return;
           db.collection('reports').add({mid:m._id,pair:curPair,text:(m.text||(hasVid?'[vídeo]':'[foto]')).slice(0,500),img:hasImg?m.img:'',vid:hasVid?m.vid:'',name:nameOf(m.from),uid:String(m.from||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); });
