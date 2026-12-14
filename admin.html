@@ -251,9 +251,11 @@ function draw(docs){ var m=$('main'); m.textContent='';
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.className='big'; pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }
       if(/^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/.test(x.vid||'')){ var pvv=document.createElement('video'); pvv.src=x.vid; pvv.controls=true; pvv.setAttribute('playsinline',''); pvv.preload='metadata'; c.appendChild(pvv); }
       var mid=tab==='reports'?x.mid:d.id;
+      var isSug=(tab==='reports'&&String(x.mid||'').indexOf('spotedit:')===0); if(isSug){ meta.textContent='📍 Sugerencia de lugar · '+(x.name||'Anónimo')+' · '+when; a.appendChild(btn('Resuelta / descartar','g',function(){return d.ref.delete();})); } else {
       a.appendChild(btn('Borrar mensaje','r',function(){ var dp=delPath(tab,mid,x); return db.doc(dp).delete().then(function(){ if(/^instantes\//.test(dp)) db.doc('instmedia/'+dp.slice(10)).delete().catch(function(){}); if(tab==='chat'||dp.indexOf('messages/')===0) db.doc('chatmedia/'+dp.slice(9)).delete().catch(function(){}); if(tab==='reports') return d.ref.delete(); }); }));
       a.appendChild(btn('Bloquear usuario','r',function(){ return ban(x.uid,x.name).then(function(){ if(tab==='reports') return d.ref.delete(); }); }));
       if(tab==='reports') a.appendChild(btn('Descartar','',function(){return d.ref.delete();}));
+      }
     }
     c.appendChild(meta); c.appendChild(t); c.appendChild(a); m.appendChild(c); }); }
 function drawAlbums(sn){
