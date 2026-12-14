@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b82">
+<meta name="volka-build" content="b83">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -76,8 +76,8 @@
 .ccmk{position:absolute;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid #fff;background:rgba(182,243,59,.28);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .ccbd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px}.ccbd b{font-size:1.02rem}.ccd{font-size:.84rem;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ccbd .spz{font-size:.76rem;opacity:.85}.crtg{display:flex;gap:6px;flex-wrap:wrap}.crtag{font-size:.68rem;font-weight:700;color:#fff;padding:3px 9px;border-radius:999px;background:#2e9e5b}
-.crmw{position:relative;isolation:isolate;z-index:0}.crmap{position:relative;z-index:0;isolation:isolate;height:58vh;min-height:320px;border-radius:16px;overflow:hidden;background:#cfd8dc}.crsat{position:absolute;right:10px;top:10px;z-index:500;flex:none;background:#fff;color:#111}
-.crinfo{background:var(--other);color:var(--otherfg);border:1.5px solid var(--bd2);border-radius:16px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.crmw{position:relative;isolation:isolate;z-index:0}.crmap{position:relative;z-index:0;isolation:isolate;height:44vh;min-height:260px;max-height:420px;border-radius:16px;overflow:hidden;background:#cfd8dc}.crsat{position:absolute;right:10px;top:10px;z-index:500;flex:none;background:#fff;color:#111}
+.crmw .crinfo{position:absolute;left:8px;right:8px;bottom:8px;z-index:600;margin:0;box-shadow:0 4px 16px rgba(0,0,0,.25)}.crinfo{background:var(--other);color:var(--otherfg);border:1.5px solid var(--bd2);border-radius:16px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .spis{margin:8px 0}.spis>summary.spisl{cursor:pointer;list-style:none;padding:12px 4px;border-bottom:1.5px solid var(--bd2)}.spis>summary::-webkit-details-marker,.spoth>summary::-webkit-details-marker{display:none}.spoth>summary{cursor:pointer;list-style:none;text-align:center;padding:12px;margin:8px 0;border-radius:14px;border:1.5px solid var(--bd2);font-weight:600}.sparea{font-weight:600;font-size:.8rem;opacity:.85;margin-top:2px}
 .spar{margin:6px 0;border:1.5px solid var(--bd2);border-radius:14px;padding:0 10px}.spar>summary.sparea{cursor:pointer;padding:12px 2px;margin:0;font-size:.9rem;list-style:none}.spar>summary.sparea::-webkit-details-marker{display:none}.spar>summary.sparea::after{content:'▾';float:right}.spar[open]>summary.sparea::after{content:'▴'}.spar[open]{padding-bottom:4px}.evpl{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;font-weight:600}.evpl img{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none}
 .sprow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sprow::-webkit-scrollbar{display:none}
@@ -1868,7 +1868,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function openOnMap(x){ window.__crIsl=(ISLANDS.indexOf(x.island)>=0?x.island:cur); window.__crMode='map'; window.__crFocus=x; window.__crForce=true; renderCruising(); try{ box.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
     if(mode==='map'&&items.length){
       var wrap=el('div','crmw'); var mp=el('div','crmap'); wrap.appendChild(mp); var sat=el('button','spbt crsat','Mapa'); sat.type='button'; wrap.appendChild(sat); box.appendChild(wrap);
-      var info=el('div','crinfo hidden'); box.appendChild(info);
+      var info=el('div','crinfo hidden'); wrap.appendChild(info);
       var nt=el('div','small','Los círculos marcan la zona aproximada, no el punto exacto.'); box.appendChild(nt);
       function showInfo(x){ info.textContent=''; info.classList.remove('hidden'); info.appendChild(el('b','',String(x.name||'').slice(0,80))); info.appendChild(el('div','small',String(x.zone||'').slice(0,60))); var tg=el('div','crtg'); kindOf(x).forEach(function(k){ tg.appendChild(el('span','crtag',k)); }); info.appendChild(tg); var r=el('div','spbr'); var b1=el('button','spbt p','Ver ficha'); b1.type='button'; b1.addEventListener('click',function(){ spotDetail(x); }); var b2=el('button','spbt','Sugerir cambio'); b2.type='button'; b2.addEventListener('click',function(){ suggestSpot(x); }); r.appendChild(b1); r.appendChild(dirBtn(x)); r.appendChild(b2); info.appendChild(r); }
       loadLeaf(function(){
