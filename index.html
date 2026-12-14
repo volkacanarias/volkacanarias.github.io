@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b73">
+<meta name="volka-build" content="b74">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1284,6 +1284,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function bub(ic,lb,fn,cls){ var bt=document.createElement('button'); bt.type='button'; bt.className='pbb'+(cls?' '+cls:''); var c=document.createElement('span'); c.className='c'; if(ic.charAt(0)==='<') c.innerHTML=ic; else { var em=document.createElement('span'); em.className='em'; em.textContent=ic; c.appendChild(em); } var l=document.createElement('span'); l.className='l'; l.textContent=lb; bt.appendChild(c); bt.appendChild(l); bt.addEventListener('click',function(){ fn.call(bt); }); (cls&&/(^| )sm( |$)/.test(cls)?pbr2:pbr).appendChild(bt); return bt; }
     if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','Editar datos',function(){ var bx=$('profEditBox'); bx.classList.toggle('hidden'); if(!bx.classList.contains('hidden')) setTimeout(function(){ bx.scrollIntoView({block:'start',behavior:'smooth'}); },60); });
     if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>','Mi álbum privado',function(){ $('albBtn').click(); });
+    if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>','Ajustes',function(){ closeSheet(); openDrawer(); });
     // historia: globo de pensamiento
     var myStories=stories.filter(function(x){ return x.uid===uid&&!myBlocks[x.uid]; }).sort(function(a,b){ return a.ts-b.ts; });
     function thBub(inner,label,fn,bgImg){ var t=document.createElement('button'); t.type='button'; t.className='pgth'; t.setAttribute('aria-label',label); if(bgImg) t.style.backgroundImage='url("'+bgImg+'")'; if(inner) t.innerHTML=inner; t.addEventListener('click',fn); pw.appendChild(t); return t; }
