@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b87">
+<meta name="volka-build" content="b89">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1439,10 +1439,23 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
 
   function compressVideo(file,o){ o=o||{};
+    return compressVideo1(file,o).catch(function(e){ if(e&&(e.message==='norec'||e.message==='big')) throw e;
+      return new Promise(function(res,rej){
+        var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff';
+        var t=document.createElement('div'); t.textContent='Tu móvil necesita un toque para preparar el vídeo con sonido.'; t.style.fontWeight='600';
+        var go=document.createElement('button'); go.type='button'; go.className='main'; go.textContent='Toca para preparar el vídeo'; go.style.cssText='padding:14px 22px;font-size:1rem';
+        var no=document.createElement('button'); no.type='button'; no.textContent='Cancelar'; no.style.cssText='background:none;border:0;color:#fff;opacity:.8;font:inherit';
+        ov.appendChild(t); ov.appendChild(go); ov.appendChild(no); document.body.appendChild(ov);
+        no.addEventListener('click',function(){ ov.remove(); rej(new Error('read')); });
+        go.addEventListener('click',function(){ ov.remove(); compressVideo1(file,Object.assign({},o,{gesture:true})).then(res,function(e2){
+          if(file&&file.size<640000&&/^video\/(mp4|webm)$/.test(file.type||'')){ var fr=new FileReader(); fr.onload=function(){ res(String(fr.result)); }; fr.onerror=function(){ rej(e2); }; fr.readAsDataURL(file); } else rej(e2); }); });
+      }); });
+  }
+  function compressVideo1(file,o){ o=o||{};
     return new Promise(function(res,rej){
       if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){ rej(new Error('norec')); return; }
       var MAXS=o.maxs||10, url=URL.createObjectURL(file), v=document.createElement('video'), done=false, rec=null, raf=0, ac=null, started=false;
-      v.playsInline=true; v.preload='auto'; v.src=url;
+      v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); if(o.muted){ v.muted=true; v.setAttribute('muted',''); } v.preload='auto'; v.src=url; var pre=null; if(o.gesture&&!o.muted){ try{ var AC0=window.AudioContext||window.webkitAudioContext; ac=new AC0(); if(ac.resume) ac.resume(); var s0=ac.createMediaElementSource(v), d0=ac.createMediaStreamDestination(); s0.connect(d0); pre=d0; }catch(e){ pre=null; } try{ var p0=v.play(); if(p0&&p0.catch) p0.catch(function(){}); }catch(e){} }
       function cleanup(){ cancelAnimationFrame(raf); try{ v.pause(); }catch(e){} URL.revokeObjectURL(url); try{ if(ac) ac.close(); }catch(e){} }
       function fail(e){ if(done) return; done=true; cleanup(); try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(x){} rej(e); }
       v.onerror=function(){ fail(new Error('read')); };
@@ -1451,7 +1464,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         var fps=15; if(o.auto){ var dd=Math.min((isFinite(v.duration)&&v.duration>0)?v.duration:MAXS,MAXS), bps=Math.floor((o.maxBlob||650000)*8/dd*(o.fit||0.85))-24000; if(bps<150000) bps=150000; o=Object.assign({},o,{dim:bps>=750000?720:bps>=480000?640:bps>=300000?540:432,vbps:bps}); fps=bps>=550000?24:15; }
         var sc=Math.min(1,(o.dim||360)/Math.max(v.videoWidth,v.videoHeight)), w=Math.max(2,Math.round(v.videoWidth*sc/2)*2), h=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
         var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'), stream=c.captureStream(fps);
-        try{ var AC=window.AudioContext||window.webkitAudioContext; ac=new AC(); if(ac.resume) ac.resume(); var src=ac.createMediaElementSource(v), dest=ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); }); }catch(e){}
+        if(pre){ pre.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); }); } else if(!o.muted) try{ var AC=window.AudioContext||window.webkitAudioContext; ac=new AC(); if(ac.resume) ac.resume(); var src=ac.createMediaElementSource(v), dest=ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); }); }catch(e){}
         var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].filter(function(m){ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })[0];
         try{ rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:o.vbps||300000,audioBitsPerSecond:24000}:{videoBitsPerSecond:o.vbps||300000}); }catch(e){ fail(new Error('norec')); return; }
         var chunks=[]; rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
