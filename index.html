@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b86">
+<meta name="volka-build" content="b87">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1448,8 +1448,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       v.onerror=function(){ fail(new Error('read')); };
       v.onloadedmetadata=function(){
         if(!v.videoWidth){ fail(new Error('read')); return; }
+        var fps=15; if(o.auto){ var dd=Math.min((isFinite(v.duration)&&v.duration>0)?v.duration:MAXS,MAXS), bps=Math.floor((o.maxBlob||650000)*8/dd*(o.fit||0.85))-24000; if(bps<150000) bps=150000; o=Object.assign({},o,{dim:bps>=750000?720:bps>=480000?640:bps>=300000?540:432,vbps:bps}); fps=bps>=550000?24:15; }
         var sc=Math.min(1,(o.dim||360)/Math.max(v.videoWidth,v.videoHeight)), w=Math.max(2,Math.round(v.videoWidth*sc/2)*2), h=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
-        var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'), stream=c.captureStream(15);
+        var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'), stream=c.captureStream(fps);
         try{ var AC=window.AudioContext||window.webkitAudioContext; ac=new AC(); if(ac.resume) ac.resume(); var src=ac.createMediaElementSource(v), dest=ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); }); }catch(e){}
         var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].filter(function(m){ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })[0];
         try{ rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:o.vbps||300000,audioBitsPerSecond:24000}:{videoBitsPerSecond:o.vbps||300000}); }catch(e){ fail(new Error('norec')); return; }
@@ -2234,7 +2235,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var cap=fEl('input','Texto (opcional)',120); if(th&&th.cap) cap.value=th.cap; var note=fEl('div'); note.className='small'; note.textContent='Foto o vídeo corto (hasta 10 s). Las historias duran 24 horas. Sin desnudos explícitos ni contenido de menores. Puedes borrarla cuando quieras; la moderación puede retirarla.';
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar historia'; go.disabled=true;
     function onF(f){ media={img:'',vid:''}; go.disabled=true; pv.style.display='none'; pvv.style.display='none'; try{ pvv.pause(); }catch(e){} if(!f) return;
-      if(/^video\//.test(f.type)){ go.textContent='⏳ Preparando vídeo…'; compressVideo(f,{dim:540,vbps:650000,maxs:10,maxBlob:700000}).catch(function(){ return compressVideo(f,{dim:480,vbps:420000,maxs:10,maxBlob:700000}); }).then(function(o){ go.textContent='Publicar historia'; if(o.length>=960000){ alert('El vídeo es demasiado pesado. Prueba con uno más corto.'); fi.value=''; return; } media.vid=o; pvv.src=o; pvv.style.display='block'; go.disabled=false; },function(e){ go.textContent='Publicar historia'; vidErr(e); fi.value=''; }); return; }
+      if(/^video\//.test(f.type)){ go.textContent='⏳ Preparando vídeo…'; compressVideo(f,{auto:1,maxs:10,maxBlob:700000}).catch(function(){ return compressVideo(f,{auto:1,fit:0.6,maxs:10,maxBlob:700000}); }).then(function(o){ go.textContent='Publicar historia'; if(o.length>=960000){ alert('El vídeo es demasiado pesado. Prueba con uno más corto.'); fi.value=''; return; } media.vid=o; pvv.src=o; pvv.style.display='block'; go.disabled=false; },function(e){ go.textContent='Publicar historia'; vidErr(e); fi.value=''; }); return; }
       compressFile(f,150000).then(function(o){ media.img=o; pv.src=o; pv.style.display='block'; go.disabled=false; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); }
     go.addEventListener('click',function(){ if(!media.img&&!media.vid) return; go.disabled=true; var d={uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:Date.now()}; if(media.vid) d.vid=media.vid; else d.img=media.img; if(th) d.th=String(th.title).slice(0,40);
       db.collection('stories').add(d).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Historia publicada'); },function(){ go.disabled=false; alert('No se pudo publicar la historia.'); }); });
