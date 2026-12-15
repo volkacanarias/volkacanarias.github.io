@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b144">
+<meta name="volka-build" content="b145">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -139,7 +139,7 @@ button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:
 .pk{flex:none;width:96px;border:0;background:none;color:var(--fg);font:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;gap:4px;align-items:center;animation:zoomin .3s ease backwards}.pk .pa{width:96px;height:96px;border-radius:16px;overflow:hidden;background:var(--btn);color:var(--btnfg);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:600}.pk .pa img{width:100%;height:100%;object-fit:cover}.pk .pn{font-size:.72rem;font-weight:600;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk .pd{font-size:.65rem;opacity:.75}
 .hrw{display:flex;gap:8px;align-items:stretch}.hrw .hpl{width:44px;height:44px;border-radius:50%;font-size:1.6rem;font-weight:600;align-self:center;flex:none;background:var(--btn);color:var(--btnfg)}.hrw .hp{flex:1;min-width:0}.hp{display:flex;gap:10px;align-items:center;background:var(--bub);color:var(--otherfg);border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line);cursor:pointer;border:0;font:inherit;text-align:left;width:100%}.pkw{flex:none;width:96px}.pkw .gr{top:4px;left:4px;width:30px;height:30px;font-size:.95rem}.pkw .fcnt{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;font-size:.66rem;font-weight:600;padding:2px 6px}.hp b{font-size:.9rem}.hp .s{font-size:.75rem;opacity:.85}
 #stOv{position:fixed;inset:0;z-index:55;background:#000;color:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#stOv:not(.hidden){animation:fin .2s ease}
-#stProg{display:flex;gap:4px;padding:8px 10px 0}#stProg i{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px;overflow:hidden;display:block}#stProg i b{display:block;height:100%;width:0;background:#fff}#stProg i.done b{width:100%}#stProg i.cur b{width:100%;transition:width 6s linear}#stProg i.cur.start b{width:0;transition:none}
+#stProg{display:flex;gap:4px;padding:8px 10px 0}#stProg i{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px;overflow:hidden;display:block}#stProg i b{display:block;height:100%;width:0;background:#fff}#stProg i.done b{width:100%}#stProg i.cur b{width:100%;transition:width 6s linear}#stProg i.cur.start b{width:0;transition:none}#stProg i.cur.vid b{width:0;transition:width .3s linear}
 #stHead{display:flex;align-items:center;gap:10px;padding:10px}#stHead .ib{border-color:#fff;color:#fff}#stHead .av{border-color:#fff}
 #stImgW{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center}#stImg{max-width:100%;max-height:100%;object-fit:contain}
 #stCap{position:absolute;left:0;right:0;bottom:14px;text-align:center;padding:8px 16px;font-weight:600;text-shadow:0 1px 6px #000;font-size:1rem}
@@ -2762,15 +2762,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     clearTimeout(stTimer); var g=stOrder[stGi], x=curStory(); if(!x){ closeStories(); return; }
     if(x.uid!==myId&&db&&myId){ var sv={}; try{ sv=JSON.parse(store('volka_stview')||'{}'); }catch(e){} if(!sv[x._id]){ sv[x._id]=1; var svk=Object.keys(sv); if(svk.length>300){ var so={}; svk.slice(-200).forEach(function(k){ so[k]=1; }); sv=so; } store('volka_stview',JSON.stringify(sv)); db.doc('storyviews/'+x._id+'_'+myId).set({story:x._id,uid:myId,ts:Date.now()}).catch(function(){}); } }
     stSeen[x._id]=1; var ks=Object.keys(stSeen); if(ks.length>400){ var o={}; ks.slice(-300).forEach(function(k){o[k]=1;}); stSeen=o; } store('volka_stseen',JSON.stringify(stSeen));
-    var pr=$('stProg'); pr.textContent=''; g.items.forEach(function(_,i){ var e=document.createElement('i'),bb=document.createElement('b'); e.appendChild(bb); if(i<stIi) e.className='done'; else if(i===stIi) e.className='cur start'; pr.appendChild(e); });
+    var pr=$('stProg'); pr.textContent=''; g.items.forEach(function(_,i){ var e=document.createElement('i'),bb=document.createElement('b'); e.appendChild(bb); if(i<stIi) e.className='done'; else if(i===stIi) e.className=VIDRE.test(x.vid||'')?'cur vid':'cur start'; pr.appendChild(e); });
     var cur=pr.querySelector('.cur'); if(cur) requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(!stCmOpen) cur.classList.remove('start'); }); });
     fillAv($('stAv'),g.uid===myId?(myAvatar||pav(g.uid)):pav(g.uid),g.uid===myId?myName:nameOf(g.uid)); $('stName').textContent=g.uid===myId?'Tu historia':nameOf(g.uid); $('stWhen').textContent=ago(x.ts);
     var im=$('stImg'), sv=$('stVid'), isV=VIDRE.test(x.vid||''); try{ sv.pause(); }catch(e){}
-    if(isV){ im.style.display='none'; im.removeAttribute('src'); sv.style.display='block'; sv.muted=false; sv.onended=function(){ if(!stCmOpen) stNext(); }; vidSrc(sv,x.vid,'schunks',function(){ try{ sv.currentTime=0; }catch(e){} var pp=sv.play(); if(pp&&pp.catch) pp.catch(function(){ sv.muted=true; sv.play().catch(function(){}); }); }); }
-    else { sv.style.display='none'; sv.removeAttribute('src'); sv.onended=null; im.style.display=''; im.src=IMGRE.test(x.img||'')?x.img:''; }
+    if(isV){ im.style.display='none'; im.removeAttribute('src'); sv.style.display='block'; sv.muted=false; sv.onended=function(){ if(!stCmOpen) stNext(); }; sv.ontimeupdate=function(){ var c=document.querySelector('#stProg .cur'); if(c&&sv.duration>0&&!stCmOpen) c.firstChild.style.width=Math.min(100,sv.currentTime/sv.duration*100)+'%'; }; sv.onloadedmetadata=function(){ if(!stCmOpen&&isFinite(sv.duration)&&sv.duration>0){ clearTimeout(stTimer); stTimer=setTimeout(stNext,(sv.duration+4)*1000); } }; vidSrc(sv,x.vid,'schunks',function(){ try{ sv.currentTime=0; }catch(e){} var pp=sv.play(); if(pp&&pp.catch) pp.catch(function(){ sv.muted=true; sv.play().catch(function(){}); }); }); }
+    else { sv.style.display='none'; sv.removeAttribute('src'); sv.onended=null; sv.ontimeupdate=null; sv.onloadedmetadata=null; im.style.display=''; im.src=IMGRE.test(x.img||'')?x.img:''; }
     var thB=$('stTh'); if(x.th){ var te=(THEMES[x.th]||{}).emoji||'✨'; thB.textContent=te+' '+String(x.th).slice(0,40); thB.classList.remove('hidden'); } else thB.classList.add('hidden');
     $('stCap').textContent=String(x.cap||'').slice(0,120); updStoryBtns();
-    if(!stCmOpen) stTimer=setTimeout(stNext,isV?11000:6000);
+    if(!stCmOpen) stTimer=setTimeout(stNext,isV?75000:6000);
   }
   function updStoryBtns(){
     var x=curStory(); if(!x) return; var n=Object.keys(stLikes[x._id]||{}).length, on=!!(stLikes[x._id]||{})[myId], cc=stCom.filter(function(c){return c.story===x._id&&!myBlocks[c.uid];}).length;
@@ -3143,7 +3143,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       // capas de arriba a abajo
       if($('attOv')){ if(R) closeAtt(); return; }
       if(vis('viewer')){ if(R) $('viewer').click(); return; }
-      if(vis('stOv')){ if(U){ if(stCmOpen) return; var cs=curStory(); if(cs&&cs.uid===myId) $('stWho').click(); else $('stCm').click(); return; } if(stCmOpen){ if(R) $('stCmClose').click(); return; } if(D) return; if(s0.b&&H) return; if(L){ stNext(); return; } if(R){ stPrev(); return; } return; }
+      if(vis('stOv')){ if(U){ if(stCmOpen) return; var cs=curStory(); if(cs&&cs.uid===myId) $('stWho').click(); else $('stCm').click(); return; } if(stCmOpen){ if(R) $('stCmClose').click(); return; } if(D){ closeStories(); return; } if(s0.b&&H) return; if(L){ stNext(); return; } if(R){ stPrev(); return; } return; }
       if(vis('ntOv')){ var nv=$('ntOv'), nl=$('ntList'); if(R) closeNt(); return; }
       if(vis('fOv')){ if(s0.b&&H) return; if(R) $('fOv').classList.add('hidden'); return; }
       if(vis('gal')){ if(R) $('gal').classList.add('hidden'); return; }
