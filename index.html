@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b148">
+<meta name="volka-build" content="b149">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1081,7 +1081,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       URL.revokeObjectURL(url);
       myAvatar=out; avatarCleared=false; store('volka_avatar',myAvatar); pendingAvatar=true;
       refreshMine(); saveAvatar();
-      try{ compressImg(f,[1080,900,720,560,420],140000).then(function(hd){ var r=db.doc('albums/'+myId+'/p/main'); return r.delete().catch(function(){}).then(function(){ return r.set({img:hd,pub:true,ts:Date.now()}); }); }).then(function(){ pubCache={}; },function(){}); }catch(e){}
+      try{ compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(hd){ var r=db.doc('albums/'+myId+'/p/main'); return r.delete().catch(function(){}).then(function(){ return r.set({img:hd,pub:true,ts:Date.now()}); }); }).then(function(){ pubCache={}; },function(){}); }catch(e){}
     };
     im.onerror=function(){ URL.revokeObjectURL(url); alert_('No se pudo leer esa imagen. Prueba con otra (JPG o PNG).'); };
     im.src=url;
@@ -1777,14 +1777,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     myAge=a; myBio=$('bioIn').value.trim().slice(0,300); persistProf();
     saveAvatar(); profMsg('Perfil guardado.'); setTimeout(function(){ if(!$('sheet').classList.contains('hidden')&&sheetCtx&&sheetCtx.uid===myId){ reopenSheet(); showToastText('✅ Perfil guardado'); } },120);
   });
-  function compressImg(file,dims,maxLen){
+  function compressImg(file,dims,maxLen,qmin){ qmin=qmin||0.45;
     return new Promise(function(res,rej){
       var url=URL.createObjectURL(file), im=new Image();
       im.onload=function(){ var out='';
         for(var i=0;i<dims.length&&!out;i++){
           var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc));
           var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
-          for(var q=0.8;q>=0.45;q-=0.1){ var d=c.toDataURL('image/jpeg',q); if(d.length<maxLen){ out=d; break; } }
+          for(var q=0.86;q>=qmin-0.001;q-=0.07){ var d=c.toDataURL('image/jpeg',q); if(d.length<maxLen){ out=d; break; } }
         }
         URL.revokeObjectURL(url); out?res(out):rej(new Error('big')); };
       im.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('read')); };
@@ -1835,7 +1835,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
   $('albFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
-    compressImg(f,[900,720,560,420],140000).then(function(d){
+    compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(d){
       var pb=(albTab==='pub'); return db.collection('albums/'+myId+'/p').add({img:d,pub:pb,ts:Date.now()}).then(function(){ if(pb){ pubCache={}; reopenSheet(); } });
     }).catch(function(){ alert('No se pudo subir la foto. Prueba con otra imagen.'); });
   });
