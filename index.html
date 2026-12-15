@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b92">
+<meta name="volka-build" content="b93">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -464,6 +464,9 @@ b,strong{font-weight:600}
 
 
 
+
+/* b93 */
+header{gap:5px!important;padding-left:10px!important;padding-right:10px!important}header .hdR{width:68px;justify-content:space-between!important;gap:0}#createBtn{width:68px!important;justify-content:flex-start!important}header .hdR .ib.sv,header #setBtn,header #bellBtn{width:32px!important;height:32px!important;margin:0!important}header .hdR .ib.sv svg,header #setBtn svg,header #bellBtn svg{width:20px!important;height:20px!important}
 /* b92 */
 header .hdR{gap:0}header .hdR .ib.sv,header #setBtn,header #bellBtn{width:34px!important;height:34px!important;margin:0 -1px}header .hdR .ib.sv svg,header #setBtn svg,header #bellBtn svg{width:22px!important;height:22px!important;stroke-width:1.8}
 #drawer .dbody{gap:14px;padding:14px 16px 28px}
@@ -2921,6 +2924,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
   /* aviso de versión nueva: si el servidor tiene otra versión, sale un pop-up para actualizar */
   try{ var cur=(document.querySelector('meta[name="volka-build"]')||{}).content, lastChk=0, updShown=false;
+    var bnum=function(x){ return parseInt(String(x||'').replace(/\D/g,''),10)||0; };
+    try{ var bmax=+localStorage.getItem('volka_bmax')||0, bc=bnum(cur);
+      if(bc>bmax){ localStorage.setItem('volka_bmax',String(bc)); }
+      else if(bc&&bc<bmax&&!sessionStorage.getItem('volka_sr')){ sessionStorage.setItem('volka_sr','1'); location.replace(location.pathname+'?u='+Date.now()+location.hash); }
+    }catch(e){}
     var doUpd=function(){ var go=function(){ location.replace(location.pathname+'?u='+Date.now()); };
       if(window.caches&&caches.keys) caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go); else go(); };
     var showUpd=function(nb){ if(updShown||document.getElementById('updOv')) return; try{ var sn=+sessionStorage.getItem('volka_updsnooze_'+nb)||0; if(Date.now()-sn<30*60000) return; }catch(e){}
@@ -2931,7 +2939,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       c.appendChild(t); c.appendChild(p); c.appendChild(b1); c.appendChild(b2); o.appendChild(c); document.body.appendChild(o); };
     var chkUpd=function(){ if(Date.now()-lastChk<20000) return; lastChk=Date.now();
       fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-        var m=t.match(/name="volka-build" content="([^"]+)"/); if(!m||!cur||m[1]===cur) return; showUpd(m[1]);
+        var m=t.match(/name="volka-build" content="([^"]+)"/); if(!m||!cur||m[1]===cur) return; try{ if(bnum(m[1])<=(+localStorage.getItem('volka_bmax')||0)) return; }catch(e){} showUpd(m[1]);
       }).catch(function(){}); };
     chkUpd(); document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chkUpd(); }); setInterval(chkUpd,15*60000);
   }catch(e){}
