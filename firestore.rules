@@ -21,7 +21,7 @@ service cloud.firestore {
         && request.resource.data.from == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() <= 500
         && (request.resource.data.text.size() > 0 || 'img' in request.resource.data || 'vid' in request.resource.data)
-        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && (request.resource.data.vid.size() < 900000 || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
         && request.resource.data.ts is number
         && request.resource.data.ts > request.time.toMillis() - 600000
@@ -81,7 +81,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && (('img' in request.resource.data) != ('vid' in request.resource.data))
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
-        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && ((request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')) || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
         && (!('exp' in request.resource.data) || request.resource.data.exp is number)
         && request.resource.data.ts is number
         && request.resource.data.ts > request.time.toMillis() - 600000
@@ -129,7 +129,7 @@ service cloud.firestore {
             && request.resource.data.img is string && request.resource.data.img.size() < 450000
             && request.resource.data.img.matches('data:image/jpeg;base64,.*'))
           || (('vid' in request.resource.data) && !('img' in request.resource.data)
-            && request.resource.data.vid is string && request.resource.data.vid.size() < 900000
+            && request.resource.data.vid is string && (request.resource.data.vid.size() < 900000 || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))
             && ((id == 'video_pub' && request.resource.data.pub == true) || (id == 'video_priv' && request.resource.data.pub == false)))
         );
       allow delete: if admin() || (signedIn() && request.auth.uid == owner);
@@ -172,7 +172,7 @@ service cloud.firestore {
         && request.resource.data.from == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() <= 500
         && (request.resource.data.text.size() > 0 || 'img' in request.resource.data || 'vid' in request.resource.data)
-        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && (request.resource.data.vid.size() < 900000 || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
         && request.resource.data.ts is number
         && request.resource.data.ts > request.time.toMillis() - 600000
@@ -188,7 +188,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && (('img' in request.resource.data) != ('vid' in request.resource.data))
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
-        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && ((request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')) || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
         && request.resource.data.ts is number
         && request.resource.data.ts > request.time.toMillis() - 600000
         && request.resource.data.ts < request.time.toMillis() + 600000;
@@ -235,7 +235,7 @@ service cloud.firestore {
         && (('img' in request.resource.data) != ('vid' in request.resource.data))
         && (!('eph' in request.resource.data) || request.resource.data.eph is bool)
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 250000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
-        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && ((request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')) || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
         && request.resource.data.cap is string && request.resource.data.cap.size() <= 120
         && request.resource.data.ts is number
         && request.resource.data.ts > request.time.toMillis() - 600000
