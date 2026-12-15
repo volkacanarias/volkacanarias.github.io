@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b89">
+<meta name="volka-build" content="b90">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -37,7 +37,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F7F8F3; --panel:#fff; --ink:#14170F; --fg:#14170F; --mu:#6B7260; --other:#ECF1DC; --bub:#fff; --otherfg:#14170F; --me:#C8F23A; --mefg:#14170F; --line:rgba(20,23,15,.12); --bd2:rgba(20,23,15,.16); --btn:#C8F23A; --btnfg:#14170F; --band:#ECF1DC; --at:#5E7A00;
+  --bg:#F7F8F3; --panel:#fff; --ink:#14170F; --fg:#14170F; --mu:#565C4B; --other:#ECF1DC; --bub:#fff; --otherfg:#14170F; --me:#C8F23A; --mefg:#14170F; --line:rgba(20,23,15,.12); --bd2:rgba(20,23,15,.16); --btn:#C8F23A; --btnfg:#14170F; --band:#ECF1DC; --at:#5E7A00;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
@@ -75,7 +75,7 @@
 .ccph{position:relative;height:150px;overflow:hidden;background:#cfd8dc}.ccph img{display:block}.ccph img.sat{position:absolute;left:0;top:50%;width:100%;height:auto}.ccph:not(.emo)>img:not(.sat){width:100%;height:100%;object-fit:cover}.ccph.emo{display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--btn)}
 .ccmk{position:absolute;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid #fff;background:rgba(182,243,59,.28);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .ccbd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px}.ccbd b{font-size:1.02rem}.ccd{font-size:.84rem;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ccbd .spz{font-size:.76rem;opacity:.85}.crtg{display:flex;gap:6px;flex-wrap:wrap}.crtag{font-size:.68rem;font-weight:700;color:#fff;padding:3px 9px;border-radius:999px;background:#2e9e5b}
+.ccbd .spz{font-size:.76rem;opacity:.85}.crtg{display:flex;gap:6px;flex-wrap:wrap}.crtag{font-size:.68rem;font-weight:700;color:#fff;padding:3px 9px;border-radius:999px;background:#217a46}
 .crmw{position:relative;isolation:isolate;z-index:0}.crmap{position:relative;z-index:0;isolation:isolate;height:44vh;min-height:260px;max-height:420px;border-radius:16px;overflow:hidden;background:#cfd8dc}.crsat{position:absolute;right:10px;top:10px;z-index:500;flex:none;background:#fff;color:#111}
 .crmw.full{position:fixed;left:0;right:0;top:0;bottom:0;z-index:50;background:var(--bg);padding:0}.crmw.full .crmap{height:100%;max-height:none;border-radius:0}.crmw.full .crinfo{bottom:calc(14px + env(safe-area-inset-bottom,0px))}.crfs{top:52px}.crmw.full .crsat{top:calc(10px + env(safe-area-inset-top,0px))}.crmw.full .crfs{top:calc(52px + env(safe-area-inset-top,0px))}body.mapfull #tabs{display:none}
 .crx{position:absolute;top:6px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.12);color:inherit;font-size:1rem;cursor:pointer}.crinfo b{padding-right:34px}.crmw .crinfo{position:absolute;left:8px;right:8px;bottom:8px;z-index:600;margin:0;box-shadow:0 4px 16px rgba(0,0,0,.25)}.crinfo{background:var(--other);color:var(--otherfg);border:1.5px solid var(--bd2);border-radius:16px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column;gap:6px}
@@ -462,6 +462,19 @@ b,strong{font-weight:600}
 #updOv .main{width:100%;margin-top:6px}
 #updOv .updl{background:none;border:0;color:var(--mu);font:inherit;font-size:.82rem;padding:8px;cursor:pointer}
 
+
+/* b90 */
+.ins{color:#fff}.ins .iu,.ins .ic,.ins .itm{color:#fff}
+#bar{align-items:center}#bar #txt{height:46px;box-sizing:border-box}#bar #attBtn,#bar button.sendc{width:46px;height:46px}
+a.men{color:#2f6b00}
+:root[data-theme=dark] a.men{color:#C8F23A;background:rgba(200,242,58,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) a.men{color:#C8F23A;background:rgba(200,242,58,.16)}}
+.msg.me a.men,.msg.me .qt a.men{color:#10130A!important;background:rgba(0,0,0,.14)!important}
+#sheetIn .pg{height:clamp(300px,58dvh,620px)}
+#sheetIn .plock{position:relative;display:flex;align-items:center;justify-content:center;background:#111;line-height:1.3;overflow:hidden}.plock .plb{position:absolute;inset:-30px;background:#333 center/cover;filter:blur(28px) brightness(.7);transform:scale(1.1)}.plock .plc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-align:center;padding:24px}.plock .plc svg{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px #000)}.plock .plc b{font-size:1.15rem}.plock .plc span{font-size:.85rem;opacity:.9}.plock .plc .main{margin-top:6px;font-size:.9rem;padding:10px 18px}
+#sheetIn .pgset{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:5;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;backdrop-filter:blur(6px)}#sheetIn .pgset svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round}
+.igh{font-size:1.15rem;font-weight:800;letter-spacing:0;margin:18px 2px 8px;text-transform:none}
+#drawer{width:100%!important;max-width:none;border-right:0;transform:translateY(100%);box-shadow:none!important}#drawer.open{transform:none}#drawer .dh{font-size:1.15rem;padding:14px 16px}#drawer .dbody{padding:16px}
 /* ===== Estilo Instagram (b52) ===== */
 header{padding:8px 12px;justify-content:space-between}
 header .ib.sv{border:0;width:40px;height:40px}header .ib.sv svg{width:26px;height:26px;fill:none;stroke:var(--fg);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -764,13 +777,7 @@ body.nonav .view,#vDm{padding-bottom:0!important}
       <div class="chips" id="intoEdit"></div>
       <input id="ageIn" type="number" inputmode="numeric" min="18" max="99" placeholder="Edad (opcional, 18-99)">
       <textarea id="bioIn" maxlength="300" placeholder="Biografía (opcional, máx. 300 caracteres)"></textarea>
-      <div class="small"><b>Mis redes sociales</b> (solo el usuario, sin @; saldrán en tu perfil):</div>
-      <input id="socInstagram" maxlength="30" placeholder="Instagram" autocomplete="off" autocapitalize="none">
-      <input id="socTiktok" maxlength="30" placeholder="TikTok" autocomplete="off" autocapitalize="none">
-      <input id="socX" maxlength="30" placeholder="X (Twitter)" autocomplete="off" autocapitalize="none">
-      <input id="socTelegram" maxlength="30" placeholder="Telegram" autocomplete="off" autocapitalize="none">
-      <input id="socSnapchat" maxlength="30" placeholder="Snapchat" autocomplete="off" autocapitalize="none">
-      <div class="small" style="font-size:.68rem">Género, intereses y redes son opcionales y sensibles: al rellenarlos aceptas que los vean otros usuarios cuando aparezcas en Explorar.</div>
+      <div class="small" style="font-size:.68rem">Género e intereses son opcionales y sensibles: al rellenarlos aceptas que los vean otros usuarios cuando aparezcas en Explorar.</div>
       <button class="main" id="saveProf" type="button" style="font-size:.85rem;padding:9px 14px">Guardar perfil</button>
       <button class="main" id="albBtn" type="button" style="font-size:.85rem;padding:9px 14px">🔒 Editar mi álbum privado</button>
       <p class="small" id="profMsg"></p></div></div>
@@ -817,7 +824,7 @@ body.nonav .view,#vDm{padding-bottom:0!important}
   </div>
   <div id="vProfile" class="view hidden"></div>
   <div id="vChat" style="flex:1;display:flex;flex-direction:column;min-height:0">
-  <div id="chBan"><span id="chOn"></span><button type="button" id="chDm">✉️ Privados</button><button type="button" id="chHi">👋 Saludar</button></div>
+  <div id="chBan"><span id="chOn"></span><button type="button" id="chHi">👋 Saludar</button></div>
   <div id="list"><div id="note">Cargando chat…</div></div>
   <div id="bar">
     <button class="ib sv" id="attBtn" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><input id="txt" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off" disabled>
@@ -1012,7 +1019,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     saving=true;
     var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:true,seen:Date.now()};
     if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
-    if(myGender) d.gender=myGender; if(myInto.length) d.into=myInto; if(Object.keys(mySoc).length) d.soc=mySoc;
+    if(myGender) d.gender=myGender; if(myInto.length) d.into=myInto; 
     if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island;
     var mp0=profiles[myId]||{}; if(num(mp0.joined)) d.joined=mp0.joined; else if(regFlag||(profilesLoaded&&!profiles[myId])) d.joined=Date.now();
     var rf=(typeof mp0.ref==='string'&&mp0.ref)?mp0.ref:store('volka_ref'); if(rf&&rf!==myId&&/^[A-Za-z0-9_-]{6,40}$/.test(rf)) d.ref=rf;
@@ -1241,6 +1248,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     pg.addEventListener('scroll',function(){ var cur=curIdx(), a=dots.children; for(var q=0;q<a.length;q++) a[q].className=q===cur?'on':''; updDel(); });
     function addSlide(kind,sv,rp,id){ var el; if(kind==='vid'){ el=document.createElement('video'); el.controls=true; el.muted=true; el.setAttribute('playsinline',''); el.preload='metadata'; el.src=sv; } else if(kind==='img'||kind==='main'||kind==='avatar'){ el=document.createElement('img'); el.alt=''; el.src=sv; el.addEventListener('click',function(){ showViewer(el.src,rp||null); }); } else if(kind==='add'){ el=document.createElement('div'); } else { el=document.createElement('div'); el.textContent=nm.charAt(0).toUpperCase(); } el.classList.add('pgs'); pg.appendChild(el); meta.push({kind:kind,id:id,el:el}); drawDots(); return el; }
     var avEl=AVRE.test(src)?addSlide('avatar',src,null):addSlide('letter');
+    (function(){ var gr0=!!grantsToMe[uid]; var lk=addSlide('lock'); lk.textContent=''; lk.className='pgs plock'; var bgd=document.createElement('div'); bgd.className='plb'; if(AVRE.test(src)) bgd.style.backgroundImage='url("'+src+'")'; lk.appendChild(bgd);
+      var cx=document.createElement('div'); cx.className='plc'; cx.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'; var t1=document.createElement('b'); t1.textContent=self?'Tu álbum privado':'Álbum privado'; cx.appendChild(t1); var t2=document.createElement('span'); t2.textContent=self?'Solo lo ven las personas a las que des acceso.':(gr0?'Te ha dado acceso.':'Pídele acceso por mensaje.'); cx.appendChild(t2);
+      var bt=document.createElement('button'); bt.type='button'; bt.className='main'; bt.textContent=self?'Editar mi álbum':(gr0?'Ver álbum':'Pedir acceso'); bt.addEventListener('click',function(e){ e.stopPropagation(); if(self){ $('albBtn').click(); } else if(gr0){ openGallery(nm+' · privado',uid,false); } else { if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); } }); cx.appendChild(bt); lk.appendChild(cx); })();
+    if(self){ var gb=document.createElement('button'); gb.type='button'; gb.className='pgset'; gb.setAttribute('aria-label','Ajustes'); gb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>'; gb.addEventListener('click',function(){ closeSheet(); openDrawer(); }); pw.appendChild(gb); }
     if(self){
       dbtn=document.createElement('button'); dbtn.type='button'; dbtn.className='pgdel'; dbtn.textContent='🗑'; dbtn.setAttribute('aria-label','Borrar esta foto'); dbtn.style.display='none';
       dbtn.addEventListener('click',function(){ var m=meta[curIdx()]; if(!m) return; var isAv=(m.kind==='avatar'||m.kind==='main');
@@ -1282,7 +1293,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(info.length){ var ag=document.createElement('div'); ag.className='small'; ag.textContent=info.join(' · '); inn.appendChild(ag); }
     if(typeof v.bio==='string'&&v.bio){ var bo=document.createElement('p'); bo.className='pfbio'; bo.textContent=v.bio.slice(0,300); inn.appendChild(bo); }
     if(v.vis===true&&Array.isArray(v.into)&&v.into.length){ var it=document.createElement('div'); it.className='pint'; var itt=document.createElement('b'); itt.textContent='Le interesa'; it.appendChild(itt); var itc=document.createElement('div'); itc.className='pintc'; v.into.filter(function(x){return typeof x==='string';}).slice(0,10).forEach(function(x){ var sp=document.createElement('span'); sp.textContent=x; itc.appendChild(sp); }); it.appendChild(itc); inn.appendChild(it); }
-    if(v.vis===true&&v.soc&&typeof v.soc==='object'){
+    if(false&&v.soc&&typeof v.soc==='object'){
       var URLS={instagram:['Instagram','https://instagram.com/'],tiktok:['TikTok','https://www.tiktok.com/@'],x:['X','https://x.com/'],telegram:['Telegram','https://t.me/'],snapchat:['Snapchat','https://www.snapchat.com/add/']}, sc=document.createElement('div'); sc.className='soc';
       Object.keys(URLS).forEach(function(k){ var h=v.soc[k]; if(typeof h==='string'&&SOCRE.test(h)){ var a=document.createElement('a'); a.href=URLS[k][1]+encodeURIComponent(h); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=URLS[k][0]+': @'+h; sc.appendChild(a); } });
       if(sc.childNodes.length) inn.appendChild(sc);
@@ -1294,8 +1305,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var pbr=document.createElement('div'); pbr.className='pbr'; inn.appendChild(pbr); var pbr2=document.createElement('div'); pbr2.className='pbr2'; inn.appendChild(pbr2);
     function bub(ic,lb,fn,cls){ var bt=document.createElement('button'); bt.type='button'; bt.className='pbb'+(cls?' '+cls:''); var c=document.createElement('span'); c.className='c'; if(ic.charAt(0)==='<') c.innerHTML=ic; else { var em=document.createElement('span'); em.className='em'; em.textContent=ic; c.appendChild(em); } var l=document.createElement('span'); l.className='l'; l.textContent=lb; bt.appendChild(c); bt.appendChild(l); bt.addEventListener('click',function(){ fn.call(bt); }); (cls&&/(^| )sm( |$)/.test(cls)?pbr2:pbr).appendChild(bt); return bt; }
     if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','Editar datos',function(){ var bx=$('profEditBox'); bx.classList.toggle('hidden'); if(!bx.classList.contains('hidden')) setTimeout(function(){ bx.scrollIntoView({block:'start',behavior:'smooth'}); },60); });
-    if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>','Mi álbum privado',function(){ $('albBtn').click(); });
-    if(self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>','Ajustes',function(){ closeSheet(); openDrawer(); });
     // historia: globo de pensamiento
     var myStories=stories.filter(function(x){ return x.uid===uid&&!myBlocks[x.uid]; }).sort(function(a,b){ return a.ts-b.ts; });
     function thBub(inner,label,fn,bgImg){ var t=document.createElement('button'); t.type='button'; t.className='pgth'; t.setAttribute('aria-label',label); if(bgImg) t.style.backgroundImage='url("'+bgImg+'")'; if(inner) t.innerHTML=inner; t.addEventListener('click',fn); pw.appendChild(t); return t; }
@@ -1303,13 +1312,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     else if(self){ thBub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>','Añadir historia',function(){ closeSheet(); newStory(); }); }
     if(!self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>','Mensaje',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
     if(!self) bub('👋','Saludar',function(){ greetUser(uid,this); });
-    if(!self){ var gr0=!!grantsToMe[uid], lb=bub('<span class="im"></span><svg viewBox="0 0 24 24" aria-hidden="true" style="position:relative;z-index:1;stroke:#fff;filter:drop-shadow(0 1px 3px #000)"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>','Álbum privado',function(){ if(gr0) openGallery(nm+' · privado',uid,false); else showToastText('🔒 Pídele acceso a su álbum privado por mensaje'); },'lk'); var im0=lb.querySelector('.im'); if(AVRE.test(src)) im0.style.backgroundImage='url("'+src+'")'; else im0.style.background='#333'; if(gr0) im0.style.filter='blur(3px)'; }
     var blocked=!!myBlocks[uid];
     if(!self){ bub('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); },'dng sm');
     bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>','Denunciar',function(){ if(!confirm('¿Denunciar este perfil a la moderación?')) return;
       db.collection('reports').add({mid:'perfil',text:'Perfil denunciado: '+nm,name:nm,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');closeSheet();},function(){alert('No se pudo enviar la denuncia.');}); },'dng sm'); }
     if(self){ var bx2=$('profEditBox'); if(bx2) inn.appendChild(bx2); }
     if(window.instGridInto) window.instGridInto(inn,uid,self);
+    ['pfpl','pint'].forEach(function(c){ var e0=inn.querySelector('.'+c); if(e0) inn.appendChild(e0); });
     $('sheet').classList.remove('hidden');
   }
 
@@ -1337,7 +1346,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var SOCRE=/^[A-Za-z0-9._]{1,30}$/;
   var fiInit=false, slInit=false, scInit=false, rsInit=false, ecInit=false, dayDone=false;
   var fireBy={}; var exSort=(store('volka_exsort')==='fire')?'fire':'dist', fires={}, fireCnt={}, myFires={};
-  var GEN=['Hombre','Mujer','Hombre trans','Mujer trans','No binario','Género fluido','Agénero','Queer','Intersex','Otro'], SOCK=['instagram','tiktok','x','telegram','snapchat'];
+  var GEN=['Hombre','Mujer','Hombre trans','Mujer trans','No binario','Género fluido','Agénero','Queer','Intersex','Otro'], SOCK=[];
   var myGender='', myInto=[], mySoc={}, exFilter=[];
   var myAge=null, myBio='', myGrants={}, grantsToMe={}, albTab='pub', myPhotos=[], albUnsub=null;
   try{ var _p=JSON.parse(store('volka_prof')||'{}'); if(num(_p.age)) myAge=_p.age; if(typeof _p.bio==='string') myBio=_p.bio.slice(0,300); if(typeof _p.gender==='string'&&GEN.indexOf(_p.gender)>=0) myGender=_p.gender; if(Array.isArray(_p.into)) myInto=_p.into.filter(function(x){return GEN.indexOf(x)>=0;}); if(_p.soc&&typeof _p.soc==='object') SOCK.forEach(function(k){ if(typeof _p.soc[k]==='string'&&SOCRE.test(_p.soc[k])) mySoc[k]=_p.soc[k]; }); }catch(e){}
@@ -1738,7 +1747,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
 
   // ===== Estilo Instagram: crear, título desplegable, perfil =====
-  $('chDm').addEventListener('click',function(){ showView('inbox'); });
   function openCr(){ $('crOv').classList.remove('hidden'); }
   function closeCr(){ $('crOv').classList.add('hidden'); }
   $('crOv').querySelector('.crd').addEventListener('click',closeCr);
@@ -1873,7 +1881,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function kindOf(x){ var t=(String(x.name||'')+' '+String(x.zone||'')).toLowerCase(), d=String(x.desc||'').toLowerCase(), k=[];
       if(/estaci|guaguas/.test(t)) k.push('Estación'); else if(/parque|jard/.test(t)) k.push('Parque'); else if(/ciudad deportiva|lago|gym|gimnas/.test(t)) k.push('Instalación'); else if(/playa|dunas|caleta|cala\b|costa|salinas|charco|punta|bah[ií]a|faro|concha|mujeres|confital|laja|tritón|loma|sotavento|inglés|camellos|gaviotas|bollullo|tejita|cristianos/.test(t)) k.push('Playa / costa'); else k.push('Zona');
       if(/nudist|naturist/.test(d+t)) k.push('Nudista'); return k; }
-    var KC={'Estación':'#7c5cff','Parque':'#2e9e5b','Instalación':'#e08a1e','Playa / costa':'#1f8fd6','Zona':'#888'};
+    var KC={'Estación':'#5b3fd1','Parque':'#217a46','Instalación':'#a35f00','Playa / costa':'#14709f','Zona':'#5f6368','Nudista':'#b0306a'};
     function tile(lat,lon,z){ var n=Math.pow(2,z), xf=(lon+180)/360*n, lr=lat*Math.PI/180, yf=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n; return {x:Math.floor(xf),y:Math.floor(yf),fx:xf-Math.floor(xf),fy:yf-Math.floor(yf),z:z}; }
     function hasPt(x){ return typeof x.lat==='number'&&typeof x.lon==='number'&&okPt(x.lat,x.lon); }
     // pastillas de isla
@@ -2163,7 +2171,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   window.instGridInto=function(inn,uid,self){
     var box=document.createElement('div'); box.style.cssText='width:100%'; inn.appendChild(box);
     function draw(arr){ box.textContent=''; if(!arr.length&&!self) return; var hq=[];
-      var h=document.createElement('div'); h.className='igh'; h.textContent='INSTANTES'; box.appendChild(h); var g=document.createElement('div'); g.className='ig'; box.appendChild(g);
+      var h=document.createElement('div'); h.className='igh'; h.textContent='Instantes'+(arr.length?' · '+arr.length:''); box.appendChild(h); var g=document.createElement('div'); g.className='ig'; box.appendChild(g);
       if(self){ var ad=document.createElement('button'); ad.type='button'; ad.className='igi igadd'; ad.innerHTML=ICO.plus; ad.setAttribute('aria-label','Subir un instante'); ad.addEventListener('click',function(){ newInstante(); }); g.appendChild(ad); }
       arr.forEach(function(x,i){ var t=document.createElement('button'); t.type='button'; t.className='igi'+(x.eph?' eph':''); var im=document.createElement('img'); im.alt=''; im.src=x.th; t.appendChild(im);
         if(x.eph){ var bm=document.createElement('span'); bm.className='igb'; bm.textContent='💣'; t.appendChild(bm); } else if(x.k==='vid'){ var pv=document.createElement('span'); pv.className='igp'; pv.innerHTML=ICO.play; t.appendChild(pv); }

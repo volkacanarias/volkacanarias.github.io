@@ -46,12 +46,13 @@ firebase.initializeApp(window.FIREBASE_CONFIG);
 var auth=firebase.auth(), db=firebase.firestore(), tab='reports', grp='mod', unsub=null, names={}, filt='', $=function(i){return document.getElementById(i)};
 
 var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias'}},
- cont:{n:'💬 Contenido',t:{messages:'Chat público',evc:'Comentarios de eventos',stories:'Historias',instantes:'Instantes',scom:'Comentarios de historias',convs:'Conversaciones privadas',albums:'Álbumes'}},
+ cont:{n:'💬 Contenido',t:{messages:'Chat público',evc:'Comentarios de eventos',stories:'Historias',instantes:'Instantes',scom:'Comentarios de historias',convs:'Conversaciones privadas',pubph:'Fotos de perfil',albums:'Álbumes privados'}},
  usr:{n:'👥 Usuarios',t:{profiles:'Perfiles',banned:'Bloqueados'}},
  ev:{n:'📅 Planes',t:{events:'Planes y quedadas',spots:'Lugares cruising'}}};
 var TIPS={reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',stories:'Historias (duran 24 h para los usuarios; aquí ves las últimas 100).',scom:'Comentarios de las historias.',messages:'Últimos 200 mensajes del chat La Tribu.',
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
- albums:'Fotos y vídeos de álbumes (públicos y privados) de todos los usuarios, los más recientes primero.',
+ pubph:'Fotos y vídeos que los usuarios muestran en su perfil (públicos), los más recientes primero. Toca una foto o pulsa “Pantalla completa” para verla grande.',
+ albums:'Álbumes PRIVADOS (solo los ven las personas con acceso). Toca una foto o pulsa “Pantalla completa” para verla grande y moderar.',
  profiles:'Perfiles registrados (ordenados por nombre; los repetidos llevan ⚠). “Eliminar perfil (sin bloquear)” borra solo la ficha: la persona puede seguir escribiendo; si sigue usando la app, su ficha se recreará sola.',banned:'Usuarios bloqueados.',events:'Planes y quedadas de cruising: elige la categoría al crear.',spots:'Lugares de la pestaña CRUISING. Si no hay ninguno, la app muestra 3 lugares iniciales.'};
 var deferred=null, standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
@@ -77,7 +78,7 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   Object.keys(GROUPS[grp].t).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[grp].t[k]; if(k===t) b.className='on'; b.onclick=function(){show(k)}; nav.appendChild(b); });
   $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned'||t==='spots')?'none':'block';
   buildEvForm(t==='events',null); buildSpotForm(t==='spots'); $('main').textContent='Cargando…';
-  if(t==='albums'){ db.collectionGroup('p').limit(300).get().then(drawAlbums).catch(function(e){ $('main').textContent='Error: '+e.message+' (¿has publicado las reglas nuevas?)'; }); return; }
+  if(t==='albums'||t==='pubph'){ db.collectionGroup('p').limit(300).get().then(function(sn){ drawAlbums(sn,t); }).catch(function(e){ $('main').textContent='Error: '+e.message+' (¿has publicado las reglas nuevas?)'; }); return; }
   var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='stories'?'stories':t==='instantes'?'instantes':t==='scom'?'storycomments':t==='profiles'?'profiles':t==='events'?'events':t==='spots'?'spots':t==='convs'?'dmindex':'banned');
   if(t==='stories'||t==='instantes') q=q.orderBy('ts','desc').limit(100);
   if(t==='reports'||t==='messages'||t==='convs'||t==='evc'||t==='scom') q=q.orderBy('ts','desc').limit(200);
@@ -261,9 +262,9 @@ function draw(docs){ var m=$('main'); m.textContent='';
       }
     }
     c.appendChild(meta); c.appendChild(t); c.appendChild(a); m.appendChild(c); }); }
-function drawAlbums(sn){
-  var m=$('main'); m.textContent=''; var docs=sn.docs.slice().sort(function(a,b){ return ((b.data().ts)||0)-((a.data().ts)||0); });
-  if(!docs.length){ m.textContent='No hay fotos ni vídeos en álbumes.'; return; }
+function drawAlbums(sn,mode){
+  var m=$('main'); m.textContent=''; var docs=sn.docs.filter(function(d){ var pb=(d.data()||{}).pub===true; return mode==='pubph'?pb:!pb; }).sort(function(a,b){ return ((b.data().ts)||0)-((a.data().ts)||0); });
+  if(!docs.length){ m.textContent=(mode==='pubph'?'No hay fotos de perfil.':'No hay fotos ni vídeos en álbumes privados.'); return; }
   var grid=document.createElement('div'); grid.className='agrid';
   docs.forEach(function(d){ var x=d.data(), owner=d.ref.parent.parent.id, c=document.createElement('div'); c.className='card';
     if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var im=document.createElement('img'); im.className='big'; im.src=x.img; c.appendChild(im); }
@@ -356,4 +357,13 @@ function drawConvs(docs){
   }
   $('spl').onclick=function(){ openSplit().catch(function(e){ alert(e.message); }); };
 })();
+
+/* pantalla completa para moderar */
+var fsv=document.createElement('div'); fsv.id='fsv'; fsv.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;display:none;align-items:center;justify-content:center'; fsv.innerHTML='<button type="button" id="fsx" style="position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:1.3rem;z-index:2">✕</button>'; document.body.appendChild(fsv);
+function fsClose(){ fsv.style.display='none'; var m=fsv.querySelector('img,video'); if(m){ try{ m.pause&&m.pause(); }catch(e){} m.remove(); } }
+document.getElementById('fsx').addEventListener('click',fsClose); fsv.addEventListener('click',function(e){ if(e.target===fsv) fsClose(); });
+function fsOpen(src,isV){ var old=fsv.querySelector('img,video'); if(old) old.remove(); var el=document.createElement(isV?'video':'img'); el.src=src; el.style.cssText='max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain'; if(isV){ el.controls=true; el.autoplay=true; el.setAttribute('playsinline',''); } fsv.appendChild(el); fsv.style.display='flex'; }
+function fsDecorate(){ document.querySelectorAll('#main img').forEach(function(im){ if(im.dataset.fs) return; im.dataset.fs='1'; im.style.cursor='zoom-in'; im.addEventListener('click',function(){ fsOpen(im.src,false); }); });
+  document.querySelectorAll('#main video').forEach(function(v){ if(v.dataset.fs) return; v.dataset.fs='1'; var b=document.createElement('button'); b.type='button'; b.className='b g'; b.textContent='⤢ Pantalla completa'; b.style.margin='4px 0'; b.addEventListener('click',function(){ fsOpen(v.src,true); }); v.insertAdjacentElement('afterend',b); }); }
+new MutationObserver(function(){ fsDecorate(); }).observe(document.getElementById('main'),{childList:true,subtree:true});
 </script></body></html>
