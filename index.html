@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b131">
+<meta name="volka-build" content="b132">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2047,10 +2047,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var cb=document.createElement('button'); cb.type='button'; cb.className='main'; cb.style.cssText='margin-top:10px;font-size:.82rem;padding:9px 14px;width:100%'; cb.textContent='📅 Guardar en mi calendario + aviso'; cb.addEventListener('click',function(){ addToCalendar(e); }); c.appendChild(cb);
     return c;
   }
-  var CAL={ev:{isl:(function(){ var v=store('volka_calisl'); return v||''; })(),p:'',f:function(e){return e.cat!=='cruising';},y:new Date().getFullYear(),m:new Date().getMonth(),sel:''},
+  var CAL={ev:{p:'',f:function(e){return e.cat!=='cruising';},y:new Date().getFullYear(),m:new Date().getMonth(),sel:''},
            cr:{p:'c',f:function(e){return e.cat==='cruising';},y:new Date().getFullYear(),m:new Date().getMonth(),sel:''}};
   function renderCal(K){
     var p=K.p;
+    if(!p&&K.isl===undefined){ var sv=store('volka_calisl'); if(sv!==null&&sv!==undefined) K.isl=sv; else { var di=''; try{ if(island&&ISLANDS.indexOf(island)>=0) di=island; else if(loc){ var bd=1e9; ISLANDS.forEach(function(n){ var c=ISL_C[n]; if(!c) return; var d=km(loc,{lat:c[0],lon:c[1]}); if(d<bd&&d<120){ bd=d; di=n; } }); } }catch(x){} K.isl=di; } }
     if(!p){ var ic=$('calIsl'); if(ic){ ic.textContent=''; ['Todas'].concat(ISLANDS).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='crc'+((K.isl||'Todas')===n?' on':''); b.textContent=n; b.addEventListener('click',function(){ K.isl=(n==='Todas'?'':n); store('volka_calisl',K.isl); renderCal(K); }); ic.appendChild(b); }); } }
     $(p?'ccalTitle':'calTitle').textContent=MESES[K.m]+' '+K.y;
     var hd=$(p+'calHead'); hd.textContent=''; ['L','M','X','J','V','S','D'].forEach(function(x){ var e=document.createElement('div'); e.className='dw'; e.textContent=x; hd.appendChild(e); });
