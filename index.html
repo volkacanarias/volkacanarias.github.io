@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b150">
+<meta name="volka-build" content="b151">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1325,7 +1325,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       else if(window.__pg['ai'+x._id]){ b.textContent='💨 Ya lo has visto'; b.disabled=true; b.style.opacity='.7'; }
       else { b.textContent=isV?'💣 Vídeo efímero · toca para verlo (solo una vez)':'💣 Foto efímera · toca para verla (solo una vez)'; b.addEventListener('click',function(){ adViewInst(x,false,lab); }); }
       return b; }
-    if(isV){ var v=document.createElement('video'); v.controls=true; v.setAttribute('playsinline',''); v.preload='metadata'; v.src=x.vid; v.style.cssText='width:100%;max-height:420px;display:block;background:#000'; return v; }
+    if(isV){ return vidInl(x.vid,'','width:100%;max-height:420px;display:block;background:#000'); }
     var im=document.createElement('img'); im.alt=''; im.src=x.img; im.addEventListener('click',function(){ showViewer(x.img,mine?null:rep); }); return im;
   }
   function adViewInst(x,mine,lab){
@@ -1434,8 +1434,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var cap=fEl('input','Texto (opcional)',120); var eph=false, tg=fEl('button'); tg.type='button'; function ut(){ tg.className='eph'+(eph?' on':''); tg.textContent=eph?'💣 Efímero activado: se ve una sola vez':'💣 Hacerlo efímero (se ve una sola vez)'; } ut(); tg.addEventListener('click',function(){ eph=!eph; ut(); });
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar como '+(animCur?animCur.label:'tu animal');
     go.addEventListener('click',async function(){ go.disabled=true; go.textContent='Publicando…';
-      try{ var d=isV?await compressVideo(f):await compressImg(f,[1024,800,640,480],185000), doc={cap:cap.value.trim().slice(0,120),name:animLabel(),uid:myId,ts:Date.now()}; doc[isV?'vid':'img']=d; if(eph) doc.eph=true; await db.collection('ainst').add(doc); $('fOv').classList.add('hidden'); showToastText(eph?'💣 Instante efímero publicado':'✅ Instante anónimo publicado'); adSet(3); }
-      catch(e){ go.disabled=false; go.textContent='Publicar como '+(animCur?animCur.label:'tu animal'); if(e&&(e.message==='norec'||e.message==='big'||e.message==='play'||e.message==='read')) vidErr(e); else alert('No se pudo publicar.'); } });
+      try{ var d=isV?await vidHQ(f,go,60):await compressImg(f,[1024,800,640,480],185000), doc={cap:cap.value.trim().slice(0,120),name:animLabel(),uid:myId,ts:Date.now()}; doc[isV?'vid':'img']=d; if(eph) doc.eph=true; await db.collection('ainst').add(doc); $('fOv').classList.add('hidden'); showToastText(eph?'💣 Instante efímero publicado':'✅ Instante anónimo publicado'); adSet(3); }
+      catch(e){ go.disabled=false; go.textContent='Publicar como '+(animCur?animCur.label:'tu animal'); if(e==='cancel') return; if(e&&(e.message==='norec'||e.message==='big'||e.message==='play'||e.message==='read')) vidErr(e); else alert('No se pudo publicar.'); } });
     [cap,tg,go].forEach(function(e){ b.appendChild(e); });
   }
   function adStartThreads(){
@@ -1486,7 +1486,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       else if(m.text){ adQ(el,m.text); el._rt=adBody(m.text); el._rw=animOf(adLabelOf(m.from)).label; }
       if(m.eph&&(hasImg||hasVid)){ var eb=document.createElement('button'); eb.type='button'; eb.className='mview'; if(mine){ eb.textContent='💣 Efímero enviado (se ve una sola vez)'; eb.disabled=true; eb.style.opacity='.7'; } else { eb.textContent=hasVid?'💣 Vídeo efímero · toca para verlo (solo una vez)':'💣 Foto efímera · toca para verla (solo una vez)'; eb.addEventListener('click',function(){ eb.disabled=true; db.doc('adms/'+adPair+'/m/'+m._id).delete().catch(function(){}); showViewer(hasVid?m.vid:m.img,null,hasVid); }); } el.appendChild(eb); addTm(el,m.ts); row.appendChild(el); l.appendChild(row); return; }
       if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
-      if(hasVid){ var pv=document.createElement('video'); pv.className='dmimg'; pv.controls=true; pv.setAttribute('playsinline',''); pv.preload='metadata'; pv.src=m.vid; el.appendChild(pv); }
+      if(hasVid){ el.appendChild(vidInl(m.vid,'dmimg')); }
       addTm(el,m.ts); if(mine&&+m.ts){ var tmE=el.lastChild, st=(m.ts<=(adPeerRd.rts||0)||m.ts<peerLast)?3:(m.ts<=(adPeerRd.dts||0)?2:1); if(tmE&&tmE.className==='tm'){ var tk=document.createElement('span'); tk.className='tk'+(st===3?' s':''); tk.textContent=st===1?'✓':'✓✓'; tmE.appendChild(tk); } }
       row.appendChild(el);
       if(!mine){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.setAttribute('aria-label','Denunciar mensaje'); f.addEventListener('click',function(){ if(!confirm('¿Denunciar este mensaje privado? La moderación podrá leer esta conversación.')) return; db.collection('reports').add({mid:'adm:'+adPair+':'+m._id,text:(m.text||(hasVid?'[vídeo]':'[foto]')).slice(0,500),img:hasImg?m.img:'',vid:hasVid?m.vid:'',name:animOf(adLabelOf(m.from)).label,uid:String(m.from||''),by:String(myId),ts:Date.now()}).then(function(){ alert('Gracias, hemos recibido tu denuncia.'); },function(){ alert('No se pudo enviar la denuncia.'); }); }); row.appendChild(f); }
@@ -1804,14 +1804,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('albTpriv').addEventListener('click',function(){ albTab='priv'; renderAlb(); });
   function renderAlb(){
     var pub=albTab==='pub'; $('albTpub').classList.toggle('on',pub); $('albTpriv').classList.toggle('on',!pub);
-    $('albHint').textContent=pub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. Máximo 8 fotos y 1 vídeo (hasta 10 s, baja calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 1 vídeo (hasta 10 s, baja calidad).';
+    $('albHint').textContent=pub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. Máximo 8 fotos y 1 vídeo (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 1 vídeo (hasta 1 min, alta calidad).';
     var g=$('albGrid'); g.textContent='';
     var list=myPhotos.filter(function(x){ return (x.pub===true)===pub&&((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid))); }).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
     var nImg=0, hasV=false;
     list.forEach(function(x){
       var isV=typeof x.vid==='string'; if(isV) hasV=true; else nImg++;
       var w=document.createElement('div'), el; w.className=isV?'t vt':'t';
-      if(isV){ el=document.createElement('video'); el.muted=true; el.setAttribute('playsinline',''); el.preload='metadata'; el.src=x.vid; el.addEventListener('click',function(){ showViewer(x.vid,null,true); }); }
+      if(isV&&VCRE.test(x.vid)){ el=vidLazy(x.vid,'aspect-ratio:1;min-height:0;font-size:.7rem',function(u){ showViewer(u,null,true); }); }
+      else if(isV){ el=document.createElement('video'); el.muted=true; el.setAttribute('playsinline',''); el.preload='metadata'; el.src=x.vid; el.addEventListener('click',function(){ showViewer(x.vid,null,true); }); }
       else { el=document.createElement('img'); el.alt='Foto'; el.src=x.img; el.addEventListener('click',function(){ showViewer(x.img,null); }); }
       var b=document.createElement('button'); b.type='button'; b.className='x'; b.textContent='✕'; b.setAttribute('aria-label','Borrar');
       b.addEventListener('click',function(){ if(confirm('¿Borrar esto?')) db.doc('albums/'+myId+'/p/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); });
@@ -1831,7 +1832,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
   $('albVidFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return; var pub=albTab==='pub', b=$('albAddVid'); b.disabled=true; b.textContent='⏳ Preparando vídeo…';
-    compressVideo(f).then(function(d){ return db.doc('albums/'+myId+'/p/video_'+(pub?'pub':'priv')).set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(pub){ pubCache={}; reopenSheet(); } }); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else alert('No se pudo subir el vídeo.'); }).then(renderAlb);
+    var aref=db.doc('albums/'+myId+'/p/video_'+(pub?'pub':'priv')); aref.get().then(function(o0){ var ov0=o0.exists?(o0.data()||{}).vid:''; return vidHQ(f,b,60).then(function(d){ return aref.set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(VCRE.test(ov0||'')) vidDel(ov0.slice(3),'vchunks'); if(pub){ pubCache={}; reopenSheet(); } }); }); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else alert('No se pudo subir el vídeo.'); }).then(renderAlb);
   });
   $('albFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
@@ -1851,27 +1852,30 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     vcCache[v]=p; p.catch(function(){ delete vcCache[v]; }); return p; }
   function vidSrc(el,v,col,cb){ if(!VCRE.test(v||'')){ el.src=v; if(cb) cb(); return; } vidLoad(v,col).then(function(u){ el.src=u; if(cb) cb(); },function(){ try{ el.dispatchEvent(new Event('error')); }catch(e){} }); }
   function vidDel(id,col){ if(!id) return; col=col||'vchunks'; for(var i=0;i<28;i++) db.doc(col+'/'+id+'_'+i).delete().catch(function(){}); }
-  function vidTrim(f){ return new Promise(function(res){
-    var url=URL.createObjectURL(f), v=document.createElement('video'), dur=0, st=0, ln=60, fin=false;
+  function vidHQ(f,btn,mx){ mx=mx||60; return vidTrim(f,mx).then(function(t){ if(!t) return Promise.reject('cancel'); var o={dim:1280,vbps:1500000,abps:64000,fps:30,maxs:t.len,start:t.start,maxBlob:t.blob,prog:function(p){ if(btn) btn.textContent='⏳ '+Math.round(p*100)+'%'; }}; return compressVideo(f,o).catch(function(){ return compressVideo(f,{dim:1280,vbps:1000000,abps:48000,fps:30,maxs:t.len,start:t.start,maxBlob:t.blob}); }); }).then(function(d){ if(d.length>=(mx>=60?19500000:10000000)) return Promise.reject(new Error('big')); return vidPack(d,db.collection('vchunks').doc().id,'vchunks'); }); }
+  function vidLazy(v,sty,after){ var d=document.createElement('div'); d.className='vph'; d.style.cssText='background:#000;color:#fff;display:flex;align-items:center;justify-content:center;min-height:140px;width:100%;border-radius:12px;cursor:pointer;font-size:.88rem;font-weight:600;text-align:center;padding:10px;box-sizing:border-box;'+(sty||''); d.textContent='▶ Toca para ver el vídeo'; d.addEventListener('click',function(e){ e.stopPropagation(); if(d._b) return; d._b=1; d.textContent='Cargando vídeo…'; vidLoad(v,'vchunks').then(function(u){ d._b=0; d.textContent='▶ Toca para ver el vídeo'; after(u,d); },function(){ d._b=0; d.textContent='⚠️ No se pudo cargar. Toca para reintentar'; }); }); return d; }
+  function vidInl(v,cls,sty){ if(!VCRE.test(v||'')){ var pv=document.createElement('video'); if(cls) pv.className=cls; pv.controls=true; pv.setAttribute('playsinline',''); pv.preload='metadata'; pv.src=v; if(sty) pv.style.cssText=sty; return pv; } var ph=vidLazy(v,'',function(u,d){ var pv=document.createElement('video'); if(cls) pv.className=cls; pv.controls=true; pv.setAttribute('playsinline',''); pv.playsInline=true; pv.autoplay=true; pv.src=u; if(sty) pv.style.cssText=sty; d.replaceWith(pv); try{ pv.play(); }catch(e){} }); if(cls) ph.className=cls+' vph'; return ph; }
+  function vidTrim(f,MX){ MX=MX||60; var BL=MX>=60?14000000:Math.round(MX*240000); return new Promise(function(res){
+    var url=URL.createObjectURL(f), v=document.createElement('video'), dur=0, st=0, ln=MX, fin=false;
     v.muted=true; v.loop=false; v.playsInline=true; v.setAttribute('playsinline',''); v.preload='metadata'; v.src=url;
     function done(r){ if(fin) return; fin=true; try{ v.pause(); }catch(e){} URL.revokeObjectURL(url); ov.remove(); res(r); }
     var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;color:#fff;text-align:center;overflow:auto';
     function t(m){ var d=document.createElement('div'); d.textContent=m; return d; }
     function fmt(x){ x=Math.max(0,Math.round(x)); return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2); }
-    v.onerror=function(){ done({start:0,len:60,blob:14000000}); };
+    v.onerror=function(){ done({start:0,len:MX,blob:BL}); };
     v.onloadedmetadata=function(){
-      dur=v.duration; if(!isFinite(dur)||dur<=0){ done({start:0,len:60,blob:14000000}); return; }
-      ln=Math.min(60,dur); var ttl=t('Elige el trozo del vídeo (máx. 1 min)'); ttl.style.fontWeight='700'; ov.appendChild(ttl);
+      dur=v.duration; if(!isFinite(dur)||dur<=0){ done({start:0,len:MX,blob:BL}); return; }
+      ln=Math.min(MX,dur); var ttl=t('Elige el trozo del vídeo (máx. '+(MX>=60?'1 min':MX+' s')+')'); ttl.style.fontWeight='700'; ov.appendChild(ttl);
       v.style.cssText='max-width:86%;max-height:34vh;border-radius:12px;background:#000'; ov.appendChild(v);
       var info=t(''); info.style.cssText='font-size:.9rem;font-weight:600'; var q=t(''); q.style.cssText='font-size:.82rem;opacity:.85';
       function mk(lbl,min,max,val,cb){ var w=document.createElement('label'); w.style.cssText='display:flex;flex-direction:column;gap:4px;width:100%;max-width:340px;font-size:.82rem'; var sp=document.createElement('span'); sp.textContent=lbl; var r=document.createElement('input'); r.type='range'; r.min=min; r.max=max; r.step='0.5'; r.value=val; r.style.width='100%'; r.addEventListener('input',function(){ cb(+r.value); upd(); }); w.appendChild(sp); w.appendChild(r); ov.appendChild(w); return r; }
       var rs, rl;
-      function upd(){ ln=Math.min(ln,60,dur-st); if(ln<1) ln=Math.min(1,dur); rl.max=String(Math.min(60,dur-st)); rl.value=String(ln); info.textContent='Desde '+fmt(st)+' · dura '+fmt(ln)+' ('+Math.round(ln)+' s)'; q.textContent='Calidad alta (720p) siempre · pesa unos '+Math.max(1,Math.round(ln*1.56/8))+' MB'; try{ v.currentTime=st; }catch(e){} }
+      function upd(){ ln=Math.min(ln,MX,dur-st); if(ln<1) ln=Math.min(1,dur); rl.max=String(Math.min(MX,dur-st)); rl.value=String(ln); info.textContent='Desde '+fmt(st)+' · dura '+fmt(ln)+' ('+Math.round(ln)+' s)'; q.textContent='Calidad alta (720p) siempre · pesa unos '+Math.max(1,Math.round(ln*1.56/8))+' MB'; try{ v.currentTime=st; }catch(e){} }
       rs=mk('Inicio',0,Math.max(0,dur-1),0,function(x){ st=x; });
-      rl=mk('Duración',1,Math.min(60,dur),ln,function(x){ ln=x; });
+      rl=mk('Duración',1,Math.min(MX,dur),ln,function(x){ ln=x; });
       ov.appendChild(info); ov.appendChild(q);
       var row=document.createElement('div'); row.style.cssText='display:flex;gap:10px;margin-top:6px';
-      var ok=document.createElement('button'); ok.type='button'; ok.className='main'; ok.textContent='Usar este trozo'; ok.style.cssText='padding:12px 20px'; ok.addEventListener('click',function(){ done({start:st,len:ln,blob:14000000}); });
+      var ok=document.createElement('button'); ok.type='button'; ok.className='main'; ok.textContent='Usar este trozo'; ok.style.cssText='padding:12px 20px'; ok.addEventListener('click',function(){ done({start:st,len:ln,blob:BL}); });
       var no=document.createElement('button'); no.type='button'; no.textContent='Cancelar'; no.style.cssText='background:none;border:1.5px solid #fff6;color:#fff;border-radius:999px;padding:12px 18px;font:inherit'; no.addEventListener('click',function(){ done(null); });
       row.appendChild(ok); row.appendChild(no); ov.appendChild(row);
       v.addEventListener('timeupdate',function(){ if(v.currentTime>=st+ln-0.05){ v.currentTime=st; } });
@@ -1930,15 +1934,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
   }
   function vidErr(e){
-    var m=e&&e.message;
+    if(e==='cancel') return; var m=e&&e.message;
     alert(m==='norec'?'Tu navegador no permite preparar vídeos. Prueba con Brave o Chrome en Android.':m==='big'?'El vídeo sigue siendo demasiado pesado. Prueba con uno más corto o más sencillo.':'No se pudo preparar el vídeo. Prueba con otro.');
   }
-  $('dmVidBtn').addEventListener('click',function(){ alert('Los vídeos se reducen a baja calidad y se envían los primeros 10 segundos.'); $('dmVidFile').click(); });
+  $('dmVidBtn').addEventListener('click',function(){ alert('Podrás elegir un trozo de hasta 1 minuto y se enviará en alta calidad.'); $('dmVidFile').click(); });
   $('dmVidFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
     if(!ageOk){ alert('Confirma que tienes 18 años o más para enviar mensajes privados.'); return; }
     var b=$('dmVidBtn'); b.disabled=true; b.textContent='⏳';
-    compressVideo(f).then(function(d){ return sendDm('','',d); }).catch(vidErr).then(function(){ b.disabled=false; b.textContent='🎥'; });
+    vidHQ(f,b,60).then(function(d){ return sendDm('','',d); }).catch(vidErr).then(function(){ b.disabled=false; b.textContent='🎥'; });
   });
   function openGallery(title,uid,pub){
     var box=$('galGrid'); $('galTitle').textContent=title; box.textContent='Cargando…'; $('gal').classList.remove('hidden');
@@ -1948,7 +1952,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(!arr.length){ box.textContent='Aún no hay fotos.'; return; }
       arr.forEach(function(x){
         var rep={mid:'album:'+uid+'/'+x._id,uid:uid,name:title.split(' · ')[0]};
-        if(typeof x.vid==='string'){ var w=document.createElement('div'); w.className='vt'; var vd=document.createElement('video'); vd.muted=true; vd.setAttribute('playsinline',''); vd.preload='metadata'; vd.src=x.vid; vd.addEventListener('click',function(){ showViewer(x.vid,rep,true); }); w.appendChild(vd); box.appendChild(w); }
+        if(typeof x.vid==='string'){ var w=document.createElement('div'); w.className='vt'; var vd; if(VCRE.test(x.vid)){ vd=vidLazy(x.vid,'aspect-ratio:1;min-height:0;font-size:.7rem',function(u){ showViewer(u,rep,true); }); } else { vd=document.createElement('video'); vd.muted=true; vd.setAttribute('playsinline',''); vd.preload='metadata'; vd.src=x.vid; vd.addEventListener('click',function(){ showViewer(x.vid,rep,true); }); } w.appendChild(vd); box.appendChild(w); }
         else { var im=document.createElement('img'); im.alt='Foto'; im.src=x.img; im.addEventListener('click',function(){ showViewer(x.img,rep); }); box.appendChild(im); }
       });
     },function(){ box.textContent=pub?'No se pudo cargar el álbum.':'No tienes acceso a este álbum privado.'; });
@@ -2672,7 +2676,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function newInstante(pre){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
     var b=openForm('Nuevo instante'); var fi={value:''}, pk=mediaPicker(function(f){ onF(f); }); var media={img:'',vid:''}, eph=false, pv=document.createElement('img'); pv.style.cssText='max-width:100%;max-height:40vh;border-radius:14px;display:none;margin:0 auto';
-    var cap=fEl('input','Texto (opcional)',120); var st=fEl('div'); st.className='small'; st.textContent='Foto o vídeo corto (hasta 8–10 s). Se queda en tu perfil y en el feed de la tribu. Sin desnudos explícitos ni menores; la moderación puede retirarlo.';
+    var cap=fEl('input','Texto (opcional)',120); var st=fEl('div'); st.className='small'; st.textContent='Foto o vídeo de hasta 1 minuto. Se queda en tu perfil y en el feed de la tribu. Sin desnudos explícitos ni menores; la moderación puede retirarlo.';
     var tg=fEl('button'); tg.type='button'; function ut(){ tg.className='eph'+(eph?' on':''); tg.textContent=eph?'💣 Efímero activado: cada persona lo ve una sola vez':'💣 Hacerlo efímero (se ve una sola vez)'; } ut(); tg.addEventListener('click',function(){ eph=!eph; ut(); });
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar instante'; go.disabled=true;
     function onF(f){ media={img:'',vid:''}; go.disabled=true; pv.style.display='none'; if(!f) return;
@@ -2743,7 +2747,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!(ageOk&&vis)){ alert('Para subir historias confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
     if(th&&!th.title) th=null;
     var b=openForm(th?(th.emoji+' Historia: '+th.title):'Nueva historia'); var fi={value:''}, pk=mediaPicker(function(f){ onF(f); }); var media={img:'',vid:''}, pv=document.createElement('img'), pvv=document.createElement('video'); pv.style.cssText=pvv.style.cssText='max-width:100%;max-height:50vh;border-radius:14px;display:none;margin:0 auto'; pvv.controls=true; pvv.muted=true; pvv.setAttribute('playsinline','');
-    var cap=fEl('input','Texto (opcional)',120); if(th&&th.cap) cap.value=th.cap; var note=fEl('div'); note.className='small'; note.textContent='Foto o vídeo corto (hasta 10 s). Las historias duran 24 horas. Sin desnudos explícitos ni contenido de menores. Puedes borrarla cuando quieras; la moderación puede retirarla.';
+    var cap=fEl('input','Texto (opcional)',120); if(th&&th.cap) cap.value=th.cap; var note=fEl('div'); note.className='small'; note.textContent='Foto o vídeo de hasta 1 minuto. Las historias duran 24 horas. Sin desnudos explícitos ni contenido de menores. Puedes borrarla cuando quieras; la moderación puede retirarla.';
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar historia'; go.disabled=true;
     function onF(f){ media={img:'',vid:''}; go.disabled=true; pv.style.display='none'; pvv.style.display='none'; try{ pvv.pause(); }catch(e){} if(!f) return;
       if(/^video\//.test(f.type)){ go.textContent='⏳ Preparando vídeo…'; vidTrim(f).then(function(t){ if(!t) return Promise.reject('cancel'); return compressVideo(f,{dim:1280,vbps:1500000,abps:64000,fps:30,maxs:t.len,start:t.start,maxBlob:t.blob,prog:function(p){ go.textContent='⏳ Preparando vídeo… '+Math.round(p*100)+'%'; }}).catch(function(){ return compressVideo(f,{dim:1280,vbps:1000000,abps:48000,fps:30,maxs:t.len,start:t.start,maxBlob:t.blob}); }); }).then(function(o){ go.textContent='Publicar historia'; if(o.length>=19500000){ alert('El vídeo es demasiado pesado. Prueba con uno más corto.'); fi.value=''; return; } media.vid=o; pvv.src=o; pvv.style.display='block'; go.disabled=false; },function(e){ go.textContent='Publicar historia'; fi.value=''; if(e==='cancel') return; vidErr(e); }); return; }
@@ -3031,7 +3035,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(m.eph&&(hasImg||hasVid0)){ var eb=document.createElement('button'); eb.type='button'; eb.className='mview'; if(mine){ eb.textContent='💣 Efímero enviado (se ve una sola vez)'; eb.disabled=true; eb.style.opacity='.7'; } else { eb.textContent=hasVid0?'💣 Vídeo efímero · toca para verlo (solo una vez)':'💣 Foto efímera · toca para verla (solo una vez)'; eb.addEventListener('click',function(){ eb.disabled=true; var src=hasVid0?m.vid:m.img; db.doc('dms/'+curPair+'/m/'+m._id).delete().catch(function(){}); showViewer(src,null,hasVid0); }); } el.appendChild(eb); addTm(el,m.ts); row.appendChild(el); l.appendChild(row); return; }
       if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
       var hasVid=typeof m.vid==='string'&&VIDRE.test(m.vid);
-      if(hasVid){ var pv=document.createElement('video'); pv.className='dmimg'; pv.controls=true; pv.setAttribute('playsinline',''); pv.preload='metadata'; pv.src=m.vid; el.appendChild(pv); }
+      if(hasVid){ el.appendChild(vidInl(m.vid,'dmimg')); }
       addTm(el,m.ts); if(mine&&num(m.ts)){ var tmE=el.lastChild, st=(m.ts<=(peerRd.rts||0)||m.ts<peerLast)?3:(m.ts<=(peerRd.dts||0)?2:1); if(tmE&&tmE.className==='tm'){ var tk=document.createElement('span'); tk.className='tk'+(st===3?' s':''); tk.textContent=st===1?'✓':'✓✓'; tk.title=st===3?'Visto':(st===2?'Recibido':'Enviado'); tmE.appendChild(tk); } } row.appendChild(el);
       if(!mine){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.setAttribute('aria-label','Denunciar mensaje');
         f.addEventListener('click',function(){ if(!confirm('¿Denunciar este mensaje privado? La moderación podrá leer este mensaje.')) return;
@@ -3103,13 +3107,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var gh=document.createElement('div'); gh.className='gh'; var hh=document.createElement('h3'); hh.textContent='Adjuntar'; b.appendChild(gh); b.appendChild(hh);
     var pk=mediaPicker(function(f){ closeAtt(); handleAttach(ctx,f,attExp); });
     var tg=fEl('button'); tg.type='button'; function ut(){ tg.className='eph'+(attExp?' on':''); tg.textContent=attExp?'💣 Efímero activado: se ve una sola vez':'💣 Hacerlo efímero (se ve una sola vez)'; } ut(); tg.addEventListener('click',function(){ attExp=!attExp; ut(); });
-    var n=fEl('div'); n.className='small'; n.textContent='Los vídeos se reducen de calidad y se envían los primeros 10 segundos.';
+    var n=fEl('div'); n.className='small'; n.textContent='Puedes enviar vídeos de hasta 1 minuto en alta calidad.';
     [pk,tg,n].forEach(function(e){ b.appendChild(e); });
   }
   async function handleAttach(ctx,f,exp){
     var isV=/^video\//.test(f.type||''), btn=ctx==='dm'?$('dmAttBtn'):ctx==='ach'?$('adAtt'):ctx==='adm'?$('adCAtt'):ctx==='ain'?$('adUp'):$('attBtn'); var btnOrig=btn.innerHTML; btn.disabled=true; btn.textContent='⏳';
     try{
-      var d=isV?await compressVideo(f):await compressImg(f,[1024,800,640,480],185000);
+      var d=isV?await vidHQ(f,btn,60):await compressImg(f,[1024,800,640,480],185000);
       if(ctx==='ain'){ var icap=(prompt('Texto para tu instante (opcional, máximo 120 caracteres):','')||'').trim().slice(0,120), idoc={cap:icap,name:animLabel(),uid:myId,ts:Date.now()}; idoc[isV?'vid':'img']=d; if(exp) idoc.eph=true; await db.collection('ainst').add(idoc); showToastText(exp?'💣 Instante efímero publicado':'✅ Instante anónimo publicado'); if(window.__adProfRe) window.__adProfRe(); }
       else if(ctx==='adm'){ var ao=$('adConvBox')._o; if(!ao) throw 0; if(isV) await adSendTo(ao,'',{vid:d,eph:exp}); else await adSendTo(ao,'',{img:d,eph:exp}); }
       else if(ctx==='ach'){ var aref=db.collection('achat').doc(), anow=Date.now(), amd={uid:myId,ts:anow}; amd[isV?'vid':'img']=d; if(exp) amd.eph=true; await db.collection('achatmedia').doc(aref.id).set(amd); var acap=$('adIn').value.trim().slice(0,500), am={text:acap,name:animLabel(),uid:myId,ts:anow,m:isV?'vid':'img'}; if(exp) am.eph=true; await aref.set(am); $('adIn').value=''; }
@@ -3120,7 +3124,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         var cap=txt.value.trim().slice(0,500), m={text:cap,name:myName,uid:myId,ts:now,m:isV?'vid':'img'}; if(exp) m.eph=true;
         await ref.set(m); txt.value=''; stickBottom();
       }
-    }catch(e){ if(e&&(e.message==='norec'||e.message==='big'||e.message==='play'||e.message==='read')) vidErr(e); else alert('No se pudo enviar.'); }
+    }catch(e){ if(e==='cancel'){} else if(e&&(e.message==='norec'||e.message==='big'||e.message==='play'||e.message==='read')) vidErr(e); else alert('No se pudo enviar.'); }
     btn.disabled=false; btn.innerHTML=(ctx==='ain'?btnOrig:CLIPSVG);
   }
   $('attBtn').addEventListener('click',function(){ openAttach('chat'); }); $('dmAttBtn').addEventListener('click',function(){ openAttach('dm'); });
