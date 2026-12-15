@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b127">
+<meta name="volka-build" content="b129">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -917,7 +917,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0"><button class="ib" id="calPrev" type="button" aria-label="Mes anterior">‹</button><b id="calTitle"></b><button class="ib" id="calNext" type="button" aria-label="Mes siguiente">›</button></div>
-    <div class="cal" id="calHead"></div><div class="cal" id="calGrid"></div>
+    <div class="crch" id="calIsl" style="margin-top:6px"></div><div class="cal" id="calHead"></div><div class="cal" id="calGrid"></div>
     <h3 class="sec" id="evTitle" style="margin-top:14px"></h3><div id="evList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
   </div>
   <div id="vCruising" class="view hidden">
@@ -1934,6 +1934,46 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
 
   var events=[];
+
+  var AG_BY='Agenda VOLKA';
+  var AGENDA=[
+   {id:'ag-lz-1218',date:'2026-12-18',time:'20:00',title:'Asesinato para dos',place:'Jameos del Agua',island:'Lanzarote',desc:'Comedia de misterio en los Jameos del Agua. Entrada de pago.'},
+   {id:'ag-lz-1223',date:'2026-12-23',time:'',title:'Encuentro de Ranchos de Pascua',place:'Tías',island:'Lanzarote',desc:'Música tradicional navideña al aire libre. Gratis.'},
+   {id:'ag-lz-1224',date:'2026-12-24',time:'',title:'Rancho de Pascua tras la Misa del Gallo',place:'Teguise',island:'Lanzarote',desc:'Rancho de Pascua en Teguise al terminar la Misa del Gallo. Gratis.'},
+   {id:'ag-lz-1231a',date:'2026-12-31',time:'17:00',title:'Último Atardecer del Año con DJs',place:'',island:'Lanzarote',desc:'Música urbana con Juseph, Wos Las Palmas y DJs, desde las 17:00. El lugar exacto aún no está publicado.'},
+   {id:'ag-lz-1231b',date:'2026-12-31',time:'00:30',title:'Silvesterball · fiesta de Fin de Año',place:'Carpa Municipal de Teguise',island:'Lanzarote',desc:'Madrugada del 31 al 1: de 00:30 a 06:00, con tres grupos. Gratis.'},
+   {id:'ag-lz-0101',date:'2027-01-01',time:'',title:'Fiesta de madrugada de Año Nuevo',place:'Plaza de Los Dolores, Tinajo',island:'Lanzarote',desc:'Fiesta de madrugada de Año Nuevo. Gratis. En Teguise también hay fiesta en la Carpa Municipal.'},
+   {id:'ag-lz-0110',date:'2027-01-10',time:'20:00',title:'Camerata Iberia',place:'San Bartolomé',island:'Lanzarote',desc:'Concierto de música clásica. Entrada: 15 €.'},
+   {id:'ag-lz-0114',date:'2027-01-14',time:'20:00',title:'Cuarteto de Jazz Caló',place:'',island:'Lanzarote',desc:'Concierto de jazz. Lugar por confirmar.'},
+   {id:'ag-lz-0116a',date:'2027-01-16',time:'19:00',title:'Perinké Big Band',place:'',island:'Lanzarote',desc:'Big band en directo. Lugar por confirmar.'},
+   {id:'ag-lz-0116b',date:'2027-01-16',time:'',title:'Gala 15º aniversario de Los Cumbacheros',place:'Carpa Municipal de Teguise',island:'Lanzarote',desc:'Gala de aniversario con música en directo.'},
+   {id:'ag-lz-0120',date:'2027-01-20',time:'',title:'Mariposas Negras',place:'',island:'Lanzarote',desc:'Espectáculo. Lugar por confirmar.'},
+   {id:'ag-lz-0123',date:'2027-01-23',time:'20:00',title:'Darío López · Medio Totufo',place:'Jameos del Agua',island:'Lanzarote',desc:'Humor en los Jameos del Agua.'},
+   {id:'ag-lz-0129',date:'2027-01-29',time:'',title:'Pregón del Carnaval de Arrecife',place:'Recinto Ferial, Arrecife',island:'Lanzarote',desc:'Arranca el Carnaval de Arrecife, que dura hasta el 10 de febrero.'},
+   {id:'ag-lz-0130',date:'2027-01-30',time:'',title:'Sinfónica de Tenerife',place:'Jameos del Agua',island:'Lanzarote',desc:'Concierto de la Orquesta Sinfónica de Tenerife.'},
+   {id:'ag-fv-1219a',date:'2026-12-19',time:'19:30',title:'Tango, salsa y bachata',place:'Plaza de Fabelo, Puerto del Rosario',island:'Fuerteventura',desc:'Baile y música en la plaza. Gratis.'},
+   {id:'ag-fv-1219b',date:'2026-12-19',time:'19:00',title:'Mercado de Navidad de Corralejo con música en directo',place:'Av. Ntra. Sra. del Carmen, Corralejo',island:'Fuerteventura',desc:'Mercado con música en directo, del 19 al 22 de diciembre. Gratis.'},
+   {id:'ag-fv-1219c',date:'2026-12-19',time:'',title:'Parranda navideña',place:'El Callao',island:'Fuerteventura',desc:'Parranda de Navidad en El Callao.'},
+   {id:'ag-fv-1219d',date:'2026-12-19',time:'',title:'Concierto de Tabajoste',place:'',island:'Fuerteventura',desc:'Concierto. Entrada: 2 €. Lugar por confirmar.'},
+   {id:'ag-fv-1220',date:'2026-12-20',time:'',title:'Navijazz',place:'Palacio de Formación',island:'Fuerteventura',desc:'Jazz navideño. Entrada: 15 €.'},
+   {id:'ag-fv-1222',date:'2026-12-22',time:'',title:'Pica Pica',place:'',island:'Fuerteventura',desc:'Espectáculo. Entrada: 15 €. Lugar por confirmar.'},
+   {id:'ag-fv-1223',date:'2026-12-23',time:'',title:'Strauss que es Navidad',place:'',island:'Fuerteventura',desc:'Concierto de Navidad. Lugar por confirmar.'},
+   {id:'ag-fv-1231a',date:'2026-12-31',time:'00:30',title:'Fiesta de Fin de Año con DJs',place:'Plaza de la Paz, Puerto del Rosario',island:'Fuerteventura',desc:'Madrugada del 31 al 1, con DJ Alesutro, Kalibre y Nklave. Gratis.'},
+   {id:'ag-fv-1231b',date:'2026-12-31',time:'23:30',title:'Verbena de Fin de Año',place:'Pájara y Morro Jable',island:'Fuerteventura',desc:'Con La Banda del Cuco, Nuevo Klan y Kandela. Gratis.'},
+   {id:'ag-fv-0111',date:'2027-01-11',time:'20:30',title:'Camerata Iberia',place:'Palacio de Formación',island:'Fuerteventura',desc:'Concierto de música clásica.'},
+   {id:'ag-fv-0115a',date:'2027-01-15',time:'19:00',title:'Perinké Big Band',place:'',island:'Fuerteventura',desc:'Big band en directo. Lugar por confirmar.'},
+   {id:'ag-fv-0115b',date:'2027-01-15',time:'',title:'Fiestas de Fray Andresito',place:'Ampuyenta, Antigua',island:'Fuerteventura',desc:'Fiestas populares del 15 al 24 de enero.'},
+   {id:'ag-fv-0119',date:'2027-01-19',time:'',title:'Fiestas de Santa Inés',place:'Betancuria',island:'Fuerteventura',desc:'Fiestas populares del 19 al 25 de enero.'},
+   {id:'ag-fv-0122',date:'2027-01-22',time:'',title:'Juan Dávila · El Palacio del Pecado',place:'',island:'Fuerteventura',desc:'Humor, del 22 al 24 de enero. Lugar por confirmar.'},
+   {id:'ag-fv-0124',date:'2027-01-24',time:'20:30',title:'On Air',place:'',island:'Fuerteventura',desc:'Espectáculo. Lugar por confirmar.'},
+   {id:'ag-fv-0129',date:'2027-01-29',time:'20:00',title:'Sinfónica de Tenerife',place:'Palacio de Formación',island:'Fuerteventura',desc:'Concierto de la Orquesta Sinfónica de Tenerife.'},
+   {id:'ag-fv-0130',date:'2027-01-30',time:'',title:'Fiestas de la Candelaria',place:'Gran Tarajal',island:'Fuerteventura',desc:'Fiestas populares del 30 de enero al 7 de febrero.'},
+   {id:'ag-fv-0131',date:'2027-01-31',time:'',title:'Jamming · teatro improvisado',place:'Auditorio Insular',island:'Fuerteventura',desc:'Teatro de improvisación.'}
+  ];
+  ['2026-12-18','2026-12-19','2026-12-26','2027-01-02','2027-01-08','2027-01-09','2027-01-15','2027-01-16','2027-01-22','2027-01-23','2027-01-29','2027-01-30'].forEach(function(d){ AGENDA.push({id:'ag-tierra-'+d.slice(2).replace(/-/g,''),date:d,time:'',title:'Tierra · ambiente LGTBI friendly',place:'Tierra, Puerto del Rosario',island:'Fuerteventura',desc:'Local de ambiente LGTBI friendly los viernes y sábados. Confirma el horario en el local.'}); });
+  (function(){ var d=new Date(2026,11,16), end=new Date(2027,0,31), sk={'2026-12-24':1,'2026-12-25':1,'2026-12-31':1,'2027-01-01':1}; function z(n){return (n<10?'0':'')+n;} for(;d<=end;d.setDate(d.getDate()+1)){ var w=d.getDay(); if(w<3&&w!==0||w===0) continue; var k=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); if(sk[k]) continue; AGENDA.push({id:'ag-jungle-'+k.slice(2).replace(/-/g,''),date:k,time:'22:00',title:'The Jungle · bar gay',place:'The Jungle, Av. Ntra. Sra. del Carmen 1, local 47, Corralejo',island:'Fuerteventura',desc:'Bar gay con terraza y música en directo. Abre de miércoles a sábado, de 22:00 a 02:00.'}); } })();
+  AGENDA.forEach(function(x){ x._id=x.id; x.name=AG_BY; x.cat='agenda'; });
+  function withAgenda(list){ var cut=new Date(Date.now()-14*86400000).toISOString().slice(0,10); return list.concat(AGENDA.filter(function(x){ return x.date>=cut; })).sort(function(a,b){ return (a.date+(a.time||''))<(b.date+(b.time||''))?-1:1; }); }
   var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   function ds(y,m,d){ return y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2); }
   function todayStr(){ var t=new Date(); return ds(t.getFullYear(),t.getMonth(),t.getDate()); }
@@ -2003,14 +2043,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var cb=document.createElement('button'); cb.type='button'; cb.className='main'; cb.style.cssText='margin-top:10px;font-size:.82rem;padding:9px 14px;width:100%'; cb.textContent='📅 Guardar en mi calendario + aviso'; cb.addEventListener('click',function(){ addToCalendar(e); }); c.appendChild(cb);
     return c;
   }
-  var CAL={ev:{p:'',f:function(e){return e.cat!=='cruising';},y:new Date().getFullYear(),m:new Date().getMonth(),sel:''},
+  var CAL={ev:{isl:(function(){ var v=store('volka_calisl'); return v||''; })(),p:'',f:function(e){return e.cat!=='cruising';},y:new Date().getFullYear(),m:new Date().getMonth(),sel:''},
            cr:{p:'c',f:function(e){return e.cat==='cruising';},y:new Date().getFullYear(),m:new Date().getMonth(),sel:''}};
   function renderCal(K){
     var p=K.p;
+    if(!p){ var ic=$('calIsl'); if(ic){ ic.textContent=''; ['Todas'].concat(ISLANDS).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='crc'+((K.isl||'Todas')===n?' on':''); b.textContent=n; b.addEventListener('click',function(){ K.isl=(n==='Todas'?'':n); store('volka_calisl',K.isl); renderCal(K); }); ic.appendChild(b); }); } }
     $(p?'ccalTitle':'calTitle').textContent=MESES[K.m]+' '+K.y;
     var hd=$(p+'calHead'); hd.textContent=''; ['L','M','X','J','V','S','D'].forEach(function(x){ var e=document.createElement('div'); e.className='dw'; e.textContent=x; hd.appendChild(e); });
     var g=$(p+'calGrid'); g.textContent='';
-    var off=(new Date(K.y,K.m,1).getDay()+6)%7, n=new Date(K.y,K.m+1,0).getDate(), td=todayStr(), byDay={}, evs=events.filter(K.f);
+    var off=(new Date(K.y,K.m,1).getDay()+6)%7, n=new Date(K.y,K.m+1,0).getDate(), td=todayStr(), byDay={}, evs=events.filter(K.f).filter(function(e){ return !K.isl||e.island===K.isl; });
     evs.forEach(function(e){ (byDay[e.date]=byDay[e.date]||[]).push(e); });
     for(var i=0;i<off;i++) g.appendChild(document.createElement('div'));
     for(var d=1;d<=n;d++){ (function(d){
@@ -2018,7 +2059,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       b.addEventListener('click',function(){ K.sel=(K.sel===s2?'':s2); renderCal(K); }); g.appendChild(b); })(d); }
     var list=$(p?'cevList':'evList'); list.textContent=''; var items, title;
     if(K.sel){ title=(p?'Quedadas':'Planes')+' del '+fmtDay(K.sel); items=byDay[K.sel]||[]; if(!items.length){ var z=document.createElement('p'); z.className='small'; z.textContent='No hay nada este día.'; list.appendChild(z); } }
-    else { title='Próximas '+(p?'quedadas':'quedadas y planes'); items=evs.filter(function(e){ return e.date>=td; }).slice(0,15); if(!items.length){ var z2=document.createElement('p'); z2.className='small'; z2.textContent='Todavía no hay nada programado. ¡Pronto habrá novedades!'; list.appendChild(z2); } }
+    else { title='Próximas '+(p?'quedadas':'quedadas y planes'); items=evs.filter(function(e){ return e.date>=td; }).slice(0,p?15:40); if(!items.length){ var z2=document.createElement('p'); z2.className='small'; z2.textContent='Todavía no hay nada programado. ¡Pronto habrá novedades!'; list.appendChild(z2); } }
     $(p?'cevTitle':'evTitle').textContent=title; items.forEach(function(e){ list.appendChild(evCard(e)); });
   }
   function renderEvents(){ renderCal(CAL.ev); }
@@ -2875,7 +2916,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('albumgrants').where('owner','==',myId).onSnapshot(function(sn){ myGrants={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to==='string') myGrants[x.to]=1; }); updateDmBtns(); },function(){});
     db.collection('albumgrants').where('to','==',myId).onSnapshot(function(sn){ grantsToMe={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.owner==='string') grantsToMe[x.owner]=1; }); updateDmBtns(); },function(){});
     db.collection('events').where('date','>=',new Date(Date.now()-14*86400000).toISOString().slice(0,10)).orderBy('date').limit(300).onSnapshot(function(sn){
-      events=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.title==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date); }).sort(function(a,b){ return (a.date+(a.time||''))<(b.date+(b.time||''))?-1:1; });
+      events=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.title==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date); }).sort(function(a,b){ return (a.date+(a.time||''))<(b.date+(b.time||''))?-1:1; }); events=withAgenda(events);
       if(!$('vEvents').classList.contains('hidden')) renderEvents(); if(!$('vCruising').classList.contains('hidden')) renderCruising();
       if(!dayDone&&events.length){ dayDone=true; var td0=todayStr(); if(store('volka_day')!==td0){ store('volka_day',td0); var nt=events.filter(function(e){return e.date===td0;}).length; if(nt) setTimeout(function(){ showToastText('📅 Hoy hay '+nt+(nt===1?' plan':' planes')+' en la tribu'); },2500); } }
     },function(){});
