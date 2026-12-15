@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b120">
+<meta name="volka-build" content="b122">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3068,21 +3068,35 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 
   /* v38: tutorial de primera vez */
   (function(){
-    var STEPS=[
+    var STEPS_A=[
+      {t:'🏠 Inicio +18',x:'Animales activos, la próxima quedada y los instantes anónimos de otros animales.',n:3,sel:['#tabs button[data-v=home]']},
+      {t:'📍 Guía y quedadas',x:'Zonas de cruising y calendario de quedadas. Cambia entre Guía | Quedadas en esta barrita.',n:0,sel:['#nvCr','#tabs button[data-v=explore]']},
+      {t:'➕ Crear',x:'Publica un instante anónimo, añade una zona nueva o crea una quedada de cruising.',sel:['#tabs button[data-v=create]']},
+      {t:'💬 Chat y privados',x:'Chat general anónimo y mensajes privados entre animales. Cambia entre Chat | Privados en esta barrita.',n:1,sel:['#nvSplit','#tabs button[data-v=chat]']},
+      {t:'🐾 Tu animal',x:'Tu perfil anónimo con tu animal de color. Toca el ⓘ para ver cómo funciona.',sel:['#tabs button[data-v=profile]']},
+      {g:'title',t:'🌋 Volver a VOLKA',x:'Los botones verdes de arriba (Planes y volcán) te sacan de la Zona +18. La campanita de aquí solo tiene los avisos +18.'},
+      {g:'x',t:'👈👉 Desliza por la pantalla',x:'Hacia la izquierda avanzas: Inicio +18 → Guía → Quedadas → Chat → Privados → tu perfil. Hacia la derecha vuelves, y en Inicio +18 abre la cámara para un instante anónimo.'},
+      {g:'y',t:'👇 Cierra deslizando',x:'Un perfil se cierra deslizando hacia abajo. El resto de pantallas se cierran deslizando hacia la derecha.'}
+    ];
+    var STEPS_N=[
       {v:'home',t:'🏠 Inicio',x:'Historias, quién está en línea, los próximos planes y debajo los instantes de la tribu.'},
       {v:'explore',t:'🔍 Explorar',x:'Perfiles cerca de ti. Saluda 👋 o dales fuego 🔥.'},
       {v:'create',t:'➕ Crear',x:'Sube un instante, una historia, un plan o una quedada.'},
       {v:'chat',t:'✈️ Mensajes',x:'El chat de La Tribu. Arriba tienes el botón ✉️ Privados para tus mensajes privados.'},
       {v:'profile',t:'👤 Tu perfil',x:'Abre tu perfil para editarlo y ver tus instantes. Los ajustes están en el ☰ de tu perfil.'},
-      {g:'title',t:'📅 Planes · 🔥 Cruising',x:'Arriba a la izquierda tienes Planes y a la derecha Cruising. Toca VOLKA para volver a Inicio.'},
+      {g:'title',t:'📅 Planes · 🔥 Zona +18',x:'Arriba a la izquierda tienes Planes y a la derecha la Zona +18 (solo mayores de 18). Toca VOLKA para volver a Inicio.'},
       {g:'x',t:'👈👉 Desliza por la pantalla',x:'Desliza el dedo hacia la izquierda para ir avanzando: Inicio → Explorar → La Tribu → Mensajes privados. Hacia la derecha vuelves atrás, y en Inicio abre la cámara.'},
-      {g:'y',t:'👇 Cierra deslizando',x:'En un perfil, una historia o una foto, desliza hacia abajo para cerrarlo.'}
+      {g:'y',t:'👇 Cierra deslizando',x:'Un perfil se cierra deslizando hacia abajo. El resto de pantallas (mensajes, historias, fotos…) se cierran deslizando hacia la derecha.'}
     ];
+    var STEPS=STEPS_N, adMode=false;
     var ov=null, hole=null, card=null, idx=0;
-    function end(){ store('volka_tut1','1'); if(ov){ ov.remove(); ov=null; } try{ showView('home'); }catch(e){} }
+    function end(){ store(adMode?'volka_tut18':'volka_tut1','1'); if(ov){ ov.remove(); ov=null; } try{ if(adMode) adSet(3); else showView('home'); }catch(e){} }
     function show(){
       var st=STEPS[idx]; card.textContent=''; var tabs=document.querySelectorAll('#tabs button'), b=null;
-      if(st.v){ tabs.forEach(function(x){ if(x.dataset.v===st.v&&x.offsetParent) b=x; }); if(st.v!=='create'&&st.v!=='profile') try{ showView(st.v); }catch(e){} }
+      if(adMode){ if(st.n!=null) try{ adSet(st.n); }catch(e){} (st.sel||[]).some(function(q){ var el=document.querySelector(q); if(!el) return false; var rr=el.getBoundingClientRect(); if(rr.width>2&&rr.height>2&&rr.bottom>0){ b=el; return true; } return false; }); }
+      else if(st.v){ tabs.forEach(function(x){ if(x.dataset.v===st.v&&x.offsetParent) b=x; }); if(st.v!=='create'&&st.v!=='profile') try{ showView(st.v); }catch(e){} }
+      if(b){ var r0=b.getBoundingClientRect(); if(r0.width<2||r0.height<2||r0.bottom<=0) b=null; }
+      if(!b&&st.v==='chat'){ var sp=$('nvSplit'); if(sp){ var r1=sp.getBoundingClientRect(); if(r1.width>2&&r1.height>2&&r1.bottom>0) b=sp; } }
       ov.className='tutO'+(b?'':' dim');
       if(b){ var r=b.getBoundingClientRect(); hole.style.display='block'; hole.style.left=(r.left-3)+'px'; hole.style.top=(r.top-3)+'px'; hole.style.width=(r.width+6)+'px'; hole.style.height=(r.height+6)+'px'; card.style.bottom=(window.innerHeight-r.top+16)+'px'; card.style.top='auto'; }
       else { hole.style.display='none'; card.style.top='50%'; card.style.bottom='auto'; card.style.transform='translateY(-50%)'; }
@@ -3094,7 +3108,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var nx=document.createElement('button'); nx.type='button'; nx.className='main'; nx.textContent=idx===STEPS.length-1?'¡Entendido!':'Siguiente'; nx.addEventListener('click',function(){ if(idx>=STEPS.length-1){ end(); return; } idx++; show(); });
       bar.appendChild(sk); bar.appendChild(nx); card.appendChild(bar);
     }
-    function start(){ if(ov) return; idx=0; ov=document.createElement('div'); ov.id='tutOv'; hole=document.createElement('div'); hole.className='tutH'; card=document.createElement('div'); card.className='tutC'; ov.appendChild(hole); ov.appendChild(card); document.body.appendChild(ov); show(); }
+    function start(){ if(ov) return; adMode=document.body.classList.contains('adult'); STEPS=adMode?STEPS_A:STEPS_N; idx=0; ov=document.createElement('div'); ov.id='tutOv'; hole=document.createElement('div'); hole.className='tutH'; card=document.createElement('div'); card.className='tutC'; ov.appendChild(hole); ov.appendChild(card); document.body.appendChild(ov); show(); }
     window.startTutorial=start;
     function free(){ var ids=['intro','login','v2Ov','instOv','nbOv','fOv','sheet','stOv','inOv','viewer','gal']; for(var i=0;i<ids.length;i++){ var e=$(ids[i]); if(e&&!e.classList.contains('hidden')) return false; } if($('drawer').classList.contains('open')) return false; var c=$('chat'); return !!(c&&!c.classList.contains('hidden')); }
     var okN=0, iv=setInterval(function(){ if(store('volka_tut1')==='1'){ clearInterval(iv); return; } if(ov||!myId){ okN=0; return; } if(free()){ okN++; if(okN>=3){ clearInterval(iv); start(); } } else okN=0; },2000);
