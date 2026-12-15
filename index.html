@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b146">
+<meta name="volka-build" content="b147">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1212,7 +1212,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       document.body.appendChild(menPop); var r=inp.getBoundingClientRect(); menPop.style.left=Math.max(8,r.left)+'px'; menPop.style.bottom=(window.innerHeight-r.top+6)+'px'; }); }
   ['txt','dmTxt','icIn','stCmIn'].forEach(function(id){ attachMention($(id)); });
   // nombre de usuario único (comprobación al guardar)
-  function nameTaken(nn){ try{ if(!db) return Promise.resolve(false); return db.collection('profiles').where('name','==',nn).limit(5).get().then(function(sn){ return sn.docs.some(function(d){ return d.id!==myId; }); }).catch(function(){ return false; }); }catch(e){ return Promise.resolve(false); } }
+  function nameTaken(nn){ try{ var kk=hnd(nn).toLowerCase(); if(Object.keys(profiles||{}).some(function(id){ var p=profiles[id]; return id!==myId&&p&&typeof p.name==='string'&&hnd(p.name).toLowerCase()===kk; })) return Promise.resolve(true); if(!db) return Promise.resolve(false); return db.collection('profiles').where('name','==',nn).limit(5).get().then(function(sn){ return sn.docs.some(function(d){ return d.id!==myId; }); }).catch(function(){ return false; }); }catch(e){ return Promise.resolve(false); } }
   $('saveProf').addEventListener('click',function(e){ var btn=this; if(btn._ok){ btn._ok=false; return; } var nn=hnd($('nameEdit').value.trim()); if(!$('nameEdit').value.trim()||nn.toLowerCase()===hnd(myName).toLowerCase()) return; e.stopImmediatePropagation(); e.preventDefault(); btn.disabled=true; nameTaken(nn).then(function(t){ btn.disabled=false; if(t){ profMsg('Ese nombre de usuario ya está cogido. Prueba con otro.'); return; } btn._ok=true; btn.click(); }); },true);
   $('nameForm').addEventListener('submit',function(e){ var f=this; if(f._ok){ f._ok=false; return; } var nn=hnd($('nameIn').value.trim()); if(!$('nameIn').value.trim()) return; e.stopImmediatePropagation(); e.preventDefault(); nameTaken(nn).then(function(t){ if(t){ var m=$('lMsg'); if(m){ m.classList.remove('hidden'); m.textContent='Ese nombre de usuario ya está cogido. Prueba con otro.'; } else alert('Ese nombre de usuario ya está cogido.'); return; } f._ok=true; if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit',{cancelable:true})); }); },true);
 
