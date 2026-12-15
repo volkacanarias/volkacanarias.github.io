@@ -1,0 +1,517 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.token.email == 'lionelbot@gmail.com' && request.auth.token.email_verified == true; }
+    function banned() { return exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
+    function okName(n) { return n is string && n.size() <= 24; }
+
+
+    function other(p) { return p.split('_')[0] == request.auth.uid ? p.split('_')[1] : p.split('_')[0]; }
+    function inPair(p) { return signedIn() && request.auth.uid in p.split('_'); }
+    function hasProfile(u) { return exists(/databases/$(database)/documents/profiles/$(u)); }
+    function visible(u) { return exists(/databases/$(database)/documents/profiles/$(u)) && get(/databases/$(database)/documents/profiles/$(u)).data.vis == true; }
+
+    match /dms/{pair}/m/{id} {
+      allow create, update: if admin();
+      allow read: if inPair(pair) || admin();
+      allow create: if inPair(pair) && !banned()
+        && request.resource.data.keys().hasOnly(['text','from','ts','img','vid','exp','eph'])
+        && (!('exp' in request.resource.data) || request.resource.data.exp is number)
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && (request.resource.data.text.size() > 0 || 'img' in request.resource.data || 'vid' in request.resource.data)
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000))
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000
+        && hasProfile(request.auth.uid) && hasProfile(other(pair))
+        && !exists(/databases/$(database)/documents/blocks/$(other(pair) + '_' + request.auth.uid));
+      allow delete: if admin() || inPair(pair);
+    }
+    match /dmread/{pair}/u/{uid} {
+      allow read: if inPair(pair) || admin();
+      allow create, update: if inPair(pair) && request.auth.uid == uid && !banned()
+        && request.resource.data.keys().hasOnly(['rts','dts'])
+        && (!('rts' in request.resource.data) || request.resource.data.rts is number)
+        && (!('dts' in request.resource.data) || request.resource.data.dts is number);
+      allow delete: if admin();
+    }
+    match /dmindex/{pair} {
+      allow create, update: if admin();
+      allow read: if admin() || (signedIn() && request.auth.uid in resource.data.users);
+      allow create, update: if inPair(pair) && !banned()
+        && request.resource.data.keys().hasOnly(['users','last','from','ts'])
+        && request.resource.data.users == pair.split('_')
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.last is string && request.resource.data.last.size() <= 80
+        && request.resource.data.ts is number;
+      allow delete: if admin() || inPair(pair);
+    }
+    match /blocks/{id} {
+      allow read, create, update: if admin();
+      allow read: if signedIn() && resource.data.by == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['by','blocked'])
+        && request.resource.data.by == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.blocked;
+      allow delete: if admin() || (signedIn() && resource.data.by == request.auth.uid);
+    }
+
+    match /messages/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['text','name','uid','ts','m','exp','eph'])
+        && request.resource.data.uid == request.auth.uid
+        && (!('m' in request.resource.data) || request.resource.data.m in ['img','vid'])
+        && (!('exp' in request.resource.data) || request.resource.data.exp is number)
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && (request.resource.data.text.size() > 0 || ('m' in request.resource.data))
+        && okName(request.resource.data.name)
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /chatmedia/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['uid','img','vid','ts','exp','eph'])
+        && request.resource.data.uid == request.auth.uid
+        && (('img' in request.resource.data) != ('vid' in request.resource.data))
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')))
+        && (!('exp' in request.resource.data) || request.resource.data.exp is number)
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid && !banned()
+        && request.resource.data.vis == true
+        && request.resource.data.keys().hasOnly(['name','avatar','vis','lat','lon','island','seen','age','bio','gender','into','soc','joined','ref'])
+        && (!('joined' in request.resource.data) || request.resource.data.joined is number)
+        && (!('ref' in request.resource.data) || (request.resource.data.ref is string && request.resource.data.ref.size() <= 40))
+        && okName(request.resource.data.name)
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() < 40000
+        && (!('age' in request.resource.data) || (request.resource.data.age is number && request.resource.data.age >= 18 && request.resource.data.age <= 99))
+        && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 300))
+        && (!('gender' in request.resource.data) || (request.resource.data.gender is string && request.resource.data.gender.size() <= 30))
+        && (!('into' in request.resource.data) || (request.resource.data.into is list && request.resource.data.into.size() <= 10))
+        && (!('soc' in request.resource.data) || (request.resource.data.soc is map
+            && request.resource.data.soc.keys().hasOnly(['instagram','tiktok','x','telegram','snapchat'])
+            && request.resource.data.soc.get('instagram','').size() <= 30
+            && request.resource.data.soc.get('tiktok','').size() <= 30
+            && request.resource.data.soc.get('x','').size() <= 30
+            && request.resource.data.soc.get('telegram','').size() <= 30
+            && request.resource.data.soc.get('snapchat','').size() <= 30));
+      allow update: if admin();
+      allow delete: if admin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /reports/{id} {
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['mid','pair','text','img','vid','name','uid','by','ts'])
+        && request.resource.data.by == request.auth.uid;
+      allow read, delete: if admin();
+    }
+    match /albums/{owner}/p/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn() && (request.auth.uid == owner || admin() || resource.data.pub == true
+        || exists(/databases/$(database)/documents/albumgrants/$(owner + '_' + request.auth.uid)));
+      allow create: if signedIn() && request.auth.uid == owner && !banned()
+        && request.resource.data.keys().hasOnly(['img','vid','pub','ts'])
+        && request.resource.data.pub is bool && request.resource.data.ts is number
+        && (
+          (('img' in request.resource.data) && !('vid' in request.resource.data)
+            && request.resource.data.img is string && request.resource.data.img.size() < 450000
+            && request.resource.data.img.matches('data:image/jpeg;base64,.*'))
+          || (('vid' in request.resource.data) && !('img' in request.resource.data)
+            && request.resource.data.vid is string && request.resource.data.vid.size() < 900000
+            && ((id == 'video_pub' && request.resource.data.pub == true) || (id == 'video_priv' && request.resource.data.pub == false)))
+        );
+      allow delete: if admin() || (signedIn() && request.auth.uid == owner);
+    }
+    match /albumgrants/{id} {
+      allow read, create, update: if admin();
+      allow read: if signedIn() && (resource.data.owner == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['owner','to'])
+        && request.resource.data.owner == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to;
+      allow delete: if admin() || (signedIn() && (resource.data.owner == request.auth.uid || resource.data.to == request.auth.uid));
+    }
+    match /{path=**}/p/{id} {
+      allow read: if admin();
+    }
+    match /{path=**}/m/{id} {
+      allow read: if admin();
+    }
+    match /achat/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && hasProfile(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['text','name','uid','ts','m','eph'])
+        && request.resource.data.uid == request.auth.uid
+        && (!('m' in request.resource.data) || request.resource.data.m in ['img','vid'])
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && (request.resource.data.text.size() > 0 || ('m' in request.resource.data))
+        && okName(request.resource.data.name)
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /adms/{pair}/m/{id} {
+      allow create, update: if admin();
+      allow read: if inPair(pair) || admin();
+      allow create: if inPair(pair) && !banned()
+        && request.resource.data.keys().hasOnly(['text','from','ts','img','vid','eph'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && (request.resource.data.text.size() > 0 || 'img' in request.resource.data || 'vid' in request.resource.data)
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000))
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000
+        && hasProfile(request.auth.uid) && hasProfile(other(pair))
+        && !exists(/databases/$(database)/documents/blocks/$(other(pair) + '_' + request.auth.uid));
+      allow delete: if admin() || inPair(pair);
+    }
+    match /achatmedia/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['uid','img','vid','ts','exp','eph'])
+        && request.resource.data.uid == request.auth.uid
+        && (('img' in request.resource.data) != ('vid' in request.resource.data))
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')))
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /achatseen/{id} {
+      allow read: if signedIn() && id.matches('.*_' + request.auth.uid);
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['m','uid','ts'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.m is string
+        && id == request.resource.data.m + '_' + request.auth.uid && request.resource.data.ts is number;
+    }
+    match /adread/{pair}/u/{uid} {
+      allow read: if inPair(pair) || admin();
+      allow create, update: if inPair(pair) && request.auth.uid == uid && !banned()
+        && request.resource.data.keys().hasOnly(['rts','dts'])
+        && (!('rts' in request.resource.data) || request.resource.data.rts is number)
+        && (!('dts' in request.resource.data) || request.resource.data.dts is number);
+      allow delete: if admin();
+    }
+    match /ainstseen/{id} {
+      allow read: if signedIn() && id.matches('.*_' + request.auth.uid);
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['m','uid','ts'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.m is string
+        && id == request.resource.data.m + '_' + request.auth.uid && request.resource.data.ts is number;
+    }
+    match /adindex/{pair} {
+      allow create, update: if admin();
+      allow read: if admin() || (signedIn() && request.auth.uid in resource.data.users);
+      allow create, update: if inPair(pair) && !banned()
+        && request.resource.data.keys().hasOnly(['users','last','from','ts'])
+        && request.resource.data.users == pair.split('_')
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.last is string && request.resource.data.last.size() <= 80
+        && request.resource.data.ts is number;
+      allow delete: if admin() || inPair(pair);
+    }
+    match /ainst/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && hasProfile(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid','name','cap','ts','img','vid','eph'])
+        && request.resource.data.uid == request.auth.uid
+        && okName(request.resource.data.name)
+        && (('img' in request.resource.data) != ('vid' in request.resource.data))
+        && (!('eph' in request.resource.data) || request.resource.data.eph is bool)
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 250000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')))
+        && request.resource.data.cap is string && request.resource.data.cap.size() <= 120
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /ainstlikes/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && hasProfile(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['inst','uid','to','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.inst is string && request.resource.data.inst.size() <= 40
+        && request.resource.data.to is string && request.resource.data.to.size() <= 60
+        && id == request.resource.data.inst + '_' + request.auth.uid
+        && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /ainstcom/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && hasProfile(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['inst','to','text','name','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.inst is string && request.resource.data.inst.size() <= 40
+        && request.resource.data.to is string && request.resource.data.to.size() <= 60
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
+        && okName(request.resource.data.name)
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /stories/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && visible(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid','name','img','vid','cap','th','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && okName(request.resource.data.name)
+        && (
+          (('img' in request.resource.data) && !('vid' in request.resource.data)
+            && request.resource.data.img is string && request.resource.data.img.size() < 200000
+            && request.resource.data.img.matches('data:image/jpeg;base64,.*'))
+          || (('vid' in request.resource.data) && !('img' in request.resource.data)
+            && request.resource.data.vid is string && ((request.resource.data.vid.size() < 980000
+            && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')) || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}')))
+        )
+        && (!('th' in request.resource.data) || (request.resource.data.th is string && request.resource.data.th.size() <= 40))
+        && request.resource.data.cap is string && request.resource.data.cap.size() <= 120
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /instantes/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && visible(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid','name','cap','ts','k','th','eph'])
+        && request.resource.data.uid == request.auth.uid
+        && okName(request.resource.data.name)
+        && request.resource.data.k in ['img','vid']
+        && request.resource.data.th is string && request.resource.data.th.size() < 30000 && request.resource.data.th.matches('data:image/jpeg;base64,.*')
+        && (!('eph' in request.resource.data) || request.resource.data.eph is bool)
+        && request.resource.data.cap is string && request.resource.data.cap.size() <= 120
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /instmedia/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && visible(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid','img','vid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && (('img' in request.resource.data) != ('vid' in request.resource.data))
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 950000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
+        && (!('vid' in request.resource.data) || (request.resource.data.vid is string && ((request.resource.data.vid.size() < 985000 && request.resource.data.vid.matches('data:video/.*')) || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /instlikes/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && request.resource.data.keys().hasOnly(['inst','uid','ts','to'])
+        && (!('to' in request.resource.data) || request.resource.data.to is string)
+        && request.resource.data.uid == request.auth.uid && request.resource.data.inst is string
+        && id == request.resource.data.inst + '_' + request.auth.uid && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /instcomments/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && request.resource.data.keys().hasOnly(['inst','uid','name','text','ts','to'])
+        && (!('to' in request.resource.data) || request.resource.data.to is string)
+        && request.resource.data.uid == request.auth.uid && request.resource.data.inst is string
+        && okName(request.resource.data.name)
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
+        && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /instseen/{id} {
+      allow read: if signedIn() && id.matches('.*_' + request.auth.uid);
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['inst','uid','ts'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.inst is string
+        && id == request.resource.data.inst + '_' + request.auth.uid && request.resource.data.ts is number;
+    }
+    match /chatseen/{id} {
+      allow read: if signedIn() && id.matches('.*_' + request.auth.uid);
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['m','uid','ts'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.m is string
+        && id == request.resource.data.m + '_' + request.auth.uid && request.resource.data.ts is number;
+    }
+    match /storyviews/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['story','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.story is string && request.resource.data.story.size() <= 40
+        && id == request.resource.data.story + '_' + request.auth.uid
+        && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /storylikes/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['story','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.story is string && request.resource.data.story.size() <= 40
+        && id == request.resource.data.story + '_' + request.auth.uid
+        && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /storycomments/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['story','text','name','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.story is string && request.resource.data.story.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
+        && okName(request.resource.data.name)
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /fires/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['to','from','ts'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && id == request.resource.data.to + '_' + request.auth.uid
+        && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid));
+    }
+    match /spots/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if admin() || (signedIn() && !banned() && visible(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['name','zone','desc','tips','ts','uid','by','island','img','lat','lon'])
+        && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lat >= 26 && request.resource.data.lat <= 30 && request.resource.data.lon is number && request.resource.data.lon >= -19 && request.resource.data.lon <= -12))
+        && (!('island' in request.resource.data) || (request.resource.data.island is string && request.resource.data.island.size() <= 20))
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && (request.resource.data.img == '' || request.resource.data.img.matches('data:image/jpeg;base64,.*'))))
+        && request.resource.data.uid == request.auth.uid
+        && okName(request.resource.data.by)
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.zone is string && request.resource.data.zone.size() <= 120
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 600
+        && request.resource.data.tips is string && request.resource.data.tips.size() <= 400
+        && request.resource.data.ts is number);
+      allow update: if admin();
+      allow delete: if admin() || (signedIn() && resource.data.get('uid','') == request.auth.uid);
+    }
+    match /eventrsvp/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['ev','uid','st','ts','anim'])
+        && (!('anim' in request.resource.data) || okName(request.resource.data.anim))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ev is string && request.resource.data.ev.size() <= 40
+        && id == request.resource.data.ev + '_' + request.auth.uid
+        && request.resource.data.st in ['yes','maybe','no','private']
+        && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /eventcomments/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['ev','text','name','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ev is string && request.resource.data.ev.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
+        && okName(request.resource.data.name)
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /events/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn();
+      allow create: if admin() || (signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['title','date','time','place','island','desc','ts','img','cat','uid','name'])
+        && request.resource.data.uid == request.auth.uid
+        && okName(request.resource.data.name)
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.time is string && request.resource.data.time.size() <= 5
+        && request.resource.data.place is string && request.resource.data.place.size() <= 120
+        && request.resource.data.island is string && request.resource.data.island.size() <= 20
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 500
+        && request.resource.data.img is string && request.resource.data.img.size() < 200000
+        && request.resource.data.cat in ['','cruising']
+        && request.resource.data.ts is number
+        && (request.resource.data.cat != 'cruising' || visible(request.auth.uid)));
+      allow update: if admin();
+      allow delete: if admin() || (signedIn() && resource.data.get('uid','') == request.auth.uid);
+    }
+    match /pushtokens/{uid} {
+      allow create, update: if signedIn() && request.auth.uid == uid && !banned()
+        && request.resource.data.keys().hasOnly(['token','ts'])
+        && request.resource.data.token is string && request.resource.data.token.size() < 400
+        && request.resource.data.ts is number;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /merged/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /broadcasts/{id} {
+      allow read: if signedIn();
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(['title','body','ts'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+        && request.resource.data.body is string && request.resource.data.body.size() <= 200
+        && request.resource.data.ts is number;
+      allow delete: if admin();
+    }
+    match /themes/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /announcements/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if admin();
+    }
+    match /vchunks/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['d','i','n','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.d is string && request.resource.data.d.size() <= 760000
+        && request.resource.data.i is number && request.resource.data.n is number
+        && request.resource.data.ts is number
+        && id.matches('[A-Za-z0-9]{12,24}_[0-9]{1,2}');
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /schunks/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['d','i','n','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.d is string && request.resource.data.d.size() <= 760000
+        && request.resource.data.i is number && request.resource.data.n is number
+        && request.resource.data.ts is number
+        && id.matches('[A-Za-z0-9]{12,24}_[0-9]{1,2}');
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /banned/{uid} {
+      allow read, write: if admin();
+    }
+  }
+}
