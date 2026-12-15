@@ -34,7 +34,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v19</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="spl" style="display:none">✂️ Separar perfiles</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v20</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="spl" style="display:none">✂️ Separar perfiles</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><div id="navw"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav></div><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -45,12 +45,11 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 firebase.initializeApp(window.FIREBASE_CONFIG);
 var auth=firebase.auth(), db=firebase.firestore(), tab='reports', grp='mod', unsub=null, names={}, filt='', $=function(i){return document.getElementById(i)};
 
-var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias'}},
- cont:{n:'💬 Contenido',t:{messages:'Chat público',evc:'Comentarios de eventos',stories:'Historias',instantes:'Instantes',scom:'Comentarios de historias',convs:'Conversaciones privadas',pubph:'Fotos de perfil',albums:'Álbumes privados'}},
- usr:{n:'👥 Usuarios',t:{profiles:'Perfiles',banned:'Bloqueados'}},
- ev:{n:'📅 Planes',t:{events:'Planes y quedadas',spots:'Lugares cruising'}},
- an:{n:'📢 Anuncios',t:{ann:'Anuncios al feed'}},
- ad:{n:'🔞 Zona +18',t:{achat:'Chat anónimo',ainst:'Instantes',ainstcom:'Comentarios',adconv:'Privados'}}};
+var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias',profiles:'Perfiles',banned:'Bloqueados'}},
+ norm:{n:'🌐 Zona normal',t:{messages:'Chat público',convs:'Privados',stories:'Historias',instantes:'Instantes',scom:'Com. historias',evc:'Com. planes',pubph:'Fotos de perfil'}},
+ ad:{n:'🔞 Zona +18',t:{achat:'Chat anónimo',adconv:'Privados',ainst:'Instantes',ainstcom:'Comentarios',albums:'Álbumes privados'}},
+ ev:{n:'📅 Planes y anuncios',t:{events:'Planes y quedadas',spots:'Lugares cruising',ann:'Anuncios al feed'}}};
+var ICONS={reports:'🚩',profiles:'👤',banned:'⛔',messages:'💬',convs:'✉️',stories:'⭕',instantes:'📸',scom:'🗨️',evc:'🗨️',pubph:'🖼️',achat:'🎭',adconv:'🔒',ainst:'📸',ainstcom:'🗨️',albums:'🔐',events:'📅',spots:'📍',ann:'📢'};
 var TIPS={ann:'Publica un anuncio que verán TODOS los usuarios arriba del Inicio (zona normal). Puedes ponerle foto, enlace y fecha de caducidad. Pueden cerrarlo con la ✕ y no vuelve a salirles.',achat:'Chat anónimo de la Zona +18: ves el animal de color y la persona real (@ nombre).',ainst:'Instantes anónimos (con me gusta y comentarios). Toca la foto para verla grande.',ainstcom:'Comentarios de los instantes anónimos.',adconv:'Conversaciones privadas anónimas: cada lado se muestra con su animal y su @ real.',reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',stories:'Historias (duran 24 h para los usuarios; aquí ves las últimas 100).',scom:'Comentarios de las historias.',messages:'Últimos 200 mensajes del chat La Tribu.',
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
  pubph:'Fotos y vídeos que los usuarios muestran en su perfil (públicos), los más recientes primero. Toca una foto o pulsa “Pantalla completa” para verla grande.',
@@ -71,14 +70,19 @@ auth.onAuthStateChanged(function(u){
   var ok=u&&!u.isAnonymous&&u.email===window.ADMIN_EMAIL;
   $('login').style.display=ok?'none':'block'; $('app').style.display=ok?'block':'none'; $('out').style.display=u?'inline-block':'none'; $('tbtn').style.display=u?'inline-block':'none'; $('mrg').style.display=ok?'inline-block':'none'; $('spl').style.display=ok?'inline-block':'none'; $('und').style.display=ok?'inline-block':'none'; $('bcb').style.display=ok?'inline-block':'none'; $('thb').style.display=ok?'inline-block':'none';
   if(u&&!ok&&!u.isAnonymous) $('msg').textContent='Esta cuenta no es administradora.';
-  if(ok){ db.collection('profiles').get().then(function(sn){ sn.forEach(function(d){ names[d.id]=(d.data()||{}).name||''; }); }).catch(function(){}).then(function(){ show('reports'); }); }
+  if(ok){ db.collection('profiles').get().then(function(sn){ sn.forEach(function(d){ names[d.id]=(d.data()||{}).name||''; }); }).catch(function(){}).then(function(){ showHome(); }); }
 });
 $('q').oninput=function(){ filt=this.value.trim().toLowerCase(); applyFilter(); };
 function applyFilter(){ document.querySelectorAll('#main .card').forEach(function(c){ c.style.display=(!filt||c.textContent.toLowerCase().indexOf(filt)>=0)?'':'none'; }); }
 function nm(u){ return names[u]||(String(u).slice(0,6)+'…'); }
-function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
+function showHome(){ tab=''; if(unsub){ unsub(); unsub=null; }
+  $('navw').style.display='none'; $('q').style.display='none'; $('tip').textContent=''; buildEvForm(false,null); buildSpotForm(false); buildAnnForm(false);
+  var m=$('main'); m.textContent=''; var w=document.createElement('div'); w.style.cssText='padding:12px';
+  Object.keys(GROUPS).forEach(function(g){ var h=document.createElement('div'); h.textContent=GROUPS[g].n; h.style.cssText='font-weight:800;font-size:1.05rem;margin:14px 2px 8px'; w.appendChild(h); var gr=document.createElement('div'); gr.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:10px'; Object.keys(GROUPS[g].t).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.style.cssText='background:#1b1d22;color:#fff;border:1px solid #2c2f36;border-radius:16px;padding:18px 8px;font:inherit;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer'; var ic=document.createElement('span'); ic.textContent=ICONS[k]||'•'; ic.style.fontSize='2rem'; var tx=document.createElement('span'); tx.textContent=GROUPS[g].t[k]; tx.style.fontSize='.9rem'; b.appendChild(ic); b.appendChild(tx); b.onclick=function(){ show(k); }; gr.appendChild(b); }); w.appendChild(gr); });
+  m.appendChild(w); window.scrollTo(0,0); }
+function show(t){ tab=t; if(unsub){ unsub(); unsub=null; } $('navw').style.display='';
   for(var g in GROUPS) if(GROUPS[g].t[t]) grp=g;
-  var ng=$('navg'); ng.textContent='';
+  var ng=$('navg'); ng.textContent=''; var hb=document.createElement('button'); hb.textContent='🏠 Inicio'; hb.onclick=showHome; ng.appendChild(hb);
   Object.keys(GROUPS).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[k].n; if(k===grp) b.className='on'; b.onclick=function(){ show(Object.keys(GROUPS[k].t)[0]); }; ng.appendChild(b); });
   var nav=$('nav'); nav.textContent='';
   Object.keys(GROUPS[grp].t).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[grp].t[k]; if(k===t) b.className='on'; b.onclick=function(){show(k)}; nav.appendChild(b); });
