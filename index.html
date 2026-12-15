@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b111">
+<meta name="volka-build" content="b112">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1289,7 +1289,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(n===1) adStartChat(); if(n===2){ adShowThreads(); } if(n===3){ adStartFeed(); adDrawHome(); } adNavOn(); window.scrollTo(0,0);
   }
   function adNavOn(){ if(!document.body.classList.contains('adult')) return; var chatOn=adTab===1||adTab===2; document.body.classList.toggle('msgs',chatOn); document.body.classList.toggle('crs',adTab===0||adTab===4); var m={home:adTab===3,explore:adTab===0||adTab===4}; document.querySelectorAll('#nvCr button').forEach(function(b){ b.classList.toggle('on',(b.dataset.v==='crg'&&adTab===0)||(b.dataset.v==='crq'&&adTab===4)); }); document.querySelectorAll('#tabs > button').forEach(function(b){ var v=b.dataset.v; b.classList.toggle('on',!!m[v]); }); document.querySelectorAll('#nvSplit button').forEach(function(b){ b.classList.toggle('on',(b.dataset.v==='chat'&&adTab===1)||(b.dataset.v==='inbox'&&adTab===2)); }); }
-  window.adSwipe=function(L,R){ if(adTab===2&&adPair&&R){ adShowThreads(); return; } var ORD=[3,0,4,1,2], i=ORD.indexOf(adTab), j=i+(L?1:-1); if(j>=0&&j<ORD.length) adSet(ORD[j]); };
+  window.adSwipe=function(L,R){ if(adTab===2&&adPair&&R){ adShowThreads(); return; } var ORD=[3,0,1,2], t=adTab===4?0:adTab, i=ORD.indexOf(t), j=i+(L?1:-1); if(L&&t===2){ adProfile(myId,animCur.label,null); return; } if(j>=0&&j<ORD.length) adSet(ORD[j]); };
   function adNav(b){ var v=b.dataset.v; if(v==='home') adSet(3); else if(v==='explore'||v==='crg') adSet(0); else if(v==='crq') adSet(4); else if(v==='create') adCreate(); else if(v==='chat') adSet(1); else if(v==='inbox') adSet(2); else if(v==='profile') adProfile(myId,animCur.label,null); }
   function adCreate(){ var o=document.createElement('div'); o.id='adMenu'; var b=document.createElement('div'); b.className='bx'; o.appendChild(b); var h=document.createElement('b'); h.textContent='Crear en la zona +18'; b.appendChild(h);
     function btn(t,fn,main){ var x=document.createElement('button'); x.type='button'; x.className=main?'main':'g'; x.textContent=t; x.addEventListener('click',function(){ o.remove(); fn(); }); b.appendChild(x); }
