@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b117">
+<meta name="volka-build" content="b118">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1453,12 +1453,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function adAlbEmpty(){ return db.collection('albums/'+myId+'/p').where('pub','==',false).limit(1).get().then(function(sn){ return sn.empty; },function(){ return false; }); }
   function adGoUpload(){ var b0=$('albBtn'); if(b0) b0.click(); }
-  function adBtns(){ var o=$('adConvBox')._o; if(!o) return; var lab=adLabelOf(o), sh=!!myGrants[o], gr=!!grantsToMe[o]; animAv($('adGiveAv'),animLabel()); animAv($('adSeeAv'),lab); $('adGive').classList.toggle('on',sh); $('adSee').classList.toggle('on',gr); $('adGiveTx').textContent=sh?'✅ Dado':'🔑 Dar'; $('adSeeTx').textContent=gr?'🔓 Ver':'🔒 Pedir'; }
+  function adBtns(){ var o=$('adConvBox')._o; if(!o) return; var lab=adLabelOf(o), sh=!!myGrants[o], gr=!!grantsToMe[o]; animAv($('adGiveAv'),animLabel()); animAv($('adSeeAv'),lab); $('adGive').classList.toggle('on',sh); $('adSee').classList.toggle('on',gr); $('adGiveTx').textContent=sh?'✅ Acceso dado':'🔑 Dar acceso'; $('adSeeTx').textContent=gr?'🔓 Ver':'🔒 Pedir acceso'; }
   $('adGive').addEventListener('click',async function(){ var o=$('adConvBox')._o; if(!o) return; try{
-    if(myGrants[o]){ if(confirm('¿Quitarle a este animal el acceso a tu álbum privado?')) await db.doc('albumgrants/'+myId+'_'+o).delete(); return; }
+    if(myGrants[o]){ if(confirm('¿Quitarle el acceso a tu álbum privado? Dejará de poder verlo.')) await db.doc('albumgrants/'+myId+'_'+o).delete(); return; }
     if(await adAlbEmpty()){ if(confirm('Tu álbum privado está vacío: no tienes ninguna foto ni vídeo.\n\nAunque le des acceso, no verá nada hasta que subas contenido.\n\n¿Quieres subir contenido ahora?')) adGoUpload(); return; }
     if(!confirm('¿Dar a este animal acceso a tu álbum privado? Podrá ver todas las fotos y vídeos de ese álbum hasta que se lo quites.')) return;
-    await db.doc('albumgrants/'+myId+'_'+o).set({owner:myId,to:o}); await adSendTo(o,'🔓 Te he dado acceso a mi álbum privado. Toca “SU ÁLBUM” arriba para verlo.'); }catch(e){ alert('No se pudo completar.'); } });
+    await db.doc('albumgrants/'+myId+'_'+o).set({owner:myId,to:o}); await adSendTo(o,'🔓 Ya puedes ver mi álbum privado. Pulsa «SU ÁLBUM» arriba.'); }catch(e){ alert('No se pudo completar.'); } });
   $('adSee').addEventListener('click',function(){ var o=$('adConvBox')._o; if(!o) return; if(!grantsToMe[o]){ adReqAlbum(o); return; } openGallery(animOf(adLabelOf(o)).label,o,false); });
   function adDrawConv(other){
     var l=$('adCv'), near=l.scrollHeight-l.scrollTop-l.clientHeight<80; l.textContent=''; var gst={k:''}; var arr=adConv.slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); }); var peerLast=0; arr.forEach(function(q){ if(q.from!==myId&&+q.ts>peerLast) peerLast=+q.ts; });
@@ -1466,12 +1466,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     arr.forEach(function(m){ if(typeof m.text!=='string') return; daySep(l,gst,m.ts); var mine=m.from===myId, row=document.createElement('div'); row.className='row'+(mine?' me':''); var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
       var hasImg=typeof m.img==='string'&&IMGRE.test(m.img), hasVid=typeof m.vid==='string'&&VIDRE.test(m.vid);
       if(m.text&&LOCRE.test(m.text)){ var la=document.createElement('a'); la.href=m.text.slice(2); la.target='_blank'; la.rel='noopener noreferrer'; la.style.cssText='color:inherit;font-weight:600'; la.textContent='📍 Ubicación compartida — abrir en el mapa'; el.appendChild(la); }
-      else if(m.text===ADALB){ var q=document.createElement('div'); q.style.fontWeight='600'; q.textContent=mine?'🔒 Has pedido ver su álbum privado. Esperando respuesta.':'🔒 Este animal quiere ver tu álbum privado. ¿Le dejas?'; el.appendChild(q);
-        if(!mine){ var ak='volka_alrs_'+m._id, bx=document.createElement('div'); el.appendChild(bx); (function dq(){ bx.textContent=''; if(myGrants[other]){ var d1=document.createElement('div'); d1.className='small'; d1.textContent='✅ Ya le diste acceso.'; bx.appendChild(d1); return; } if(store(ak)==='no'){ var d2=document.createElement('div'); d2.className='small'; d2.textContent='🚫 Solicitud rechazada.'; bx.appendChild(d2); return; }
+      else if(m.text===ADALB){ var q=document.createElement('div'); q.style.fontWeight='600'; q.textContent=mine?'🔒 Has pedido ver su álbum privado. Esperando respuesta.':'🔒 Este animal quiere ver tu álbum privado.'; el.appendChild(q);
+        if(!mine){ var ak='volka_alrs_'+m._id, bx=document.createElement('div'); el.appendChild(bx); (function dq(){ bx.textContent=''; if(myGrants[other]){ var d1=document.createElement('div'); d1.className='small'; d1.textContent='✅ Le has dado acceso a tu álbum.'; bx.appendChild(d1); return; } if(store(ak)==='no'){ var d2=document.createElement('div'); d2.className='small'; d2.textContent='🚫 Has rechazado la solicitud.'; bx.appendChild(d2); return; }
           var ab=document.createElement('div'); ab.className='albrq'; var y=document.createElement('button'); y.type='button'; y.className='p'; y.textContent='Aceptar'; var n=document.createElement('button'); n.type='button'; n.textContent='Rechazar'; ab.appendChild(y); ab.appendChild(n); bx.appendChild(ab);
           var emp=document.createElement('div'); emp.className='small'; emp.style.marginTop='6px'; bx.appendChild(emp); adAlbEmpty().then(function(em){ if(!em) return; emp.textContent='⚠️ Tu álbum privado está vacío: no verá nada hasta que subas contenido. '; var up=document.createElement('button'); up.type='button'; up.textContent='Subir contenido'; up.style.cssText='font:inherit;font-weight:700;font-size:.78rem;padding:5px 10px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;margin-top:4px;cursor:pointer'; up.addEventListener('click',adGoUpload); emp.appendChild(up); });
-          y.addEventListener('click',async function(){ y.disabled=true; try{ await db.doc('albumgrants/'+myId+'_'+other).set({owner:myId,to:other}); await adSendTo(other,'🔓 Te he dado acceso a mi álbum privado. Toca “SU ÁLBUM” arriba para verlo.'); }catch(e){ y.disabled=false; alert('No se pudo completar.'); } });
-          n.addEventListener('click',async function(){ store(ak,'no'); dq(); try{ await adSendTo(other,'🚫 No te he dado acceso a mi álbum privado por ahora.'); }catch(e){} }); })(); } }
+          y.addEventListener('click',async function(){ y.disabled=true; try{ await db.doc('albumgrants/'+myId+'_'+other).set({owner:myId,to:other}); await adSendTo(other,'🔓 Ya puedes ver mi álbum privado. Pulsa «SU ÁLBUM» arriba.'); }catch(e){ y.disabled=false; alert('No se pudo completar.'); } });
+          n.addEventListener('click',async function(){ store(ak,'no'); dq(); try{ await adSendTo(other,'🚫 Por ahora no te dejo ver mi álbum privado.'); }catch(e){} }); })(); } }
       else if(m.text){ adQ(el,m.text); el._rt=adBody(m.text); el._rw=animOf(adLabelOf(m.from)).label; }
       if(m.eph&&(hasImg||hasVid)){ var eb=document.createElement('button'); eb.type='button'; eb.className='mview'; if(mine){ eb.textContent='💣 Efímero enviado (se ve una sola vez)'; eb.disabled=true; eb.style.opacity='.7'; } else { eb.textContent=hasVid?'💣 Vídeo efímero · toca para verlo (solo una vez)':'💣 Foto efímera · toca para verla (solo una vez)'; eb.addEventListener('click',function(){ eb.disabled=true; db.doc('adms/'+adPair+'/m/'+m._id).delete().catch(function(){}); showViewer(hasVid?m.vid:m.img,null,hasVid); }); } el.appendChild(eb); addTm(el,m.ts); row.appendChild(el); l.appendChild(row); return; }
       if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
@@ -1490,8 +1490,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('adCLoc').addEventListener('click',function(){ var o=$('adConvBox')._o; if(!o) return; if(!navigator.geolocation){ alert('Tu navegador no permite obtener la ubicación.'); return; } if(!confirm('¿Enviar tu ubicación EXACTA actual a este animal? Podrá verla en el mapa y no se puede deshacer salvo borrando la conversación.')) return; var b=this; b.disabled=true;
     navigator.geolocation.getCurrentPosition(function(p){ b.disabled=false; adSendTo(o,'📍 https://www.google.com/maps?q='+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5)).catch(function(){ alert('No se pudo enviar.'); }); },function(){ b.disabled=false; alert('No se pudo obtener tu ubicación. Revisa que Brave tenga permiso de ubicación.'); },{enableHighAccuracy:true,timeout:15000,maximumAge:0}); });
   async function adReqAlbum(uid){
-    var kk='volka_alrq_'+uid, last=+store(kk)||0; if(Date.now()-last<86400000){ showToastText('🔒 Ya le pediste acceso hoy'); adSet(2); adOpenConv(uid); return; }
-    if(!confirm('¿Pedir acceso a su álbum privado? Le llegará un mensaje privado anónimo.')) return;
+    var kk='volka_alrq_'+uid, last=+store(kk)||0; if(Date.now()-last<86400000){ showToastText('🔒 Ya pediste acceso hoy. Espera su respuesta.'); adSet(2); adOpenConv(uid); return; }
+    if(!confirm('¿Pedir que te deje ver su álbum privado? Le llegará un mensaje anónimo y podrá aceptar o rechazar.')) return;
     try{ await adSendTo(uid,ADALB); store(kk,String(Date.now())); showToastText('🔒 Solicitud enviada'); adSet(2); adOpenConv(uid); }catch(e){ alert('No se pudo enviar la solicitud.'); }
   }
   /* instantes anónimos */
@@ -2544,7 +2544,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   async function requestAlbum(uid){
     if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; }
     var kk='volka_alrq_'+uid, last=+store(kk)||0;
-    if(Date.now()-last<86400000){ showToastText('🔒 Ya le pediste acceso hoy'); openDm(uid); return; }
+    if(Date.now()-last<86400000){ showToastText('🔒 Ya pediste acceso hoy. Espera su respuesta.'); openDm(uid); return; }
     if(!confirm('¿Pedir acceso al álbum privado de @'+nameOf(uid)+'? Le llegará un aviso por mensaje privado para aceptar o rechazar.')) return;
     try{ var pr=pairOf(myId,uid), now=Date.now(); await db.collection('dms/'+pr+'/m').add({text:ALBRQ,from:myId,ts:now}); await db.doc('dmindex/'+pr).set({users:pr.split('_'),last:'🔒 Solicitud de álbum privado',from:myId,ts:now}); store(kk,String(now)); showToastText('🔒 Solicitud enviada'); closeSheet(); openDm(uid); }
     catch(e){ alert('No se pudo enviar la solicitud. Puede que la persona no permita mensajes privados o te haya bloqueado.'); }
@@ -2897,13 +2897,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(m.text&&LOCRE.test(m.text)){ var la=document.createElement('a'); la.href=m.text.slice(2); la.target='_blank'; la.rel='noopener noreferrer'; la.style.cssText='color:inherit;font-weight:600'; la.textContent='📍 Ubicación compartida — abrir en el mapa'; el.appendChild(la); }
       else if(m.text===ALBRQ){ var tq=document.createElement('div'); tq.style.fontWeight='600'; tq.textContent=mine?'🔒 Has pedido acceso a su álbum privado.':'🔒 @'+nameOf(m.from)+' te ha pedido acceso a tu álbum privado.'; el.appendChild(tq);
         if(!mine){ var other=m.from, ak='volka_alrs_'+m._id, box2=document.createElement('div'); el.appendChild(box2);
-          (function drawQ(){ box2.textContent=''; if(myGrants[other]){ var okd=document.createElement('div'); okd.className='small'; okd.textContent='✅ Ya le diste acceso.'; box2.appendChild(okd); return; } if(store(ak)==='no'){ var nod=document.createElement('div'); nod.className='small'; nod.textContent='🚫 Solicitud rechazada.'; box2.appendChild(nod); return; }
+          (function drawQ(){ box2.textContent=''; if(myGrants[other]){ var okd=document.createElement('div'); okd.className='small'; okd.textContent='✅ Le has dado acceso a tu álbum.'; box2.appendChild(okd); return; } if(store(ak)==='no'){ var nod=document.createElement('div'); nod.className='small'; nod.textContent='🚫 Has rechazado la solicitud.'; box2.appendChild(nod); return; }
             var ab=document.createElement('div'); ab.className='albrq'; var y=document.createElement('button'); y.type='button'; y.className='p'; y.textContent='Aceptar'; var n=document.createElement('button'); n.type='button'; n.textContent='Rechazar'; ab.appendChild(y); ab.appendChild(n); box2.appendChild(ab);
             var emp=document.createElement('div'); emp.className='small'; emp.style.marginTop='6px'; box2.appendChild(emp);
             if(window.__albEmpty===undefined){ db.collection('albums/'+myId+'/p').where('pub','==',false).limit(1).get().then(function(sn){ window.__albEmpty=sn.empty; chk(); },function(){}); } else chk();
             function chk(){ if(window.__albEmpty){ emp.textContent='⚠️ Tu álbum privado está vacío. Si aceptas, no verá nada hasta que subas contenido. '; var up=document.createElement('button'); up.type='button'; up.textContent='Subir contenido'; up.style.cssText='font:inherit;font-weight:700;font-size:.78rem;padding:5px 10px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;margin-top:4px;cursor:pointer'; up.addEventListener('click',function(){ var b0=$('albBtn'); if(b0){ closeSheet(); openSheet(myId,null,null,true); setTimeout(function(){ var b1=$('albBtn'); if(b1) b1.click(); },350); } }); emp.appendChild(up); } }
             y.addEventListener('click',async function(){ y.disabled=true; try{ await db.doc('albumgrants/'+myId+'_'+other).set({owner:myId,to:other}); await sendDm('','🔓 Te he dado acceso a mi álbum privado. Toca el candado 🔒 de tu perfil o del chat para verlo.'); }catch(e){ y.disabled=false; alert('No se pudo completar.'); } });
-            n.addEventListener('click',async function(){ store(ak,'no'); drawQ(); try{ await sendDm('','🚫 No te he dado acceso a mi álbum privado por ahora.'); }catch(e){} });
+            n.addEventListener('click',async function(){ store(ak,'no'); drawQ(); try{ await sendDm('','🚫 Por ahora no te dejo ver mi álbum privado.'); }catch(e){} });
           })(); } }
       else if(m.text){ var tx=document.createElement('div'); mzq(tx,m.text); el.appendChild(tx); }
       var hasImg=typeof m.img==='string'&&IMGRE.test(m.img), hasVid0=typeof m.vid==='string'&&VIDRE.test(m.vid);
@@ -2922,7 +2922,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   var IMGRE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/, VIDRE=/^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/;
   async function sendDm(img,forced,vid,exp){
-    var t=$('dmTxt'), v=(typeof img==='string'?(forced||''):t.value.trim()); img=(typeof img==='string')?img:''; vid=vid||''; if(v&&!img&&!vid&&rpl.d){ v=rpl.d+'\n'+v; clearRp('d'); }
+    var t=$('dmTxt'), v=(typeof img==='string'?(forced||''):t.value.trim()); img=(typeof img==='string')?img:''; vid=vid||''; if(v&&!img&&!vid&&!forced&&rpl.d){ v=rpl.d+'\n'+v; clearRp('d'); }
     if((!v&&!img&&!vid)||!curPair) return;
     if(!ageOk){ alert('Confirma que tienes 18 años o más para enviar mensajes privados.'); return; }
     $('dmSend').disabled=true;
