@@ -48,12 +48,17 @@ var auth=firebase.auth(), db=firebase.firestore(), tab='reports', grp='mod', uns
 var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias'}},
  cont:{n:'💬 Contenido',t:{messages:'Chat público',evc:'Comentarios de eventos',stories:'Historias',instantes:'Instantes',scom:'Comentarios de historias',convs:'Conversaciones privadas',pubph:'Fotos de perfil',albums:'Álbumes privados'}},
  usr:{n:'👥 Usuarios',t:{profiles:'Perfiles',banned:'Bloqueados'}},
- ev:{n:'📅 Planes',t:{events:'Planes y quedadas',spots:'Lugares cruising'}}};
-var TIPS={reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',stories:'Historias (duran 24 h para los usuarios; aquí ves las últimas 100).',scom:'Comentarios de las historias.',messages:'Últimos 200 mensajes del chat La Tribu.',
+ ev:{n:'📅 Planes',t:{events:'Planes y quedadas',spots:'Lugares cruising'}},
+ ad:{n:'🔞 Zona +18',t:{achat:'Chat anónimo',ainst:'Instantes',ainstcom:'Comentarios',adconv:'Privados'}}};
+var TIPS={achat:'Chat anónimo de la Zona +18: ves el animal de color y la persona real (@ nombre).',ainst:'Instantes anónimos (con me gusta y comentarios). Toca la foto para verla grande.',ainstcom:'Comentarios de los instantes anónimos.',adconv:'Conversaciones privadas anónimas: cada lado se muestra con su animal y su @ real.',reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',stories:'Historias (duran 24 h para los usuarios; aquí ves las últimas 100).',scom:'Comentarios de las historias.',messages:'Últimos 200 mensajes del chat La Tribu.',
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
  pubph:'Fotos y vídeos que los usuarios muestran en su perfil (públicos), los más recientes primero. Toca una foto o pulsa “Pantalla completa” para verla grande.',
  albums:'Álbumes PRIVADOS (solo los ven las personas con acceso). Toca una foto o pulsa “Pantalla completa” para verla grande y moderar.',
  profiles:'Perfiles registrados (ordenados por nombre; los repetidos llevan ⚠). “Eliminar perfil (sin bloquear)” borra solo la ficha: la persona puede seguir escribiendo; si sigue usando la app, su ficha se recreará sola.',banned:'Usuarios bloqueados.',events:'Planes y quedadas de cruising: elige la categoría al crear.',spots:'Lugares de la pestaña CRUISING. Si no hay ninguno, la app muestra 3 lugares iniciales.'};
+var ANIMALS=[['🦊','Zorro'],['🐺','Lobo'],['🦉','Búho'],['🐙','Pulpo'],['🐬','Delfín'],['🦎','Lagarto'],['🐢','Tortuga'],['🦅','Águila'],['🐘','Elefante'],['🦁','León'],['🐯','Tigre'],['🐼','Panda'],['🦋','Mariposa'],['🐝','Abeja'],['🦈','Tiburón'],['🐻','Oso'],['🦌','Ciervo'],['🐧','Pingüino'],['🦜','Loro'],['🐸','Rana'],['🦒','Jirafa'],['🐳','Ballena'],['🦦','Nutria'],['🦩','Flamenco'],['🦔','Erizo'],['🐿️','Ardilla'],['🦘','Canguro'],['🦛','Hipopótamo'],['🐊','Cocodrilo'],['🦢','Cisne'],['🐎','Caballo'],['🐕','Perro'],['🐈','Gato'],['🦀','Cangrejo'],['🐠','Pez'],['🦓','Cebra'],['🦏','Rinoceronte'],['🐪','Camello'],['🐑','Oveja'],['🐐','Cabra'],['🐇','Conejo'],['🦇','Murciélago'],['🦤','Dodo'],['🐞','Mariquita'],['🦂','Escorpión'],['🦭','Foca'],['🐋','Orca'],['🦚','Pavo'],['🐓','Gallo'],['🦆','Pato'],['🐜','Hormiga'],['🐌','Caracol'],['🦥','Perezoso'],['🐨','Koala'],['🐒','Mono'],['🦧','Orangután'],['🐅','Pantera'],['🐆','Leopardo'],['🦬','Bisonte'],['🐗','Jabalí'],['🦡','Tejón'],['🦨','Mofeta'],['🪼','Medusa'],['🐡','Globo'],['🦞','Langosta'],['🐍','Serpiente']], ACOLORS=[['naranja','#ff9a3c'],['azul','#4aa3ff'],['verde','#46d17a'],['rosa','#ff6fae'],['morado','#a97bff'],['amarillo','#ffd93d'],['rojo','#ff5a5a'],['turquesa','#2fd8c8'],['blanco','#f2f2f2'],['gris','#9aa0a6'],['negro','#3a3a3a'],['dorado','#e0b030'],['lila','#c9a8ff'],['coral','#ff8a75'],['celeste','#7fd4ff'],['granate','#a8324a'],['marrón','#a0693c'],['lima','#c6f135'],['menta','#8ff0c0'],['plata','#c9ced6'],['índigo','#5b5bd6'],['salmón','#ffa28f'],['oliva','#9aa83c'],['cian','#22d3ee']];
+function animHash(t){ var h=2166136261; t=String(t); for(var i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
+function animFor(u){ var h=animHash('volka-anim:'+(u||'x')), a=ANIMALS[h%ANIMALS.length], c=ACOLORS[Math.floor(h/ANIMALS.length)%ACOLORS.length]; return {e:a[0],n:a[1],cn:c[0],hex:c[1],label:a[0]+' '+a[1]+' '+c[0]}; }
+function adWho(uid,label){ var a=(label&&/ /.test(label))?label:animFor(uid).label; return a+'  ·  @'+nm(uid); }
 var deferred=null, standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
 window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; if(!standalone) $('inst').style.display='inline-block'; });
@@ -79,11 +84,12 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned'||t==='spots')?'none':'block';
   buildEvForm(t==='events',null); buildSpotForm(t==='spots'); $('main').textContent='Cargando…';
   if(t==='albums'||t==='pubph'){ db.collectionGroup('p').limit(300).get().then(function(sn){ drawAlbums(sn,t); }).catch(function(e){ $('main').textContent='Error: '+e.message+' (¿has publicado las reglas nuevas?)'; }); return; }
-  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='stories'?'stories':t==='instantes'?'instantes':t==='scom'?'storycomments':t==='profiles'?'profiles':t==='events'?'events':t==='spots'?'spots':t==='convs'?'dmindex':'banned');
-  if(t==='stories'||t==='instantes') q=q.orderBy('ts','desc').limit(100);
+  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='stories'?'stories':t==='instantes'?'instantes':t==='scom'?'storycomments':t==='profiles'?'profiles':t==='events'?'events':t==='spots'?'spots':t==='convs'?'dmindex':t==='achat'?'achat':t==='ainst'?'ainst':t==='ainstcom'?'ainstcom':t==='adconv'?'adindex':'banned');
+  if(t==='stories'||t==='instantes'||t==='ainst') q=q.orderBy('ts','desc').limit(100);
+  if(t==='achat'||t==='ainstcom'||t==='adconv') q=q.orderBy('ts','desc').limit(200);
   if(t==='reports'||t==='messages'||t==='convs'||t==='evc'||t==='scom') q=q.orderBy('ts','desc').limit(200);
   if(t==='events') q=q.orderBy('date','desc').limit(200);
-  var go=function(){ if(tab!==t) return; unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; }); };
+  var go=function(){ if(tab!==t) return; unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else if(t==='adconv') drawAdConv(s.docs); else if(t==='achat'||t==='ainst'||t==='ainstcom') drawAd(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; }); };
   if(t==='profiles') db.collection('fires').get().then(function(sn){ fireMap={}; sn.forEach(function(z){ var f=z.data()||{}; if(typeof f.to==='string'&&typeof f.from==='string') (fireMap[f.to]=fireMap[f.to]||[]).push(f.from); }); }).catch(function(){}).then(go); else go();
 }
 var fireMap={};
@@ -146,8 +152,8 @@ function buildEvForm(on,ed){
 function btn(label,cls,fn){ var b=document.createElement('button'); b.className='b '+cls; b.textContent=label; b.onclick=function(){ if(!confirm(label+'. ¿Seguro?')) return; b.disabled=true; fn().catch(function(e){alert(e.message);b.disabled=false;}); }; return b; }
 async function ban(uid,name){ var q=await db.collection('messages').where('uid','==',uid).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
   await db.doc('banned/'+uid).set({name:String(name||''),ts:Date.now()}); }
-function delPath(tab,mid,x){ mid=String(mid); if(tab==='reports'){ if(x.pair) return 'dms/'+x.pair+'/m/'+mid; var P=[['album:',null],['ins:','instantes/'],['ev:','events/'],['spot:','spots/'],['evc:','eventcomments/'],['story:','stories/'],['scom:','storycomments/']];
-    if(mid.indexOf('album:')===0) return 'albums/'+mid.slice(6).replace('/','/p/'); for(var k=1;k<P.length;k++) if(mid.indexOf(P[k][0])===0) return P[k][1]+mid.slice(P[k][0].length); return 'messages/'+mid; }
+function delPath(tab,mid,x){ mid=String(mid); if(tab==='reports'){ if(x.pair) return 'dms/'+x.pair+'/m/'+mid; var P=[['album:',null],['ins:','instantes/'],['ev:','events/'],['spot:','spots/'],['evc:','eventcomments/'],['story:','stories/'],['scom:','storycomments/'],['ach:','achat/'],['ain:','ainst/'],['ainc:','ainstcom/']];
+    if(mid.indexOf('adm:')===0){ var q=mid.split(':'); return 'adms/'+q[1]+'/m/'+q[2]; } if(mid.indexOf('album:')===0) return 'albums/'+mid.slice(6).replace('/','/p/'); for(var k=1;k<P.length;k++) if(mid.indexOf(P[k][0])===0) return P[k][1]+mid.slice(P[k][0].length); return 'messages/'+mid; }
   return (tab==='evc'?'eventcomments/':tab==='scom'?'storycomments/':'messages/')+mid; }
 function dupGroups(docs){ var g={}; docs.forEach(function(d){ var k=String((d.data()||{}).name||'').trim().toLowerCase(); if(!k) return; (g[k]=g[k]||[]).push(d); }); return Object.keys(g).filter(function(k){return g[k].length>1;}).map(function(k){ return g[k].sort(function(a,b){ return ((b.data()||{}).seen||0)-((a.data()||{}).seen||0); }); }); }
 async function qd(col,f,v){ return (await db.collection(col).where(f,'==',v).get()).docs; }
@@ -183,7 +189,7 @@ async function wipeUser(uid,name){
   if(prompt('Para confirmar escribe BORRAR:')!=='BORRAR') return;
   var tip=$('tip'), fails=0, n=0;
   async function del(docs){ for(var i=0;i<docs.length;i++){ try{ await docs[i].ref.delete(); n++; }catch(e){ fails++; } } }
-  var byUid=['messages','stories','storycomments','eventcomments','instcomments','instlikes','storyviews','storylikes','eventrsvp','events'];
+  var byUid=['messages','stories','storycomments','eventcomments','instcomments','instlikes','storyviews','storylikes','eventrsvp','events','achat','ainst','ainstcom','ainstlikes'];
   var inst=await qd('instantes','uid',uid); for(var k=0;k<inst.length;k++){ try{ await db.doc('instmedia/'+inst[k].id).delete(); }catch(e){} var il=await qd('instlikes','inst',inst[k].id); await del(il); var ic=await qd('instcomments','inst',inst[k].id); await del(ic); } await del(inst);
   for(var c=0;c<byUid.length;c++){ tip.textContent='🧨 Borrando '+byUid[c]+'…'; try{ await del(await qd(byUid[c],'uid',uid)); }catch(e){ fails++; } }
   var pairs=[['fires','from'],['fires','to'],['albumgrants','owner'],['albumgrants','to'],['blocks','by'],['blocks','blocked'],['instlikes','to'],['instcomments','to']];
@@ -276,6 +282,36 @@ function drawAlbums(sn,mode){
     a.appendChild(btn('Bloquear dueño','r',function(){ return ban(owner,names[owner]); }));
     c.appendChild(meta); c.appendChild(a); grid.appendChild(c); });
   m.appendChild(grid); applyFilter();
+}
+
+function drawAd(docs){
+  var m=$('main'); m.textContent=''; if(!docs.length){ m.textContent='No hay nada todavía.'; return; }
+  var col=tab==='achat'?'achat':tab==='ainst'?'ainst':'ainstcom';
+  docs.forEach(function(d){ var x=d.data()||{}, c=document.createElement('div'); c.className='card';
+    var meta=document.createElement('div'); meta.className='m'; meta.textContent=(x.ts?new Date(x.ts).toLocaleString('es-ES'):'')+' · '+adWho(x.uid,x.name); c.appendChild(meta);
+    if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var im=document.createElement('img'); im.className='big'; im.src=x.img; im.style.maxWidth='100%'; c.appendChild(im); }
+    var t=document.createElement('div'); t.className='t'; t.textContent=String(x.text||x.cap||''); if(t.textContent) c.appendChild(t);
+    var a=document.createElement('div'); a.className='a';
+    a.appendChild(btn('Borrar','r',function(){ return d.ref.delete().then(function(){ c.remove(); }); }));
+    if(x.uid) a.appendChild(btn('Bloquear a '+nm(x.uid),'r',function(){ return ban(x.uid,names[x.uid]); }));
+    c.appendChild(a); m.appendChild(c); });
+}
+function drawAdConv(docs){
+  var m=$('main'); m.textContent=''; if(!docs.length){ m.textContent='No hay conversaciones anónimas.'; return; }
+  docs.forEach(function(d){ var x=d.data(), u=(x.users||d.id.split('_')), c=document.createElement('div'); c.className='card';
+    var meta=document.createElement('div'); meta.className='m'; meta.textContent=(x.ts?new Date(x.ts).toLocaleString('es-ES'):'');
+    var t=document.createElement('div'); t.className='t'; t.style.whiteSpace='pre-wrap'; t.textContent=adWho(u[0])+'\n↔  '+adWho(u[1])+(x.last?'\nÚltimo: '+x.last:'');
+    var a=document.createElement('div'); a.className='a'; var box=document.createElement('div');
+    var open=document.createElement('button'); open.className='b g'; open.textContent='Abrir conversación';
+    open.onclick=function(){ if(box.firstChild){ box.textContent=''; open.textContent='Abrir conversación'; return; } open.textContent='Cerrar'; box.textContent='Cargando…';
+      db.collection('adms/'+d.id+'/m').get().then(function(sn){ box.textContent=''; var ms=sn.docs.slice().sort(function(p,q){ return (p.data().ts||0)-(q.data().ts||0); }); if(!ms.length){ box.textContent='Vacía.'; return; } var w=document.createElement('div'); w.className='conv';
+        ms.forEach(function(md){ var y=md.data(), e=document.createElement('div'); e.className='cm'+(y.from===u[1]?' r':''); var mm=document.createElement('div'); mm.className='m'; mm.textContent=adWho(y.from)+' · '+(y.ts?new Date(y.ts).toLocaleString('es-ES'):''); e.appendChild(mm); var tt=document.createElement('div'); tt.textContent=String(y.text||''); e.appendChild(tt);
+          var ab=document.createElement('div'); ab.className='a'; ab.appendChild(btn('Borrar mensaje','r',function(){ return md.ref.delete().then(function(){ e.remove(); }); })); e.appendChild(ab); w.appendChild(e); });
+        box.appendChild(w); }).catch(function(er){ box.textContent='Error: '+er.message; }); };
+    a.appendChild(open);
+    a.appendChild(btn('Borrar conversación entera','r',function(){ return db.collection('adms/'+d.id+'/m').get().then(function(sn){ return Promise.all(sn.docs.map(function(z){return z.ref.delete();})); }).then(function(){ return d.ref.delete(); }); }));
+    a.appendChild(btn('Bloquear a '+nm(u[0]),'r',function(){ return ban(u[0],names[u[0]]); })); a.appendChild(btn('Bloquear a '+nm(u[1]),'r',function(){ return ban(u[1],names[u[1]]); }));
+    c.appendChild(meta); c.appendChild(t); c.appendChild(a); c.appendChild(box); m.appendChild(c); });
 }
 function drawConvs(docs){
   var m=$('main'); m.textContent=''; if(!docs.length){ m.textContent='No hay conversaciones.'; return; }
