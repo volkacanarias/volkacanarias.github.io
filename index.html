@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b119">
+<meta name="volka-build" content="b120">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -891,6 +891,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
   <div id="vHome" class="view hidden">
     <div id="stBand"><div class="hsec" id="stHdr">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div></div>
     <button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button>
+    <div id="hmAnn"></div>
     <div id="hmFicha" class="hmf">
       <div class="hsec">AHORA EN LÍNEA</div><div id="hmPicksNote" class="small hidden"></div><div id="hmPicks"></div>
       <div class="hsec">HOY EN LA TRIBU</div><div id="hmPlans" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -2731,7 +2732,21 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       row.appendChild(wp); });
     box.appendChild(row);
   }
+  /* anuncios del admin */
+  var annList=[], annOn=false;
+  function annDraw(){ var box=$('hmAnn'); if(!box) return; box.textContent=''; var now=Date.now();
+    annList.filter(function(a){ return !(+a.exp>0&&a.exp<now)&&store('volka_annx_'+a._id)!=='1'; }).slice(0,3).forEach(function(a){
+      var c=document.createElement('div'); c.style.cssText='position:relative;border:1.5px solid var(--btn);border-radius:16px;padding:12px 14px;margin:0 0 10px;background:color-mix(in srgb,var(--btn) 12%,transparent)';
+      var tg=document.createElement('div'); tg.textContent='📢 ANUNCIO DE VOLKA'; tg.style.cssText='font-size:.66rem;font-weight:800;letter-spacing:.06em;opacity:.75;margin-bottom:4px'; c.appendChild(tg);
+      var x=document.createElement('button'); x.type='button'; x.textContent='✕'; x.setAttribute('aria-label','Cerrar anuncio'); x.style.cssText='position:absolute;top:6px;right:8px;background:none;border:0;color:inherit;font-size:1.05rem;opacity:.7;cursor:pointer;padding:4px 8px'; x.addEventListener('click',function(){ store('volka_annx_'+a._id,'1'); annDraw(); }); c.appendChild(x);
+      if(a.title){ var h=document.createElement('div'); h.textContent=String(a.title).slice(0,80); h.style.cssText='font-weight:800;font-size:1rem;padding-right:26px'; c.appendChild(h); }
+      if(a.text){ var p=document.createElement('div'); p.textContent=String(a.text).slice(0,600); p.style.cssText='white-space:pre-wrap;margin-top:4px;font-size:.9rem;word-break:break-word'; c.appendChild(p); }
+      if(typeof a.img==='string'&&IMGRE.test(a.img)){ var im=document.createElement('img'); im.src=a.img; im.alt=''; im.style.cssText='width:100%;border-radius:12px;margin-top:8px;display:block'; im.addEventListener('click',function(){ showViewer(a.img,null); }); c.appendChild(im); }
+      if(typeof a.link==='string'&&/^https:\/\/[^\s]+$/.test(a.link)){ var l=document.createElement('a'); l.href=a.link; l.target='_blank'; l.rel='noopener noreferrer'; l.textContent=String(a.lbl||'Ver más').slice(0,24); l.style.cssText='display:inline-block;margin-top:8px;padding:8px 16px;border-radius:999px;background:var(--btn);color:var(--btnfg);font-weight:700;text-decoration:none;font-size:.85rem'; c.appendChild(l); }
+      box.appendChild(c); }); }
+  function annStart(){ if(annOn||!db) return; annOn=true; try{ db.collection('announcements').orderBy('ts','desc').limit(5).onSnapshot(function(sn){ annList=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }); annDraw(); },function(){ annOn=false; }); }catch(e){ annOn=false; } }
   function renderHome(){
+    annStart(); annDraw();
     $('hmHello').textContent='Hola, '+(myName||'')+' 👋'; $('hmStreak').textContent=streakN>=2?('🔥 Racha: '+streakN+' días seguidos en VOLKA'):'';
     renderStories();
     var box=$('hmToday'); box.textContent=''; var td=todayStr(), now=Date.now();

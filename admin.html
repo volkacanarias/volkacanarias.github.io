@@ -49,8 +49,9 @@ var GROUPS={mod:{n:'🚩 Moderación',t:{reports:'Denuncias'}},
  cont:{n:'💬 Contenido',t:{messages:'Chat público',evc:'Comentarios de eventos',stories:'Historias',instantes:'Instantes',scom:'Comentarios de historias',convs:'Conversaciones privadas',pubph:'Fotos de perfil',albums:'Álbumes privados'}},
  usr:{n:'👥 Usuarios',t:{profiles:'Perfiles',banned:'Bloqueados'}},
  ev:{n:'📅 Planes',t:{events:'Planes y quedadas',spots:'Lugares cruising'}},
+ an:{n:'📢 Anuncios',t:{ann:'Anuncios al feed'}},
  ad:{n:'🔞 Zona +18',t:{achat:'Chat anónimo',ainst:'Instantes',ainstcom:'Comentarios',adconv:'Privados'}}};
-var TIPS={achat:'Chat anónimo de la Zona +18: ves el animal de color y la persona real (@ nombre).',ainst:'Instantes anónimos (con me gusta y comentarios). Toca la foto para verla grande.',ainstcom:'Comentarios de los instantes anónimos.',adconv:'Conversaciones privadas anónimas: cada lado se muestra con su animal y su @ real.',reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',stories:'Historias (duran 24 h para los usuarios; aquí ves las últimas 100).',scom:'Comentarios de las historias.',messages:'Últimos 200 mensajes del chat La Tribu.',
+var TIPS={ann:'Publica un anuncio que verán TODOS los usuarios arriba del Inicio (zona normal). Puedes ponerle foto, enlace y fecha de caducidad. Pueden cerrarlo con la ✕ y no vuelve a salirles.',achat:'Chat anónimo de la Zona +18: ves el animal de color y la persona real (@ nombre).',ainst:'Instantes anónimos (con me gusta y comentarios). Toca la foto para verla grande.',ainstcom:'Comentarios de los instantes anónimos.',adconv:'Conversaciones privadas anónimas: cada lado se muestra con su animal y su @ real.',reports:'Mensajes, fotos y perfiles denunciados por usuarios.',evc:'Comentarios de los eventos (más recientes primero).',stories:'Historias (duran 24 h para los usuarios; aquí ves las últimas 100).',scom:'Comentarios de las historias.',messages:'Últimos 200 mensajes del chat La Tribu.',
  convs:'Conversaciones privadas: pulsa “Abrir” para leerla y borrar mensajes sueltos o toda la conversación.',
  pubph:'Fotos y vídeos que los usuarios muestran en su perfil (públicos), los más recientes primero. Toca una foto o pulsa “Pantalla completa” para verla grande.',
  albums:'Álbumes PRIVADOS (solo los ven las personas con acceso). Toca una foto o pulsa “Pantalla completa” para verla grande y moderar.',
@@ -81,14 +82,15 @@ function show(t){ tab=t; if(unsub){ unsub(); unsub=null; }
   Object.keys(GROUPS).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[k].n; if(k===grp) b.className='on'; b.onclick=function(){ show(Object.keys(GROUPS[k].t)[0]); }; ng.appendChild(b); });
   var nav=$('nav'); nav.textContent='';
   Object.keys(GROUPS[grp].t).forEach(function(k){ var b=document.createElement('button'); b.textContent=GROUPS[grp].t[k]; if(k===t) b.className='on'; b.onclick=function(){show(k)}; nav.appendChild(b); });
-  $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned'||t==='spots')?'none':'block';
-  buildEvForm(t==='events',null); buildSpotForm(t==='spots'); $('main').textContent='Cargando…';
+  $('tip').textContent=TIPS[t]||''; $('q').value=''; filt=''; $('q').style.display=(t==='events'||t==='banned'||t==='spots'||t==='ann')?'none':'block';
+  buildEvForm(t==='events',null); buildSpotForm(t==='spots'); buildAnnForm(t==='ann'); $('main').textContent='Cargando…';
   if(t==='albums'||t==='pubph'){ db.collectionGroup('p').limit(300).get().then(function(sn){ drawAlbums(sn,t); }).catch(function(e){ $('main').textContent='Error: '+e.message+' (¿has publicado las reglas nuevas?)'; }); return; }
-  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='stories'?'stories':t==='instantes'?'instantes':t==='scom'?'storycomments':t==='profiles'?'profiles':t==='events'?'events':t==='spots'?'spots':t==='convs'?'dmindex':t==='achat'?'achat':t==='ainst'?'ainst':t==='ainstcom'?'ainstcom':t==='adconv'?'adindex':'banned');
+  var q=db.collection(t==='reports'?'reports':t==='messages'?'messages':t==='evc'?'eventcomments':t==='stories'?'stories':t==='instantes'?'instantes':t==='scom'?'storycomments':t==='profiles'?'profiles':t==='events'?'events':t==='spots'?'spots':t==='convs'?'dmindex':t==='ann'?'announcements':t==='achat'?'achat':t==='ainst'?'ainst':t==='ainstcom'?'ainstcom':t==='adconv'?'adindex':'banned');
   if(t==='stories'||t==='instantes'||t==='ainst') q=q.orderBy('ts','desc').limit(100);
   if(t==='achat'||t==='ainstcom'||t==='adconv') q=q.orderBy('ts','desc').limit(200);
   if(t==='reports'||t==='messages'||t==='convs'||t==='evc'||t==='scom') q=q.orderBy('ts','desc').limit(200);
   if(t==='events') q=q.orderBy('date','desc').limit(200);
+  if(t==='ann') q=q.orderBy('ts','desc').limit(50);
   var go=function(){ if(tab!==t) return; unsub=q.onSnapshot(function(s){ if(t==='convs') drawConvs(s.docs); else if(t==='adconv') drawAdConv(s.docs); else if(t==='achat'||t==='ainst'||t==='ainstcom') drawAd(s.docs); else draw(s.docs); applyFilter(); },function(e){ $('main').textContent='Error: '+e.message; }); };
   if(t==='profiles') db.collection('fires').get().then(function(sn){ fireMap={}; sn.forEach(function(z){ var f=z.data()||{}; if(typeof f.to==='string'&&typeof f.from==='string') (fireMap[f.to]=fireMap[f.to]||[]).push(f.from); }); }).catch(function(){}).then(go); else go();
 }
@@ -120,6 +122,27 @@ function buildSpotForm(on,ed){
   sd.onclick=function(){ if(!confirm('Se copiarán los '+BASE.length+' lugares base a la lista de lugares para que puedas editarlos o borrarlos. Los que ya existan con el mismo nombre no se duplican. ¿Seguro?')) return; sd.disabled=true; db.collection('spots').get().then(function(sn){ var have={}; sn.forEach(function(q){ have[String((q.data()||{}).name||'').trim().toLowerCase()]=1; }); var todo=BASE.filter(function(x){ return !have[String(x.name).trim().toLowerCase()]; }); if(!todo.length){ alert('Todos los lugares base ya están en la lista.'); sd.disabled=false; return; } var bt=db.batch(); todo.forEach(function(x,i){ var d={name:x.name,island:x.island,zone:x.zone,desc:x.desc||'',tips:x.tips||'',img:'',ts:Date.now()+i}; if(typeof x.lat==='number'){ d.lat=x.lat; d.lon=x.lon; } if(x.ap) d.ap=1; bt.set(db.collection('spots').doc(),d); }); return bt.commit().then(function(){ alert('Listo: '+todo.length+' lugares pasados a editables.'); sd.disabled=false; show('spots'); }); }).catch(function(e){ alert(e.message); sd.disabled=false; }); };
   var els=[is,z,n,d,t,ll,llN,lb,fi,pv,rm,b]; if(ed){ var cn=document.createElement('button'); cn.className='b'; cn.textContent='Cancelar'; cn.onclick=function(){ show('spots'); }; els.push(cn); } else els.push(sd);
   els.forEach(function(e){ f.appendChild(e); }); if(ed) window.scrollTo(0,0);
+}
+function buildAnnForm(on){
+  if(!on) return; var f=$('evform'); f.textContent='';
+  function mk(tag,ph){ var e=document.createElement(tag); if(ph) e.placeholder=ph; return e; }
+  var ti=mk('input','Título (opcional, ej. ¡Novedades en VOLKA!)'); ti.maxLength=80;
+  var tx=mk('textarea','Texto del anuncio'); tx.maxLength=600; tx.rows=4;
+  var lk=mk('input','Enlace (opcional, empieza por https://)'); lk.type='url'; lk.maxLength=300;
+  var lb=mk('input','Texto del botón del enlace (opcional, ej. Ver más)'); lb.maxLength=24;
+  var ex=document.createElement('select'); [['0','Sin caducidad (hasta que lo retires)'],['1','Caduca en 1 día'],['3','Caduca en 3 días'],['7','Caduca en 7 días'],['30','Caduca en 30 días']].forEach(function(o){ var e=document.createElement('option'); e.value=o[0]; e.textContent=o[1]; ex.appendChild(e); }); ex.value='7';
+  var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:10px;margin:4px 0;display:none';
+  var fl=document.createElement('div'); fl.textContent='Foto (opcional):'; fl.style.cssText='font-size:.8rem;opacity:.75;margin-top:6px';
+  fi.onchange=function(){ var fo=fi.files&&fi.files[0]; if(!fo){ photo=''; pv.style.display='none'; return; } var u=URL.createObjectURL(fo), im=new Image();
+    im.onload=function(){ var out='', dims=[1000,800,640,480]; for(var i=0;i<dims.length&&!out;i++){ var sc=Math.min(1,dims[i]/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc)); var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(im,0,0,w,h); var q=[.8,.65,.5]; for(var j=0;j<q.length&&!out;j++){ var d=c.toDataURL('image/jpeg',q[j]); if(d.length<190000) out=d; } }
+      URL.revokeObjectURL(u); if(!out){ alert('La imagen es demasiado grande.'); fi.value=''; return; } photo=out; pv.src=out; pv.style.display='block'; }; im.onerror=function(){ URL.revokeObjectURL(u); alert('No se pudo leer la imagen.'); }; im.src=u; };
+  var rm=document.createElement('button'); rm.type='button'; rm.className='b'; rm.textContent='Quitar foto'; rm.onclick=function(){ photo=''; fi.value=''; pv.style.display='none'; };
+  var b=document.createElement('button'); b.className='b g'; b.textContent='📢 Publicar anuncio';
+  b.onclick=function(){ var text=tx.value.trim(), title=ti.value.trim(), link=lk.value.trim(); if(!text&&!title&&!photo){ alert('Escribe algo o añade una foto.'); return; } if(link&&!/^https:\/\/[^\s]+$/.test(link)){ alert('El enlace debe empezar por https://'); return; }
+    if(!confirm('Este anuncio lo verán TODOS los usuarios en su Inicio. ¿Publicar?')) return; b.disabled=true;
+    var d={title:title.slice(0,80),text:text.slice(0,600),ts:Date.now(),exp:(+ex.value>0)?Date.now()+(+ex.value)*864e5:0,by:'admin'}; if(link){ d.link=link.slice(0,300); if(lb.value.trim()) d.lbl=lb.value.trim().slice(0,24); } if(photo) d.img=photo;
+    db.collection('announcements').add(d).then(function(){ ti.value=''; tx.value=''; lk.value=''; lb.value=''; photo=''; fi.value=''; pv.style.display='none'; b.disabled=false; alert('Anuncio publicado.'); },function(e){ b.disabled=false; alert('No se pudo publicar: '+e.message+' (¿has pegado las reglas nuevas en Firebase?)'); }); };
+  [ti,tx,lk,lb,ex,fl,fi,pv,rm,b].forEach(function(e){ f.appendChild(e); });
 }
 var editing=null;
 function buildEvForm(on,ed){
@@ -256,6 +279,9 @@ function draw(docs){ var m=$('main'); m.textContent='';
     } else if(tab==='stories'){ meta.textContent=(x.name||'')+' · '+when; t.textContent=x.cap||''; if(/^data:video\//.test(x.vid||'')){ var sv=document.createElement('video'); sv.className='big'; sv.controls=true; sv.setAttribute('playsinline',''); sv.src=x.vid; c.appendChild(sv); } else if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var si=document.createElement('img'); si.className='big'; si.src=x.img; c.appendChild(si); }
       a.appendChild(btn('Borrar historia','r',function(){return d.ref.delete();})); a.appendChild(btn('Bloquear usuario','r',function(){return ban(x.uid,x.name);}));
     } else if(tab==='spots'){ meta.textContent=(x.island||'Fuerteventura')+' · '+(x.by?'Añadido por '+x.by:'Lugar (admin)'); if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var spi=document.createElement('img'); spi.className='big'; spi.src=x.img; c.appendChild(spi); } t.textContent=(x.name||'')+(x.zone?' — '+x.zone:'')+(x.desc?'\n'+x.desc:'')+(x.tips?'\n💡 '+x.tips:''); t.style.whiteSpace='pre-wrap'; var sb=document.createElement('button'); sb.className='b g'; sb.textContent='Editar'; sb.onclick=function(){ buildSpotForm(true,d); }; a.appendChild(sb); a.appendChild(btn('Borrar lugar','r',function(){return d.ref.delete();}));
+    } else if(tab==='ann'){ var ex=+x.exp||0; meta.textContent='📢 '+when+' · '+(ex?(ex>Date.now()?'caduca el '+new Date(ex).toLocaleString('es-ES'):'⌛ CADUCADO el '+new Date(ex).toLocaleString('es-ES')):'sin caducidad'); t.style.whiteSpace='pre-wrap'; t.textContent=(x.title?x.title+'\n':'')+(x.text||'')+(x.link?'\n🔗 '+x.link+(x.lbl?' ('+x.lbl+')':''):'');
+      if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var ani=document.createElement('img'); ani.className='big'; ani.src=x.img; c.appendChild(ani); }
+      a.appendChild(btn('Retirar anuncio','r',function(){return d.ref.delete();}));
     } else if(tab==='banned'){ meta.textContent='Bloqueado: '+when; t.textContent=(x.name||'')+' ('+d.id.slice(0,8)+'…)'; a.appendChild(btn('Desbloquear','g',function(){return d.ref.delete();}));
     } else { meta.textContent=(x.name||'Anónimo')+' · '+when+(tab==='reports'?' · denuncia':''); t.textContent=x.text||'';
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||'')){ var pi=document.createElement('img'); pi.className='big'; pi.src=x.img; pi.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; c.appendChild(pi); }
