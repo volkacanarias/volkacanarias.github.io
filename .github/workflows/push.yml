@@ -61,6 +61,8 @@ jobs:
             if (now - last > 3 * 3600 * 1000) last = now - 3 * 3600 * 1000;
             console.log('Buscando novedades desde', new Date(last).toISOString());
             const since = (col) => db.collection(col).where('ts', '>', last).limit(300).get();
+            // limpieza: trozos de vídeo de historias con más de 26 h
+            try { const oldCh = await db.collection('schunks').where('ts', '<', now - 26 * 3600 * 1000).limit(200).get(); for (const d of oldCh.docs) await d.ref.delete(); if (oldCh.size) console.log('Trozos de historias borrados:', oldCh.size); } catch (e) { console.log('Limpieza trozos', e.code || e.message); }
             // mensajes privados
             for (const d of (await since('dmindex')).docs) {
               const x = d.data(); const to = (x.users || []).find(u => u !== x.from);
