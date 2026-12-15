@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b138">
+<meta name="volka-build" content="b139">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1840,8 +1840,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 
   function compressVideo(file,o){ o=o||{};
     var mp4=false; try{ mp4=typeof MediaRecorder!=='undefined'&&!!MediaRecorder.isTypeSupported&&(MediaRecorder.isTypeSupported('video/mp4;codecs=avc1.42E01E,mp4a.40.2')||MediaRecorder.isTypeSupported('video/mp4')); }catch(e){}
-    if(!mp4||o.fmt) return compressVideoX(file,o);
-    return compressVideoX(file,Object.assign({},o,{fmt:'mp4'})).catch(function(e){ if(e&&e.message==='read') throw e; return compressVideoX(file,Object.assign({},o,{fmt:'webm'})); });
+    return compressVideoX(file,o);
   }
   function compressVideoX(file,o){ o=o||{};
     return compressVideo1(file,o).catch(function(e){ if(e&&(e.message==='norec'||e.message==='big')) throw e;
@@ -1866,12 +1865,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       v.onerror=function(){ fail(new Error('read')); };
       v.onloadedmetadata=function(){
         if(!v.videoWidth){ fail(new Error('read')); return; }
-        var fps=15; if(o.auto){ var dd=Math.min((isFinite(v.duration)&&v.duration>0)?v.duration:MAXS,MAXS), bps=Math.floor((o.maxBlob||650000)*8/dd*(o.fit||0.85))-24000; if(bps<150000) bps=150000; o=Object.assign({},o,{dim:bps>=750000?720:bps>=480000?640:bps>=300000?540:432,vbps:bps}); fps=bps>=550000?24:15; }
+        var fps=15; if(o.auto){ var dd=Math.min((isFinite(v.duration)&&v.duration>0)?v.duration:MAXS,MAXS), bps=Math.floor((o.maxBlob||650000)*8/dd*(o.fit||0.85))-56000; if(bps<150000) bps=150000; o=Object.assign({},o,{dim:bps>=750000?720:bps>=480000?640:bps>=300000?540:432,vbps:bps}); fps=bps>=550000?24:15; }
         var sc=Math.min(1,(o.dim||360)/Math.max(v.videoWidth,v.videoHeight)), w=Math.max(2,Math.round(v.videoWidth*sc/2)*2), h=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
         var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'), stream=c.captureStream(fps);
         if(pre){ pre.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); }); } else if(!o.muted) try{ var AC=window.AudioContext||window.webkitAudioContext; ac=new AC(); if(ac.resume) ac.resume(); var src=ac.createMediaElementSource(v), dest=ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); }); }catch(e){}
         var mime=(o.fmt==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']).filter(function(m){ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })[0];
-        try{ rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:o.vbps||300000,audioBitsPerSecond:24000}:{videoBitsPerSecond:o.vbps||300000}); }catch(e){ fail(new Error('norec')); return; }
+        try{ rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:o.vbps||300000,audioBitsPerSecond:56000}:{videoBitsPerSecond:o.vbps||300000}); }catch(e){ fail(new Error('norec')); return; }
         var chunks=[]; rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
         rec.onstop=function(){
           if(done) return; done=true; var type=(rec.mimeType||mime||'video/webm').split(';')[0]; if(type!=='video/mp4') type='video/webm';
