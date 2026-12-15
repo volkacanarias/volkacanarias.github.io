@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b106">
+<meta name="volka-build" content="b108">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -928,7 +928,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
       <div id="adP1" class="hidden"><div class="adban"><span id="adOn"></span><button type="button" id="adHi">👋 Saludar</button></div><div id="adCh"></div><div class="adbar"><button class="ib sv" id="adAtt" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><input id="adIn" maxlength="500" placeholder="Escribe como tu animal…" autocomplete="off"><button class="main" id="adSend" type="button">Enviar</button></div></div>
       <div id="adP2" class="hidden"><div id="adThreads"></div><div id="adConvBox" class="hidden"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><button class="ib" id="adBack" type="button" aria-label="Volver" style="width:34px;height:34px">←</button><div class="av" id="adCAv" style="width:34px;height:34px;border:0"></div><b id="adCNm" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button class="pill sm" id="adGive" type="button"><span class="av sm" id="adGiveAv"></span><span class="tx"><div class="l1">TU ÁLBUM</div><div class="l2" id="adGiveTx"></div></span></button><button class="pill sm" id="adSee" type="button"><span class="av sm" id="adSeeAv"></span><span class="tx"><div class="l1">SU ÁLBUM</div><div class="l2" id="adSeeTx"></div></span></button></div><div id="adCv"></div><div id="adQuick" class="adq"></div><div class="adbar"><button class="ib sv" id="adCAtt" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><button class="ib sv" id="adCLoc" type="button" aria-label="Enviar ubicación" style="font-size:1.1rem">📍</button><input id="adCIn" maxlength="500" placeholder="Mensaje anónimo…" autocomplete="off"><button class="main" id="adCSend" type="button">Enviar</button></div></div></div>
       <div id="adP3" class="hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px"><b style="font-size:1.05rem" id="adHello"></b><button type="button" id="adExit" class="main" style="font-size:.75rem;padding:7px 12px;background:transparent;color:var(--ink);border:1.5px solid var(--bd2)">← Salir a VOLKA</button></div>
-        <div class="hsec" style="display:flex;justify-content:space-between;align-items:center"><span>ANIMALES EN LÍNEA</span><button type="button" id="adAllBtn" style="background:none;border:0;color:#ff4757;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer">Ver todos ›</button></div><div class="adon" id="adOnl"></div>
+        <div class="hsec" style="display:flex;justify-content:space-between;align-items:center"><span>ANIMALES ACTIVOS · 4 H</span><button type="button" id="adAllBtn" style="background:none;border:0;color:#ff4757;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer">Ver todos ›</button></div><div class="adon" id="adOnl"></div>
         <div id="adNext"></div>
         <div class="hsec" style="margin-top:12px">INSTANTES</div><button class="main" id="adUp" type="button" style="width:100%;margin:6px 0 10px">➕ Subir un instante anónimo</button><input type="file" id="adFile" accept="image/*" class="hidden"><div id="adFeed"></div></div>
     </div>
@@ -1294,11 +1294,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adCreate(){ var o=document.createElement('div'); o.id='adMenu'; var b=document.createElement('div'); b.className='bx'; o.appendChild(b); var h=document.createElement('b'); h.textContent='Crear en la zona +18'; b.appendChild(h);
     function btn(t,fn,main){ var x=document.createElement('button'); x.type='button'; x.className=main?'main':'g'; x.textContent=t; x.addEventListener('click',function(){ o.remove(); fn(); }); b.appendChild(x); }
     btn('📸 Subir un instante anónimo',function(){ adSet(3); setTimeout(function(){ $('adUp').click(); },100); },true); btn('📍 Crear una quedada de cruising',function(){ newEvent('cruising'); }); btn('Cancelar',function(){}); o.addEventListener('click',function(e){ if(e.target===o) o.remove(); }); document.body.appendChild(o); }
-  function adOnlineList(){ var now=Date.now(); return Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&online(v)&&!adBlk(id); }).sort(function(a,b){ return (profiles[b].seen||0)-(profiles[a].seen||0); }); }
+  var AD_ONL=4*3600000;
+  function adOnlineList(){ var now=Date.now(); return Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&num(v.seen)&&now-v.seen<AD_ONL&&!adBlk(id); }).sort(function(a,b){ return (profiles[b].seen||0)-(profiles[a].seen||0); }); }
   function adDrawHome(){
     $('adHello').textContent='Hola, '+(animCur?animCur.label:'')+' 👋';
     var box=$('adOnl'); box.textContent=''; var ids=adOnlineList(); $('adAllBtn').textContent='Ver todos ('+ids.length+') ›';
-    if(!ids.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Ahora mismo no hay más animales en línea.'; box.appendChild(e); }
+    if(!ids.length){ var e=document.createElement('div'); e.className='small'; e.textContent='No hay más animales activos en las últimas 4 h.'; box.appendChild(e); }
     ids.slice(0,14).forEach(function(id){ var lab=adLabelOf(id), b=document.createElement('button'); b.type='button'; b.appendChild(mkAv('av',lab)); var t=document.createElement('span'); t.className='t'; t.textContent=animOf(lab).label.replace(/^\S+ /,''); b.appendChild(t); b.addEventListener('click',function(){ adProfile(id,lab,null); }); box.appendChild(b); });
     var nx=$('adNext'); nx.textContent=''; var td=todayStr(), ev=events.filter(function(e){ return e.cat==='cruising'&&e.date>=td; })[0];
     if(ev){ var r=document.createElement('button'); r.type='button'; r.className='adth'; var ic=document.createElement('span'); ic.textContent='🔥'; ic.style.fontSize='1.5rem'; var d=document.createElement('div'); var nb=document.createElement('b'); nb.textContent='Próxima quedada · '+ev.title; var sm=document.createElement('small'); sm.textContent=(ev.date===td?'Hoy':fmtDay(ev.date))+(ev.time?' · '+ev.time:'')+(ev.place?' · '+ev.place:''); d.appendChild(nb); d.appendChild(sm); r.appendChild(ic); r.appendChild(d); r.addEventListener('click',function(){ var K=CAL.cr, p=ev.date.split('-'); K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; renderCal(K); adSet(4); }); nx.appendChild(r); }
@@ -1325,7 +1326,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!uid) return; var self=uid===myId; label=label||adLabelOf(uid); var a=animOf(label), old=$('adProf'); if(old) old.remove();
     var o=document.createElement('div'); o.id='adProf'; var hd=document.createElement('div'); hd.className='hd'; var bk=document.createElement('button'); bk.type='button'; bk.className='ib'; bk.textContent='←'; bk.addEventListener('click',function(){ o.remove(); window.__adProfRe=null; }); var tt=document.createElement('span'); tt.style.flex='1'; tt.textContent=self?'Mi perfil anónimo':a.label; hd.appendChild(bk); hd.appendChild(tt); o.appendChild(hd);
     var hero=document.createElement('div'); hero.className='adhero'; var bw=document.createElement('div'); bw.className='adbigw'; var big=document.createElement('div'); big.className='adbig'; big.textContent=a.e; big.style.background=a.hex; bw.appendChild(big); if(self){ var ib=document.createElement('button'); ib.type='button'; ib.className='adinfo'; ib.setAttribute('aria-label','Mi animal de color'); ib.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'; ib.addEventListener('click',function(){ animModal(false); }); bw.appendChild(ib); } hero.appendChild(bw); var nm=document.createElement('b'); nm.textContent=a.label; hero.appendChild(nm);
-    var pv=profiles[uid], on=self||(pv&&online(pv)); var st=document.createElement('div'); st.className='small'; st.textContent=on?'🟢 En línea':'⚪ Desconectado'; hero.appendChild(st);
+    var pv=profiles[uid], on=self||(pv&&num(pv.seen)&&Date.now()-pv.seen<AD_ONL); var st=document.createElement('div'); st.className='small'; st.textContent=on?(self?'🟢 En línea':'🟢 Activo en las últimas 4 h'):'⚪ Inactivo'; hero.appendChild(st);
     var bar=document.createElement('div'); bar.className='adbub'; function bub(ic,lb,fn){ var b=document.createElement('button'); b.type='button'; var c=document.createElement('span'); c.className='c'; c.textContent=ic; var l=document.createElement('span'); l.textContent=lb; b.appendChild(c); b.appendChild(l); b.addEventListener('click',fn); bar.appendChild(b); }
     if(!self) { bub('✉️','Mensaje',function(){ o.remove(); window.__adProfRe=null; adSet(2); adOpenConv(uid); }); bub('🔒','Álbum',function(){ adReqAlbum(uid); }); if(rep) bub('⚑','Denunciar',function(){ if(!confirm('¿Denunciar esto a la moderación?')) return; db.collection('reports').add({mid:rep.mid,text:String(rep.text||'').slice(0,300),name:a.label,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){ alert('Gracias, hemos recibido tu denuncia.'); },function(){ alert('No se pudo enviar la denuncia.'); }); }); bub('🚫','Bloquear',function(){ if(!confirm('¿Bloquear a este animal?')) return; db.doc('blocks/'+myId+'_'+uid).set({by:myId,blocked:uid}).then(function(){ showToastText('🚫 Bloqueado'); o.remove(); },function(){ alert('No se pudo bloquear.'); }); }); }
     if(bar.firstChild) hero.appendChild(bar); o.appendChild(hero);
@@ -1341,8 +1342,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function adAllClose(){ var a=$('adAll'); if(a) a.remove(); }
   function adAllOpen(){
-    var ids=adOnlineList(), o=document.createElement('div'); o.id='adAll'; var h=document.createElement('div'); h.className='hd'; var bk=document.createElement('button'); bk.type='button'; bk.className='ib'; bk.textContent='←'; bk.addEventListener('click',function(){ o.remove(); }); var t=document.createElement('span'); t.textContent='Animales en línea · '+ids.length; h.appendChild(bk); h.appendChild(t); o.appendChild(h);
-    var g=document.createElement('div'); g.className='adgrid'; if(!ids.length){ var e=document.createElement('div'); e.className='small'; e.style.padding='12px'; e.textContent='Ahora mismo no hay más animales en línea.'; o.appendChild(e); }
+    var ids=adOnlineList(), o=document.createElement('div'); o.id='adAll'; var h=document.createElement('div'); h.className='hd'; var bk=document.createElement('button'); bk.type='button'; bk.className='ib'; bk.textContent='←'; bk.addEventListener('click',function(){ o.remove(); }); var t=document.createElement('span'); t.textContent='Animales activos (4 h) · '+ids.length; h.appendChild(bk); h.appendChild(t); o.appendChild(h);
+    var g=document.createElement('div'); g.className='adgrid'; if(!ids.length){ var e=document.createElement('div'); e.className='small'; e.style.padding='12px'; e.textContent='No hay más animales activos en las últimas 4 h.'; o.appendChild(e); }
     ids.slice(0,90).forEach(function(id){ var a=animFor(id), c=document.createElement('button'); c.type='button'; c.className='adcd'; c.style.background=a.hex; if(['negro','granate','marrón','índigo','gris'].indexOf(a.cn)>=0) c.style.color='#fff'; var em=document.createElement('span'); em.className='e'; em.textContent=a.e; var n=document.createElement('span'); n.textContent=a.n+' '+a.cn; var dt=document.createElement('i'); c.appendChild(dt); c.appendChild(em); c.appendChild(n); c.addEventListener('click',function(){ adAllClose(); adProfile(id,a.label,null); }); g.appendChild(c); });
     o.appendChild(g); document.body.appendChild(o);
   }
@@ -1367,7 +1368,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     adU.ch=db.collection('achat').orderBy('ts','desc').limit(80).onSnapshot(function(sn){ adChat=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }); adDrawChat(); },function(){ $('adCh').textContent='No se pudo cargar el chat.'; });
     adBanUpd();
   }
-  function adBanUpd(){ var n=adOnlineList().length; $('adOn').textContent='🟢 '+n+(n===1?' animal en línea ahora':' animales en línea ahora'); }
+  function adBanUpd(){ var n=adOnlineList().length; $('adOn').textContent='🟢 '+n+(n===1?' animal activo en las últimas 4 h':' animales activos en las últimas 4 h'); }
   function adMedia(m,ctxMine,openFn){ /* botón para ver foto/vídeo del chat */
     var mb=document.createElement('button'); mb.type='button'; mb.className='mview';
     if(m.eph&&ctxMine){ mb.textContent='💣 Efímero enviado (cada animal lo ve una vez)'; mb.disabled=true; mb.style.opacity='.7'; return mb; }
@@ -3009,9 +3010,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if($('drawer').classList.contains('open')){ if(L||D&&false){ closeDrawer(); } return; }
       if(vis('instOv')||vis('v2Ov')||vis('intro')||vis('login')) return;
       if(s0.b) return;
-      if($('adMenu')){ if(D||R) $('adMenu').remove(); return; }
-      if($('adAll')){ if(D||R) $('adAll').remove(); return; }
-      if($('adProf')){ if(D||R){ $('adProf').remove(); window.__adProfRe=null; } return; }
+      if($('adMenu')) return;
+      if($('adAll')){ if(R) $('adAll').remove(); return; }
+      if($('adProf')){ var pfE=$('adProf'); if(R||(D&&pfE.scrollTop<=2&&s0.y<260)){ pfE.remove(); window.__adProfRe=null; } return; }
       if(document.body.classList.contains('adult')&&window.adSwipe){ window.adSwipe(L,R); return; }
       var v=curV();
       if(v==='dm'){ if(R) showView('inbox'); return; }
