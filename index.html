@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b125">
+<meta name="volka-build" content="b126">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1563,7 +1563,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('adUp').addEventListener('click',function(){ if(ageOk!==true){ alert('Confirma que tienes 18 años o más.'); return; } openAttach('ain'); });
   function adBodyOn(on){ document.body.classList.toggle('adult',!!on); var m=document.querySelector('meta[name=theme-color]'); if(m){ if(on){ m.dataset.o=m.content; m.content='#0b0405'; } else if(m.dataset.o){ m.content=m.dataset.o; } } var n=$('navMe'); if(n){ if(on&&animCur){ animAv(n,animCur.label); } else if(typeof refreshMine==='function'){ n.style.background=''; n.classList.remove('an'); n.removeAttribute('title'); refreshMine(); } } }
   function adEnter(){ adBodyOn(true); adStartThreads(); adStartLC(); adSet(window.__adTab===undefined?3:window.__adTab); adBellUpd(); clearInterval(window.__adOT); window.__adOT=setInterval(function(){ if(adTab===3&&document.body.classList.contains('adult')) adDrawHome(); if(adTab===1) adBanUpd(); },20000); }
-  function adLeave(){ adStopAll(); if(adRdU){ try{ adRdU(); }catch(e){} adRdU=null; } clearInterval(window.__adOT); adBodyOn(false); var a=$('adAll'); if(a) a.remove(); }
+  function adLeave(){ adStopAll(); if(adRdU){ try{ adRdU(); }catch(e){} adRdU=null; } clearInterval(window.__adOT); adBodyOn(false); document.body.classList.remove('crs','msgs'); var a=$('adAll'); if(a) a.remove(); }
   function showView(v){ document.body.classList.remove('mapfull');
     var _pv=window.__v; animSwitch(_pv,v); if(_pv&&_pv!==v&&['chat','events','cruising','explore'].indexOf(_pv)>=0) store('volka_vs_'+_pv,seenNow(_pv)); window.__v=v; navUpd(); if(['chat','events','cruising','explore'].indexOf(v)>=0){ store('volka_vs_'+v,seenNow(v)); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
     ['home','chat','explore','events','cruising','inbox','dm','profile'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
