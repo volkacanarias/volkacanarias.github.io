@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b126">
+<meta name="volka-build" content="b127">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -575,6 +575,7 @@ header .nd{position:absolute;top:2px;right:0;min-width:15px;height:15px;border-r
 #ttlBtn .lgw{position:relative;overflow:visible}header #ndVol{position:absolute;top:-6px;right:-6px;left:auto;z-index:3}
 body.adult #tabs .nd:not(.adnd),body.adult #inBadge,body.adult #badge,body.adult #badge2,body.adult header .hdq .nd,body.adult header #bellN{display:none!important}
 body:not(.adult) .adnd{display:none!important}
+html:has(body.msgs),body.msgs{overflow:hidden!important;overscroll-behavior:none}
 
 /* ===== b55 ===== */
 header #hdEv,header #hdCr{justify-self:auto}
@@ -3285,6 +3286,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   [['list','list'],['dmList','dm']].forEach(function(p){ var el=$(p[0]); function go(){ if(stick[p[1]]&&el.offsetParent!==null) el.scrollTop=el.scrollHeight; }
     ['load','loadedmetadata','loadeddata'].forEach(function(ev){ el.addEventListener(ev,go,true); });
     if(window.MutationObserver) new MutationObserver(function(){ go(); setTimeout(go,60); setTimeout(go,300); }).observe(el,{childList:true,subtree:true}); });
+  function lockMsgs(){ try{ var m=document.body.classList.contains('msgs'); document.documentElement.style.overflow=m?'hidden':''; if(m&&(window.scrollY||window.scrollX)) window.scrollTo(0,0); }catch(e){} }
+  window.addEventListener('scroll',lockMsgs,{passive:true}); setInterval(lockMsgs,500);
   window.addEventListener('resize',onResize); if(window.visualViewport) window.visualViewport.addEventListener('resize',onResize);
   txt.addEventListener('focus',stickBottom); $('dmTxt').addEventListener('focus',stickBottom);
   window.stickBottom=stickBottom;
