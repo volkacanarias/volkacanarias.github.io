@@ -1,0 +1,60 @@
+name: Indexar miniaturas
+on:
+  workflow_dispatch:
+jobs:
+  indexar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install firebase-admin@12 sharp@0.33 --no-audit --no-fund
+      - name: Script
+        run: |
+          cat > ix.js <<'EOF2'
+          const admin = require('firebase-admin');
+          const sharp = require('sharp');
+          admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+          const db = admin.firestore();
+          (async () => {
+            const have = new Set();
+            (await db.collection('mediaidx').select('p').get()).forEach(d => have.add(d.data().p));
+            console.log('ya indexados', have.size);
+            let made = 0, skip = 0;
+            async function handle(doc) {
+              const p = doc.ref.path, d = doc.data();
+              if (have.has(p)) { skip++; return; }
+              const im = typeof d.img === 'string' && d.img.startsWith('data:image') ? d.img : null;
+              const vd = d.vid !== undefined && d.vid !== null;
+              if (!im && !vd) return;
+              const ix = { uid: String(d.uid || d.from || ''), p, ts: typeof d.ts === 'number' ? d.ts : Date.now(), kind: im ? 'img' : 'vid' };
+              const by = d.from || d.uid; if (typeof by === 'string' && by.length < 60) ix.by = by;
+              if (d.eph === true) ix.eph = true;
+              if (typeof d.pub === 'boolean') ix.pb = d.pub;
+              if (im) {
+                try {
+                  const buf = Buffer.from(im.split(',')[1], 'base64');
+                  const out = await sharp(buf).rotate().resize(150, 150, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 38 }).toBuffer();
+                  const th = 'data:image/jpeg;base64,' + out.toString('base64');
+                  if (th.length < 30000) ix.th = th;
+                } catch (e) { console.log('sin miniatura', p, e.message); }
+              }
+              await db.collection('mediaidx').doc(p.replace(/\//g, '~')).set(ix);
+              made++;
+            }
+            for (const c of ['instmedia', 'ainst', 'stories', 'chatmedia', 'achatmedia']) {
+              const s = await db.collection(c).get(); for (const x of s.docs) await handle(x);
+              console.log(c, s.size);
+            }
+            for (const g of ['m', 'p']) {
+              const s = await db.collectionGroup(g).get();
+              for (const x of s.docs) { if (/^(dms|adms)\/[^\/]+\/m\/|^albums\/[^\/]+\/p\//.test(x.ref.path)) await handle(x); }
+              console.log('cg', g, s.size);
+            }
+            console.log('creados', made, 'saltados', skip);
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF2
+          node ix.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
