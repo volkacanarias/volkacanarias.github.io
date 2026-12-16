@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b155">
+<meta name="volka-build" content="b156">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1626,6 +1626,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('sheet').addEventListener('click',function(e){ if(e.target===this) closeSheet(); }); $('sheetX').addEventListener('click',closeSheet);
   function lastSeen(t){ var m=Math.max(0,Math.floor((Date.now()-t)/60000)); if(m<5) return '🟢 En línea ahora'; if(m<60) return 'Última vez en línea: hace '+m+' min'; var h=Math.floor(m/60); if(h<24) return 'Última vez en línea: hace '+h+(h===1?' hora':' horas'); var d=Math.floor(h/24); if(d===1) return 'Última vez en línea: ayer'; if(d<30) return 'Última vez en línea: hace '+d+' días'; return 'Última vez en línea: '+new Date(t).toLocaleDateString('es-ES'); }
   var pubCache={}, sheetCtx=null, go2=false;
+  function swapMain(zid,zsrc,oldDu){ var ref=db.doc('albums/'+myId+'/p/'+zid), ts0=Date.now(); return ref.get().then(function(d){ if(d.exists&&(d.data()||{}).ts) ts0=d.data().ts; }).catch(function(){}).then(function(){ return setMainFromData(zsrc); }).then(function(){ return ref.delete().catch(function(){}); }).then(function(){ if(oldDu) return db.collection('albums/'+myId+'/p').add({img:oldDu,pub:true,ts:ts0}); }); }
   function reopenSheet(){ if(sheetCtx&&sheetCtx.uid===myId&&!$('sheet').classList.contains('hidden')){ go2=!!sheetCtx.goLast; openSheet(myId,sheetCtx.label,null,true); } }
   function openSheet(uid,label,fb){
     if(!uid) return;
@@ -1655,8 +1656,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         Promise.all(ps).then(function(){ pubCache={}; reopenSheet(); },function(){ alert('No se pudo borrar.'); }); });
       pw.appendChild(dbtn);
       sbtn=document.createElement('button'); sbtn.type='button'; sbtn.className='pgstar'; sbtn.textContent='⭐ Principal'; sbtn.style.display='none';
-      sbtn.addEventListener('click',function(){ var m=meta[curIdx()]; if(!m||m.kind!=='img') return; sbtn.disabled=true; var sid=m.id, du=m.el.src;
-        setMainFromData(du).then(function(){ return db.doc('albums/'+myId+'/p/'+sid).delete().catch(function(){}); }).then(function(){ pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ sbtn.disabled=false; alert('No se pudo cambiar la foto principal.'); }); });
+      sbtn.addEventListener('click',function(){ var m=meta[curIdx()]; if(!m||m.kind!=='img') return; sbtn.disabled=true; var sid=m.id, du=m.el.src, mm0=meta.filter(function(z){ return z.kind==='main'; })[0];
+        swapMain(sid,du,mm0?mm0.el.src:'').then(function(){ pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ sbtn.disabled=false; alert('No se pudo cambiar la foto principal.'); }); });
       pw.appendChild(sbtn);
       ebtn=document.createElement('button'); ebtn.type='button'; ebtn.className='pgstar'; ebtn.textContent='✏️ Editar foto principal'; ebtn.style.display='none';
       ebtn.addEventListener('click',function(){ var imgs=meta.filter(function(z){ return z.kind==='img'; }), cur=meta.filter(function(z){ return z.kind==='main'; })[0], b=openForm('Foto principal'); b.style.gap='10px';
@@ -1664,7 +1665,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         var gd=document.createElement('div'); gd.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px'; b.appendChild(gd);
         function tileImg(src,isMain,fn){ var t=document.createElement('button'); t.type='button'; t.style.cssText='position:relative;aspect-ratio:1;border:'+(isMain?'3px solid #c8f560':'1px solid #888')+';border-radius:12px;padding:0;overflow:hidden;background:#000'; var im=document.createElement('img'); im.src=src; im.alt=''; im.style.cssText='width:100%;height:100%;object-fit:cover;display:block'; t.appendChild(im); if(isMain){ var tg=document.createElement('span'); tg.textContent='⭐ Principal'; tg.style.cssText='position:absolute;left:4px;bottom:4px;background:#c8f560;color:#111;border-radius:8px;font-size:.7rem;font-weight:700;padding:2px 6px'; t.appendChild(tg); } t.addEventListener('click',fn); gd.appendChild(t); }
         if(cur) tileImg(cur.el.src,true,function(){ $('fOv').classList.add('hidden'); });
-        imgs.forEach(function(z){ tileImg(z.el.src,false,function(){ $('fOv').classList.add('hidden'); var oldDu=cur?cur.el.src:'', ps=[]; var mk=setMainFromData(z.el.src).then(function(){ return db.doc('albums/'+myId+'/p/'+z.id).delete().catch(function(){}); }).then(function(){ if(oldDu&&imgs.length<8) return db.collection('albums/'+myId+'/p').add({img:oldDu,pub:true,ts:Date.now()}); }); mk.then(function(){ pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ alert('No se pudo cambiar la foto principal.'); }); }); });
+        imgs.forEach(function(z){ tileImg(z.el.src,false,function(){ $('fOv').classList.add('hidden'); var oldDu=cur?cur.el.src:''; var mk=swapMain(z.id,z.el.src,oldDu); mk.then(function(){ pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ alert('No se pudo cambiar la foto principal.'); }); }); });
         var up=document.createElement('button'); up.type='button'; up.className='main'; up.textContent='📷 Subir una foto nueva como principal'; up.style.width='100%'; b.appendChild(up);
         var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.style.display='none'; b.appendChild(fi); up.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } fi.click(); });
         fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; if(!f) return; up.disabled=true; up.textContent='Subiendo…'; var oldDu=cur?cur.el.src:''; compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(d){ return setMainFromData(d); }).then(function(){ if(oldDu&&imgs.length<8) return db.collection('albums/'+myId+'/p').add({img:oldDu,pub:true,ts:Date.now()-1000}); }).then(function(){ $('fOv').classList.add('hidden'); pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ up.disabled=false; up.textContent='📷 Subir una foto nueva como principal'; alert('No se pudo subir la foto. Prueba con otra imagen.'); }); }); });
