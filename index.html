@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b172">
+<meta name="volka-build" content="b173">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1748,8 +1748,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     // historia: globo de pensamiento
     var myStories=stories.filter(function(x){ return x.uid===uid&&!myBlocks[x.uid]; }).sort(function(a,b){ return a.ts-b.ts; });
     function thBub(inner,label,fn,bgImg){ var t=document.createElement('button'); t.type='button'; t.className='pgth st'+(self?' me':''); t.setAttribute('aria-label',label); if(bgImg) t.style.backgroundImage='url("'+bgImg+'")'; if(inner) t.innerHTML=inner; t.addEventListener('click',fn); pw.appendChild(t); return t; }
-    if(myStories.length){ var last=myStories[myStories.length-1], bg=IMGRE.test(last.img||'')?last.img:(AVRE.test(src)?src:''); var tb=thBub(bg?'':nm.charAt(0).toUpperCase(),self?'Tu historia':'Su historia',function(){ closeSheet(); openStories(uid); },bg); }
-    else if(self){ thBub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>','Añadir historia',function(){ closeSheet(); newStory(); }); }
+    if(!self&&myStories.length){ var last=myStories[myStories.length-1], bg=IMGRE.test(last.img||'')?last.img:(AVRE.test(src)?src:''); var tb=thBub(bg?'':nm.charAt(0).toUpperCase(),self?'Tu historia':'Su historia',function(){ closeSheet(); openStories(uid); },bg); }
+    else if(false){ thBub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>','Añadir historia',function(){ closeSheet(); newStory(); }); }
     if(!self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>','Mensaje',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
     if(!self) bub('👋','Saludar',function(){ greetUser(uid,this); });
     var blocked=!!myBlocks[uid];
