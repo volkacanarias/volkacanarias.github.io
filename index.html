@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b188">
+<meta name="volka-build" content="b189">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3155,13 +3155,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   $('viewer').addEventListener('click',function(){ this.classList.add('hidden'); try{ $('viewerVid').pause(); }catch(e){} });
   $('viewerVid').addEventListener('click',function(e){ e.stopPropagation(); });
-  function showViewer(src,rep,isVid){
-    if(isVid&&typeof src==='string'&&VCRE.test(src)){ showToastText('Cargando vídeo…',60000); vidLoad(src,'vchunks').then(function(u){ var t=$('toast'); if(t) t.classList.add('hidden'); showViewer(u,rep,true); },function(){ var t=$('toast'); if(t) t.classList.add('hidden'); alert('No se pudo cargar el vídeo.'); }); return; }
+  function showViewer(src,rep,isVid,orig){
+    if(isVid&&typeof src==='string'&&VCRE.test(src)){ var lb=document.createElement('div'); lb.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:400;background:#111;color:#fff;border-radius:14px;padding:12px 14px;font:600 .95rem system-ui;box-shadow:0 6px 24px #0008;text-align:center'; lb.textContent='⏳ Cargando vídeo… puede tardar unos segundos'; document.body.appendChild(lb); vidLoad(src,'vchunks').then(function(u){ lb.remove(); showViewer(u,rep,true,src); },function(){ lb.remove(); alert('No se pudo cargar el vídeo. Prueba otra vez con mejor conexión.'); }); return; }
     var im=$('viewer').querySelector('img'), vd=$('viewerVid'), rb=$('viewerRep');
     if(isVid){ im.classList.add('hidden'); vd.classList.remove('hidden'); vd.src=src; vd.play().catch(function(){}); }
     else { try{ vd.pause(); }catch(e){} vd.removeAttribute('src'); vd.classList.add('hidden'); im.classList.remove('hidden'); im.src=src; }
     if(rep&&rep.uid&&rep.uid!==myId){ rb.classList.remove('hidden'); rb.textContent=isVid?'Denunciar vídeo':'Denunciar foto'; rb.onclick=function(e){ e.stopPropagation(); if(!confirm('¿Denunciar esto a la moderación?')) return;
-      var d={mid:rep.mid,text:isVid?'[vídeo denunciado]':'[foto denunciada]',name:String(rep.name||'').slice(0,24),uid:String(rep.uid),by:String(myId),ts:Date.now()}; if(isVid) d.vid=src; else d.img=src;
+      var d={mid:rep.mid,text:isVid?'[vídeo denunciado]':'[foto denunciada]',name:String(rep.name||'').slice(0,24),uid:String(rep.uid),by:String(myId),ts:Date.now()}; if(isVid) d.vid=orig||src; else d.img=src;
       db.collection('reports').add(d).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); }; }
     else { rb.classList.add('hidden'); rb.onclick=null; }
     $('viewer').classList.remove('hidden');
