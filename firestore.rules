@@ -514,6 +514,33 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update, delete: if admin();
     }
+    match /mediaarch/{id} {
+      allow read, delete: if admin();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['uid','p','ts','exp','img','vid','eph','pb','by'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.p is string && request.resource.data.p.size() < 300
+        && request.resource.data.ts is number && request.resource.data.exp is number
+        && (!('eph' in request.resource.data) || request.resource.data.eph is bool)
+        && (!('pb' in request.resource.data) || request.resource.data.pb is bool)
+        && (!('by' in request.resource.data) || (request.resource.data.by is string && request.resource.data.by.size() < 60))
+        && ((('img' in request.resource.data) && !('vid' in request.resource.data)
+              && request.resource.data.img is string && request.resource.data.img.size() < 450000
+              && request.resource.data.img.matches('data:image/jpeg;base64,.*'))
+            || (('vid' in request.resource.data) && !('img' in request.resource.data)
+              && request.resource.data.vid is string
+              && (request.resource.data.vid.size() < 900000 || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))));
+    }
+    match /archchunks/{id} {
+      allow read, delete: if admin();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['d','i','n','uid','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.d is string && request.resource.data.d.size() <= 760000
+        && request.resource.data.i is number && request.resource.data.n is number
+        && request.resource.data.ts is number
+        && id.matches('[A-Za-z0-9]{12,24}_[0-9]{1,2}');
+    }
     match /vchunks/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && !banned()

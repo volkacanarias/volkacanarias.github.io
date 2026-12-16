@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b196">
+<meta name="volka-build" content="b197">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -817,7 +817,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
     <div class="ic"><div class="ie">🔒</div><b>Chats privados</b><p>Mensajes, fotos, vídeos y tu ubicación. Álbum público y álbum privado que tú decides a quién abres.</p></div>
     <div class="ic"><div class="ie">📅</div><b>Planes</b><p>Calendario de quedadas de LA TRIBU. Crea tu plan, di si vas, coméntalo y guárdalo en tu calendario con aviso.</p></div>
     <div class="ic"><div class="ie">🔥</div><b>Zona +18 anónima</b><p>Información de zonas de Fuerteventura y calendario de quedadas, con consejos de seguridad y respeto.</p></div>
-    <div class="ic"><div class="ie">🛡️</div><b>Tu privacidad</b><p>Todo lo personal es opcional. Tú decides si apareces, bloquea y denuncia cuando quieras. Hay moderación.</p></div>
+    <div class="ic"><div class="ie">🛡️</div><b>Tu privacidad</b><p>Todo lo personal es opcional. Tú decides si apareces, bloquea y denuncia cuando quieras. Hay moderación, que puede conservar una copia de fotos y vídeos hasta 30 días después de que se borren o caduquen.</p></div>
   </div>
   <div class="idots" id="idots"></div>
   <div class="isteps"><div><b>1</b> Escribe tu nombre</div><div><b>2</b> Añade foto y datos si quieres</div><div><b>3</b> ¡A la tribu!</div></div>
@@ -1020,7 +1020,13 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-(function(){var p=null;function boot(){if(!p)p=(async function(){firebase.initializeApp(window.FIREBASE_CONFIG);var A0=firebase.auth(); await new Promise(function(r){ var un=A0.onAuthStateChanged(function(){ un(); r(); }); }); if(!A0.currentUser) await A0.signInAnonymously();var fdb=firebase.firestore(); try{ await fdb.enablePersistence({synchronizeTabs:true}); }catch(e){} return fdb;})();return p;}
+(function(){var p=null;function boot(){if(!p)p=(async function(){firebase.initializeApp(window.FIREBASE_CONFIG);var A0=firebase.auth(); await new Promise(function(r){ var un=A0.onAuthStateChanged(function(){ un(); r(); }); }); if(!A0.currentUser) await A0.signInAnonymously();var fdb=firebase.firestore(); try{ await fdb.enablePersistence({synchronizeTabs:true}); }catch(e){}
+ try{ var FS=firebase.firestore, MRE=/^(dms|adms)\/[^\/]+\/m\/|^(chatmedia|achatmedia|instmedia|ainst|stories)\/|^albums\/[^\/]+\/p\//;
+  var arch=function(path,data){ try{ if(!data||!MRE.test(path)) return; var im=(typeof data.img==='string'&&data.img.indexOf('data:image/jpeg;base64,')===0&&data.img.length<450000)?data.img:'', vd=(typeof data.vid==='string'&&(data.vid.length<900000||/^vc:[A-Za-z0-9]{12,24}$/.test(data.vid)))?data.vid:''; if(!im&&!vd) return; var u=firebase.auth().currentUser; if(!u) return; var now=Date.now(), d={uid:u.uid,p:path,ts:now,exp:now+30*86400000}; if(im) d.img=im; else d.vid=vd; if(data.eph===true) d.eph=true; if(typeof data.pub==='boolean') d.pb=data.pub; var by=data.from||data.uid; if(typeof by==='string'&&by.length<60) d.by=by; fdb.collection('mediaarch').add(d).catch(function(){}); }catch(e){} };
+  var oS=FS.DocumentReference.prototype.set; FS.DocumentReference.prototype.set=function(d){ var r=oS.apply(this,arguments); arch(this.path,d); return r; };
+  var oA=FS.CollectionReference.prototype.add; FS.CollectionReference.prototype.add=function(d){ var r=oA.apply(this,arguments); r.then(function(ref){ arch(ref.path,d); },function(){}); return r; };
+  var oB=FS.WriteBatch.prototype.set; FS.WriteBatch.prototype.set=function(ref,d){ var r=oB.apply(this,arguments); arch(ref.path,d); return r; };
+ }catch(e){} return fdb;})();return p;}
 window.claude={use:async function(n){try{if(n==='db')return await boot();if(n==='user'){await boot();return{id:async function(){return firebase.auth().currentUser.uid},can:async function(){return true}};}}catch(e){}return null;}};})();
 </script>
 <script>
@@ -1917,7 +1923,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 
   /* vídeos grandes en trozos (instantes: vchunks, historias: schunks) */
   function vidPack(d,id,col,pcb){ if(!d||d.length<900000||!id) return Promise.resolve(d); col=col||'vchunks'; var CH=700000, n=Math.ceil(d.length/CH), ts=Date.now(); if(n>28) return Promise.reject(new Error('big'));
-    var p=Promise.resolve(); for(var k=0;k<n;k+=4) (function(k){ p=p.then(function(){ var b=db.batch(); for(var i=k;i<Math.min(n,k+4);i++) b.set(db.doc(col+'/'+id+'_'+i),{d:d.slice(i*CH,(i+1)*CH),i:i,n:n,uid:myId,ts:ts}); return b.commit().then(function(){ if(pcb) pcb(Math.min(n,k+4)/n); }); }); })(k);
+    var p=Promise.resolve(); for(var k=0;k<n;k+=4) (function(k){ p=p.then(function(){ var b=db.batch(); for(var i=k;i<Math.min(n,k+4);i++) b.set(db.doc(col+'/'+id+'_'+i),{d:d.slice(i*CH,(i+1)*CH),i:i,n:n,uid:myId,ts:ts}); b.set(db.doc('archchunks/'+id+'_'+i),{d:d.slice(i*CH,(i+1)*CH),i:i,n:n,uid:myId,ts:ts}); return b.commit().then(function(){ if(pcb) pcb(Math.min(n,k+4)/n); }); }); })(k);
     return p.then(function(){ return 'vc:'+id; }); }
   var vcCache={};
   function vidLoad(v,col){ if(!VCRE.test(v||'')) return Promise.resolve(v); if(vcCache[v]) return vcCache[v]; col=col||'vchunks'; var id=v.slice(3);
