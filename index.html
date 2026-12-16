@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b170">
+<meta name="volka-build" content="b171">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -675,6 +675,7 @@ body.msgs #nvSplit{animation:splIn .38s cubic-bezier(.2,.9,.3,1.2)}
 #sheetIn .ig{gap:2px!important;margin:0 -16px!important;width:calc(100% + 32px)!important}#sheetIn .igi{border-radius:0!important}#sheetIn .igh{margin:10px 2px 6px!important}#sheetIn .pbr{margin:10px 0 0!important}#sheetIn .small{margin:0!important}
 #sheetIn .pgstar.mf{display:none!important}#sheetIn.editing .pgstar.mf{display:flex!important}#sheetIn.editing .pge2.ed{display:none!important}
 #sheetIn .pge2.sv{display:none;width:auto!important;padding:0 14px;background:#c8f560;color:#111;font:inherit;font-weight:700;font-size:.85rem;line-height:1}#sheetIn.editing .pge2.sv{display:inline-flex}#sheetIn.editing #saveProf{display:none!important}
+#sheetIn.editing .pgstar.mf{display:none!important}#sheetIn .mfb{display:none}#sheetIn.editing .mfb{display:block}#sheetIn.editing .igbox,#sheetIn.editing .pfpl{display:none!important}
 #sheetIn .pge2{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:10px;width:30px!important;height:30px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;pointer-events:auto;cursor:pointer}#sheetIn .pge2 svg{width:15px!important;height:15px!important}
 #sheetIn.editing .pfbio,#sheetIn.editing .pint,#sheetIn.editing .pfbody>.small{display:none!important}#sheetIn.editing .pebox{background:none;border:0;padding:0}
 #sheetIn .pgn{display:block!important;padding-bottom:44px!important}#sheetIn .pfnm{display:none!important}
@@ -1758,7 +1759,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(self){ var bx2=$('profEditBox'); if(bx2) inn.appendChild(bx2); }
     if(window.instGridInto) window.instGridInto(inn,uid,self);
     ['pfpl'].forEach(function(c){ var e0=inn.querySelector('.'+c); if(e0) inn.appendChild(e0); });
-    var bd=document.createElement('div'); bd.className='pfbody'; while(pw.nextSibling) bd.appendChild(pw.nextSibling); inn.appendChild(bd);
+    var bd=document.createElement('div'); bd.className='pfbody'; while(pw.nextSibling) bd.appendChild(pw.nextSibling); inn.appendChild(bd); if(self&&mbtn){ var mb2=document.createElement('button'); mb2.type='button'; mb2.className='main mfb'; mb2.textContent='📷 Mis fotos'; mb2.addEventListener('click',openMgr); bd.appendChild(mb2); }
     $('sheet').classList.remove('hidden');
   }
 
@@ -2724,7 +2725,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     catch(e){ alert('No se pudo enviar la solicitud. Puede que la persona no permita mensajes privados o te haya bloqueado.'); }
   }
   window.instGridInto=function(inn,uid,self){
-    var box=document.createElement('div'); box.style.cssText='width:100%'; inn.appendChild(box);
+    var box=document.createElement('div'); box.className='igbox'; box.style.cssText='width:100%'; inn.appendChild(box);
     function draw(arr){ box.textContent=''; var hq=[];
       var h=document.createElement('div'); h.className='igh'; h.textContent='Instantes'+(arr.length?' · '+arr.length:''); box.appendChild(h); var g=document.createElement('div'); g.className='ig'; box.appendChild(g);
       (function(){ var gr1=!!grantsToMe[uid]; var lt=document.createElement('button'); lt.type='button'; lt.className='igi iglk'; lt.setAttribute('aria-label','Álbum privado'); var lb0=document.createElement('div'); lb0.className='lkb'; var asrc=self?(myAvatar||''):pav(uid); if(AVRE.test(asrc)) lb0.style.backgroundImage='url("'+asrc+'")'; if(gr1) lb0.style.filter='blur(6px) brightness(.85)'; lt.appendChild(lb0); var lc=document.createElement('div'); lc.className='lkc'; lc.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'; lt.appendChild(lc); var lx=document.createElement('span'); lx.className='lkt'; lx.textContent=self?'Mi álbum':(gr1?'Ver álbum':'Privado'); lt.appendChild(lx);
