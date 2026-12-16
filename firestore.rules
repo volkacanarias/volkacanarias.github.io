@@ -92,9 +92,10 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid && !banned()
         && request.resource.data.vis == true
-        && request.resource.data.keys().hasOnly(['name','avatar','vis','lat','lon','island','seen','age','bio','gender','into','soc','joined','ref','acct'])
+        && request.resource.data.keys().hasOnly(['name','avatar','vis','lat','lon','island','seen','age','bio','gender','into','soc','joined','ref','acct','lname'])
         && (!('joined' in request.resource.data) || request.resource.data.joined is number)
         && (!('acct' in request.resource.data) || request.resource.data.acct is bool)
+        && (!('lname' in request.resource.data) || (request.resource.data.lname is string && request.resource.data.lname.size() <= 24))
         && (!('ref' in request.resource.data) || (request.resource.data.ref is string && request.resource.data.ref.size() <= 40))
         && okName(request.resource.data.name)
         && request.resource.data.avatar is string && request.resource.data.avatar.size() < 40000

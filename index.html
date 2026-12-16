@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b199">
+<meta name="volka-build" content="b200">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1138,7 +1138,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:true,seen:Date.now()}; try{ d.acct=!!(firebase.auth().currentUser&&!firebase.auth().currentUser.isAnonymous); }catch(e){}
     if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
     if(myGender) d.gender=myGender; if(myInto.length) d.into=myInto; 
-    if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island;
+    if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island; if(myName) d.lname=hnd(myName).toLowerCase();
     var mp0=profiles[myId]||{}; if(num(mp0.joined)) d.joined=mp0.joined; else if(regFlag||(profilesLoaded&&!profiles[myId])) d.joined=Date.now();
     var rf=(typeof mp0.ref==='string'&&mp0.ref)?mp0.ref:store('volka_ref'); if(rf&&rf!==myId&&/^[A-Za-z0-9_-]{6,40}$/.test(rf)) d.ref=rf;
     try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; avatarCleared=false; }catch(e){}
@@ -1246,7 +1246,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       document.body.appendChild(menPop); var r=inp.getBoundingClientRect(); menPop.style.left=Math.max(8,r.left)+'px'; menPop.style.bottom=(window.innerHeight-r.top+6)+'px'; }); }
   ['txt','dmTxt','icIn','stCmIn'].forEach(function(id){ attachMention($(id)); });
   // nombre de usuario único (comprobación al guardar)
-  function nameTaken(nn){ try{ var kk=hnd(nn).toLowerCase(); if(Object.keys(profiles||{}).some(function(id){ var p=profiles[id]; return id!==myId&&p&&typeof p.name==='string'&&hnd(p.name).toLowerCase()===kk; })) return Promise.resolve(true); if(!db) return Promise.resolve(false); return db.collection('profiles').where('name','==',nn).limit(5).get().then(function(sn){ return sn.docs.some(function(d){ return d.id!==myId; }); }).catch(function(){ return false; }); }catch(e){ return Promise.resolve(false); } }
+  function nameTaken(nn){ var kk=hnd(nn).toLowerCase(), cp=kk.charAt(0).toUpperCase()+kk.slice(1), vs=[]; [hnd(nn),kk,cp,kk.toUpperCase()].forEach(function(v){ if(v&&vs.indexOf(v)<0) vs.push(v); });
+    if(Object.keys(profiles||{}).some(function(id){ var p=profiles[id]; return id!==myId&&p&&typeof p.name==='string'&&hnd(p.name).toLowerCase()===kk; })) return Promise.resolve(true);
+    return Promise.resolve(db||(window.claude&&window.claude.use?window.claude.use('db'):null)).then(function(d0){ if(!d0) return false; var pr=d0.collection('profiles');
+      return Promise.all([pr.where('lname','==',kk).limit(5).get(),pr.where('name','in',vs).limit(10).get()]).then(function(r){ return r.some(function(sn){ return sn.docs.some(function(d){ return d.id!==myId&&!(profiles[d.id]===undefined&&false); }); }); }); }).catch(function(){ return false; }); }
+  function nameLive(inp,id){ var st=document.getElementById(id); if(!st){ st=document.createElement('div'); st.id=id; st.style.cssText='font-size:.8rem;font-weight:700;text-align:left;padding:0 6px;min-height:1.1em'; inp.insertAdjacentElement('afterend',st); } var tm=0, seq=0;
+    inp.addEventListener('input',function(){ clearTimeout(tm); var v=hnd(inp.value.trim()), n=++seq; if(!inp.value.trim()||(inp===$('nameEdit')&&v.toLowerCase()===hnd(myName).toLowerCase())){ st.textContent=''; return; } st.style.color='#888'; st.textContent='Comprobando…'; tm=setTimeout(function(){ nameTaken(v).then(function(t){ if(n!==seq) return; st.style.color=t?'#e5303a':'#1f9d4c'; st.textContent=t?'✕ @'+v+' ya está usado':'✓ @'+v+' está disponible'; }); },350); }); }
+  nameLive($('nameIn'),'nameChk'); nameLive($('nameEdit'),'nameChk2');
   $('saveProf').addEventListener('click',function(e){ var btn=this; if(btn._ok){ btn._ok=false; return; } var nn=hnd($('nameEdit').value.trim()); if(!$('nameEdit').value.trim()||nn.toLowerCase()===hnd(myName).toLowerCase()) return; e.stopImmediatePropagation(); e.preventDefault(); btn.disabled=true; nameTaken(nn).then(function(t){ btn.disabled=false; if(t){ profMsg('Ese nombre de usuario ya está cogido. Prueba con otro.'); return; } btn._ok=true; btn.click(); }); },true);
   $('nameForm').addEventListener('submit',function(e){ var f=this; if(f._ok){ f._ok=false; return; } var nn=hnd($('nameIn').value.trim()); if(!$('nameIn').value.trim()) return; e.stopImmediatePropagation(); e.preventDefault(); nameTaken(nn).then(function(t){ if(t){ var m=$('lMsg'); if(m){ m.classList.remove('hidden'); m.textContent='Ese nombre de usuario ya está cogido. Prueba con otro.'; } else alert('Ese nombre de usuario ya está cogido.'); return; } f._ok=true; if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit',{cancelable:true})); }); },true);
 
