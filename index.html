@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b193">
+<meta name="volka-build" content="b194">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1686,9 +1686,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         arr.forEach(function(x){ if(isPub&&x._id==='main') main=x; else if(typeof x.vid==='string') vid=x; else imgs.push(x); });
         if(isPub&&!main&&AVRE.test(myAvatar||'')) main={_id:null,img:myAvatar,avatar:true};
         var mainCard=null;
-        function mk(x,isMain,idx){ var s1=shell(); if(typeof x.vid==='string'){ s1.ph.textContent='🎥'; } else { var im=document.createElement('img'); im.alt=''; im.src=x.img; im.style.cssText='width:100%;height:100%;object-fit:cover;display:block'; s1.ph.appendChild(im); }
+        function mk(x,isMain,idx){ var s1=shell(); if(typeof x.vid==='string'){ s1.ph.textContent='🎥'; s1.ph.style.cursor='pointer'; s1.ph.addEventListener('click',function(){ showViewer(x.vid,null,true); }); } else { var im=document.createElement('img'); im.alt=''; im.src=x.img; im.style.cssText='width:100%;height:100%;object-fit:cover;display:block'; s1.ph.appendChild(im); }
           if(isMain){ s1.c.style.border='2px solid #c8f560'; var tg=document.createElement('span'); tg.textContent='Principal'; tg.style.cssText='position:absolute;left:6px;top:6px;background:#c8f560;color:#111;border-radius:10px;font-size:.72rem;font-weight:800;padding:3px 9px'; s1.ph.appendChild(tg); mainCard=s1.c; btn(s1.rw,'Cambiar foto',function(){ hide(); doMain(); },null,null); btn(s1.rw,TR,function(){ if(!confirm('¿Borrar tu foto principal? La siguiente pasará a ser la principal.')) return; hide(); doDel({kind:x.avatar?'avatar':'main',id:x._id}); },'48px','#d33'); }
-          else if(typeof x.vid==='string'){ btn(s1.rw,'Vídeo',function(){},null,null); btn(s1.rw,TR,function(){ if(isPub){ hide(); doDel({kind:'vid',id:x._id}); } else if(confirm('¿Borrar este vídeo?')) db.doc('albums/'+myId+'/p/'+x._id).delete().then(function(){ pubCache={}; openMgr(mode); },function(){ alert('No se pudo borrar.'); }); },'48px','#d33'); }
+          else if(typeof x.vid==='string'){ btn(s1.rw,'▶ Ver vídeo',function(){ showViewer(x.vid,null,true); },null,null); btn(s1.rw,TR,function(){ if(isPub){ hide(); doDel({kind:'vid',id:x._id}); } else if(confirm('¿Borrar este vídeo?')) db.doc('albums/'+myId+'/p/'+x._id).delete().then(function(){ pubCache={}; openMgr(mode); },function(){ alert('No se pudo borrar.'); }); },'48px','#d33'); }
           else {
             if(isPub) btn(s1.rw,'Establecer como principal',function(bt){ var go=function(){ hide(); doStar({kind:'img',id:x._id,el:{src:x.img}},bt); }; if(mainCard) swapAnim(s1.c,mainCard,go); else go(); },null,null,'.68rem'); else btn(s1.rw,'Ver',function(){ showViewer(x.img,null); },null,null);
             btn(s1.rw,TR,function(){ if(!confirm('¿Borrar esta foto?')) return; if(isPub){ hide(); doDel({kind:'img',id:x._id}); } else db.doc('albums/'+myId+'/p/'+x._id).delete().then(function(){ openMgr(mode); },function(){ alert('No se pudo borrar.'); }); },'48px','#d33');
