@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b153">
+<meta name="volka-build" content="b154">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2047,6 +2047,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'];
     var blob=new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='evento-volka.ics'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },3000);
   }
+  var EVIMG={};
+  function slugK(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40); }
+  function evKey(e){ return (e.cat==='agenda'||String(e._id||'').indexOf('ag-')===0)?'a_'+slugK(e.title):String(e._id||''); }
+  function evImg(e){ if(typeof e.img==='string'&&IMGRE.test(e.img)) return e.img; var v=EVIMG[evKey(e)]; return (v&&typeof v.img==='string'&&IMGRE.test(v.img))?v.img:''; }
+  function proposePhoto(kind,tid,key,tname){ if(!myId){ return; } var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.style.display='none'; document.body.appendChild(inp); inp.addEventListener('change',function(){ var f=inp.files&&inp.files[0]; inp.remove(); if(!f) return; showToastText('⏳ Preparando foto…'); compressImg(f,[1280,1080,900,720],190000,0.62).then(function(d){ return db.collection('photoprops').add({kind:kind,tid:String(tid).slice(0,80),key:String(key).slice(0,60),tname:String(tname||'').slice(0,80),img:d,uid:myId,name:myName,ts:Date.now()}); }).then(function(){ showToastText('📷 Foto enviada. La revisará la moderación'); }).catch(function(){ alert('No se pudo enviar la foto.'); }); }); inp.click(); }
   function evCard(e){
     var c=document.createElement('div'); c.className='evc';
     var t=document.createElement('b'); t.textContent=e.title; c.appendChild(t);
@@ -2054,7 +2059,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var sx=e.place?findSpot(e.place):null;
     if(sx){ var pb=document.createElement('button'); pb.type='button'; pb.className='evpl'; if(typeof sx.img==='string'&&IMGRE.test(sx.img)){ var pi=document.createElement('img'); pi.src=sx.img; pi.alt=''; pb.appendChild(pi); } var pt2=document.createElement('span'); pt2.textContent='📍 '+e.place+(e.island?' · '+e.island:''); pb.appendChild(pt2); pb.addEventListener('click',function(){ spotDetail(sx); }); c.appendChild(pb); }
     else if(e.place||e.island){ var p=document.createElement('div'); p.textContent='📍 '+(e.place||'')+(e.place&&e.island?' · ':'')+(e.island||''); c.appendChild(p); }
-    if(typeof e.img==='string'&&IMGRE.test(e.img)){ var im=document.createElement('img'); im.src=e.img; im.alt='Foto del evento'; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:8px;cursor:pointer;display:block'; im.addEventListener('click',function(){ showViewer(e.img,null); }); c.appendChild(im); }
+    var eimg=evImg(e); if(eimg){ var im=document.createElement('img'); im.src=eimg; im.alt='Foto del evento'; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:8px;cursor:pointer;display:block'; im.addEventListener('click',function(){ showViewer(eimg,null); }); c.appendChild(im); }
+    else { var pp=document.createElement('button'); pp.type='button'; pp.className='evpl'; pp.style.marginTop='8px'; pp.textContent='📷 Proponer una foto'; pp.addEventListener('click',function(){ proposePhoto('event',e._id,evKey(e),e.title); }); c.appendChild(pp); }
     if(e.desc){ var q=document.createElement('p'); q.textContent=e.desc; c.appendChild(q); }
     var ST=[['yes','✅ Voy a asistir'],['maybe','🤔 Me lo estoy pensando'],['no','❌ Esta vez no puedo'],['private','🤐 Prefiero no decirlo']], rs=document.createElement('div'); rs.className='rsv'; c.appendChild(rs);
     function drawRs(){
@@ -2225,6 +2231,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function spotDetail(x){
     var b=openForm(String(x.name||'').slice(0,80)); b.style.gap='10px';
     if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.src=x.img; im.alt=''; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:14px;cursor:pointer'; im.addEventListener('click',function(){ showViewer(x.img,null); }); b.appendChild(im); }
+    if(x._id&&!(typeof x.img==='string'&&IMGRE.test(x.img))){ var bpp=document.createElement('button'); bpp.type='button'; bpp.className='evpl'; bpp.textContent='📷 Proponer una foto'; bpp.addEventListener('click',function(){ proposePhoto('spot',x._id,x._id,x.name); }); b.appendChild(bpp); }
     function line(t,cls){ var d=document.createElement('div'); d.textContent=t; if(cls) d.className=cls; b.appendChild(d); }
     if(x.zone||x.island) line('📍 '+String(x.zone||'').slice(0,60)+(x.zone&&x.island?' · ':'')+String(x.island||''),'small');
     if(x.desc) line(String(x.desc).slice(0,600)); if(x.tips) line('💡 '+String(x.tips).slice(0,400));
@@ -2411,7 +2418,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
           bd.appendChild(el('b','',String(x.name||'').slice(0,80))); if(x.zone) bd.appendChild(el('div','spz','📍 '+String(x.zone).slice(0,60))); if(x.desc) bd.appendChild(el('p','ccd',String(x.desc).slice(0,600)));
           var r=el('div','spbr'); var b1=el('button','spbt p','Ver ficha'); b1.type='button'; b1.addEventListener('click',function(e){ e.stopPropagation(); spotDetail(x); }); r.appendChild(b1);
           if(hasPt(x)){ var b2=el('button','spbt','Ver en mapa'); b2.type='button'; b2.addEventListener('click',function(e){ e.stopPropagation(); openOnMap(x); }); r.appendChild(b2); }
-          r.appendChild(dirBtn(x)); var b3=el('button','spbt','Sugerir'); b3.type='button'; b3.addEventListener('click',function(e){ e.stopPropagation(); suggestSpot(x); }); r.appendChild(b3); bd.appendChild(r);
+          r.appendChild(dirBtn(x)); if(x._id&&!(typeof x.img==='string'&&IMGRE.test(x.img))){ var bp=el('button','spbt','📷 Proponer foto'); bp.type='button'; bp.addEventListener('click',function(e){ e.stopPropagation(); proposePhoto('spot',x._id,x._id,x.name); }); r.appendChild(bp); } var b3=el('button','spbt','Sugerir'); b3.type='button'; b3.addEventListener('click',function(e){ e.stopPropagation(); suggestSpot(x); }); r.appendChild(b3); bd.appendChild(r);
           if(x._id){ if(x.by) bd.appendChild(el('div','own','Añadido por '+String(x.by).slice(0,24)));
             var rb=el('div','rowb');
             if(x.uid===myId){ var db1=el('button','','🗑 Borrar mi zona'); db1.type='button'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
@@ -2977,6 +2984,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(!$('vEvents').classList.contains('hidden')) renderEvents(); if(!$('vCruising').classList.contains('hidden')) renderCruising();
       if(!dayDone&&events.length){ dayDone=true; var td0=todayStr(); if(store('volka_day')!==td0){ store('volka_day',td0); var nt=events.filter(function(e){return e.date===td0;}).length; if(nt) setTimeout(function(){ showToastText('📅 Hoy hay '+nt+(nt===1?' plan':' planes')+' en la tribu'); },2500); } }
     },function(){});
+    db.collection('evimg').limit(300).onSnapshot(function(sn){ EVIMG={}; sn.docs.forEach(function(d){ EVIMG[d.id]=d.data()||{}; }); if(!$('vEvents').classList.contains('hidden')) renderEvents(); if(!$('vCruising').classList.contains('hidden')) renderCruising(); },function(){});
     var cut=Date.now()-86400000;
     db.collection('stories').where('ts','>',cut).limit(300).onSnapshot(function(sn){ var allSt=sn.docs.map(function(d){var x=d.data()||{}; x._id=d.id; return x;}); stories=allSt.filter(function(x){return typeof x.uid==='string'&&(IMGRE.test(x.img||'')||VIDRE.test(x.vid||''));});  if(!$('vHome').classList.contains('hidden')) renderStories(); if(!$('stOv').classList.contains('hidden')){ var c=curStory(); if(!c) closeStories(); } },function(){});
     db.collection('storylikes').where('ts','>',cut).limit(3000).onSnapshot(function(sn){ if(slInit) chg(sn,function(x,id){ var st=stories.filter(function(z){return z._id===x.story;})[0]; if(st&&st.uid===myId&&x.uid!==myId&&!myBlocks[x.uid]) notifyEvt('🔥 '+nameOf(x.uid)+' ha dado fuego a tu historia','','sl-'+id); }); slInit=true; slRaw=sn.docs.map(function(d){ return d.data()||{}; }); stLikes={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.story==='string'&&typeof x.uid==='string'&&!myBlocks[x.uid]) (stLikes[x.story]=stLikes[x.story]||{})[x.uid]=true; }); if(!$('stOv').classList.contains('hidden')) updStoryBtns(); },function(){});
