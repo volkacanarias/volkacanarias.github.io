@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b180">
+<meta name="volka-build" content="b181">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2016,13 +2016,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function openGallery(title,uid,pub){
     var box=$('galGrid'); $('galTitle').textContent=title; box.textContent='Cargando…'; $('gal').classList.remove('hidden');
     db.collection('albums/'+uid+'/p').where('pub','==',pub).get().then(function(sn){
-      box.textContent='';
-      var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return (typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)); }).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-      if(!arr.length){ box.textContent='Aún no hay fotos.'; return; }
+      box.textContent=''; box.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;align-content:start';
+      var nm0=title.split(' · ')[0], note=document.createElement('div'); note.className='small'; note.style.gridColumn='1/-1'; note.textContent=pub?'Galería de '+nm0+'.':'🔒 Álbum privado de '+nm0+'. Solo lo ves porque te ha dado acceso. Máximo 8 fotos y 1 vídeo.'; box.appendChild(note);
+      var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return (typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)); }).sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+      if(!arr.length){ note.textContent='Aún no hay fotos.'; return; }
       arr.forEach(function(x){
         var rep={mid:'album:'+uid+'/'+x._id,uid:uid,name:title.split(' · ')[0]};
-        if(typeof x.vid==='string'){ var w=document.createElement('div'); w.className='vt'; var vd; if(VCRE.test(x.vid)){ vd=vidLazy(x.vid,'aspect-ratio:1;min-height:0;font-size:.7rem',function(u){ showViewer(u,rep,true); }); } else { vd=document.createElement('video'); vd.muted=true; vd.setAttribute('playsinline',''); vd.preload='metadata'; vd.src=x.vid; vd.addEventListener('click',function(){ showViewer(x.vid,rep,true); }); } w.appendChild(vd); box.appendChild(w); }
-        else { var im=document.createElement('img'); im.alt='Foto'; im.src=x.img; im.addEventListener('click',function(){ showViewer(x.img,rep); }); box.appendChild(im); }
+        if(typeof x.vid==='string'){ var w=document.createElement('div'); w.className='vt'; var vd; w.style.cssText='border:1px solid var(--bd2);border-radius:16px;overflow:hidden;background:#111'; if(VCRE.test(x.vid)){ vd=vidLazy(x.vid,'aspect-ratio:3/4;min-height:0;font-size:.8rem;width:100%',function(u){ showViewer(u,rep,true); }); } else { vd=document.createElement('video'); vd.muted=true; vd.setAttribute('playsinline',''); vd.preload='metadata'; vd.src=x.vid; vd.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;display:block'; vd.addEventListener('click',function(){ showViewer(x.vid,rep,true); }); } w.appendChild(vd); box.appendChild(w); }
+        else { var im=document.createElement('img'); im.alt='Foto'; im.src=x.img; im.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border:1px solid var(--bd2);border-radius:16px;box-sizing:border-box'; im.addEventListener('click',function(){ showViewer(x.img,rep); }); box.appendChild(im); }
       });
     },function(){ box.textContent=pub?'No se pudo cargar el álbum.':'No tienes acceso a este álbum privado.'; });
   }
