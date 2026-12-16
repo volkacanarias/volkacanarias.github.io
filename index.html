@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b162">
+<meta name="volka-build" content="b163">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1297,7 +1297,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adNm(lab){ return String(animOf(lab).label||'').replace(/^\S+\s+/,''); }
   function adLabelOf(uid){ return animFor(uid).label; }
   function adSet(n){
-    adTab=n; window.__adTab=n; $('adNote').classList.toggle('hidden',n!==0&&n!==4);
+    adTab=n; window.__adTab=n; $('adNote').classList.toggle('hidden',n!==0&&n!==4); if(n===0) $('adNote').innerHTML='<b>ZONAS CRUISING</b><br>Información orientativa sobre zonas de encuentro de Canarias. <b>Respeto, discreción y consentimiento</b>, siempre.'; else if(n===4) $('adNote').innerHTML='<b>QUEDADAS</b><br>Calendario de quedadas de la Zona +18, siempre con tu animal de color. <b>Respeto, discreción y consentimiento</b>, siempre.';
     [0,1,2,3,4].forEach(function(i){ $('adP'+i).classList.toggle('hidden',i!==n); });
     document.body.classList.remove('crs'); adStop('ch'); adStop('fd'); if(n!==2){ adStop('cv'); adPair=null; }
     if(n===1) adStartChat(); if(n===2){ adShowThreads(); } if(n===3){ adStartFeed(); adDrawHome(); } adNavOn(); adNdUpd(); window.scrollTo(0,0);
@@ -2256,7 +2256,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(x.ap){ var apn=document.createElement('div'); apn.className='small'; apn.textContent='La ubicación es aproximada (la zona general). Al llegar, guíate por la descripción.'; b.appendChild(apn); }
     var a=document.createElement('a'); a.className='spbt'; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=hp?(x.ap?'Ver zona en Google Maps':'Ver punto exacto'):'Ver en Google Maps';
     a.href=hp?('https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon):('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' '+String(x.island||'')));
-    var r2=document.createElement('div'); r2.className='spbr'; r2.appendChild(dirBtn(x,'spbt p')); r2.appendChild(a); var sg1=document.createElement('button'); sg1.type='button'; sg1.className='spbt'; sg1.textContent='Sugerir cambio'; sg1.addEventListener('click',function(){ suggestSpot(x); }); r2.appendChild(sg1); b.appendChild(r2);
+    var r2=document.createElement('div'); r2.className='spbr'; var bq2=document.createElement('button'); bq2.type='button'; bq2.className='spbt p'; bq2.textContent='🔥 Crear una quedada aquí'; bq2.addEventListener('click',function(){ newEvent('cruising',{place:String(x.name||''),island:x.island||''}); }); r2.appendChild(bq2); r2.appendChild(dirBtn(x,'spbt')); r2.appendChild(a); var sg1=document.createElement('button'); sg1.type='button'; sg1.className='spbt'; sg1.textContent='Sugerir cambio'; sg1.addEventListener('click',function(){ suggestSpot(x); }); r2.appendChild(sg1); b.appendChild(r2);
   }
 
   // ===== Estilo Instagram: crear, título desplegable, perfil =====
@@ -2300,15 +2300,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     t1.addEventListener('click',showG); t2.addEventListener('click',showL); showG();
   }
   window.renderProfile=renderProfile;
-  function newEvent(cat){
+  function newEvent(cat,pre){
     if(!db||!myId){ alert('Espera un momento y vuelve a intentarlo.'); return; }
     if(cat==='cruising'&&!(ageOk&&vis)){ alert('Para crear quedadas de cruising confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
     var b=openForm(cat==='cruising'?'Nueva quedada de cruising':'Nuevo plan');
     var ti=fEl('input',cat==='cruising'?'Título (ej. Tarde de dunas)':'Título (ej. Quedada en la playa)',80), da=fEl('input'); da.type='date'; da.min=todayStr(); var ho=fEl('input'); ho.type='time';
     var pl,sp=null;
-    if(cat==='cruising'){ sp=fEl('select'); allSpots().forEach(function(x){ var o=document.createElement('option'); o.value=String(x.name||'').slice(0,80); o.textContent=o.value; sp.appendChild(sp.lastChild?o:o); }); var oo=document.createElement('option'); oo.value=''; oo.textContent='Otro lugar (escríbelo abajo)'; sp.appendChild(oo); pl=fEl('input','Otro lugar (si no está en la lista)',120); }
+    if(cat==='cruising'){ sp=fEl('select'); allSpots().forEach(function(x){ var o=document.createElement('option'); o.value=String(x.name||'').slice(0,80); o.textContent=o.value; sp.appendChild(sp.lastChild?o:o); }); var oo=document.createElement('option'); oo.value=''; oo.textContent='Otro lugar (escríbelo abajo)'; sp.appendChild(oo); pl=fEl('input','Otro lugar (si no está en la lista)',120); if(pre&&pre.place){ var okp=false; for(var qi=0;qi<sp.options.length;qi++) if(sp.options[qi].value===pre.place){ sp.selectedIndex=qi; okp=true; } if(!okp){ sp.value=''; pl.value=String(pre.place).slice(0,120); } } }
     else pl=fEl('input','Lugar (ej. Playa de Corralejo)',120);
     var is=fEl('select'); ['Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa',''].forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n||'Isla (opcional)'; is.appendChild(o); });
+    if(pre&&pre.island){ for(var ii=0;ii<is.options.length;ii++) if(is.options[ii].value===pre.island) is.selectedIndex=ii; }
     var de=fEl('textarea','Descripción (opcional)',500); de.rows=3;
     var fi=fEl('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:12px;display:none';
     fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!f) return; compressFile(f,150000).then(function(o){ photo=o; pv.src=o; pv.style.display='block'; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
@@ -2436,7 +2437,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
           bd.appendChild(el('b','',String(x.name||'').slice(0,80))); if(x.zone) bd.appendChild(el('div','spz','📍 '+String(x.zone).slice(0,60))); if(x.desc) bd.appendChild(el('p','ccd',String(x.desc).slice(0,600)));
           var r=el('div','spbr'); var b1=el('button','spbt p','Ver ficha'); b1.type='button'; b1.addEventListener('click',function(e){ e.stopPropagation(); spotDetail(x); }); r.appendChild(b1);
           if(hasPt(x)){ var b2=el('button','spbt','Ver en mapa'); b2.type='button'; b2.addEventListener('click',function(e){ e.stopPropagation(); openOnMap(x); }); r.appendChild(b2); }
-          r.appendChild(dirBtn(x)); var b3=el('button','spbt','✏️ Sugerir un cambio'); b3.type='button'; b3.addEventListener('click',function(e){ e.stopPropagation(); suggestSpot(x); }); r.appendChild(b3); bd.appendChild(r);
+          var bq=el('button','spbt p','🔥 Crear una quedada aquí'); bq.type='button'; bq.addEventListener('click',function(e){ e.stopPropagation(); newEvent('cruising',{place:String(x.name||''),island:x.island||''}); }); r.appendChild(bq); r.appendChild(dirBtn(x)); var b3=el('button','spbt','✏️ Sugerir un cambio'); b3.type='button'; b3.addEventListener('click',function(e){ e.stopPropagation(); suggestSpot(x); }); r.appendChild(b3); bd.appendChild(r);
           if(x._id){ if(x.by) bd.appendChild(el('div','own','Añadido por '+String(x.by).slice(0,24)));
             var rb=el('div','rowb');
             if(x.uid===myId){ var db1=el('button','','🗑 Borrar mi zona'); db1.type='button'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
