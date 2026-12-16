@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b163">
+<meta name="volka-build" content="b164">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -926,7 +926,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
     <div id="crGate" class="small hidden" style="margin-top:10px"></div>
     <div id="crBody">
       <div id="adP0"><div id="crRules" class="note2" style="margin-top:10px"></div>
-      <h3 class="sec" style="margin-top:14px">LUGARES · CANARIAS</h3><button class="main" id="newSpot" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Añadir una zona de cruising</button><div id="crSpots" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      <h3 class="sec" style="margin-top:14px">LUGARES · CANARIAS</h3><button class="main" id="newSpot" type="button" style="display:none;margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Añadir una zona de cruising</button><div id="crSpots" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
       </div>
       <div id="adP4" class="hidden"><h3 class="sec" style="margin-top:18px">CALENDARIO DE QUEDADAS</h3><button class="main" id="newMeet" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Crear una quedada</button>
       <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0"><button class="ib" id="ccalPrev" type="button" aria-label="Mes anterior">‹</button><b id="ccalTitle"></b><button class="ib" id="ccalNext" type="button" aria-label="Mes siguiente">›</button></div>
@@ -2399,9 +2399,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function tile(lat,lon,z){ var n=Math.pow(2,z), xf=(lon+180)/360*n, lr=lat*Math.PI/180, yf=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n; return {x:Math.floor(xf),y:Math.floor(yf),fx:xf-Math.floor(xf),fy:yf-Math.floor(yf),z:z}; }
     function hasPt(x){ return typeof x.lat==='number'&&typeof x.lon==='number'&&okPt(x.lat,x.lon); }
     // pastillas de isla
-    var chs=el('div','crch'); ISLANDS.forEach(function(i){ var n=list.filter(function(x){ return (ISLANDS.indexOf(x.island)>=0?x.island:'Fuerteventura')===i; }).length; var bt=el('button','crc'+(i===cur?' on':''),i+(i===homeI?' ·':'')+' '+n); bt.type='button'; bt.addEventListener('click',function(){ window.__crIsl=i; renderCruising(); }); chs.appendChild(bt); });
-    box.appendChild(chs); setTimeout(function(){ var on=chs.querySelector('.on'); if(on) chs.scrollLeft=Math.max(0,on.offsetLeft-16); },0);
-    var sg=el('div','crseg'); [['list','Lista'],['map','Mapa']].forEach(function(m){ var bt=el('button',mode===m[0]?'on':'',m[1]); bt.type='button'; bt.addEventListener('click',function(){ window.__crMode=m[0]; renderCruising(); }); sg.appendChild(bt); }); box.appendChild(sg);
+    var bar=el('div','crbar'); bar.style.cssText='display:flex;gap:8px;align-items:center;margin:10px 0 6px;flex-wrap:wrap';
+    var isl=document.createElement('select'); isl.setAttribute('aria-label','Isla'); isl.style.cssText='flex:1 1 150px;min-width:0;font:inherit;font-weight:700;font-size:.9rem;padding:10px 12px;border-radius:999px;border:1.5px solid var(--bd2);background:var(--other);color:var(--otherfg)';
+    ISLANDS.forEach(function(i){ var n=list.filter(function(x){ return (ISLANDS.indexOf(x.island)>=0?x.island:'Fuerteventura')===i; }).length; var o=document.createElement('option'); o.value=i; o.textContent='📍 '+i+' ('+n+')'+(i===homeI?' · tu isla':''); if(i===cur) o.selected=true; isl.appendChild(o); });
+    isl.addEventListener('change',function(){ window.__crIsl=isl.value; renderCruising(); }); bar.appendChild(isl);
+    var sg=el('div','crseg'); sg.style.margin='0'; [['list','Lista'],['map','Mapa']].forEach(function(m){ var bt=el('button',mode===m[0]?'on':'',m[1]); bt.type='button'; bt.addEventListener('click',function(){ window.__crMode=m[0]; renderCruising(); }); sg.appendChild(bt); }); bar.appendChild(sg);
+    var ab0=el('button','spbt p','➕ Zona'); ab0.type='button'; ab0.style.flex='0 0 auto'; ab0.addEventListener('click',function(){ $('newSpot').click(); }); bar.appendChild(ab0);
+    box.appendChild(bar);
     if(!items.length){ box.appendChild(el('div','small','Todavía no hay sitios en esta isla. Puedes añadir uno con el botón de arriba.')); }
     function openOnMap(x){ window.__crIsl=(ISLANDS.indexOf(x.island)>=0?x.island:cur); window.__crMode='map'; window.__crFocus=x; window.__crForce=true; renderCruising(); try{ box.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
     if(mode==='map'&&items.length){
