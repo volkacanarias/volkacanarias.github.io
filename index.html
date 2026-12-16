@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b198">
+<meta name="volka-build" content="b199">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -162,6 +162,7 @@ body{transition:background-color .3s,color .3s;background:var(--bg);color:var(--
 #login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
 #login svg{width:min(62vw,300px);height:auto}
 #login .brand{font-size:clamp(2.4rem,13vw,3.6rem);margin-top:-6px}
+#login select{font:inherit;font-size:1rem;padding:11px 42px 11px 16px;border-radius:24px;border:1.5px solid var(--bd2);background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 16px center;color:var(--fg);-webkit-appearance:none;appearance:none;width:100%;text-align:left}#login select option{color:#111}
 #login form{display:flex;flex-direction:column;gap:10px;width:min(100%,320px);margin-top:18px}
 /* chat */
 header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
@@ -817,7 +818,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
     <div class="ic"><div class="ie">🔒</div><b>Chats privados</b><p>Mensajes, fotos, vídeos y tu ubicación. Álbum público y álbum privado que tú decides a quién abres.</p></div>
     <div class="ic"><div class="ie">📅</div><b>Planes</b><p>Calendario de quedadas de LA TRIBU. Crea tu plan, di si vas, coméntalo y guárdalo en tu calendario con aviso.</p></div>
     <div class="ic"><div class="ie">🔥</div><b>Zona +18 anónima</b><p>Información de zonas de Fuerteventura y calendario de quedadas, con consejos de seguridad y respeto.</p></div>
-    <div class="ic"><div class="ie">🛡️</div><b>Tu privacidad</b><p>Todo lo personal es opcional. Tú decides si apareces, bloquea y denuncia cuando quieras. Hay moderación, que puede conservar una copia de fotos y vídeos hasta 30 días después de que se borren o caduquen.</p></div>
+    <div class="ic"><div class="ie">🛡️</div><b>Tu privacidad</b><p>Todo lo personal es opcional. Tú decides si apareces, bloquea y denuncia cuando quieras. Hay moderación.</p></div>
   </div>
   <div class="idots" id="idots"></div>
   <div class="isteps"><div><b>1</b> Escribe tu nombre</div><div><b>2</b> Añade foto y datos si quieres</div><div><b>3</b> ¡A la tribu!</div></div>
@@ -839,7 +840,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
     <div class="small" style="text-align:left;margin:4px 0 2px">Estoy interesado en (opcional):</div>
     <div class="chips" id="intoIn" style="margin-bottom:6px"></div>
     <div class="small" style="text-align:left;font-size:.66rem">Género e intereses son opcionales: si los rellenas, aceptas que otros los vean. Al entrar te pediremos tu ubicación.</div>
-    <select id="lIsl" class="hidden" aria-label="Tu isla"><option value="">Elige tu isla…</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
+    <select id="lIsl" aria-label="Tu isla"><option value="">Tu isla (opcional)</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
     <div class="small hidden" id="lMsg" style="text-align:left;font-size:.74rem;font-weight:600"></div>
     <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo <b>18 años o más</b> y acepto <b>aparecer en Explorar y recibir mensajes privados</b>, la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
     <button class="main" type="submit" id="nameGo">Entrar al chat</button>
