@@ -131,7 +131,7 @@ service cloud.firestore {
             && request.resource.data.img.matches('data:image/jpeg;base64,.*'))
           || (('vid' in request.resource.data) && !('img' in request.resource.data)
             && request.resource.data.vid is string && (request.resource.data.vid.size() < 900000 || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))
-            && ((id == 'video_pub' && request.resource.data.pub == true) || (id == 'video_priv' && request.resource.data.pub == false)))
+            && ((id in ['video_pub','video_pub2','video_pub3','video_pub4'] && request.resource.data.pub == true) || (id in ['video_priv','video_priv2','video_priv3','video_priv4'] && request.resource.data.pub == false)))
         );
       allow delete: if admin() || (signedIn() && request.auth.uid == owner);
     }

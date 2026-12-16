@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b194">
+<meta name="volka-build" content="b195">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1673,7 +1673,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function addSlide(kind,sv,rp,id){ var el; if(kind==='vid'){ el=document.createElement('video'); el.controls=true; el.muted=true; el.setAttribute('playsinline',''); el.preload='metadata'; vidSrc(el,sv,'vchunks'); } else if(kind==='img'||kind==='main'||kind==='avatar'){ el=document.createElement('img'); el.alt=''; el.src=sv; el.addEventListener('click',function(){ showViewer(el.src,rp||null); }); } else if(kind==='add'){ el=document.createElement('div'); } else { el=document.createElement('div'); el.textContent=nm.charAt(0).toUpperCase(); } el.classList.add('pgs'); pg.appendChild(el); meta.push({kind:kind,id:id,el:el}); drawDots(); return el; }
     function openMgr(mode){ mode=(mode==='priv')?'priv':'pub'; var isPub=mode==='pub'; var b=openForm(isPub?'Mis fotos':'🔒 Álbum privado'); b.style.gap='10px'; if(!isPub&&!$('sheet').classList.contains('hidden')) window.__fBackTo=function(){ openMgr('pub'); };
       function hide(){ $('fOv').classList.add('hidden'); }
-      var tip=document.createElement('div'); tip.className='small'; tip.textContent=isPub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. La primera es la principal. Máximo 8 fotos y 1 vídeo (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 1 vídeo (hasta 1 min, alta calidad).'; b.appendChild(tip);
+      var tip=document.createElement('div'); tip.className='small'; tip.textContent=isPub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. La primera es la principal. Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).'; b.appendChild(tip);
       var gd=document.createElement('div'); gd.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px'; b.appendChild(gd); gd.textContent='Cargando…';
       var TR='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
       function load(){ db.collection('albums/'+myId+'/p').where('pub','==',isPub).get().then(function(sn){ var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return (typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)); }).sort(function(a,c){ return (a.ts||0)-(c.ts||0); }); draw(arr); },function(){ gd.textContent='No se pudieron cargar tus fotos.'; }); }
@@ -1682,8 +1682,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       function swapAnim(e1,e2,cb){ var r1=e1.getBoundingClientRect(), r2=e2.getBoundingClientRect(); [e1,e2].forEach(function(e){ e.style.transition='transform .45s cubic-bezier(.2,.8,.2,1)'; e.style.position='relative'; e.style.zIndex='2'; }); e1.style.transform='translate('+(r2.left-r1.left)+'px,'+(r2.top-r1.top)+'px)'; e2.style.transform='translate('+(r1.left-r2.left)+'px,'+(r1.top-r2.top)+'px)'; setTimeout(cb,500); }
       var LKBG='url("data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><text x="6" y="28" font-size="22" transform="rotate(-25 20 20)" opacity=".28">🔒</text><text x="38" y="58" font-size="22" transform="rotate(-25 50 50)" opacity=".28">🔒</text></svg>')+'")';
       function slot(lbl,ic,inp){ var s0=shell(); s0.c.style.border='1px dashed var(--bd2)'; s0.ph.style.cssText+=';background:none;color:var(--fg);opacity:.85;flex-direction:column;gap:4px;border:0'; if(!isPub) s0.ph.style.cssText+=';opacity:1;background:'+LKBG; s0.ph.innerHTML='<span style="font-size:2.2rem;line-height:1">'+ic+'</span>'; btn(s0.rw,lbl,function(){},null,null); s0.c.style.cursor='pointer'; s0.c.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } albTab=isPub?'pub':'priv'; sheetCtx.goLast=true; hide(); $(inp).click(); }); gd.appendChild(s0.c); }
-      function draw(arr){ gd.textContent=''; var main=null, imgs=[], vid=null;
-        arr.forEach(function(x){ if(isPub&&x._id==='main') main=x; else if(typeof x.vid==='string') vid=x; else imgs.push(x); });
+      function draw(arr){ gd.textContent=''; var main=null, imgs=[], vids=[];
+        arr.forEach(function(x){ if(isPub&&x._id==='main') main=x; else if(typeof x.vid==='string') vids.push(x); else imgs.push(x); });
         if(isPub&&!main&&AVRE.test(myAvatar||'')) main={_id:null,img:myAvatar,avatar:true};
         var mainCard=null;
         function mk(x,isMain,idx){ var s1=shell(); if(typeof x.vid==='string'){ s1.ph.textContent='🎥'; s1.ph.style.cursor='pointer'; s1.ph.addEventListener('click',function(){ showViewer(x.vid,null,true); }); } else { var im=document.createElement('img'); im.alt=''; im.src=x.img; im.style.cssText='width:100%;height:100%;object-fit:cover;display:block'; s1.ph.appendChild(im); }
@@ -1697,10 +1697,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         var cardsI=[];
         if(main) mk(main,true,0);
         imgs.forEach(function(x,i){ cardsI[i]=mk(x,false,i); });
-        if(vid) mk(vid,false,0);
+        vids.forEach(function(v0){ mk(v0,false,0); });
         var n=imgs.length+((isPub&&main)?1:0);
         for(var q=n;q<8;q++) slot('Añadir foto','➕','albFile');
-        if(!vid) slot('Añadir vídeo','🎥','albVidFile');
+        for(var qv=vids.length;qv<4;qv++) slot('Añadir vídeo','🎥','albVidFile');
         if(isPub){ var pv=shell(); pv.c.style.cursor='pointer'; pv.ph.style.cssText+=';background:#222 center/cover no-repeat;'; if(AVRE.test(myAvatar||'')) pv.ph.style.backgroundImage='url("'+myAvatar+'")'; var bl=document.createElement('div'); bl.style.cssText='position:absolute;inset:0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:2.2rem'; bl.textContent='🔒'; pv.ph.appendChild(bl); btn(pv.rw,'Álbum privado',function(){},null,null); pv.c.addEventListener('click',function(){ openMgr('priv'); }); gd.appendChild(pv.c); }
       }
       load(); }
@@ -1878,12 +1878,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('albTpriv').addEventListener('click',function(){ albTab='priv'; renderAlb(); });
   function renderAlb(){
     var pub=albTab==='pub'; $('albTpub').classList.toggle('on',pub); $('albTpriv').classList.toggle('on',!pub);
-    $('albHint').textContent=pub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. Máximo 8 fotos y 1 vídeo (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 1 vídeo (hasta 1 min, alta calidad).';
+    $('albHint').textContent=pub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).';
     var g=$('albGrid'); g.textContent='';
     var list=myPhotos.filter(function(x){ return (x.pub===true)===pub&&((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid))); }).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-    var nImg=0, hasV=false;
+    var nImg=0, hasV=false, nVid=0;
     list.forEach(function(x){
-      var isV=typeof x.vid==='string'; if(isV) hasV=true; else nImg++;
+      var isV=typeof x.vid==='string'; if(isV){ hasV=true; nVid++; } else nImg++;
       var w=document.createElement('div'), el; w.className=isV?'t vt':'t';
       if(isV&&VCRE.test(x.vid)){ el=vidLazy(x.vid,'aspect-ratio:1;min-height:0;font-size:.7rem',function(u){ showViewer(u,null,true); }); }
       else if(isV){ el=document.createElement('video'); el.muted=true; el.setAttribute('playsinline',''); el.preload='metadata'; el.src=x.vid; el.addEventListener('click',function(){ showViewer(x.vid,null,true); }); }
@@ -1893,8 +1893,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       w.appendChild(el); w.appendChild(b); g.appendChild(w);
     });
     if(!list.length) g.textContent='Aún no tienes fotos aquí.';
-    $('albAdd').disabled=nImg>=8; $('albAddVid').disabled=hasV;
-    $('albAddVid').textContent=hasV?'Ya tienes un vídeo en este álbum':'+ Añadir vídeo (máx. 1 por álbum)';
+    $('albAdd').disabled=nImg>=8; $('albAddVid').disabled=nVid>=4;
+    $('albAddVid').textContent=nVid>=4?'Ya tienes 4 vídeos en este álbum':'+ Añadir vídeo ('+nVid+'/4)';
   }
   $('albAdd').addEventListener('click',function(){
     if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; }
@@ -1906,7 +1906,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
   $('albVidFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return; var pub=albTab==='pub', b=$('albAddVid'); b.disabled=true; b.textContent='⏳ Preparando vídeo…';
-    var aref=db.doc('albums/'+myId+'/p/video_'+(pub?'pub':'priv')); aref.get().then(function(o0){ var ov0=o0.exists?(o0.data()||{}).vid:''; return vidHQ(f,b,60).then(function(d){ return aref.set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(VCRE.test(ov0||'')) vidDel(ov0.slice(3),'vchunks'); if(pub){ pubCache={}; reopenSheet(); } }); }); }).then(function(){ if(!pub&&window.__mgrPriv) window.__mgrPriv(); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else alert('No se pudo subir el vídeo.'); }).then(renderAlb);
+    var vb='video_'+(pub?'pub':'priv'), vids4=[vb,vb+'2',vb+'3',vb+'4']; Promise.all(vids4.map(function(i){ return db.doc('albums/'+myId+'/p/'+i).get(); })).then(function(gs){ var fi=-1; gs.forEach(function(g,q){ if(fi<0&&!g.exists) fi=q; }); if(fi<0) throw new Error('full'); var aref=db.doc('albums/'+myId+'/p/'+vids4[fi]); return vidHQ(f,b,60).then(function(d){ return aref.set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(pub){ pubCache={}; reopenSheet(); } }); }); }).then(function(){ if(!pub&&window.__mgrPriv) window.__mgrPriv(); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else if(e&&e.message==='full') alert('Ya tienes 4 vídeos en este álbum.'); else alert('No se pudo subir el vídeo.'); }).then(renderAlb);
   });
   $('albFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
@@ -2024,7 +2024,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var box=$('galGrid'); $('galTitle').textContent=title; box.textContent='Cargando…'; $('gal').classList.remove('hidden');
     db.collection('albums/'+uid+'/p').where('pub','==',pub).get().then(function(sn){
       box.textContent=''; box.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;align-content:start';
-      var nm0=title.split(' · ')[0], note=document.createElement('div'); note.className='small'; note.style.gridColumn='1/-1'; note.textContent=pub?'Galería de '+nm0+'.':'🔒 Álbum privado de '+nm0+'. Solo lo ves porque te ha dado acceso. Máximo 8 fotos y 1 vídeo.'; box.appendChild(note);
+      var nm0=title.split(' · ')[0], note=document.createElement('div'); note.className='small'; note.style.gridColumn='1/-1'; note.textContent=pub?'Galería de '+nm0+'.':'🔒 Álbum privado de '+nm0+'. Solo lo ves porque te ha dado acceso. Máximo 8 fotos y 4 vídeos.'; box.appendChild(note);
       var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return (typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)); }).sort(function(a,b){return (a.ts||0)-(b.ts||0)});
       if(!arr.length){ note.textContent='Aún no hay fotos.'; return; }
       arr.forEach(function(x){
