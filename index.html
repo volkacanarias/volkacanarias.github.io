@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b190">
+<meta name="volka-build" content="b191">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -988,7 +988,7 @@ body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10
     <div id="camBot"><label class="camb" id="camGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><input type="file" id="camFile" accept="image/*,video/*" class="hidden"></label><button id="camSh" type="button" aria-label="Disparador"></button><span style="width:48px"></span></div>
   </div>
   <div id="toast" class="hidden"></div>
-  <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button></div>
+  <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button><button id="viewerX" type="button" aria-label="Cerrar" style="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:1.3rem;z-index:2">✕</button></div>
   <div id="albums" class="ov hidden"><div class="ovh"><button class="ib" id="albBack" type="button">←</button><span>MI ÁLBUM PRIVADO</span></div>
     <div class="tabs2" style="display:none"><button id="albTpub" class="on" type="button">Galería del perfil</button><button id="albTpriv" type="button">Privado</button></div>
     <p class="small" id="albHint"></p><div class="thumbs" id="albGrid"></div>
@@ -1580,7 +1580,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         cms.forEach(function(z){ var zl=animLb(z.name,z.uid), it=document.createElement('div'); it.className='ci'; var za=document.createElement('button'); za.type='button'; za.className='av'; animAv(za,zl); var cbd=document.createElement('div'); cbd.className='cb'; var zn=document.createElement('b'); zn.textContent=animOf(zl).label; var zt=document.createElement('div'); zt.textContent=String(z.text||'').slice(0,300); cbd.appendChild(zn); cbd.appendChild(zt); it.appendChild(za); it.appendChild(cbd);
           var zx=document.createElement('button'); zx.type='button'; zx.style.cssText='background:none;border:0;color:var(--mu);cursor:pointer'; if(z.uid===myId){ zx.textContent='🗑'; zx.addEventListener('click',function(){ if(confirm('¿Borrar tu comentario?')) db.doc('ainstcom/'+z._id).delete().catch(function(){}); }); } else { zx.textContent='⋯'; var f2=function(){ adMenu(z.uid,zl,{mid:'ainc:'+z._id,text:z.text}); }; zx.addEventListener('click',f2); za.addEventListener('click',f2); } it.appendChild(zx); cm.appendChild(it); });
         var f=document.createElement('div'); f.className='cf'; var inp=document.createElement('input'); inp.maxLength=300; inp.placeholder='Comenta como '+(animCur?animCur.label:'tu animal')+'…'; inp.autocomplete='off'; inp.value=adDraft[x._id]||''; inp.addEventListener('input',function(){ adDraft[x._id]=inp.value; }); inp.addEventListener('focus',function(){ window.__adTyping=1; }); inp.addEventListener('blur',function(){ window.__adTyping=0; }); var sb=document.createElement('button'); sb.type='button'; sb.className='main'; sb.textContent='Enviar';
-        function go(){ var v=inp.value.trim(); if(!v) return; sb.disabled=true; db.collection('ainstcom').add({inst:x._id,to:x.uid,text:v.slice(0,300),name:animLabel(),uid:myId,ts:Date.now()}).then(function(){ adDraft[x._id]=''; inp.value=''; sb.disabled=false; },function(){ sb.disabled=false; alert('No se pudo enviar el comentario.'); }); }
+        function go(){ var v=inp.value.trim(); if(!v) return; sb.disabled=true; adDraft[x._id]=''; inp.value=''; inp.blur(); db.collection('ainstcom').add({inst:x._id,to:x.uid,text:v.slice(0,300),name:animLabel(),uid:myId,ts:Date.now()}).then(function(){ sb.disabled=false; },function(){ sb.disabled=false; adDraft[x._id]=v; inp.value=v; alert('No se pudo enviar el comentario.'); }); }
         sb.addEventListener('click',go); inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); go(); } }); f.appendChild(inp); f.appendChild(sb); cm.appendChild(f); c.appendChild(cm); }
       l.appendChild(c); });
     window.scrollTo(0,sy);
