@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b185">
+<meta name="volka-build" content="b186">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1279,7 +1279,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function seenNow(v){ var t=Date.now(); if(v==='explore') Object.keys(profiles||{}).forEach(function(id){ var j=profiles[id]&&profiles[id].joined; if(num(j)&&j>t) t=j; }); return String(t); }
   function vSeen(v){ var k='volka_vs_'+v, x=store(k); if(!x){ x=String(Date.now()); store(k,x); } return +x; }
   function volBadge(){ try{ var lg=document.querySelector('#ttlBtn .lgw'); if(!lg) return; var e=$('ndVol'); if(!e){ e=document.createElement('i'); e.className='nd hidden'; e.id='ndVol'; lg.appendChild(e); }
-    var n=document.body.classList.contains('adult')?((window.__nrmChat||0)+(window.__nrmDm||0)+(window.__nrmBell||0)):0; e.textContent=n>9?'9+':String(n); e.classList.toggle('hidden',!n); }catch(x){} }
+    var n=0; e.textContent=n>9?'9+':String(n); e.classList.toggle('hidden',!n); }catch(x){} }
   window.volBadge=volBadge;
   function navDots(){ if(!myId) return; try{ adGlobalStart(); }catch(e){} var cur=window.__v, now={};
     var c=0, sc=vSeen('chat'); (lastDocs||[]).forEach(function(d){ var x=d.data?d.data():d; if(x&&x.uid&&x.uid!==myId&&!myBlocks[x.uid]&&typeof x.text==='string'&&num(x.ts)&&x.ts>sc) c++; }); now.chat=c; window.__nrmChat=c;
@@ -2548,7 +2548,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   setInterval(chBanUpd,30000);
   $('chHi').addEventListener('click',function(){ var b=this; if(!coll||sending) return; b.disabled=true; coll.add({text:'👋 ¡Hola, tribu!',name:myName,uid:myId,ts:Date.now()}).then(function(){ stickBottom(); },function(){}); setTimeout(function(){ b.disabled=false; },30000); });
   (function(){ var q=$('dmQuick'); ['👋 Hola','¿Qué tal?','😄','¿De dónde eres?','¿Estás cerca?','¿Quedamos?'].forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.addEventListener('click',function(){ sendDm('',t); }); q.appendChild(b); }); })();
-  function notifyEvt(title,body,tag){ if(!document.hidden){ showToastText(title); try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){} return; } if(notifOn()) sysNotify(title,body||'VOLKA Canarias',tag).catch(function(){}); }
+  function notifyEvt(title,body,tag){ if(!document.hidden){ if(document.body.classList.contains('adult')) return; showToastText(title); try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){} return; } if(notifOn()) sysNotify(title,body||'VOLKA Canarias',tag).catch(function(){}); }
   function chg(sn,fn){ try{ sn.docChanges().forEach(function(c){ if(c.type==='added') fn(c.doc.data()||{},c.doc.id); }); }catch(e){} }
   function makeInstFile(src){ return new Promise(function(res,rej){
     var im=new Image(); im.onload=function(){
@@ -2970,6 +2970,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var toastT=null;
   function showToastText(t,ms){ var e=$('toast'); e.textContent=t; e.classList.remove('hidden'); e.onclick=function(){ e.classList.add('hidden'); }; clearTimeout(toastT); toastT=setTimeout(function(){ e.classList.add('hidden'); },ms||3500); }
   function showToast(x){
+    if(document.body.classList.contains('adult')) return;
     var t=$('toast'); t.textContent='💬 Mensaje privado de '+nameOf(x.from); t.classList.remove('hidden');
     t.onclick=function(){ t.classList.add('hidden'); showView('inbox'); openDm(x.from); };
     clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.add('hidden'); },7000);
