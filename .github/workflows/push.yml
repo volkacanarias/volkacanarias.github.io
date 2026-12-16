@@ -65,6 +65,8 @@ jobs:
             try { const oldCh = await db.collection('schunks').where('ts', '<', now - 26 * 3600 * 1000).limit(200).get(); for (const d of oldCh.docs) await d.ref.delete(); if (oldCh.size) console.log('Trozos de historias borrados:', oldCh.size); } catch (e) { console.log('Limpieza trozos', e.code || e.message); }
             // limpieza: copias de moderación (30 días)
             try { const oa = await db.collection('mediaarch').where('exp', '<', now).limit(100).get(); for (const d of oa.docs) await d.ref.delete(); const oc = await db.collection('archchunks').where('ts', '<', now - 31 * 24 * 3600 * 1000).limit(200).get(); for (const d of oc.docs) await d.ref.delete(); if (oa.size || oc.size) console.log('Copias de moderación caducadas:', oa.size, oc.size); } catch (e) { console.log('Limpieza copias', e.code || e.message); }
+            // limpieza: índice de miniaturas (30 días)
+            try { const oi = await db.collection('mediaidx').where('ts', '<', now - 30 * 24 * 3600 * 1000).limit(100).get(); for (const d of oi.docs) await d.ref.delete(); if (oi.size) console.log('Miniaturas caducadas:', oi.size); } catch (e) { console.log('Limpieza miniaturas', e.code || e.message); }
             // mensajes privados
             for (const d of (await since('dmindex')).docs) {
               const x = d.data(); const to = (x.users || []).find(u => u !== x.from);
