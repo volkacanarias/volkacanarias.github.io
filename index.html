@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b174">
+<meta name="volka-build" content="b175">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -673,13 +673,17 @@ body.msgs #nvSplit{animation:splIn .38s cubic-bezier(.2,.9,.3,1.2)}
 /* ===== b65: perfil reorganizado ===== */
 #sheetIn .pbb.th .c::before,#sheetIn .pbb.th .c::after{display:none!important}#sheetIn .pbb.th .c{width:52px;height:52px;border-width:2.5px}#sheetIn .pbb.th{margin-bottom:0}#sheetIn .pbb.th .l{margin-top:0}
 #sheetIn .ig{gap:2px!important;margin:0 -16px!important;width:calc(100% + 32px)!important}#sheetIn .igi{border-radius:0!important}#sheetIn .igh{margin:10px 2px 6px!important}#sheetIn .pbr{margin:10px 0 0!important}#sheetIn .small{margin:0!important}
+#sheet{background:rgba(0,0,0,.4)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@keyframes pfin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes pfph{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#sheet:not(.hidden) #sheetIn .pgw{animation:pfph .6s ease both}#sheet:not(.hidden) #sheetIn .pfbody>*{animation:pfin .5s cubic-bezier(.2,.8,.2,1) both}#sheet:not(.hidden) #sheetIn .pfbody>*:nth-child(2){animation-delay:.06s}#sheet:not(.hidden) #sheetIn .pfbody>*:nth-child(3){animation-delay:.12s}#sheet:not(.hidden) #sheetIn .pfbody>*:nth-child(4){animation-delay:.18s}#sheet:not(.hidden) #sheetIn .pfbody>*:nth-child(n+5){animation-delay:.24s}
+#sheetIn .pebox:not(.hidden){animation:pfin .45s cubic-bezier(.2,.8,.2,1) both}
 #sheetIn .pgstar.mf{display:none!important}#sheetIn.editing .pgstar.mf{display:flex!important}#sheetIn.editing .pge2.ed{display:none!important}
 #sheetIn .pge2.sv{display:none;width:auto!important;padding:0 14px;background:#c8f560;color:#111;font:inherit;font-weight:700;font-size:.85rem;line-height:1}#sheetIn.editing .pge2.sv{display:inline-flex}#sheetIn.editing #saveProf,#sheetIn.editing #albBtn{display:none!important}
 #sheetIn.editing .pgstar.mf{display:none!important}#sheetIn .mfb,#sheetIn .sfb{display:none}#sheetIn.editing .mfb,#sheetIn.editing .sfb{display:block}#sheetIn.editing .igbox,#sheetIn.editing .pfpl{display:none!important}
 #sheetIn .pge2{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:10px;width:30px!important;height:30px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;pointer-events:auto;cursor:pointer}#sheetIn .pge2 svg{width:15px!important;height:15px!important}
 #sheetIn.editing .pfbio,#sheetIn.editing .pint,#sheetIn.editing .pfbody>.small{display:none!important}#sheetIn.editing .pebox{background:none;border:0;padding:0}
 #sheetIn .pgn{display:block!important;padding-bottom:44px!important}#sheetIn .pfnm{display:none!important}
-#sheetIn .pgw{position:sticky;top:0;z-index:1}
+#sheetIn .pgw{position:sticky;top:-16px;z-index:1}
 #sheetIn .pfbody{flex:none;position:relative;z-index:2;width:calc(100% + 32px);margin:-24px -16px -16px;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:var(--bg);border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:10px;align-items:center;min-height:60dvh}
 #sheetIn .fb{bottom:44px!important;right:14px!important}
 #sheetIn .pgth.st{left:auto;right:14px;bottom:auto;top:72px;width:48px!important;height:48px;border-width:2.5px}#sheetIn .pgth.st::before,#sheetIn .pgth.st::after{display:none}
@@ -1745,7 +1749,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       inn.appendChild(sec); })();
     var pbr=document.createElement('div'); pbr.className='pbr'; inn.appendChild(pbr); var pbr2=document.createElement('div'); pbr2.className='pbr2'; inn.appendChild(pbr2);
     function bub(ic,lb,fn,cls){ var bt=document.createElement('button'); bt.type='button'; bt.className='pbb'+(cls?' '+cls:''); var c=document.createElement('span'); c.className='c'; if(ic.charAt(0)==='<') c.innerHTML=ic; else { var em=document.createElement('span'); em.className='em'; em.textContent=ic; c.appendChild(em); } var l=document.createElement('span'); l.className='l'; l.textContent=lb; bt.appendChild(c); bt.appendChild(l); bt.addEventListener('click',function(){ fn.call(bt); }); (cls&&/(^| )sm( |$)/.test(cls)?pbr2:pbr).appendChild(bt); return bt; }
-    if(self){ var ebt=document.createElement('button'); ebt.type='button'; ebt.className='pge2 ed'; ebt.setAttribute('aria-label','Editar datos'); ebt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'; var sbt=document.createElement('button'); sbt.type='button'; sbt.className='pge2 sv'; sbt.textContent='✔ Guardar cambios'; sbt.addEventListener('click',function(){ $('saveProf').click(); }); h.appendChild(sbt); h.appendChild(ebt); ebt.addEventListener('click',function(){ var bx=$('profEditBox'); bx.classList.toggle('hidden'); inn.classList.toggle('editing',!bx.classList.contains('hidden')); if(!bx.classList.contains('hidden')) setTimeout(function(){ bx.scrollIntoView({block:'start',behavior:'smooth'}); },60); }); }
+    if(self){ var ebt=document.createElement('button'); ebt.type='button'; ebt.className='pge2 ed'; ebt.setAttribute('aria-label','Editar datos'); ebt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'; var sbt=document.createElement('button'); sbt.type='button'; sbt.className='pge2 sv'; sbt.textContent='✔ Guardar cambios'; h.appendChild(ebt); ebt.addEventListener('click',function(){ var bx=$('profEditBox'); bx.classList.toggle('hidden'); inn.classList.toggle('editing',!bx.classList.contains('hidden')); if(!bx.classList.contains('hidden')) setTimeout(function(){ bx.scrollIntoView({block:'start',behavior:'smooth'}); },60); }); }
     // historia: globo de pensamiento
     var myStories=stories.filter(function(x){ return x.uid===uid&&!myBlocks[x.uid]; }).sort(function(a,b){ return a.ts-b.ts; });
     function thBub(inner,label,fn,bgImg){ var t=document.createElement('button'); t.type='button'; t.className='pgth st'+(self?' me':''); t.setAttribute('aria-label',label); if(bgImg) t.style.backgroundImage='url("'+bgImg+'")'; if(inner) t.innerHTML=inner; t.addEventListener('click',fn); pw.appendChild(t); return t; }
