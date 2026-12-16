@@ -1,0 +1,43 @@
+name: Medir colecciones
+on:
+  workflow_dispatch:
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install firebase-admin@12 --no-audit --no-fund
+      - name: Medir
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          cat > m.js <<'EOF2'
+          const admin = require('firebase-admin');
+          admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+          const db = admin.firestore();
+          const cut = Date.now() - 86400000, d45 = Date.now() - 45*86400000;
+          async function cnt(name, q) { try { const r = await q.count().get(); return r.data().count; } catch (e) { return 'ERR ' + (e.code||e.message); } }
+          async function avg(name, n) { try { const s = await db.collection(name).limit(n).get(); let t = 0; s.docs.forEach(d => { t += JSON.stringify(d.data()).length; }); return s.size ? Math.round(t / s.size) : 0; } catch (e) { return 'ERR'; } }
+          (async () => {
+            const C = db.collection.bind(db);
+            const rows = [
+              ['fires', C('fires')], ['storylikes 24h', C('storylikes').where('ts','>',cut)], ['storylikes total', C('storylikes')],
+              ['storycomments 24h', C('storycomments').where('ts','>',cut)], ['storycomments total', C('storycomments')],
+              ['eventrsvp 45d', C('eventrsvp').where('ts','>',d45)], ['eventrsvp total', C('eventrsvp')],
+              ['eventcomments 45d', C('eventcomments').where('ts','>',d45)], ['eventcomments total', C('eventcomments')],
+              ['evimg', C('evimg')], ['events', C('events')], ['spots', C('spots')],
+              ['stories 24h', C('stories').where('ts','>',cut)], ['stories total', C('stories')],
+              ['profiles', C('profiles')], ['profiles seen 24h', C('profiles').where('seen','>',Date.now()-86400000)],
+              ['messages', C('messages')], ['instantes', C('instantes')], ['instlikes', C('instlikes')], ['instcomments', C('instcomments')],
+              ['achat', C('achat')], ['ainst', C('ainst')], ['ainstlikes', C('ainstlikes')], ['ainstcom', C('ainstcom')],
+              ['dmindex', C('dmindex')], ['adindex', C('adindex')], ['albumgrants', C('albumgrants')], ['blocks', C('blocks')],
+              ['chatmedia', C('chatmedia')], ['instmedia', C('instmedia')], ['vchunks', C('vchunks')], ['schunks', C('schunks')],
+              ['mediaarch', C('mediaarch')], ['archchunks', C('archchunks')], ['usage', C('usage')], ['pushtokens', C('pushtokens')],
+            ];
+            for (const [n, q] of rows) console.log('N', n, await cnt(n, q));
+            for (const n of ['stories','evimg','events','profiles','spots','fires','storylikes','instantes','eventrsvp','eventcomments']) console.log('BYTES', n, await avg(n, 25));
+          })();
+          EOF2
+          node m.js
