@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b195">
+<meta name="volka-build" content="b196">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -271,7 +271,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 #viewerRep{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:auto;padding:8px 16px;font-size:.8rem}
 #drawer textarea{font:inherit;border:1.5px solid var(--bd2);border-radius:14px;background:none;color:var(--fg);padding:10px;resize:none;min-height:70px}
 .dmimg{max-width:70vw;max-height:60vh;border-radius:12px;display:block;margin-top:4px;cursor:pointer}
-#viewer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
+#viewer{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
 #viewer img{max-width:100%;max-height:100%}
 .thread{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:var(--other);color:var(--otherfg);width:100%;border:0;font:inherit;text-align:left;cursor:pointer;margin-bottom:8px;box-sizing:border-box}
 .thread .l{font-size:.78rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
@@ -779,7 +779,7 @@ body:not(.adult) #adBellN{display:none!important}header #bellBtn{position:relati
 .adban{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:.82rem;font-weight:600}.adban button{background:var(--btn);color:var(--btnfg);border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.adbar .ib{width:46px;height:46px;flex:none;border-radius:50%;padding:0}.adq{display:flex;gap:6px;overflow-x:auto;padding:6px 0 0;scrollbar-width:none}.adq::-webkit-scrollbar{display:none}.adq button{flex:none;background:none;border:1px solid var(--line);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
 #adProf{position:fixed;inset:0;z-index:66;background:var(--bg);color:var(--ink);overflow-y:auto}#adProf .hd{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line);font-weight:800}.adhero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 8px;text-align:center}.adbig{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:3.6rem;border:3px solid var(--ink)}.adhero b{font-size:1.15rem}.adbub{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}.adbub button{background:none;border:0;color:var(--ink);font:inherit;font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.adbub .c{width:46px;height:46px;border-radius:50%;background:var(--btn);color:var(--btnfg);display:grid;place-items:center;font-size:1.25rem}
 .adtile{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--bd2);background:var(--panel) center/cover;color:var(--ink);font-size:1.9rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;position:relative}.adtile small{font-size:.62rem;font-weight:700}.adtile.eph{background:linear-gradient(135deg,#3a0d12,#7a1020)}.adtile.vid{background:#000}.adtile.lk{background:linear-gradient(135deg,#2a1013,#4a1a20)}.adtile.add{border-style:dashed}
-body.adult #viewer,body.adult #attOv,body.adult #gal,body.adult #albums{z-index:70}body.adult #toast{z-index:80}
+body.adult #attOv,body.adult #gal,body.adult #albums{z-index:70}body.adult #viewer{z-index:90}body.adult #toast{z-index:80}
 .adbigw{position:relative}.adinfo{position:absolute;right:2px;bottom:4px;width:36px;height:36px;border-radius:50%;border:3px solid var(--bg);background:var(--btn);color:var(--btnfg);display:grid;place-items:center;padding:0;cursor:pointer}.adinfo svg{width:20px;height:20px}
 body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10130A;background:#C8F23A!important}body.adult header #hdEv svg{stroke:#10130A!important}
 </style>
