@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b154">
+<meta name="volka-build" content="b155">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1639,15 +1639,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function curIdx(){ return Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)); }
     var dbtn=null;
     function drawDots(){ dots.textContent=''; var n=pg.children.length; if(n<2) return; var cur=curIdx(); for(var q=0;q<n;q++){ var di=document.createElement('i'); if(q===cur) di.className='on'; dots.appendChild(di); } }
-    var sbtn=null;
-    function updDel(){ if(sbtn){ var m2=meta[curIdx()]; sbtn.style.display=(m2&&m2.kind==='img')?'flex':'none'; } if(!dbtn) return; var m=meta[curIdx()]; dbtn.style.display=(m&&(m.kind==='main'||m.kind==='img'||m.kind==='vid'||(m.kind==='avatar')))?'flex':'none'; }
+    var sbtn=null, ebtn=null;
+    function updDel(){ if(ebtn){ var m0=meta[curIdx()]; ebtn.style.display=(curIdx()===0&&m0&&(m0.kind==='main'||m0.kind==='avatar'||m0.kind==='letter'))?'flex':'none'; } if(sbtn){ var m2=meta[curIdx()]; sbtn.style.display=(m2&&m2.kind==='img')?'flex':'none'; } if(!dbtn) return; var m=meta[curIdx()]; dbtn.style.display=(m&&(m.kind==='main'||m.kind==='img'||m.kind==='vid'||(m.kind==='avatar')))?'flex':'none'; }
     pg.addEventListener('scroll',function(){ var cur=curIdx(), a=dots.children; for(var q=0;q<a.length;q++) a[q].className=q===cur?'on':''; updDel(); });
     function addSlide(kind,sv,rp,id){ var el; if(kind==='vid'){ el=document.createElement('video'); el.controls=true; el.muted=true; el.setAttribute('playsinline',''); el.preload='metadata'; vidSrc(el,sv,'vchunks'); } else if(kind==='img'||kind==='main'||kind==='avatar'){ el=document.createElement('img'); el.alt=''; el.src=sv; el.addEventListener('click',function(){ showViewer(el.src,rp||null); }); } else if(kind==='add'){ el=document.createElement('div'); } else { el=document.createElement('div'); el.textContent=nm.charAt(0).toUpperCase(); } el.classList.add('pgs'); pg.appendChild(el); meta.push({kind:kind,id:id,el:el}); drawDots(); return el; }
     var avEl=AVRE.test(src)?addSlide('avatar',src,null):addSlide('letter');
     if(self){
       dbtn=document.createElement('button'); dbtn.type='button'; dbtn.className='pgdel'; dbtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg>'; dbtn.setAttribute('aria-label','Borrar esta foto'); dbtn.style.display='none';
       dbtn.addEventListener('click',function(){ var m=meta[curIdx()]; if(!m) return; var isAv=(m.kind==='avatar'||m.kind==='main');
-        if(!confirm(isAv?'¿Quitar tu foto de perfil?':(m.kind==='vid'?'¿Borrar este vídeo?':'¿Borrar esta foto?'))) return;
+        var nxt=isAv?meta.filter(function(z){ return z.kind==='img'; })[0]:null;
+        if(!confirm(isAv?(nxt?'¿Borrar tu foto principal? La siguiente pasará a ser la principal.':'¿Quitar tu foto de perfil?'):(m.kind==='vid'?'¿Borrar este vídeo?':'¿Borrar esta foto?'))) return;
+        if(nxt){ var nid=nxt.id, ndu=nxt.el.src; setMainFromData(ndu).then(function(){ return db.doc('albums/'+myId+'/p/'+nid).delete().catch(function(){}); }).then(function(){ pubCache={}; showToastText('⭐ Tu siguiente foto es ahora la principal'); reopenSheet(); },function(){ alert('No se pudo cambiar la foto principal.'); }); return; }
         var ps=[]; if(m.kind==='main') ps.push(db.doc('albums/'+myId+'/p/main').delete()); else if(m.kind==='img'||m.kind==='vid') ps.push(db.doc('albums/'+myId+'/p/'+m.id).delete());
         if(isAv){ myAvatar=''; avatarCleared=true; store('volka_avatar',''); pendingAvatar=true; refreshMine(); saveAvatar(); if(m.kind==='avatar'){ var mm=meta.filter(function(z){return z.kind==='main';})[0]; if(mm) ps.push(db.doc('albums/'+myId+'/p/main').delete()); } }
         Promise.all(ps).then(function(){ pubCache={}; reopenSheet(); },function(){ alert('No se pudo borrar.'); }); });
@@ -1656,6 +1658,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       sbtn.addEventListener('click',function(){ var m=meta[curIdx()]; if(!m||m.kind!=='img') return; sbtn.disabled=true; var sid=m.id, du=m.el.src;
         setMainFromData(du).then(function(){ return db.doc('albums/'+myId+'/p/'+sid).delete().catch(function(){}); }).then(function(){ pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ sbtn.disabled=false; alert('No se pudo cambiar la foto principal.'); }); });
       pw.appendChild(sbtn);
+      ebtn=document.createElement('button'); ebtn.type='button'; ebtn.className='pgstar'; ebtn.textContent='✏️ Editar foto principal'; ebtn.style.display='none';
+      ebtn.addEventListener('click',function(){ var imgs=meta.filter(function(z){ return z.kind==='img'; }), cur=meta.filter(function(z){ return z.kind==='main'; })[0], b=openForm('Foto principal'); b.style.gap='10px';
+        var tip=document.createElement('div'); tip.className='small'; tip.textContent=imgs.length||cur?'Toca la foto que quieres como principal, o sube una nueva.':'Aún no tienes fotos. Sube una y será tu foto principal.'; b.appendChild(tip);
+        var gd=document.createElement('div'); gd.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px'; b.appendChild(gd);
+        function tileImg(src,isMain,fn){ var t=document.createElement('button'); t.type='button'; t.style.cssText='position:relative;aspect-ratio:1;border:'+(isMain?'3px solid #c8f560':'1px solid #888')+';border-radius:12px;padding:0;overflow:hidden;background:#000'; var im=document.createElement('img'); im.src=src; im.alt=''; im.style.cssText='width:100%;height:100%;object-fit:cover;display:block'; t.appendChild(im); if(isMain){ var tg=document.createElement('span'); tg.textContent='⭐ Principal'; tg.style.cssText='position:absolute;left:4px;bottom:4px;background:#c8f560;color:#111;border-radius:8px;font-size:.7rem;font-weight:700;padding:2px 6px'; t.appendChild(tg); } t.addEventListener('click',fn); gd.appendChild(t); }
+        if(cur) tileImg(cur.el.src,true,function(){ $('fOv').classList.add('hidden'); });
+        imgs.forEach(function(z){ tileImg(z.el.src,false,function(){ $('fOv').classList.add('hidden'); var oldDu=cur?cur.el.src:'', ps=[]; var mk=setMainFromData(z.el.src).then(function(){ return db.doc('albums/'+myId+'/p/'+z.id).delete().catch(function(){}); }).then(function(){ if(oldDu&&imgs.length<8) return db.collection('albums/'+myId+'/p').add({img:oldDu,pub:true,ts:Date.now()}); }); mk.then(function(){ pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ alert('No se pudo cambiar la foto principal.'); }); }); });
+        var up=document.createElement('button'); up.type='button'; up.className='main'; up.textContent='📷 Subir una foto nueva como principal'; up.style.width='100%'; b.appendChild(up);
+        var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.style.display='none'; b.appendChild(fi); up.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } fi.click(); });
+        fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; if(!f) return; up.disabled=true; up.textContent='Subiendo…'; var oldDu=cur?cur.el.src:''; compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(d){ return setMainFromData(d); }).then(function(){ if(oldDu&&imgs.length<8) return db.collection('albums/'+myId+'/p').add({img:oldDu,pub:true,ts:Date.now()-1000}); }).then(function(){ $('fOv').classList.add('hidden'); pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ up.disabled=false; up.textContent='📷 Subir una foto nueva como principal'; alert('No se pudo subir la foto. Prueba con otra imagen.'); }); }); });
+      pw.appendChild(ebtn);
     }
     var pubP=(pubCache[uid]&&Date.now()-pubCache[uid].t<300000)?Promise.resolve(pubCache[uid].arr):db.collection('albums/'+uid+'/p').where('pub','==',true).get().then(function(sn){ var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return (typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)); }).sort(function(a,b){return (a.ts||0)-(b.ts||0)}); pubCache[uid]={t:Date.now(),arr:arr}; return arr; });
     pubP.then(function(arr){
