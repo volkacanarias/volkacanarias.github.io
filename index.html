@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b173">
+<meta name="volka-build" content="b174">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -674,7 +674,7 @@ body.msgs #nvSplit{animation:splIn .38s cubic-bezier(.2,.9,.3,1.2)}
 #sheetIn .pbb.th .c::before,#sheetIn .pbb.th .c::after{display:none!important}#sheetIn .pbb.th .c{width:52px;height:52px;border-width:2.5px}#sheetIn .pbb.th{margin-bottom:0}#sheetIn .pbb.th .l{margin-top:0}
 #sheetIn .ig{gap:2px!important;margin:0 -16px!important;width:calc(100% + 32px)!important}#sheetIn .igi{border-radius:0!important}#sheetIn .igh{margin:10px 2px 6px!important}#sheetIn .pbr{margin:10px 0 0!important}#sheetIn .small{margin:0!important}
 #sheetIn .pgstar.mf{display:none!important}#sheetIn.editing .pgstar.mf{display:flex!important}#sheetIn.editing .pge2.ed{display:none!important}
-#sheetIn .pge2.sv{display:none;width:auto!important;padding:0 14px;background:#c8f560;color:#111;font:inherit;font-weight:700;font-size:.85rem;line-height:1}#sheetIn.editing .pge2.sv{display:inline-flex}#sheetIn.editing #saveProf{display:none!important}
+#sheetIn .pge2.sv{display:none;width:auto!important;padding:0 14px;background:#c8f560;color:#111;font:inherit;font-weight:700;font-size:.85rem;line-height:1}#sheetIn.editing .pge2.sv{display:inline-flex}#sheetIn.editing #saveProf,#sheetIn.editing #albBtn{display:none!important}
 #sheetIn.editing .pgstar.mf{display:none!important}#sheetIn .mfb,#sheetIn .sfb{display:none}#sheetIn.editing .mfb,#sheetIn.editing .sfb{display:block}#sheetIn.editing .igbox,#sheetIn.editing .pfpl{display:none!important}
 #sheetIn .pge2{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:10px;width:30px!important;height:30px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;pointer-events:auto;cursor:pointer}#sheetIn .pge2 svg{width:15px!important;height:15px!important}
 #sheetIn.editing .pfbio,#sheetIn.editing .pint,#sheetIn.editing .pfbody>.small{display:none!important}#sheetIn.editing .pebox{background:none;border:0;padding:0}
@@ -682,7 +682,7 @@ body.msgs #nvSplit{animation:splIn .38s cubic-bezier(.2,.9,.3,1.2)}
 #sheetIn .pgw{position:sticky;top:0;z-index:1}
 #sheetIn .pfbody{flex:none;position:relative;z-index:2;width:calc(100% + 32px);margin:-24px -16px -16px;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:var(--bg);border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:10px;align-items:center;min-height:60dvh}
 #sheetIn .fb{bottom:44px!important;right:14px!important}
-#sheetIn .pgth.st{right:auto;left:12px;bottom:auto;top:28px;width:48px!important;height:48px;border-width:2.5px}#sheetIn .pgth.st.me{top:84px}#sheetIn .pgth.st::before,#sheetIn .pgth.st::after{display:none}
+#sheetIn .pgth.st{left:auto;right:14px;bottom:auto;top:72px;width:48px!important;height:48px;border-width:2.5px}#sheetIn .pgth.st::before,#sheetIn .pgth.st::after{display:none}
 #sheetIn .pgstar.pge{right:68px;width:40px!important;padding:0;justify-content:center}.pbr:empty{display:none}
 #sheetIn .igh{font-size:1.25rem!important;font-weight:800!important;margin:14px 2px 8px!important}
 
@@ -1678,6 +1678,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(!items.some(function(z){ return z.kind==='main'||z.kind==='avatar'; })){ var np=document.createElement('button'); np.type='button'; np.className='main'; np.textContent='📷 Subir mi foto principal'; np.addEventListener('click',function(){ doMain(); }); b.appendChild(np); }
       if(nI<8){ var a1=document.createElement('button'); a1.type='button'; a1.className='main'; a1.style.width='100%'; a1.textContent='➕ Añadir foto ('+nI+'/8)'; a1.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } albTab='pub'; sheetCtx.goLast=true; hide(); $('albFile').click(); }); b.appendChild(a1); }
       if(!hasVid){ var a2=document.createElement('button'); a2.type='button'; a2.className='main'; a2.style.width='100%'; a2.textContent='🎥 Añadir vídeo (máx. 1)'; a2.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } albTab='pub'; sheetCtx.goLast=true; hide(); $('albVidFile').click(); }); b.appendChild(a2); }
+      var ab=document.createElement('button'); ab.type='button'; ab.className='main'; ab.style.width='100%'; ab.textContent='🔒 Álbum privado'; ab.addEventListener('click',function(){ hide(); var x=$('albBtn'); if(x) x.click(); }); b.appendChild(ab);
       var nt=document.createElement('div'); nt.className='small'; nt.textContent='Al hacer principal una foto, la principal actual pasa a tus fotos. No se borra nada.'; b.appendChild(nt); }
     var avEl=AVRE.test(src)?addSlide('avatar',src,null):addSlide('letter');
     if(self){
