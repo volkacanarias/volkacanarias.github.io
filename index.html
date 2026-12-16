@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b160">
+<meta name="volka-build" content="b161">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3177,7 +3177,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       // capas de arriba a abajo
       if($('attOv')){ if(R) closeAtt(); return; }
       if(vis('viewer')){ if(R) $('viewer').click(); return; }
-      if(vis('stOv')){ if(U){ if(stCmOpen) return; var cs=curStory(); if(cs&&cs.uid===myId) $('stWho').click(); else $('stCm').click(); return; } if(stCmOpen){ if(R) $('stCmClose').click(); return; } if(D){ closeStories(); return; } if(s0.b&&H) return; if(L){ stNext(); return; } if(R){ stPrev(); return; } return; }
+      if(vis('stOv')){ if(U){ if(stCmOpen) return; var cs=curStory(); if(cs&&cs.uid===myId) $('stWho').click(); else $('stCm').click(); return; } if(stCmOpen){ if(R||(D&&($('stCmList').scrollTop<=2||!$('stCmList').contains(s0.el)))) $('stCmClose').click(); return; } if(D){ closeStories(); return; } if(s0.b&&H) return; if(L){ stNext(); return; } if(R){ stPrev(); return; } return; }
       if(vis('ntOv')){ var nv=$('ntOv'), nl=$('ntList'); if(R) closeNt(); return; }
       if(vis('fOv')){ if(s0.b&&H) return; if(R) $('fOv').classList.add('hidden'); return; }
       if(vis('gal')){ if(R) $('gal').classList.add('hidden'); return; }
