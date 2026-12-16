@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b176">
+<meta name="volka-build" content="b177">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1680,8 +1680,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         else btn(TR+' Borrar vídeo',function(){ hide(); doDel(m); },null,'#d33');
         c.appendChild(rw); gd.appendChild(c); });
       if(!items.some(function(z){ return z.kind==='main'||z.kind==='avatar'; })){ var np=document.createElement('button'); np.type='button'; np.className='main'; np.textContent='📷 Subir mi foto principal'; np.addEventListener('click',function(){ doMain(); }); b.appendChild(np); }
-      if(nI<8){ var a1=document.createElement('button'); a1.type='button'; a1.className='main'; a1.style.width='100%'; a1.textContent='➕ Añadir foto ('+nI+'/8)'; a1.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } albTab='pub'; sheetCtx.goLast=true; hide(); $('albFile').click(); }); b.appendChild(a1); }
-      if(!hasVid){ var a2=document.createElement('button'); a2.type='button'; a2.className='main'; a2.style.width='100%'; a2.textContent='🎥 Añadir vídeo (máx. 1)'; a2.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } albTab='pub'; sheetCtx.goLast=true; hide(); $('albVidFile').click(); }); b.appendChild(a2); }
+      function slot(lbl,ic,inp){ var x=document.createElement('button'); x.type='button'; x.style.cssText='aspect-ratio:3/4;border:2px dashed var(--bd2);border-radius:16px;background:none;color:var(--fg);font:inherit;font-weight:700;font-size:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;opacity:.85'; x.innerHTML='<span style="font-size:1.8rem;line-height:1">'+ic+'</span><span>'+lbl+'</span>'; x.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } albTab='pub'; sheetCtx.goLast=true; hide(); $(inp).click(); }); gd.appendChild(x); }
+      for(var q=nI;q<8;q++) slot('Añadir foto','➕','albFile');
+      if(!hasVid) slot('Añadir vídeo','🎥','albVidFile');
       var ab=document.createElement('button'); ab.type='button'; ab.className='main'; ab.style.width='100%'; ab.textContent='🔒 Álbum privado'; ab.addEventListener('click',function(){ hide(); var x=$('albBtn'); if(x) x.click(); }); b.appendChild(ab);
       var nt=document.createElement('div'); nt.className='small'; nt.textContent='Al hacer principal una foto, la principal actual pasa a tus fotos. No se borra nada.'; b.appendChild(nt); }
     var avEl=AVRE.test(src)?addSlide('avatar',src,null):addSlide('letter');
