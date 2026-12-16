@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b157">
+<meta name="volka-build" content="b158">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2432,7 +2432,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
           bd.appendChild(el('b','',String(x.name||'').slice(0,80))); if(x.zone) bd.appendChild(el('div','spz','📍 '+String(x.zone).slice(0,60))); if(x.desc) bd.appendChild(el('p','ccd',String(x.desc).slice(0,600)));
           var r=el('div','spbr'); var b1=el('button','spbt p','Ver ficha'); b1.type='button'; b1.addEventListener('click',function(e){ e.stopPropagation(); spotDetail(x); }); r.appendChild(b1);
           if(hasPt(x)){ var b2=el('button','spbt','Ver en mapa'); b2.type='button'; b2.addEventListener('click',function(e){ e.stopPropagation(); openOnMap(x); }); r.appendChild(b2); }
-          r.appendChild(dirBtn(x)); if(x._id&&!(typeof x.img==='string'&&IMGRE.test(x.img))){ var bp=el('button','spbt','📷 Proponer foto'); bp.type='button'; bp.addEventListener('click',function(e){ e.stopPropagation(); proposePhoto('spot',x._id,x._id,x.name); }); r.appendChild(bp); } var b3=el('button','spbt','Sugerir'); b3.type='button'; b3.addEventListener('click',function(e){ e.stopPropagation(); suggestSpot(x); }); r.appendChild(b3); bd.appendChild(r);
+          r.appendChild(dirBtn(x)); if(x._id){ var bp=el('button','spbt p','📷 Proponer foto'); bp.type='button'; bp.addEventListener('click',function(e){ e.stopPropagation(); proposePhoto('spot',x._id,x._id,x.name); }); r.appendChild(bp); } else { var b3=el('button','spbt','Sugerir'); b3.type='button'; b3.addEventListener('click',function(e){ e.stopPropagation(); suggestSpot(x); }); r.appendChild(b3); } bd.appendChild(r);
           if(x._id){ if(x.by) bd.appendChild(el('div','own','Añadido por '+String(x.by).slice(0,24)));
             var rb=el('div','rowb');
             if(x.uid===myId){ var db1=el('button','','🗑 Borrar mi zona'); db1.type='button'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
