@@ -532,6 +532,19 @@ service cloud.firestore {
               && request.resource.data.vid is string
               && (request.resource.data.vid.size() < 900000 || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))));
     }
+    match /mediaidx/{id} {
+      allow read, delete: if admin();
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['uid','p','ts','by','kind','th','eph','pb'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.p is string && request.resource.data.p.size() < 300
+        && request.resource.data.ts is number
+        && request.resource.data.kind in ['img','vid']
+        && (!('th' in request.resource.data) || (request.resource.data.th is string && request.resource.data.th.size() < 30000 && request.resource.data.th.matches('data:image/jpeg;base64,.*')))
+        && (!('by' in request.resource.data) || (request.resource.data.by is string && request.resource.data.by.size() < 60))
+        && (!('eph' in request.resource.data) || request.resource.data.eph is bool)
+        && (!('pb' in request.resource.data) || request.resource.data.pb is bool);
+    }
     match /archchunks/{id} {
       allow read, delete: if admin();
       allow create: if signedIn() && !banned()
