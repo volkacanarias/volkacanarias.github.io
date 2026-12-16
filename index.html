@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b183">
+<meta name="volka-build" content="b184">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1128,7 +1128,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!db||!myId||!canWrite||!myName||saving||erased||!ageOk||store('volka_v2')!=='1') return;
     if(!profilesLoaded&&!regFlag){ setTimeout(saveAvatar,1500); return; }
     saving=true;
-    var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:true,seen:Date.now()};
+    var d={name:myName,avatar:avatarCleared?'':(myAvatar||pav(myId)||''),vis:true,seen:Date.now()}; try{ d.acct=!!(firebase.auth().currentUser&&!firebase.auth().currentUser.isAnonymous); }catch(e){}
     if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
     if(myGender) d.gender=myGender; if(myInto.length) d.into=myInto; 
     if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island;
@@ -3074,8 +3074,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     db.collection('eventrsvp').where('ts','>',Date.now()-45*86400000).limit(2000).onSnapshot(function(sn){ if(rsInit) chg(sn,function(x,id){ var ev=events.filter(function(z){return z._id===x.ev;})[0]; if(ev&&ev.uid===myId&&x.uid!==myId&&x.st!=='private'&&!myBlocks[x.uid]) notifyEvt('📅 '+nameOf(x.uid)+' responde a tu plan «'+String(ev.title).slice(0,30)+'»','','rs-'+id); }); rsInit=true; rsvps={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.ev==='string'&&['yes','maybe','no','private'].indexOf(x.st)>=0&&typeof x.uid==='string') rsvps[d.id]={ev:x.ev,uid:x.uid,st:x.st,ts:x.ts}; }); Object.keys(rsFns).forEach(function(k){ try{ rsFns[k](); }catch(e){} }); },function(){});
     db.collection('eventcomments').where('ts','>',Date.now()-45*86400000).limit(1000).onSnapshot(function(sn){ if(ecInit) chg(sn,function(x,id){ var ev=events.filter(function(z){return z._id===x.ev;})[0]; if(ev&&ev.uid===myId&&x.uid!==myId&&!myBlocks[x.uid]) notifyEvt('💬 '+nameOf(x.uid,x.name)+' comentó en tu plan','','ec-'+id); }); ecInit=true; evComm=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.text==='string'&&typeof x.ev==='string'; }); Object.keys(cmFns).forEach(function(k){ try{ cmFns[k](); }catch(e){} }); },function(){});
     var lastBeat=Date.now();
-    function beat(){ if(document.hidden||!db||!myId||!canWrite||erased||store('volka_v2')!=='1') return; lastBeat=Date.now(); db.doc('profiles/'+myId).update({seen:Date.now()}).catch(function(){ saveAvatar(); }); }
+    function beat(){ if(document.hidden||!db||!myId||!canWrite||erased||store('volka_v2')!=='1') return; lastBeat=Date.now(); db.doc('profiles/'+myId).update({seen:Date.now(),acct:!!(firebase.auth().currentUser&&!firebase.auth().currentUser.isAnonymous)}).catch(function(){ saveAvatar(); }); }
     setInterval(beat,15*60000);
+    (function(){ var acc=0, last=Date.now();
+      function dk(){ var d=new Date(); return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2); }
+      function tick(){ var n=Date.now(); if(!document.hidden) acc+=Math.min(n-last,45000); last=n; }
+      function flush(){ tick(); if(acc<30000||!db||!myId||!canWrite||erased||store('volka_v2')!=='1') return; var sec=Math.round(acc/1000), day=dk(); acc=0; try{ db.doc('usage/'+myId+'_'+day).set({uid:myId,day:day,sec:firebase.firestore.FieldValue.increment(sec),ts:Date.now()},{merge:true}).catch(function(){}); }catch(e){} }
+      setInterval(tick,15000); setInterval(flush,150000); document.addEventListener('visibilitychange',function(){ if(document.hidden) flush(); else last=Date.now(); }); })();
     document.addEventListener('visibilitychange',function(){ if(!document.hidden&&Date.now()-lastBeat>12*60000) beat(); });
   }
 

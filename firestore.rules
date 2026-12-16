@@ -92,8 +92,9 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid && !banned()
         && request.resource.data.vis == true
-        && request.resource.data.keys().hasOnly(['name','avatar','vis','lat','lon','island','seen','age','bio','gender','into','soc','joined','ref'])
+        && request.resource.data.keys().hasOnly(['name','avatar','vis','lat','lon','island','seen','age','bio','gender','into','soc','joined','ref','acct'])
         && (!('joined' in request.resource.data) || request.resource.data.joined is number)
+        && (!('acct' in request.resource.data) || request.resource.data.acct is bool)
         && (!('ref' in request.resource.data) || (request.resource.data.ref is string && request.resource.data.ref.size() <= 40))
         && okName(request.resource.data.name)
         && request.resource.data.avatar is string && request.resource.data.avatar.size() < 40000
@@ -473,7 +474,19 @@ service cloud.firestore {
       allow update: if admin();
       allow delete: if admin() || (signedIn() && resource.data.get('uid','') == request.auth.uid);
     }
+    match /usage/{id} {
+      allow read: if admin();
+      allow create, update: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['uid','day','sec','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.day is string && request.resource.data.day.size() == 8
+        && id == request.auth.uid + '_' + request.resource.data.day
+        && request.resource.data.sec is number && request.resource.data.sec >= 0 && request.resource.data.sec <= 90000
+        && request.resource.data.ts is number;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
     match /pushtokens/{uid} {
+      allow read: if admin();
       allow create, update: if signedIn() && request.auth.uid == uid && !banned()
         && request.resource.data.keys().hasOnly(['token','ts'])
         && request.resource.data.token is string && request.resource.data.token.size() < 400
