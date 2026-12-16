@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b191">
+<meta name="volka-build" content="b192">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1352,8 +1352,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function adViewInst(x,mine,lab){
     var isV=!!x.vid, src=x.vid||x.img, rep=mine?null:{uid:x.uid,name:animOf(lab||adLabelOf(x.uid)).label,mid:'ain:'+x._id};
-    if(x.eph&&!mine){ var k='ai'+x._id; if(window.__pg[k]){ showToastText('💨 Ya lo has visto'); return; }
-      db.doc('ainstseen/'+x._id+'_'+myId).get().then(function(sd){ if(!isV) window.__pg[k]=1; var old=sd.exists&&isV&&(sd.data().ts||0)<1797427000000; if(sd.exists&&!old){ showToastText('💨 Ya lo has visto'); } else { db.doc('ainstseen/'+x._id+'_'+myId).set({m:x._id,uid:myId,ts:Date.now()}).catch(function(){}); showViewer(src,rep,isV); } if(adTab===3) adDrawFeed(); if(window.__adProfRe) window.__adProfRe(); },function(){ alert('No se pudo cargar.'); }); return; }
+    if(x.eph&&!mine){ var k='ai'+x._id; if(window.__pg[k]){ showToastText('💨 Ya lo has visto'); return; } if(window.__pg[k+'b']) return; window.__pg[k+'b']=1;
+      var sref=db.doc('ainstseen/'+x._id+'_'+myId);
+      sref.get({source:'server'}).then(function(sd){ var old=sd.exists&&isV&&(sd.data().ts||0)<1797427000000;
+        if(sd.exists&&!old){ window.__pg[k]=1; window.__pg[k+'b']=0; showToastText('💨 Ya lo has visto'); if(adTab===3) adDrawFeed(); if(window.__adProfRe) window.__adProfRe(); return; }
+        return sref.set({m:x._id,uid:myId,ts:Date.now()}).then(function(){ window.__pg[k]=1; window.__pg[k+'b']=0; showViewer(src,rep,isV); if(adTab===3) adDrawFeed(); if(window.__adProfRe) window.__adProfRe(); }); }
+      ).catch(function(){ window.__pg[k+'b']=0; alert('No se pudo cargar. Prueba otra vez.'); }); return; }
     showViewer(src,rep,isV);
   }
   /* perfil anónimo */
