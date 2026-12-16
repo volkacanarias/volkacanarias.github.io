@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b197">
+<meta name="volka-build" content="b198">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1206,6 +1206,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       await db.doc('profiles/'+myId).delete();
       myAge=null; myBio=''; myGender=''; myInto=[]; mySoc={}; store('volka_prof',''); try{ fillGender($('gEdit'),''); mkChips($('intoEdit'),[]); SOCK.forEach(function(k){ $('soc'+k.charAt(0).toUpperCase()+k.slice(1)).value=''; }); }catch(e){} $('ageIn').value=''; $('bioIn').value='';
       store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
+      try{ var pt=await db.collection('pushtokens').where('uid','==',myId).get(); await Promise.all(pt.docs.map(function(d){return d.ref.delete();})); }catch(e){}
+      var accDel=false; try{ var cu=firebase.auth().currentUser; if(cu){ await cu.delete(); accDel=true; } }catch(e){ try{ await firebase.auth().signOut(); }catch(e2){} }
+      try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('volka')===0) localStorage.removeItem(k); }); sessionStorage.clear(); }catch(e){}
+      alert(accDel?'Tu cuenta y tus datos se han borrado.':'Tus datos se han borrado y has cerrado sesión. Si entrabas con Google o correo, ese acceso sigue existiendo: puedes volver a entrar con él, o pedirnos por correo que lo eliminemos.');
+      location.replace(location.pathname);
     }catch(e){ erased=false; $('locMsg').textContent='No se pudo borrar. Inténtalo de nuevo.'; } });
 
   function pairOf(a,b){ return a<b?a+'_'+b:b+'_'+a; }
