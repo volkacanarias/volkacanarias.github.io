@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b156">
+<meta name="volka-build" content="b157">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2074,7 +2074,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(sx){ var pb=document.createElement('button'); pb.type='button'; pb.className='evpl'; if(typeof sx.img==='string'&&IMGRE.test(sx.img)){ var pi=document.createElement('img'); pi.src=sx.img; pi.alt=''; pb.appendChild(pi); } var pt2=document.createElement('span'); pt2.textContent='📍 '+e.place+(e.island?' · '+e.island:''); pb.appendChild(pt2); pb.addEventListener('click',function(){ spotDetail(sx); }); c.appendChild(pb); }
     else if(e.place||e.island){ var p=document.createElement('div'); p.textContent='📍 '+(e.place||'')+(e.place&&e.island?' · ':'')+(e.island||''); c.appendChild(p); }
     var eimg=evImg(e); if(eimg){ var im=document.createElement('img'); im.src=eimg; im.alt='Foto del evento'; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:8px;cursor:pointer;display:block'; im.addEventListener('click',function(){ showViewer(eimg,null); }); c.appendChild(im); }
-    else { var pp=document.createElement('button'); pp.type='button'; pp.className='evpl'; pp.style.marginTop='8px'; pp.textContent='📷 Proponer una foto'; pp.addEventListener('click',function(){ proposePhoto('event',e._id,evKey(e),e.title); }); c.appendChild(pp); }
+    else { var pp=document.createElement('button'); pp.type='button'; pp.className='main'; pp.style.cssText='margin-top:10px;width:100%;padding:12px 14px;font-size:.9rem'; pp.textContent='📷 Proponer una foto'; pp.addEventListener('click',function(){ proposePhoto('event',e._id,evKey(e),e.title); }); c.appendChild(pp); }
     if(e.desc){ var q=document.createElement('p'); q.textContent=e.desc; c.appendChild(q); }
     var ST=[['yes','✅ Voy a asistir'],['maybe','🤔 Me lo estoy pensando'],['no','❌ Esta vez no puedo'],['private','🤐 Prefiero no decirlo']], rs=document.createElement('div'); rs.className='rsv'; c.appendChild(rs);
     function drawRs(){
@@ -2245,7 +2245,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function spotDetail(x){
     var b=openForm(String(x.name||'').slice(0,80)); b.style.gap='10px';
     if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.src=x.img; im.alt=''; im.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:14px;cursor:pointer'; im.addEventListener('click',function(){ showViewer(x.img,null); }); b.appendChild(im); }
-    if(x._id&&!(typeof x.img==='string'&&IMGRE.test(x.img))){ var bpp=document.createElement('button'); bpp.type='button'; bpp.className='evpl'; bpp.textContent='📷 Proponer una foto'; bpp.addEventListener('click',function(){ proposePhoto('spot',x._id,x._id,x.name); }); b.appendChild(bpp); }
+    if(x._id&&!(typeof x.img==='string'&&IMGRE.test(x.img))){ var bpp=document.createElement('button'); bpp.type='button'; bpp.className='main'; bpp.style.cssText='width:100%;padding:12px 14px;font-size:.9rem'; bpp.textContent='📷 Proponer una foto'; bpp.addEventListener('click',function(){ proposePhoto('spot',x._id,x._id,x.name); }); b.appendChild(bpp); }
     function line(t,cls){ var d=document.createElement('div'); d.textContent=t; if(cls) d.className=cls; b.appendChild(d); }
     if(x.zone||x.island) line('📍 '+String(x.zone||'').slice(0,60)+(x.zone&&x.island?' · ':'')+String(x.island||''),'small');
     if(x.desc) line(String(x.desc).slice(0,600)); if(x.tips) line('💡 '+String(x.tips).slice(0,400));
