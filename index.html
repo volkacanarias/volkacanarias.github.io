@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b246">
+<meta name="volka-build" content="b247">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3809,7 +3809,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(!done&&help){ var dt=document.createElement('details'); var sm=document.createElement('summary'); sm.textContent=help[0]; var pp=document.createElement('p'); pp.textContent=help[1]; dt.appendChild(sm); dt.appendChild(pp); d.appendChild(dt); }
       return d; }
     function pfDraw(){
-      var L=$('pfList'); if(!L) return; L.textContent=''; L.style.cssText='display:flex;flex-direction:column;gap:8px';
+      var L=$('pfList'); if(!L) return;
+      var sg=[!!loc,!!island,isStandalone,!!deferredInstall,geoDenied,(typeof Notification!=='undefined'?Notification.permission:'x'),!!(myAvatar||pav(myId))].join('|'); try{ sg+='|'+notifOn()+'|'+acLinked(); }catch(e){}
+      if(sg===window.__pfSig&&L.firstChild) return; window.__pfSig=sg; L.textContent=''; L.style.cssText='display:flex;flex-direction:column;gap:8px';
       var hasLoc=!!loc, hasIsl=!!island, locOk=hasLoc&&hasIsl;
       var inst=isStandalone;
       var nOn=false; try{ nOn=notifOn(); }catch(e){}
