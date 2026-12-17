@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b250">
+<meta name="volka-build" content="b251">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1029,6 +1029,11 @@ body.adult .rpbar button{background:rgba(255,255,255,.12)!important;color:#fbeee
 #pfHx{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bd2);background:transparent;color:inherit;font-size:1rem;padding:0}
 #pfHb{height:8px;border-radius:8px;background:rgba(127,127,127,.25);overflow:hidden}#pfHb i{display:block;height:100%;width:0;background:#C8F23A;border-radius:8px}
 #pfHgo{align-self:flex-start;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#C8F23A;color:#111}
+
+/* b251 iOS: barras sobre el teclado */
+#vDm>div:last-of-type,#dmQuick,#adP1 .adbar,#adConvBox .adbar,#adQuick,#vDm .rpbar,#adConvBox .rpbar,#adP1 .rpbar{translate:0 calc(-1*var(--kb,0px))}
+#vChat #bar,#vChat .rpbar{translate:0 calc(-1*var(--kbc,0px))}
+body.nonav #vChat #bar,body.nonav #vChat .rpbar{translate:0 calc(-1*var(--kb,0px))}
 </style>
 </head>
 <body>
@@ -4004,6 +4009,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     document.addEventListener('scroll',function(ev){ var e=ev.target; if(e&&e.scrollHeight) e.__nb=e.scrollHeight-e.scrollTop-e.clientHeight<200; },true);
     document.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('#send,#dmSend,button[type=submit],.adbar button,#vChat #bar button,#vDm button')) lsT=Date.now(); },true);
     document.addEventListener('keydown',function(ev){ if(ev.key==='Enter') lsT=Date.now(); },true);
+    function kbVar(){ var v=window.visualViewport; if(!v) return; var k=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)); if(k<80) k=0; var d=document.documentElement.style; d.setProperty('--kb',k+'px'); d.setProperty('--kbc',Math.max(0,k-74)+'px'); }
+    if(window.visualViewport){ window.visualViewport.addEventListener('resize',kbVar); window.visualViewport.addEventListener('scroll',kbVar); } window.addEventListener('resize',kbVar); window.addEventListener('focusin',function(){ setTimeout(kbVar,300); setTimeout(kbVar,700); }); window.addEventListener('focusout',function(){ setTimeout(kbVar,150); setTimeout(kbVar,500); });
     function kb(){ var h=window.visualViewport?window.visualViewport.height:innerHeight; if(h>pv+60){ [0,100,250,500,900].forEach(function(t){ setTimeout(down,t); }); } pv=h; }
     if(window.visualViewport) window.visualViewport.addEventListener('resize',kb); window.addEventListener('resize',kb);
   })(); }catch(e){}
