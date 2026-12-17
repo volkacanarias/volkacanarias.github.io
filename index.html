@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b239">
+<meta name="volka-build" content="b240">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3875,7 +3875,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 (function(){
   function vis(id){ var e=document.getElementById(id); if(!e||e.classList.contains('hidden')) return null; var cs=getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden') return null; return e; }
   function clk(sel){ var b=document.querySelector(sel); if(b){ b.click(); return true; } return false; }
-  function closeTop(){
+  function closeTop(noHome){
     var b=document.activeElement; if(b&&/^(INPUT|TEXTAREA)$/.test(b.tagName)){ try{ b.blur(); }catch(e){} }
     if(vis('viewer')) return clk('#viewerX');
     if(vis('camOv')) return clk('#camX');
@@ -3893,9 +3893,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var dr=document.getElementById('drawer'); if(dr&&dr.classList.contains('open')){ return clk('#scrim'); }
     if(vis('vDm')) return clk('#dmBack');
     if(vis('adConvBox')&&vis('vCruising')) return clk('#adBack');
-    if(window.__v&&window.__v!=='home'){ return clk('#tabs button[data-v="home"]'); }
+    if(!noHome&&window.__v&&window.__v!=='home'){ return clk('#tabs button[data-v="home"]'); }
     return false;
   }
+  window.__vkClose=closeTop;
   var armed=false, tm=null;
   function hint(){ var d=document.createElement('div'); d.textContent='Pulsa atrás otra vez para salir'; d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:999px;font:600 .85rem Montserrat,system-ui,sans-serif;color:#fff;background:rgba(20,23,15,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none'; document.body.appendChild(d); setTimeout(function(){ d.remove(); },2200); }
   try{
@@ -3938,6 +3939,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   if(sec){ sec.classList.remove('hidden'); paint(); }
   if(btn) btn.addEventListener('click',function(){ var v=!get(); set(v); paint(); if(v) enter(); else if(isFs()) leave(); });
   var tried=false;
+  var skipFs=false;
+  if(btn) btn.addEventListener('click',function(){ skipFs=true; setTimeout(function(){ skipFs=false; },800); });
+  function onFsChange(){ if(isFs()||skipFs||!get()) return; try{ if(window.__vkClose) window.__vkClose(true); }catch(e){} tried=false; document.addEventListener('click',first,true); document.addEventListener('touchend',first,true); }
+  document.addEventListener('fullscreenchange',onFsChange); document.addEventListener('webkitfullscreenchange',onFsChange);
   function first(){ if(tried) return; tried=true; document.removeEventListener('click',first,true); document.removeEventListener('touchend',first,true); if(get()&&!isFs()) enter(); }
   document.addEventListener('click',first,true); document.addEventListener('touchend',first,true);
 })();
