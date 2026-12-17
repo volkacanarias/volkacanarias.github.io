@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b232">
+<meta name="volka-build" content="b233">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -969,9 +969,32 @@ body.nonav #vChat #list{padding-bottom:84px!important}
 #adP1:not(.hidden) .adbar{bottom:74px}
 body.nonav #adP1:not(.hidden) .adbar{bottom:0}
 body.nonav #adCh{padding-bottom:84px!important}
+/* b233: pantalla de carga con volcán erupcionando */
+#volSplash{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#F7F8F3);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .7s ease .15s,visibility 0s linear .9s}
+#volSplash .spw{width:min(130vw,820px);display:flex;flex-direction:column;align-items:center;transform-origin:50% 60%;transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .6s ease .1s}
+#volSplash .spv{width:100%;height:auto;overflow:visible;animation:spRise .9s cubic-bezier(.2,.8,.2,1) both}
+#volSplash .spm{fill:var(--ink,#14170F)}#volSplash .spg{fill:var(--bg,#F7F8F3)}
+#volSplash .spa{stroke-dasharray:1 1;stroke-dashoffset:1;animation:spJet 1.7s cubic-bezier(.4,.1,.3,1) infinite}
+#volSplash .spglow{fill:#ff5a00;opacity:0;filter:blur(26px);animation:spGlow 1.7s ease-in-out .4s infinite;transform-box:fill-box;transform-origin:center}
+#volSplash .sps{opacity:0;animation:spSpark 1.8s cubic-bezier(.2,.6,.4,1) infinite}
+#volSplash .spt{margin-top:3vh;font:800 clamp(2rem,9vw,3.4rem)/1 Montserrat,system-ui,sans-serif;letter-spacing:.14em;color:var(--ink,#14170F);animation:spFade .8s ease .5s both}
+#volSplash.out{opacity:0;visibility:hidden}
+#volSplash.out .spw{transform:scale(2.4);opacity:0}
+@keyframes spRise{0%{opacity:0;transform:translateY(60px) scale(.88)}100%{opacity:1;transform:none}}
+@keyframes spJet{0%{stroke-dashoffset:1;opacity:1}45%{stroke-dashoffset:0;opacity:1}75%{stroke-dashoffset:-1;opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+@keyframes spGlow{0%,100%{opacity:0;transform:scale(.6)}40%{opacity:.75;transform:scale(1.5)}}
+@keyframes spSpark{0%{opacity:0;transform:translate(0,0) scale(.6)}12%{opacity:1}60%{opacity:1;transform:translate(calc(var(--dx)*.85),var(--dy))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 260px)) scale(.4)}}
+@keyframes spFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.sp-in>*:not(#volSplash):not(#tabs):not(#toast):not(script):not(style){animation:spUp .9s cubic-bezier(.2,.8,.2,1) backwards}
+body.sp-in #tabs{animation:spFadeT .9s ease .2s backwards}
+@keyframes spUp{from{opacity:0;transform:translateY(34px) scale(.985);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes spFadeT{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#volSplash *{animation:none!important}#volSplash.out .spw{transform:none}}
 </style>
 </head>
 <body>
+<div id="volSplash" aria-hidden="true"><div class="spw"><svg viewBox="560 440 810 700" class="spv"><g class="spm0"><path class="spm" d="M616,1123 L725,992 L775,968 L873,822 L920,803 L1012,803 L1057,822 L1147,957 L1198,984 L1315,1123 Z"/><path class="spg" d="M887,832 L920,816 L1010,816 L1043,831 L1025,841 L1000,847 L920,847 Z"/><path class="spg" d="M1025,841 L1055,922 L1100,948 L1142,1030 L1087,960 L1041,938 L998,847 Z"/><path class="spg" d="M858,893 L836,966 L795,988 Z"/><path class="spg" d="M915,918 L890,1020 L830,1060 L798,1123 L750,1123 L810,1043 L873,1010 Z"/></g><circle class="spglow" cx="965" cy="800" r="70"/><g fill="none" stroke-width="11" stroke-linecap="round"><path class="spa" pathLength="1" d="M902,776 C892,715 848,668 786,668" stroke="#e5104e" style="animation-delay:0.55s"/><path class="spa" pathLength="1" d="M927,776 C922,690 878,612 818,584" stroke="#ff5a00" style="animation-delay:0.64s"/><path class="spa" pathLength="1" d="M952,776 C946,680 920,575 905,510" stroke="#ffc800" style="animation-delay:0.73s"/><path class="spa" pathLength="1" d="M978,776 C984,680 1010,575 1025,510" stroke="#00b75a" style="animation-delay:0.82s"/><path class="spa" pathLength="1" d="M1003,776 C1008,690 1052,612 1112,584" stroke="#0a5cff" style="animation-delay:0.91s"/><path class="spa" pathLength="1" d="M1028,776 C1038,715 1082,668 1144,668" stroke="#8a0ad6" style="animation-delay:1.00s"/></g><circle class="sps" cx="965" cy="800" r="4.2" fill="#e5104e" style="--dx:31px;--dy:-208px;animation-delay:0.63s;animation-duration:1.96s"/><circle class="sps" cx="965" cy="800" r="8.5" fill="#ff5a00" style="--dx:-204px;--dy:-263px;animation-delay:0.93s;animation-duration:1.47s"/><circle class="sps" cx="965" cy="800" r="5.2" fill="#ffc800" style="--dx:-212px;--dy:-281px;animation-delay:0.67s;animation-duration:1.74s"/><circle class="sps" cx="965" cy="800" r="5.1" fill="#00b75a" style="--dx:-240px;--dy:-314px;animation-delay:0.20s;animation-duration:1.80s"/><circle class="sps" cx="965" cy="800" r="4.2" fill="#0a5cff" style="--dx:-237px;--dy:-317px;animation-delay:0.94s;animation-duration:1.48s"/><circle class="sps" cx="965" cy="800" r="4.7" fill="#8a0ad6" style="--dx:270px;--dy:-204px;animation-delay:0.46s;animation-duration:1.39s"/><circle class="sps" cx="965" cy="800" r="4.9" fill="#e5104e" style="--dx:15px;--dy:-313px;animation-delay:1.31s;animation-duration:1.77s"/><circle class="sps" cx="965" cy="800" r="7.6" fill="#ff5a00" style="--dx:-108px;--dy:-265px;animation-delay:0.16s;animation-duration:1.75s"/><circle class="sps" cx="965" cy="800" r="6.1" fill="#ffc800" style="--dx:-90px;--dy:-297px;animation-delay:1.09s;animation-duration:1.55s"/><circle class="sps" cx="965" cy="800" r="5.2" fill="#00b75a" style="--dx:299px;--dy:-286px;animation-delay:0.58s;animation-duration:1.44s"/><circle class="sps" cx="965" cy="800" r="6.6" fill="#0a5cff" style="--dx:-51px;--dy:-190px;animation-delay:0.92s;animation-duration:2.00s"/><circle class="sps" cx="965" cy="800" r="4.4" fill="#8a0ad6" style="--dx:159px;--dy:-243px;animation-delay:0.97s;animation-duration:1.71s"/><circle class="sps" cx="965" cy="800" r="8.7" fill="#e5104e" style="--dx:-132px;--dy:-363px;animation-delay:0.55s;animation-duration:1.64s"/><circle class="sps" cx="965" cy="800" r="7.9" fill="#ff5a00" style="--dx:-221px;--dy:-365px;animation-delay:0.89s;animation-duration:1.95s"/><circle class="sps" cx="965" cy="800" r="6.5" fill="#ffc800" style="--dx:48px;--dy:-347px;animation-delay:0.56s;animation-duration:1.94s"/><circle class="sps" cx="965" cy="800" r="6.4" fill="#00b75a" style="--dx:-230px;--dy:-193px;animation-delay:1.51s;animation-duration:1.83s"/><circle class="sps" cx="965" cy="800" r="7.2" fill="#0a5cff" style="--dx:-238px;--dy:-357px;animation-delay:1.12s;animation-duration:2.09s"/><circle class="sps" cx="965" cy="800" r="8.4" fill="#8a0ad6" style="--dx:156px;--dy:-242px;animation-delay:1.15s;animation-duration:1.58s"/><circle class="sps" cx="965" cy="800" r="4.6" fill="#e5104e" style="--dx:172px;--dy:-260px;animation-delay:0.27s;animation-duration:1.35s"/><circle class="sps" cx="965" cy="800" r="6.0" fill="#ff5a00" style="--dx:-6px;--dy:-203px;animation-delay:1.18s;animation-duration:2.03s"/><circle class="sps" cx="965" cy="800" r="6.0" fill="#ffc800" style="--dx:208px;--dy:-190px;animation-delay:0.27s;animation-duration:1.52s"/><circle class="sps" cx="965" cy="800" r="6.8" fill="#00b75a" style="--dx:-160px;--dy:-379px;animation-delay:0.69s;animation-duration:1.87s"/><circle class="sps" cx="965" cy="800" r="8.8" fill="#0a5cff" style="--dx:67px;--dy:-344px;animation-delay:1.41s;animation-duration:1.42s"/><circle class="sps" cx="965" cy="800" r="5.2" fill="#8a0ad6" style="--dx:-120px;--dy:-208px;animation-delay:0.37s;animation-duration:1.69s"/><circle class="sps" cx="965" cy="800" r="4.7" fill="#e5104e" style="--dx:-114px;--dy:-237px;animation-delay:0.45s;animation-duration:1.73s"/><circle class="sps" cx="965" cy="800" r="7.5" fill="#ff5a00" style="--dx:279px;--dy:-251px;animation-delay:1.52s;animation-duration:1.71s"/></svg><div class="spt">VOLKA</div></div></div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="logo" viewBox="590 470 750 670">
   <path class="mount" d="M616,1123 L725,992 L775,968 L873,822 L920,803 L1012,803 L1057,822 L1147,957 L1198,984 L1315,1123 Z"/>
@@ -3865,6 +3888,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }catch(e){}
   /* teclado cerrado con el botón atrás: soltar el foco para que vuelva la píldora */
   try{ var vv=window.visualViewport, mx=Math.max(window.innerHeight,vv?vv.height:0); if(vv){ vv.addEventListener('resize',function(){ mx=Math.max(mx,vv.height); if(vv.height>=mx-80){ var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); } }); } }catch(e){}
+})();
+</script>
+<script>
+/* b233: quitar la pantalla de carga cuando la app está lista */
+(function(){
+  var sp=document.getElementById('volSplash'); if(!sp) return; var t0=Date.now(), done=false;
+  function ready(){ var it=document.getElementById('intro'); return !!window.__v || (it&&!it.classList.contains('hidden')); }
+  function go(){ if(done) return; done=true; document.body.classList.add('sp-in'); sp.classList.add('out'); setTimeout(function(){ document.body.classList.remove('sp-in'); },1100); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },1400); }
+  var iv=setInterval(function(){ var el=Date.now()-t0; if((el>2200&&ready())||el>7500){ clearInterval(iv); go(); } },120);
 })();
 </script>
 </body>
