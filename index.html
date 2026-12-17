@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b226">
+<meta name="volka-build" content="b227">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -914,6 +914,29 @@ header #ttlBtn #ttlTx{text-shadow:0 2px 4px rgba(0,0,0,.28),0 0 8px rgba(255,255
 #adCLoc svg,#adAtt svg,#adCAtt svg{width:24px;height:24px}
 #adCLoc svg,#dmLocBtn svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .adbar .sendc svg,#dmSend svg,#bar .sendc svg{width:22px;height:22px}
+/* b227: tarjetas de planes con tono verde, comentarios en liquid glass, botón editar verde */
+#hmPlans .hp{background:linear-gradient(160deg,#F3FAD9,#E6F3B8)!important;box-shadow:inset 0 0 0 1px rgba(140,180,20,.32),inset 0 1px 0 rgba(255,255,255,.8)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #hmPlans .hp{background:var(--bub)!important;box-shadow:0 1px 0 var(--line)!important}}
+:root[data-theme=dark] #hmPlans .hp,body.adult #hmPlans .hp{background:var(--bub)!important;box-shadow:0 1px 0 var(--line)!important}
+#icP{--ict:var(--fg);--icm:var(--mu);color:var(--ict)!important;background:linear-gradient(165deg,rgba(255,255,255,.82),rgba(236,244,205,.70))!important;-webkit-backdrop-filter:blur(26px) saturate(2);backdrop-filter:blur(26px) saturate(2);border-top:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 -12px 40px rgba(0,0,0,.22)}
+#icP .icH b{color:var(--ict);font-size:1.05rem}
+#icP .inb{background:rgba(20,23,15,.10);color:var(--ict);border:1px solid rgba(255,255,255,.7)}
+#icL .cn{color:var(--at)!important}#icL .ct{color:var(--ict)!important}#icL .crp,#icL .cx,#icL .small,#icL .mu{color:var(--icm)!important}
+#icP .icF input{background:linear-gradient(155deg,rgba(255,255,255,.7),rgba(255,255,255,.35))!important;border:1.5px solid rgba(255,255,255,.85)!important;color:var(--ict)!important;height:46px;box-sizing:border-box;padding:0 16px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 2px 8px rgba(0,0,0,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#icP .icF input::placeholder{color:var(--ict);opacity:.6}
+#icP .icF .sendc{width:46px!important;height:46px!important;flex:none;border-radius:50%!important;padding:0!important;background-image:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 55%,rgba(255,255,255,0))!important;background-color:var(--btn)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1.5px 0 rgba(0,0,0,.12),0 5px 14px rgba(0,0,0,.20)!important;color:var(--btnfg)}
+#icP .icF .sendc svg{width:22px;height:22px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #icP{--ict:#F2F5EA;--icm:#B4BCA4;background:linear-gradient(165deg,rgba(70,74,60,.72),rgba(22,25,16,.78))!important;border-top-color:rgba(255,255,255,.22)}:root:not([data-theme=light]) #icP .inb{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}:root:not([data-theme=light]) #icL .cn{color:#C8F23A!important}:root:not([data-theme=light]) #icP .icF input{background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05))!important;border-color:rgba(255,255,255,.26)!important}}
+:root[data-theme=dark] #icP{--ict:#F2F5EA;--icm:#B4BCA4;background:linear-gradient(165deg,rgba(70,74,60,.72),rgba(22,25,16,.78))!important;border-top-color:rgba(255,255,255,.22)}
+:root[data-theme=dark] #icP .inb{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+:root[data-theme=dark] #icL .cn{color:#C8F23A!important}
+:root[data-theme=dark] #icP .icF input{background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.05))!important;border-color:rgba(255,255,255,.26)!important}
+body.adult #icP{--ict:#fbeeee;--icm:#d6a8ac;background:linear-gradient(165deg,rgba(120,30,38,.72),rgba(30,6,10,.82))!important;border-top-color:rgba(255,120,130,.4)}
+body.adult #icL .cn{color:#ff8a94!important}
+body.adult #icP .inb{background:rgba(255,255,255,.12);border-color:rgba(255,120,130,.35)}
+body.adult #icP .icF input{background:linear-gradient(155deg,rgba(255,110,120,.28),rgba(255,60,70,.06))!important;border-color:rgba(255,120,130,.4)!important}
+#sheetIn .pge2.ed{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 55%,rgba(255,255,255,0)),#C8F23A!important;color:#14170F!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1.5px 0 rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.30)!important;width:34px!important;height:34px!important}
+#sheetIn .pge2.ed svg{stroke:#14170F!important;width:17px!important;height:17px!important}
 </style>
 </head>
 <body>
