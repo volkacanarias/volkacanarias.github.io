@@ -34,7 +34,7 @@ nav .cnt{font-size:.7rem;opacity:.7;margin-left:4px}
 .conv{background:#1b1d22;border-radius:10px;padding:8px;margin:6px 0}.cm{padding:5px 8px;border-radius:10px;margin:4px 0;background:#2c2f36;max-width:90%;word-break:break-word;font-size:.88rem}.cm.r{margin-left:auto;background:#37410a}.cm .m{font-size:.65rem;opacity:.65}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.card{animation:up .25s ease}
 </style></head><body>
-<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v45</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="spl" style="display:none">✂️ Separar perfiles</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
+<header><span>VOLKA · Moderación <small style="font-weight:500;opacity:.6">v46</small></span><span style="display:flex;gap:8px;align-items:center"><button class="b g" id="tbtn" style="display:none">⚙ Herramientas</button></span><div id="tools"><button class="b g" id="inst" style="display:none">📲 Instalar app</button><button class="b" id="thb" style="display:none">🎯 Tema de historias</button><button class="b" id="bcb" style="display:none">📣 Aviso a todos</button><button class="b" id="und" style="display:none">↩ Deshacer unificación</button><button class="b" id="spl" style="display:none">✂️ Separar perfiles</button><button class="b" id="mrg" style="display:none">🧬 Fusionar repetidos</button><button class="b" id="out" style="display:none">🚪 Salir</button></div></header>
 <div id="login"><p>Acceso solo para administración.</p><button class="b g" id="in">Entrar con Google</button><p id="msg"></p></div>
 <div id="app" style="display:none"><div id="abar" style="display:none;position:sticky;top:0;z-index:20;background:#0f1115;padding:10px 12px;border-bottom:1px solid #2c2f36;align-items:center;gap:10px"><button type="button" id="abk" style="background:#2c2f36;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700">← Atrás</button><div id="att" style="font-weight:800;font-size:1.05rem"></div></div><div id="navw" style="display:none"><nav id="navg" class="groups"></nav><nav id="nav" class="sub"></nav></div><input id="q" placeholder="Buscar en esta lista…" autocomplete="off"><div id="tip" class="tip"></div><div id="evform"></div><div id="main"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -133,7 +133,7 @@ function sLoad(force){ var n=Date.now(), days=ST.range, span=Math.max(15,days<=3
   return Promise.all(P).then(function(){ sApply(); ST.loaded=Date.now(); ST.key=key; ST.from=from; }); }
 /* v39: objetivos y tendencias */
 function gGet(){ try{ return JSON.parse(localStorage.getItem('vk_goals')||'{}')||{}; }catch(e){ return {}; } }
-function gSet(o){ try{ localStorage.setItem('vk_goals',JSON.stringify(o)); }catch(e){} }
+function gSet(o){ try{ localStorage.setItem('vk_goals',JSON.stringify(o)); }catch(e){} try{ db.doc('statshare_cfg/goals').set(o); }catch(e){} }
 function sDailyActive(from,to){ return sOpenSets(from,to,'d'); }
 function sDual(box,ks,A,B,cA,cB,fmt){ var W=340,H=200,pl=30,pr=30,pt=14,pb=22, ns='http://www.w3.org/2000/svg'; var sv=document.createElementNS(ns,'svg'); sv.setAttribute('viewBox','0 0 '+W+' '+H); sv.style.cssText='width:100%;height:auto;display:block'; function add(t,at,tx){ var e=document.createElementNS(ns,t); for(var k in at) e.setAttribute(k,at[k]); if(tx!=null) e.textContent=tx; sv.appendChild(e); return e; }
   var n=ks.length, mA=Math.max(2,Math.max.apply(null,A)), mB=Math.max(2,Math.max.apply(null,B)); mA=Math.ceil(mA*1.15); mB=Math.ceil(mB*1.15);
@@ -234,35 +234,29 @@ function sDayView(body){ var n=Date.now(), D=86400000, t0=sDay0(n), lim=Math.max
   sec('✅ TU PLAN'); if(off===0){ try{ sTasksCard(body); }catch(e){} }
   try{ sRefCard(body); }catch(e){}
   try{ sShareCard(body); }catch(e){}
-  try{ var sh=sShareGet(); if(sh&&off===0&&Date.now()-sh.ts>600000) sSharePublish().catch(function(){}); }catch(e){} }
+ }
 
 /* v45: compartir estadisticas (cifradas con contraseña) */
 function sHex(u){ return Array.prototype.map.call(u,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
 function sB64(u){ var s='';  for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s); }
-function sShareGet(){ try{ return JSON.parse(localStorage.getItem('vk_share')||'null'); }catch(e){ return null; } }
-function sShareSet(o){ try{ if(o) localStorage.setItem('vk_share',JSON.stringify(o)); else localStorage.removeItem('vk_share'); }catch(e){} }
 function sKdf(pw){ var enc=new TextEncoder(); return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']).then(function(km){ return crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('volka-stats-v1'),iterations:150000,hash:'SHA-256'},km,384); }).then(function(bits){ var b=new Uint8Array(bits); return {id:sHex(b.slice(0,16)),key:b.slice(16,48)}; }); }
-function sShareBuild(){ var n=Date.now(), D=86400000, t0=sDay0(n), lim=Math.max(0,Math.floor((t0-sDay0(ST.from||t0))/D)), N=Math.min(30,lim+1), from=t0-(N-1)*D, ks=sKeys(from,n,'d'), m={};
-  DM.forEach(function(dm){ if(dm[0]==='sec') return; m[dm[0]]=dvSer(dm[4],from,n).map(function(x){ return x[1]; }); });
-  var hrs=ks.map(function(){ var a=[]; for(var h=0;h<24;h++) a.push(0); return a; }); ST.EV.forEach(function(e){ if(e.m==='rep'||e.t<from) return; var i=Math.floor((sDay0(e.t)-from)/D); if(hrs[i]) hrs[i][new Date(e.t).getHours()]++; });
-  var P=ST.prof, r1=P.filter(function(p){ return p.joined&&p.joined<n-2*D&&p.joined>n-30*D; }), isl={}; P.forEach(function(p){ var k=p.island||'Sin indicar'; isl[k]=(isl[k]||0)+1; });
-  return {v:1,ts:n,days:ks,m:m,hrs:hrs,total:P.length,online:P.filter(function(p){ return p.seen>n-300000; }).length,isl:isl,goals:gGet(),
-    health:{h_notif:ST.pushIds?[P.filter(function(p){ return ST.pushIds[p.id]; }).length,P.length]:null,h_acct:[P.filter(function(p){return p.acct===1;}).length,P.length],h_isl:[P.filter(function(p){return p.island;}).length,P.length],h_ret:[r1.filter(function(p){ return p.seen>p.joined+D; }).length,r1.length]}}; }
-function sSharePublish(pw){ var sh=sShareGet(); pw=pw||(sh&&sh.pw); if(!pw) return Promise.reject(new Error('Falta la contraseña')); var snap=sShareBuild(), iv=crypto.getRandomValues(new Uint8Array(12)); return sKdf(pw).then(function(k){ return crypto.subtle.importKey('raw',k.key,'AES-GCM',false,['encrypt']).then(function(ck){ return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},ck,new TextEncoder().encode(JSON.stringify(snap))); }).then(function(ct){ return db.doc('statshare/'+k.id).set({iv:sB64(iv),ct:sB64(new Uint8Array(ct)),ts:snap.ts}).then(function(){ if(sh&&sh.id&&sh.id!==k.id) db.doc('statshare/'+sh.id).delete().catch(function(){}); sShareSet({id:k.id,pw:pw,ts:snap.ts}); return k.id; }); }); }); }
 function sShareCard(body){ var SH_URL='https://volkacanarias.com/estadisticas.html', c=sCard('🔗 Compartir estas estadísticas con otra persona'), box=sEl('div'); c.appendChild(box);
-  function draw(msg){ box.textContent=''; var sh=sShareGet();
-    function btn(t,fn,pri){ var b=sEl('button','border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;margin:4px 6px 4px 0;background:'+(pri?'#c8f560':'#2c2f36')+';color:'+(pri?'#111':'#fff'),t); b.type='button'; b.onclick=fn; return b; }
-    if(!sh){ box.appendChild(sEl('div','font-size:.8rem;opacity:.8;line-height:1.45;margin-bottom:8px','La otra persona verá solo estas estadísticas (números, sin nombres ni mensajes) con un enlace y una contraseña. No tendrá acceso a nada más del panel.'));
-      var inp=document.createElement('input'); inp.type='text'; inp.placeholder='Elige una contraseña (mín. 8 caracteres)'; inp.autocomplete='off'; inp.style.cssText='width:100%;box-sizing:border-box;background:#15171c;color:#fff;border:1px solid #2c2f36;border-radius:10px;padding:11px;font:inherit;margin-bottom:6px'; box.appendChild(inp);
-      box.appendChild(btn('Activar y crear enlace',function(){ var pw=inp.value.trim(); if(pw.length<8){ draw('La contraseña debe tener al menos 8 caracteres.'); return; } draw('Creando…'); sSharePublish(pw).then(function(){ draw('✅ Listo. Copia el enlace y pásale la contraseña a esa persona (por otro medio).'); },function(e){ draw('Error: '+e.message); }); },true)); }
+  function btn(t,fn,pri){ var b=sEl('button','border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;margin:4px 6px 4px 0;background:'+(pri?'#c8f560':'#2c2f36')+';color:'+(pri?'#111':'#fff'),t); b.type='button'; b.onclick=fn; return b; }
+  function pwForm(label){ var w=sEl('div'); var inp=document.createElement('input'); inp.type='text'; inp.placeholder='Contraseña (mín. 8 caracteres)'; inp.autocomplete='off'; inp.style.cssText='width:100%;box-sizing:border-box;background:#15171c;color:#fff;border:1px solid #2c2f36;border-radius:10px;padding:11px;font:inherit;margin:6px 0'; w.appendChild(inp);
+    w.appendChild(btn(label,function(){ var pw=inp.value.trim(); if(pw.length<8){ draw(false,'La contraseña debe tener al menos 8 caracteres.'); return; } draw(false,'Guardando…'); sKdf(pw).then(function(k){ var old=null; return db.doc('statshare_cfg/on').get().then(function(g){ old=g.exists?g.data().id:null; return db.doc('statshare_cfg/on').set({on:true,id:k.id,key:sHex(k.key),ts:Date.now(),last:0}); }).then(function(){ if(old&&old!==k.id) db.doc('statshare/'+old).delete().catch(function(){}); return db.doc('statshare_cfg/goals').set(gGet()); }); }).then(function(){ draw(false,'✅ Activado. En unos minutos (máximo 15) la otra persona podrá entrar con el enlace y la contraseña.'); },function(e){ draw(false,'Error: '+e.message); }); },true)); return w; }
+  var cur=null;
+  function load(msg){ box.textContent='Cargando…'; db.doc('statshare_cfg/on').get().then(function(g){ cur=g.exists?g.data():{on:false}; draw(true,msg); },function(e){ box.textContent='Error: '+e.message; }); }
+  function draw(reload,msg){ if(reload===false&&cur===null){ load(msg); return; } if(reload===false){ load(msg); return; }
+    box.textContent=''; var cfg=cur, on=cfg&&cfg.on===true;
+    if(!on){ box.appendChild(sEl('div','font-size:.8rem;opacity:.8;line-height:1.45','La otra persona verá estas mismas estadísticas (solo números, sin nombres ni mensajes) con un enlace y una contraseña. Se actualizan solas cada 15 minutos y ella puede refrescarlas cuando quiera. No tiene acceso a nada más del panel.')); box.appendChild(pwForm('Activar y crear enlace')); }
     else { box.appendChild(sEl('div','font-weight:800;color:#7dd87d','✅ Compartiendo'));
-      box.appendChild(sEl('div','font-size:.78rem;opacity:.75;margin:4px 0','Última actualización: '+new Date(sh.ts).toLocaleString()+'. Se actualiza sola cada vez que abres esta pantalla (cada 10 min como mucho).'));
+      box.appendChild(sEl('div','font-size:.78rem;opacity:.75;margin:4px 0',cfg.last?'Última actualización automática: '+new Date(cfg.last).toLocaleString()+'. Se renueva sola cada 15 minutos.':'Preparando la primera copia (tarda unos minutos)…'));
       box.appendChild(sEl('div','font-size:.8rem;margin:6px 0;word-break:break-all',SH_URL));
-      box.appendChild(btn('📋 Copiar enlace',function(){ try{ navigator.clipboard.writeText(SH_URL); draw('Enlace copiado.'); }catch(e){ draw(SH_URL); } },true));
-      box.appendChild(btn('🔄 Actualizar ahora',function(){ draw('Actualizando…'); sSharePublish().then(function(){ draw('Actualizado.'); },function(e){ draw('Error: '+e.message); }); }));
-      box.appendChild(btn('⛔ Dejar de compartir',function(){ if(!confirm('¿Dejar de compartir? El enlace dejará de funcionar.')) return; db.doc('statshare/'+sh.id).delete().then(function(){ sShareSet(null); draw('Dejaste de compartir.'); },function(e){ draw('Error: '+e.message); }); })); }
+      box.appendChild(btn('📋 Copiar enlace',function(){ try{ navigator.clipboard.writeText(SH_URL); draw(true,'Enlace copiado.'); }catch(e){ draw(true,SH_URL); } },true));
+      box.appendChild(btn('🔑 Cambiar contraseña',function(){ box.textContent=''; box.appendChild(pwForm('Guardar nueva contraseña')); }));
+      box.appendChild(btn('⛔ Dejar de compartir',function(){ if(!confirm('¿Dejar de compartir? El enlace dejará de funcionar.')) return; db.doc('statshare/'+cfg.id).delete().catch(function(){}); db.doc('statshare_cfg/on').set({on:false,ts:Date.now()}).then(function(){ cur={on:false}; draw(true,'Dejaste de compartir.'); },function(e){ draw(true,'Error: '+e.message); }); })); }
     if(msg) box.appendChild(sEl('div','font-size:.8rem;margin-top:8px;font-weight:700',msg)); }
-  draw(); body.appendChild(c); }
+  load(); body.appendChild(c); }
 /* v40: tareas de hoy, embudo, objetivos semanales, enlaces de origen */
 function sDk(t){ var d=new Date(t||Date.now()); return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate()); }
 function tGet(){ try{ return JSON.parse(localStorage.getItem('vk_t_'+sDk())||'{}')||{}; }catch(e){ return {}; } }

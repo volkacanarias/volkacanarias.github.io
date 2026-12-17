@@ -515,6 +515,9 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update, delete: if admin();
     }
+    match /statshare_cfg/{id} {
+      allow read, write: if admin();
+    }
     match /statshare/{id} {
       allow get: if true;
       allow list: if false;
