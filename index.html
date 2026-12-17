@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b243">
+<meta name="volka-build" content="b244">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -16,6 +16,13 @@
     <div class="small hidden" id="v2Msg" style="max-width:320px;font-weight:600"></div>
     <button class="main" id="v2Go" type="button">Aceptar y continuar</button>
     <button class="lk" id="v2Del" type="button">No acepto: quiero borrar mis datos</button>
+  </div>
+  <div id="isOv" class="hidden" role="dialog" aria-modal="true" aria-label="Elige tu isla">
+    <h2>ELIGE TU ISLA</h2>
+    <p>Ahora que VOLKA desembarca en más islas, es obligatorio indicar en cuál estás. Así te mostramos primero los planes, quedadas y gente de tu isla.</p>
+    <select id="isSel" aria-label="Tu isla"><option value="">Elige tu isla…</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
+    <div class="small hidden" id="isMsg" style="max-width:320px;font-weight:600"></div>
+    <button class="main" id="isGo" type="button">Guardar mi isla</button>
   </div>
   <div id="instOv" class="hidden" role="dialog" aria-modal="true" aria-label="Instalar VOLKA como aplicación">
     <svg><use href="#logo"/></svg>
@@ -1008,6 +1015,8 @@ body.adult .rpbar button{background:rgba(255,255,255,.12)!important;color:#fbeee
 /* b235: cita con hasta 3 líneas */
 .rpbar .rpt{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;word-break:break-word}
 .qt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* b244: ventana obligatoria de isla */
+#isOv{position:fixed;inset:0;z-index:71;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto}#isOv.hidden{display:none}#isOv h2{margin:0;font-size:1.4rem;letter-spacing:.04em}#isOv p{margin:0;max-width:340px;font-size:.92rem;line-height:1.45}#isOv select{width:min(100%,320px);height:48px;border-radius:14px;padding:0 14px;font:inherit;font-size:1rem;background:var(--bub);color:var(--fg);border:1.5px solid var(--line)}#isOv .main{width:min(100%,320px)}
 </style>
 </head>
 <body>
@@ -1073,7 +1082,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <div class="small" style="text-align:left;margin:4px 0 2px">Estoy interesado en (opcional):</div>
     <div class="chips" id="intoIn" style="margin-bottom:6px"></div>
     <div class="small" style="text-align:left;font-size:.66rem">Género e intereses son opcionales: si los rellenas, aceptas que otros los vean. Al entrar te pediremos tu ubicación.</div>
-    <select id="lIsl" aria-label="Tu isla"><option value="">Tu isla (opcional)</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
+    <select id="lIsl" aria-label="Tu isla"><option value="">Tu isla (obligatorio)</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
     <div class="small hidden" id="lMsg" style="text-align:left;font-size:.74rem;font-weight:600"></div>
     <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo <b>18 años o más</b> y acepto <b>aparecer en Explorar y recibir mensajes privados</b>, la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
     <button class="main" type="submit" id="nameGo">Entrar al chat</button>
@@ -1287,6 +1296,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function needLoc(selId,msgId){
     return new Promise(function(res){
       var sel=$(selId), m=$(msgId);
+      if(sel.value) island=sel.value; if(!island){ sel.classList.remove('hidden'); m.classList.remove('hidden'); m.textContent='Elige tu isla para continuar: es obligatorio.'; res(false); return; }
       function done(){ ageOk=true; vis=true; syncUi(); persistLoc(); res(true); }
       function fallback(why){
         if(sel.value){ island=sel.value; done(); return; }
@@ -1315,6 +1325,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     needLoc('v2Isl','v2Msg').then(function(ok){ b.disabled=false; if(!ok) return; store('volka_v2','1'); $('v2Ov').classList.add('hidden'); saveAvatar(); persistLoc(); inBadge(); });
   });
   $('v2Del').addEventListener('click',function(){ $('v2Ov').classList.add('hidden'); openDrawer(); });
+  function checkIsl(){ if(store('volka_v2')!=='1'||!myName||island) return; var blocked=['v2Ov','instOv','intro','login'].some(function(id){ var e=$(id); return e&&!e.classList.contains('hidden'); }); if(blocked) return; var mp=(typeof profiles!=='undefined'&&profiles[myId])||null; if(!profilesLoaded||!mp) return; if(mp.island){ island=mp.island; persistLoc(); return; } $('isOv').classList.remove('hidden'); }
+  $('isGo').addEventListener('click',function(){ var v=$('isSel').value, m=$('isMsg'); if(!v){ m.classList.remove('hidden'); m.textContent='Elige tu isla para continuar.'; return; } island=v; try{ $('island').value=island; }catch(e){} persistLoc(); saveAvatar(); try{ renderNear(); }catch(e){} $('isOv').classList.add('hidden'); });
+  [3500,8000,16000,30000,60000].forEach(function(t){ setTimeout(checkIsl,t); });
   function checkV2(){ setTimeout(inBadge,1500); if(store('volka_v2')!=='1') $('v2Ov').classList.remove('hidden'); }
 
 
@@ -3923,9 +3936,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function shown(e){ if(!e||sp.contains(e)) return false; var r=e.getBoundingClientRect(); if(!r.width||!r.height) return false; var cs=getComputedStyle(e); return cs.display!=='none'&&cs.visibility!=='hidden'; }
   function loadingText(){ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n; while(n=w.nextNode()){ if(/^\s*Cargando/i.test(n.nodeValue||'')){ var e=n.parentNode; if(e&&shown(e)) return true; } } return false; }
   function imgsPending(){ var im=document.images; for(var i=0;i<im.length;i++){ var m=im[i]; if(!sp.contains(m)&&!m.complete&&m.src&&shown(m)) return true; } return false; }
-  function ready(){ var it=document.getElementById('intro'); var view=!!window.__v||(it&&!it.classList.contains('hidden')&&shown(it)); return document.readyState==='complete'&&view&&!loadingText()&&!imgsPending()&&Date.now()-lastMut>1400; }
+  function ready(){ var it=document.getElementById('intro'); var view=!!window.__v||(it&&!it.classList.contains('hidden')&&shown(it)); return document.readyState==='complete'&&view&&!loadingText()&&!imgsPending()&&Date.now()-lastMut>450; }
   function go(){ if(done) return; done=true; document.body.classList.add('sp-in'); sp.classList.add('out'); setTimeout(function(){ document.body.classList.remove('sp-in'); },1100); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },1400); }
-  var iv=setInterval(function(){ var el=Date.now()-t0; if((el>1800&&ready())||el>10000){ clearInterval(iv); go(); } },150);
+  var iv=setInterval(function(){ var el=Date.now()-t0; if((el>1000&&ready())||el>4500){ clearInterval(iv); go(); } },150);
 })();
 </script>
 </body>
