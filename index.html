@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b209">
+<meta name="volka-build" content="b210">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -155,7 +155,7 @@ button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:
 html,body{height:100%;margin:0}
 body{transition:background-color .3s,color .3s;background:var(--bg);color:var(--fg);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
 .hidden{display:none!important}
-.mount{fill:var(--ink)} .gap{fill:var(--bg)}
+.mount{fill:var(--logo,var(--ink))} .gap{fill:var(--bg)}
 .brand{font-weight:600;letter-spacing:.08em}
 .sub{font-weight:500;letter-spacing:.2em;font-size:.8rem}
 /* login */
@@ -808,6 +808,12 @@ header #spL,header #spR{display:none!important}
 header .hdC{display:flex!important;grid-column:2;align-items:center;gap:6px;justify-self:center}
 header .hdR,header #menuBtn,header #avHead{grid-column:3;justify-self:end}
 header #ttlBtn,header[data-w] #ttlBtn{width:128px!important;flex:0 0 128px!important}
+/* b210: logo y palabra proporcionados, igual en +18 */
+header #ttlBtn .lgw,body.adult header #ttlBtn .lgw{width:38px!important;height:38px!important;background:none!important;border-radius:0!important}
+header #ttlBtn .lgw svg,header #ttlBtn .lgo,header #ttlBtn.off .lgw svg{width:34px!important;height:34px!important}
+header #ttlBtn #ttlTx,body.adult header #ttlBtn #ttlTx,header #ttlBtn.off #ttlTx{font-size:1.25rem!important;font-weight:800!important;letter-spacing:.05em!important;line-height:1!important;font-family:inherit!important}
+header #ttlBtn,header[data-w] #ttlBtn,header #ttlBtn:not(.off){width:150px!important;flex:0 0 150px!important;gap:7px!important;align-items:center!important}
+body.adult header #ttlBtn{--logo:#C8F23A}
 </style>
 </head>
 <body>
@@ -3454,12 +3460,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var msgs=(docs||[]).map(function(d){var x=d.data()||{}; x._id=d.id; return x;})
       .filter(function(m){ if(typeof m.text!=='string'||myBlocks[m.uid]) return false; if(m.exp&&m.exp<Date.now()){ if(m.uid===myId&&m._id&&!window.__pg[m._id]){ window.__pg[m._id]=1; try{ coll.doc(m._id).delete().catch(function(){}); if(m.m) db.doc('chatmedia/'+m._id).delete().catch(function(){}); }catch(e){} } return false; } return true; })
       .sort(function(a,b){return (a.ts||0)-(b.ts||0)});
-    var wnow=Date.now(), wdn={}; try{ wdn=JSON.parse(store('volka_welc')||'{}'); }catch(e){} var wtx=msgs.filter(function(m){ return /bienvenid/i.test(m.text); }); Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||myBlocks[id]||!num(v.joined)||wnow-v.joined>48*36e5) return; var hn=uhnd(id,v.name).toLowerCase(), nl=String(v.name||'').toLowerCase().trim(), gu={}, mine=!!wdn[id]; wtx.forEach(function(w){ var t=w.text.toLowerCase(); if(t.indexOf('@'+hn)>=0||(nl.length>=3&&t.indexOf(nl)>=0)){ if(w.uid===myId) mine=true; else gu[w.uid]=1; } }); msgs.push({sys:true,uid:id,ts:v.joined,name:v.name,island:v.island,gr:Object.keys(gu).length,mine:mine}); });
+    var wnow=Date.now(), wdn={}; try{ wdn=JSON.parse(store('volka_welc')||'{}'); }catch(e){} var wtx=msgs.filter(function(m){ return /bienvenid/i.test(m.text); }); Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||myBlocks[id]||!num(v.joined)||wnow-v.joined>48*36e5) return; var hn=uhnd(id,v.name).toLowerCase(), nl=String(v.name||'').toLowerCase().trim(), gu={}, mine=!!wdn[id]; var ft=0; wtx.forEach(function(w){ var t=w.text.toLowerCase(); if(t.indexOf('@'+hn)>=0||(nl.length>=3&&t.indexOf(nl)>=0)){ if(w.uid===myId) mine=true; else gu[w.uid]=1; if(w.ts&&(!ft||w.ts<ft)) ft=w.ts; } }); msgs.push({sys:true,uid:id,ts:(ft&&ft<=v.joined)?ft-1:v.joined,name:v.name,island:v.island,gr:Object.keys(gu).length,mine:mine}); });
     msgs.sort(function(a,b){return (a.ts||0)-(b.ts||0)});
     list.textContent=''; var gst={k:''};
     if(!msgs.length){ setNote('Aún no hay mensajes. ¡Di hola!'); return; }
     msgs.forEach(function(m){
-      if(m.sys&&(m.mine||wdn[m.uid])) return;
       daySep(list,gst,m.ts);
       if(m.sys){ var sr=document.createElement('div'); sr.className='sysrow'; var tx=document.createElement('div'); tx.textContent='🎉 '+String(m.name||'Alguien').slice(0,24)+' acaba de llegar'+(m.island?' desde '+m.island:'')+'. ¡Dale la bienvenida!'; sr.appendChild(tx); if(m.gr){ var gx=document.createElement('div'); gx.style.cssText='font-weight:500;font-size:.74rem;opacity:.75'; gx.textContent='👋 '+(m.gr===1?'1 persona ya le ha dado la bienvenida':m.gr+' personas ya le han dado la bienvenida'); sr.appendChild(gx); } var wb=document.createElement('button'); wb.type='button'; var wd={}; try{ wd=JSON.parse(store('volka_welc')||'{}'); }catch(e){} if(wd[m.uid]||m.mine){ wb.textContent='✓ Ya le diste la bienvenida'; wb.disabled=true; } else { wb.textContent='👋 Dar la bienvenida'; wb.addEventListener('click',function(){ wb.disabled=true; coll.add({text:'¡Te damos la bienvenida, @'+uhnd(m.uid,m.name)+'! 👋🌋',name:myName,uid:myId,ts:Date.now()}).then(function(){ try{ wd=JSON.parse(store('volka_welc')||'{}'); }catch(e2){ wd={}; } wd[m.uid]=1; store('volka_welc',JSON.stringify(wd)); wb.textContent='✓ Ya le diste la bienvenida'; },function(){ wb.disabled=false; }); }); } sr.appendChild(wb); sr.addEventListener('click',function(e){ if(e.target===tx) openSheet(m.uid,'',m.name); }); list.appendChild(sr); return; }
       var mine=m.uid===myId, nm=mine?myName:'@'+uhnd(m.uid,m.name);
