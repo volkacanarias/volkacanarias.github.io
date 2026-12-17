@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b207">
+<meta name="volka-build" content="b208">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -783,10 +783,10 @@ body:not(.adult) #adBellN{display:none!important}header #bellBtn{position:relati
 body.adult #attOv,body.adult #gal,body.adult #albums{z-index:70}body.adult #viewer{z-index:90}body.adult #toast{z-index:80}
 .adbigw{position:relative}.adinfo{position:absolute;right:2px;bottom:4px;width:36px;height:36px;border-radius:50%;border:3px solid var(--bg);background:var(--btn);color:var(--btnfg);display:grid;place-items:center;padding:0;cursor:pointer}.adinfo svg{width:20px;height:20px}
 body.adult header #hdEv,body.adult header #ttlBtn .lgw{--btn:#C8F23A;--btnfg:#10130A;background:#C8F23A!important}body.adult header #hdEv svg{stroke:#10130A!important}
-header #ttlBtn:not(.off){width:150px!important;flex:0 0 150px!important;justify-content:center!important;gap:6px!important;padding:6px 0!important;white-space:nowrap}header #ttlBtn:not(.off) #ttlTx{font-size:.95rem!important;letter-spacing:.04em!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header #ttlBtn:not(.off){width:128px!important;flex:0 0 128px!important;justify-content:center!important;gap:6px!important;padding:6px 0!important;white-space:nowrap}header #ttlBtn:not(.off) #ttlTx{font-size:.95rem!important;letter-spacing:.04em!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* b207: cabecera simétrica fija y animaciones */
-header #ttlBtn,header[data-w] #ttlBtn{order:3!important;width:150px!important;flex:0 0 150px!important;justify-content:center!important;gap:6px!important;padding:6px 0!important;white-space:nowrap}
+header #ttlBtn,header[data-w] #ttlBtn{order:3!important;width:128px!important;flex:0 0 128px!important;justify-content:center!important;gap:6px!important;padding:6px 0!important;white-space:nowrap}
 header #ttlBtn #ttlTx,header #ttlBtn.off #ttlTx{display:inline!important;font-size:1rem!important;letter-spacing:.06em!important}
 header #ttlBtn.off .lgw{background:none!important}header #ttlBtn.off .lgw svg{width:26px!important;height:26px!important;filter:none!important}
 header[data-w] #hdEv,header #hdEv,header #hdEv.act{order:2!important}header[data-w] #hdCr,header #hdCr,header #hdCr.act{order:4!important}
@@ -800,6 +800,14 @@ body{transition:background-color .4s ease,color .4s ease}
 .rv{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.vin{animation:none}.rv{opacity:1;transform:none;transition:none}}
+/* b208: cabecera en rejilla, centro exacto */
+header{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;justify-content:normal!important;gap:0!important}
+header>*{grid-row:1}
+header #createBtn{grid-column:1;justify-self:start}
+header #spL,header #spR{display:none!important}
+header .hdC{display:flex!important;grid-column:2;align-items:center;gap:6px;justify-self:center}
+header .hdR,header #menuBtn,header #avHead{grid-column:3;justify-self:end}
+header #ttlBtn,header[data-w] #ttlBtn{width:128px!important;flex:0 0 128px!important}
 </style>
 </head>
 <body>
