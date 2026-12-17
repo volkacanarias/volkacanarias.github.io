@@ -515,6 +515,11 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update, delete: if admin();
     }
+    match /statshare/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if admin();
+    }
     match /mediaarch/{id} {
       allow read, delete: if admin();
       allow create: if signedIn() && !banned()
