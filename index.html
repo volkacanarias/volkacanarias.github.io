@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b252">
+<meta name="volka-build" content="b253">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1030,10 +1030,12 @@ body.adult .rpbar button{background:rgba(255,255,255,.12)!important;color:#fbeee
 #pfHb{height:8px;border-radius:8px;background:rgba(127,127,127,.25);overflow:hidden}#pfHb i{display:block;height:100%;width:0;background:#C8F23A;border-radius:8px}
 #pfHgo{align-self:flex-start;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#C8F23A;color:#111}
 
-/* b251 iOS: barras sobre el teclado */
-#vDm>div:last-of-type,#dmQuick,#adP1 .adbar,#adConvBox .adbar,#adQuick,#vDm .rpbar,#adConvBox .rpbar,#adP1 .rpbar{translate:0 calc(-1*var(--kb,0px))}
-#vChat #bar,#vChat .rpbar{translate:0 calc(-1*var(--kbc,0px))}
-body.nonav #vChat #bar,body.nonav #vChat .rpbar{translate:0 calc(-1*var(--kb,0px))}
+/* b251 iOS: barras sobre el teclado (solo iPhone) */
+html.ios #vDm>div:last-of-type,html.ios #dmQuick,html.ios #adP1 .adbar,html.ios #adConvBox .adbar,html.ios #adQuick,html.ios #vDm .rpbar,html.ios #adConvBox .rpbar,html.ios #adP1 .rpbar{translate:0 calc(-1*var(--kb,0px))}
+html.ios #vChat #bar,html.ios #vChat .rpbar{translate:0 calc(-1*var(--kbc,0px))}
+html.ios body.nonav #vChat #bar,html.ios body.nonav #vChat .rpbar{translate:0 calc(-1*var(--kb,0px))}
+html.ios #dmList,html.ios #adCv{padding-bottom:calc(124px + var(--kb,0px))!important}
+html.ios #vChat #list,html.ios #adCh{padding-bottom:calc(156px + var(--kbc,0px))!important}
 </style>
 </head>
 <body>
@@ -4012,7 +4014,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     window.addEventListener('focusin',function(ev){ var t=ev.target; if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.closest&&t.closest('#vDm,#vChat,#adP1,#adConvBox')){ lsT=Date.now(); for(var i=0;i<=18;i++) setTimeout(down,i*100); } });
     var pv2=window.visualViewport?window.visualViewport.height:innerHeight; function kb2(){ var h=window.visualViewport?window.visualViewport.height:innerHeight; if(Math.abs(h-pv2)>60&&Date.now()-lsT<9000){ for(var i=0;i<=10;i++) setTimeout(down,i*100); } pv2=h; }
     if(window.visualViewport) window.visualViewport.addEventListener('resize',kb2); window.addEventListener('resize',kb2);
-    function kbVar(){ var v=window.visualViewport; if(!v) return; var k=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)); if(k<80) k=0; var d=document.documentElement.style; d.setProperty('--kb',k+'px'); d.setProperty('--kbc',Math.max(0,k-74)+'px'); }
+    var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); if(IOS) document.documentElement.classList.add('ios');
+    function kbVar(){ var v=window.visualViewport; if(!v||!IOS) return; var k=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)); if(k<80) k=0; var d=document.documentElement.style; d.setProperty('--kb',k+'px'); d.setProperty('--kbc',Math.max(0,k-74)+'px'); }
     if(window.visualViewport){ window.visualViewport.addEventListener('resize',kbVar); window.visualViewport.addEventListener('scroll',kbVar); } window.addEventListener('resize',kbVar); window.addEventListener('focusin',function(){ setTimeout(kbVar,300); setTimeout(kbVar,700); }); window.addEventListener('focusout',function(){ setTimeout(kbVar,150); setTimeout(kbVar,500); });
     function kb(){ var h=window.visualViewport?window.visualViewport.height:innerHeight; if(h>pv+60){ [0,100,250,500,900].forEach(function(t){ setTimeout(down,t); }); } pv=h; }
     if(window.visualViewport) window.visualViewport.addEventListener('resize',kb); window.addEventListener('resize',kb);
