@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b236">
+<meta name="volka-build" content="b237">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3914,11 +3914,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var sp=document.getElementById('volSplash'); if(!sp) return; var t0=Date.now(), done=false, lastMut=Date.now();
   try{ new MutationObserver(function(rs){ for(var i=0;i<rs.length;i++){ var t=rs[i].target; if(!(t&&sp.contains&&sp.contains(t.nodeType===1?t:t.parentNode))){ lastMut=Date.now(); return; } } }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','src']}); }catch(e){}
   function shown(e){ if(!e||sp.contains(e)) return false; var r=e.getBoundingClientRect(); if(!r.width||!r.height) return false; var cs=getComputedStyle(e); return cs.display!=='none'&&cs.visibility!=='hidden'; }
-  function loadingText(){ var els=document.querySelectorAll('#note,#hmFeedNote,#stNote,.small,.note2,#list *,#vHome *'); for(var i=0;i<els.length;i++){ var e=els[i]; if(e.children.length===0&&/^\s*Cargando/i.test(e.textContent||'')&&shown(e)) return true; } return false; }
+  function loadingText(){ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n; while(n=w.nextNode()){ if(/^\s*Cargando/i.test(n.nodeValue||'')){ var e=n.parentNode; if(e&&shown(e)) return true; } } return false; }
   function imgsPending(){ var im=document.images; for(var i=0;i<im.length;i++){ var m=im[i]; if(!sp.contains(m)&&!m.complete&&m.src&&shown(m)) return true; } return false; }
-  function ready(){ var it=document.getElementById('intro'); var view=!!window.__v||(it&&!it.classList.contains('hidden')&&shown(it)); return document.readyState==='complete'&&view&&!loadingText()&&!imgsPending()&&Date.now()-lastMut>600; }
+  function ready(){ var it=document.getElementById('intro'); var view=!!window.__v||(it&&!it.classList.contains('hidden')&&shown(it)); return document.readyState==='complete'&&view&&!loadingText()&&!imgsPending()&&Date.now()-lastMut>1400; }
   function go(){ if(done) return; done=true; document.body.classList.add('sp-in'); sp.classList.add('out'); setTimeout(function(){ document.body.classList.remove('sp-in'); },1100); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },1400); }
-  var iv=setInterval(function(){ var el=Date.now()-t0; if((el>900&&ready())||el>12000){ clearInterval(iv); go(); } },150);
+  var iv=setInterval(function(){ var el=Date.now()-t0; if((el>1800&&ready())||el>10000){ clearInterval(iv); go(); } },150);
 })();
 </script>
 </body>
