@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b230">
+<meta name="volka-build" content="b231">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -947,6 +947,28 @@ body.adult #icP .icF input{background:linear-gradient(155deg,rgba(255,110,120,.2
 #vCruising:has(#adConvBox:not(.hidden)){padding-bottom:0!important}
 #adConvBox:not(.hidden) .adbar{padding:10px 2px!important;margin-top:0}
 body:has(#vCruising:not(.hidden) #adConvBox:not(.hidden)) #tabs{transform:translate(-50%,170%)!important;opacity:0;pointer-events:none}
+/* b231: barra de escribir flotando sobre los mensajes (cristal), en todos los chats */
+#vChat{position:relative}
+#vChat #bar{position:absolute!important;left:0;right:0;bottom:74px;margin:0!important;border-top:0!important;background:transparent!important;z-index:4;pointer-events:none}
+#vChat #bar>*{pointer-events:auto}
+body.nonav #vChat #bar{bottom:0}
+#vChat #list{padding-bottom:156px!important}
+body.nonav #vChat #list{padding-bottom:84px!important}
+#vDm{position:relative}
+#vDm>div:last-of-type{position:absolute!important;left:0;right:0;bottom:0;border-top:0!important;background:transparent!important;z-index:4;pointer-events:none}
+#vDm>div:last-of-type>*{pointer-events:auto}
+#dmQuick{position:absolute;left:0;right:0;bottom:66px;z-index:4;background:transparent!important;padding-bottom:4px}
+#dmList{padding-bottom:124px!important}
+#adP1:not(.hidden),#adConvBox:not(.hidden){position:relative}
+#adP1 .adbar,#adConvBox .adbar{position:absolute!important;left:0;right:0;bottom:0;margin:0!important;padding:10px 2px!important;background:transparent!important;z-index:4;pointer-events:none}
+#adP1 .adbar>*,#adConvBox .adbar>*{pointer-events:auto}
+#adConvBox #adQuick{position:absolute;left:0;right:0;bottom:66px;z-index:4;background:transparent!important;padding:0 0 4px}
+#adCv{padding-bottom:124px!important}
+#adCh{padding-bottom:156px!important}
+#vCruising:has(#adP1:not(.hidden)){padding-bottom:0!important}
+#adP1:not(.hidden) .adbar{bottom:74px}
+body.nonav #adP1:not(.hidden) .adbar{bottom:0}
+body.nonav #adCh{padding-bottom:84px!important}
 </style>
 </head>
 <body>
