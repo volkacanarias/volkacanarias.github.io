@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b215">
+<meta name="volka-build" content="b216">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -824,11 +824,17 @@ header #ttlBtn #ttlTx,body.adult header #ttlBtn #ttlTx,header #ttlBtn.off #ttlTx
 header #ttlBtn,header[data-w] #ttlBtn,header #ttlBtn:not(.off){width:170px!important;flex:0 0 170px!important;gap:8px!important;align-items:flex-end!important;padding:6px 0!important}
 /* b215: centro exacto, volcán 36px, VOLKA = alto de la montaña, +18 igual (blanco) */
 header{position:relative!important}
-header .hdC{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;grid-column:auto!important}
+header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}header .hdC{position:static!important;transform:none!important;grid-column:2!important;align-self:center!important;justify-self:center!important}
 header #ttlBtn .lgw,body.adult header #ttlBtn .lgw{width:40px!important;height:36px!important}
 header #ttlBtn .lgw svg,header #ttlBtn .lgo,header #ttlBtn.off .lgw svg{width:40px!important;height:36px!important}
 header #ttlBtn #ttlTx,body.adult header #ttlBtn #ttlTx,header #ttlBtn.off #ttlTx,header #ttlBtn:not(.off) #ttlTx,body.adult header #ttlBtn:not(.off) #ttlTx{font-size:23.2px!important;line-height:36px!important;height:36px!important;transform:translateY(8.4px)}
 header #ttlBtn,header[data-w] #ttlBtn,header #ttlBtn:not(.off){width:150px!important;flex:0 0 150px!important;gap:3px!important}
+/* b216: iconos del mismo tamaño y VOLKA centrado con ellos */
+header #createBtn,header #setBtn,header #bellBtn,header .hdq,header .hdq.act{width:38px!important;height:38px!important;margin:0!important;padding:0!important;flex:none!important}
+header #createBtn svg,header #setBtn svg,header #bellBtn svg{width:26px!important;height:26px!important}
+header .hdq svg,header .hdq.act svg{width:22px!important;height:22px!important}
+header .hdR{width:auto!important;gap:4px!important;justify-content:flex-end!important}
+header #ttlBtn,header[data-w] #ttlBtn,header #ttlBtn:not(.off){transform:translateY(-8.5px);padding:0!important;height:36px!important}
 </style>
 </head>
 <body>
