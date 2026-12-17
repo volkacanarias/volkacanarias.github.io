@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b249">
+<meta name="volka-build" content="b250">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3997,6 +3997,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
   }catch(e){}
   /* teclado cerrado con el botón atrás: soltar el foco para que vuelva la píldora */
+  /* b250 tras enviar y cerrar teclado, bajar al ultimo mensaje */
+  try{ (function(){ var lst=[], lsT=0, pv=window.visualViewport?window.visualViewport.height:innerHeight;
+    function lists(){ var r=[]; ['list','dmList','adCh'].forEach(function(i){ var e=document.getElementById(i); if(e) r.push(e); }); var b=document.getElementById('adConvBox'); if(b) b.querySelectorAll('*').forEach(function(e){ if(e.scrollHeight>e.clientHeight+20&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)) r.push(e); }); return r.filter(function(e){ return e.offsetParent!==null; }); }
+    function down(){ lists().forEach(function(e){ if(Date.now()-lsT<9000||e.__nb) e.scrollTop=e.scrollHeight; }); }
+    document.addEventListener('scroll',function(ev){ var e=ev.target; if(e&&e.scrollHeight) e.__nb=e.scrollHeight-e.scrollTop-e.clientHeight<200; },true);
+    document.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('#send,#dmSend,button[type=submit],.adbar button,#vChat #bar button,#vDm button')) lsT=Date.now(); },true);
+    document.addEventListener('keydown',function(ev){ if(ev.key==='Enter') lsT=Date.now(); },true);
+    function kb(){ var h=window.visualViewport?window.visualViewport.height:innerHeight; if(h>pv+60){ [0,100,250,500,900].forEach(function(t){ setTimeout(down,t); }); } pv=h; }
+    if(window.visualViewport) window.visualViewport.addEventListener('resize',kb); window.addEventListener('resize',kb);
+  })(); }catch(e){}
   try{ var vv=window.visualViewport, mx=Math.max(window.innerHeight,vv?vv.height:0); if(vv){ vv.addEventListener('resize',function(){ mx=Math.max(mx,vv.height); if(vv.height>=mx-80){ var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); } }); } }catch(e){}
 })();
 </script>
