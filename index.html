@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b245">
+<meta name="volka-build" content="b246">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1017,6 +1017,12 @@ body.adult .rpbar button{background:rgba(255,255,255,.12)!important;color:#fbeee
 .qt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* b244: ventana obligatoria de isla */
 #isOv{position:fixed;inset:0;z-index:71;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto}#isOv.hidden{display:none}#isOv h2{margin:0;font-size:1.4rem;letter-spacing:.04em}#isOv p{margin:0;max-width:340px;font-size:.92rem;line-height:1.45}#isOv select{width:min(100%,320px);height:48px;border-radius:14px;padding:0 14px;font:inherit;font-size:1rem;background:var(--bub);color:var(--fg);border:1.5px solid var(--line)}#isOv .main{width:min(100%,320px)}
+
+#pfBar{height:8px;border-radius:8px;background:rgba(127,127,127,.25);overflow:hidden}#pfBar i{display:block;height:100%;width:0;background:#C8F23A;border-radius:8px;transition:width .4s}
+.pfS{border:1.5px solid var(--bd2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.pfS.ok{border-color:rgba(120,200,70,.6)}
+.pfS b{font-size:.92rem}.pfS .pfh{display:flex;gap:8px;align-items:center}.pfS .pfh span{flex:none}.pfS p{margin:0;font-size:.8rem;line-height:1.4;opacity:.85}
+.pfS button{align-self:flex-start;border:0;border-radius:12px;padding:9px 14px;font-weight:700;background:#C8F23A;color:#111;font-size:.85rem}
+.pfS details summary{font-size:.8rem;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1103,6 +1109,8 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <div class="dh"><span>AJUSTES</span><button class="ib" id="dClose" type="button" aria-label="Cerrar">✕</button></div>
     <div class="dbody">
       <div id="dHi"><div id="hmHello"></div><div id="hmStreak"></div><div id="hmToday"></div><div id="hmInv"></div></div>
+      <section class="dsec" id="pfSec"><h3 class="sec">🏆 ¿Cómo ser el perfecto integrante de VOLKA?</h3>
+        <div id="pfBar"><i></i></div><div class="small" id="pfCnt"></div><div id="pfList"></div></section>
       <section class="dsec"><h3 class="sec">Avisos</h3>
         <button id="nbBig" type="button"><span class="ni">🔕</span><span id="nbTx">Avisos desactivados<small>Toca para activarlos</small></span></button>
         <div class="hidden"><input type="checkbox" id="notif"></div>
@@ -3613,7 +3621,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('dmBack').addEventListener('click',function(){ showView('inbox'); });
 
   $('setBtn').addEventListener('click',function(){ openDrawer(); });
-  function openDrawer(){ $('drawer').classList.add('open'); $('scrim').classList.remove('hidden'); $('drawer').setAttribute('aria-hidden','false'); renderNear(); }
+  function openDrawer(){ $('drawer').classList.add('open'); $('scrim').classList.remove('hidden'); $('drawer').setAttribute('aria-hidden','false'); renderNear(); try{ window.__pfDraw&&window.__pfDraw(); }catch(e){} }
   function closeDrawer(){ $('drawer').classList.remove('open'); $('scrim').classList.add('hidden'); $('drawer').setAttribute('aria-hidden','true'); }
   $('menuBtn').addEventListener('click',openDrawer); $('dClose').addEventListener('click',closeDrawer); $('scrim').addEventListener('click',closeDrawer);
   function persistLoc(){ store('volka_loc',JSON.stringify({loc:loc,island:island,vis:vis,age:ageOk})); }
@@ -3783,6 +3791,43 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   window.addEventListener('appinstalled',function(){ store('volka_inst','never'); try{ $('instOv').classList.add('hidden'); }catch(e){} $('installBtn').classList.add('hidden'); $('installHelp').classList.add('hidden'); });
   var isStandalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
   if(isStandalone) $('installHelp').classList.add('hidden');
+
+  /* b246 panel perfecto integrante */
+  (function(){
+    var VB=window.VBR||'tu navegador';
+    function ios(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+    var instTxt=ios()?'1) Pulsa el botón Compartir (cuadrado con flecha). 2) Elige “Añadir a pantalla de inicio”. 3) Pulsa “Añadir”. Ábrela desde ese icono.':
+      ({'Chrome':'1) Toca ⋮ (arriba a la derecha). 2) Elige “Instalar aplicación” o “Añadir a pantalla de inicio”. 3) Confirma.','Brave':'1) Toca ⋮ (abajo o arriba a la derecha). 2) Elige “Instalar aplicación” o “Añadir a pantalla de inicio”. 3) Confirma.','Edge':'1) Toca ⋯ (abajo). 2) Elige “Añadir al teléfono”. 3) Confirma.','Firefox':'1) Toca ⋮. 2) Elige “Instalar”. 3) Confirma.','Samsung Internet':'1) Toca ☰ (abajo a la derecha). 2) Elige “Añadir página a” → “Pantalla de inicio”. 3) Confirma.','Opera':'1) Toca ⋮. 2) Elige “Pantalla de inicio”. 3) Confirma.'}[VB]||'Abre el menú de tu navegador (⋮) y elige “Instalar aplicación” o “Añadir a pantalla de inicio”.');
+    var locTxt='Toca el icono de la izquierda de la dirección (arriba) → Permisos → Ubicación → Permitir. Si no, en los ajustes del móvil: Aplicaciones → '+VB+' → Permisos → Ubicación → Permitir. Luego vuelve y pulsa el botón.';
+    var geoDenied=false;
+    try{ if(navigator.permissions) navigator.permissions.query({name:'geolocation'}).then(function(p){ geoDenied=p.state==='denied'; p.onchange=function(){ geoDenied=p.state==='denied'; pfDraw(); }; }); }catch(e){}
+    function step(n,done,title,txt,btn,fn,help){
+      var d=document.createElement('div'); d.className='pfS'+(done?' ok':'');
+      var h=document.createElement('div'); h.className='pfh'; var sp=document.createElement('span'); sp.textContent=done?'✅':'⬜'; var b=document.createElement('b'); b.textContent='Paso '+n+') '+title; h.appendChild(sp); h.appendChild(b); d.appendChild(h);
+      if(txt){ var p=document.createElement('p'); p.textContent=txt; d.appendChild(p); }
+      if(!done&&btn){ var bt=document.createElement('button'); bt.type='button'; bt.textContent=btn; bt.addEventListener('click',fn); d.appendChild(bt); }
+      if(!done&&help){ var dt=document.createElement('details'); var sm=document.createElement('summary'); sm.textContent=help[0]; var pp=document.createElement('p'); pp.textContent=help[1]; dt.appendChild(sm); dt.appendChild(pp); d.appendChild(dt); }
+      return d; }
+    function pfDraw(){
+      var L=$('pfList'); if(!L) return; L.textContent=''; L.style.cssText='display:flex;flex-direction:column;gap:8px';
+      var hasLoc=!!loc, hasIsl=!!island, locOk=hasLoc&&hasIsl;
+      var inst=isStandalone;
+      var nOn=false; try{ nOn=notifOn(); }catch(e){}
+      var denied=typeof Notification!=='undefined'&&Notification.permission==='denied', noApi=typeof Notification==='undefined';
+      var acc=false; try{ acc=acLinked(); }catch(e){}
+      var photo=!!(myAvatar||pav(myId));
+      var st=[locOk,inst,nOn,acc,photo], n=st.filter(Boolean).length;
+      $('pfBar').firstChild.style.width=Math.round(n/st.length*100)+'%';
+      $('pfCnt').textContent=n===st.length?'🎉 ¡Eres un integrante perfecto de VOLKA!':n+' de '+st.length+' pasos completados';
+      L.appendChild(step(1,locOk,'Ubicación e isla al día',locOk?'Tu ubicación y tu isla están guardadas.':(hasLoc?'':'Falta tu ubicación. ')+(hasIsl?'':'Falta elegir tu isla (abajo, en Ubicación). ')+'Así ves a quién tienes cerca.',hasLoc?'':'📍 Activar ubicación',function(){ $('locBtn').click(); setTimeout(pfDraw,2500); },geoDenied||(!hasLoc)?['¿Te da error?',locTxt]:null));
+      L.appendChild(step(2,inst,'Tener la app instalada',inst?'Ya tienes VOLKA instalada. 👌':(ios()?'En iPhone es imprescindible para recibir avisos.':'Se abre más rápido, a pantalla completa y sin barras del navegador.'),deferredInstall?'📲 Instalar ahora':'',function(){ $('installBtn').click(); setTimeout(pfDraw,1500); },deferredInstall?null:['Cómo instalarla en '+VB,instTxt+' (Si ya la instalaste, ábrela desde su icono.)']));
+      L.appendChild(step(3,nOn,'Tener las notificaciones activadas',nOn?'Te avisamos de mensajes, fuegos y planes aunque la app esté cerrada.':'Para no perderte mensajes, fuegos ni comentarios.',(denied||noApi)?'':'🔔 Activar notificaciones',function(){ $('nbBig').click(); setTimeout(pfDraw,1500); setTimeout(pfDraw,4000); },(denied||noApi||!nOn)?[denied?'Están bloqueadas: cómo desbloquearlas':'¿Te da error?',window.VBRS]:null));
+      L.appendChild(step(4,acc,'Guardar tu cuenta',acc?'Tu cuenta está guardada: no perderás nada.':'Con email y contraseña no pierdes tu perfil, fotos ni mensajes si cambias de móvil.','🔐 Guardar mi cuenta',function(){ $('acBtn').click(); }));
+      L.appendChild(step(5,photo,'Poner tu foto de perfil',photo?'Genial, la gente te reconoce.':'Los perfiles con foto reciben muchos más fuegos y mensajes.','📷 Poner mi foto',function(){ openSheet(myId,null,null,true); }));
+    }
+    window.__pfDraw=pfDraw; pfDraw();
+    setInterval(function(){ if($('drawer').classList.contains('open')) pfDraw(); },2000);
+  })();
   function closeInst(){ $('instOv').classList.add('hidden'); }
   $('instLater').addEventListener('click',function(){ store('volka_inst',String(Date.now())); closeInst(); });
   $('instNever').addEventListener('click',function(){ store('volka_inst','never'); closeInst(); });
