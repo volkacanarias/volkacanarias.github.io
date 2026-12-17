@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b222">
+<meta name="volka-build" content="b223">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -871,6 +871,26 @@ header #setBtn svg{width:20.5px!important;height:20.5px!important}
 header #bellBtn svg{width:27.8px!important;height:27.8px!important}
 header #ttlBtn,header[data-w] #ttlBtn,header #ttlBtn:not(.off){transform:translate(-.67px,-7.1px)!important}
 header #ttlBtn #ttlTx,body.adult header #ttlBtn #ttlTx,header #ttlBtn.off #ttlTx,header #ttlBtn:not(.off) #ttlTx,body.adult header #ttlBtn:not(.off) #ttlTx{font-size:20px!important;transform:translateY(8.1px)!important}
+/* b223: liquid glass + avisos tipo iPhone + píldora que se transforma */
+#tabs{background:linear-gradient(155deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.10) 46%,rgba(255,255,255,.22) 100%)!important;-webkit-backdrop-filter:blur(20px) saturate(2.1) brightness(1.06);backdrop-filter:blur(20px) saturate(2.1) brightness(1.06);border:1px solid rgba(255,255,255,.42)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1.5px 0 rgba(255,255,255,.18),inset 0 0 18px rgba(255,255,255,.16),0 12px 36px rgba(0,0,0,.30)!important;transition:background .7s ease,border-color .7s ease,box-shadow .7s ease,border-radius .7s ease}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #tabs{background:linear-gradient(155deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,.12) 100%)!important;border-color:rgba(255,255,255,.26)!important}}
+:root[data-theme=dark] #tabs{background:linear-gradient(155deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,.12) 100%)!important;border-color:rgba(255,255,255,.26)!important}
+body.adult #tabs{background:linear-gradient(155deg,rgba(255,110,120,.34) 0%,rgba(255,60,70,.08) 46%,rgba(255,90,100,.20) 100%)!important;border-color:rgba(255,120,130,.45)!important;box-shadow:inset 0 1.5px 0 rgba(255,170,175,.65),inset 0 -1.5px 0 rgba(255,80,90,.2),inset 0 0 18px rgba(255,70,80,.18),0 12px 36px rgba(120,0,10,.40)!important}
+#tabs button{transition:background-color .6s ease,color .6s ease,opacity .3s,transform .3s ease!important}
+#tabs button.on{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 60%),var(--btn)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.18)}
+#tabs .ti.sv svg,#tabs .ti.sv svg *{transition:stroke .6s ease,fill .6s ease}
+@keyframes pillMorph{0%{scale:1 1}28%{scale:1.05 .86}58%{scale:.98 1.1}100%{scale:1 1}}
+#tabs.morph{animation:pillMorph .85s cubic-bezier(.3,.7,.2,1)}
+#toast{left:50%;width:min(94vw,480px);max-width:none;box-sizing:border-box;padding:11px 14px;border-radius:24px;display:flex!important;align-items:center;gap:11px;color:var(--fg);font-weight:500;background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34))!important;-webkit-backdrop-filter:blur(26px) saturate(2);backdrop-filter:blur(26px) saturate(2);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 14px 40px rgba(0,0,0,.28);text-align:left}
+#toast.hidden{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #toast{background:linear-gradient(160deg,rgba(70,72,66,.62),rgba(30,32,28,.5))!important;border-color:rgba(255,255,255,.18);color:#fff}}
+:root[data-theme=dark] #toast{background:linear-gradient(160deg,rgba(70,72,66,.62),rgba(30,32,28,.5))!important;border-color:rgba(255,255,255,.18);color:#fff}
+body.adult #toast{background:linear-gradient(160deg,rgba(120,30,38,.66),rgba(40,8,12,.55))!important;border-color:rgba(255,120,130,.35);color:#fff}
+#toast .tIc{flex:none;width:38px;height:38px;border-radius:10px;background:#0d0f0b;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}#toast .tIc svg{--logo:#fff}
+#toast .tBd{min-width:0;flex:1}#toast .tHd{display:flex;justify-content:space-between;font-size:.7rem;letter-spacing:.06em;opacity:.65;text-transform:uppercase;margin-bottom:1px}#toast .tHd b{font-weight:700}
+#toast .tTx{font-size:.9rem;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#toast .tB2{font-size:.84rem;opacity:.85;line-height:1.25;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@keyframes ndrop{0%{opacity:0;transform:translate(-50%,-140%) scale(.94)}60%{opacity:1;transform:translate(-50%,6px) scale(1.01)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+#toast:not(.hidden){animation:ndrop .5s cubic-bezier(.2,.8,.2,1)}
 </style>
 </head>
 <body>
@@ -1698,7 +1718,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     window.scrollTo(0,sy);
   }
   $('adUp').addEventListener('click',function(){ if(ageOk!==true){ alert('Confirma que tienes 18 años o más.'); return; } openAttach('ain'); });
-  function sweepFx(on){ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return; if(document.body.classList.contains('adult')===!!on) return; var old=getComputedStyle(document.body).backgroundColor, b=$('hdCr'), r=b&&b.getBoundingClientRect(), x=(r&&r.width)?r.left+r.width/2:innerWidth/2, y=(r&&r.width)?r.top+r.height/2:80, end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+20; var o=document.createElement('div'); o.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none;background:'+old; document.body.appendChild(o); var t0=performance.now(), D=620; function f(t){ var p=Math.min(1,(t-t0)/D), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, rr=e*end; var m='radial-gradient(circle at '+x+'px '+y+'px, transparent '+rr+'px, #000 '+(rr+26)+'px)'; o.style.webkitMaskImage=m; o.style.maskImage=m; if(p<1) requestAnimationFrame(f); else o.remove(); } requestAnimationFrame(f); }
+  function sweepFx(on){ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return; if(document.body.classList.contains('adult')===!!on) return; var o=document.createElement('div'); o.style.cssText='position:fixed;inset:0;z-index:14;pointer-events:none;background:#000;opacity:0'; document.body.appendChild(o); var tb=$('tabs'); if(tb){ tb.classList.remove('morph'); void tb.offsetWidth; tb.classList.add('morph'); setTimeout(function(){ tb.classList.remove('morph'); },900); } var an=o.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.34},{opacity:0}],{duration:950,easing:'ease-in-out'}); an.onfinish=function(){ o.remove(); }; setTimeout(function(){ if(o.parentNode) o.remove(); },1400); }
   function adBodyOn(on){ try{ sweepFx(on); }catch(e){} document.body.classList.toggle('adult',!!on); var m=document.querySelector('meta[name=theme-color]'); if(m){ if(on){ m.dataset.o=m.content; m.content='#0b0405'; } else if(m.dataset.o){ m.content=m.dataset.o; } } var n=$('navMe'); if(n){ if(on&&animCur){ animAv(n,animCur.label); } else if(typeof refreshMine==='function'){ n.style.background=''; n.classList.remove('an'); n.removeAttribute('title'); refreshMine(); } } }
   function adEnter(){ adBodyOn(true); adStartThreads(); adStartLC(); adSet(window.__adTab===undefined?3:window.__adTab); adBellUpd(); clearInterval(window.__adOT); window.__adOT=setInterval(function(){ if(adTab===3&&document.body.classList.contains('adult')) adDrawHome(); if(adTab===1) adBanUpd(); },20000); }
   function adLeave(){ adStopAll(); if(adRdU){ try{ adRdU(); }catch(e){} adRdU=null; } clearInterval(window.__adOT); adBodyOn(false); document.body.classList.remove('crs','msgs'); var a=$('adAll'); if(a) a.remove(); }
@@ -2663,7 +2683,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   setInterval(chBanUpd,30000);
   $('chHi').addEventListener('click',function(){ var b=this; if(!coll||sending) return; b.disabled=true; coll.add({text:'👋 ¡Hola, tribu!',name:myName,uid:myId,ts:Date.now()}).then(function(){ stickBottom(); },function(){}); setTimeout(function(){ b.disabled=false; },30000); });
   (function(){ var q=$('dmQuick'); ['👋 Hola','¿Qué tal?','😄','¿De dónde eres?','¿Estás cerca?','¿Quedamos?'].forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.addEventListener('click',function(){ sendDm('',t); }); q.appendChild(b); }); })();
-  function notifyEvt(title,body,tag){ if(!document.hidden){ showToastText(title); try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){} return; } if(notifOn()) sysNotify(title,body||'VOLKA Canarias',tag).catch(function(){}); }
+  function notifyEvt(title,body,tag){ if(!document.hidden){ showToastText(title,undefined,body); try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){} return; } if(notifOn()) sysNotify(title,body||'VOLKA Canarias',tag).catch(function(){}); }
   function chg(sn,fn){ try{ sn.docChanges().forEach(function(c){ if(c.type==='added') fn(c.doc.data()||{},c.doc.id); }); }catch(e){} }
   function makeInstFile(src){ return new Promise(function(res,rej){
     var im=new Image(); im.onload=function(){
@@ -3083,9 +3103,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var firstDm=true;
   function notifOn(){ return store('volka_notif')==='1'&&typeof Notification!=='undefined'&&Notification.permission==='granted'; }
   var toastT=null;
-  function showToastText(t,ms){ var e=$('toast'); e.textContent=t; e.classList.remove('hidden'); e.onclick=function(){ e.classList.add('hidden'); }; clearTimeout(toastT); toastT=setTimeout(function(){ e.classList.add('hidden'); },ms||3500); }
+  function paintToast(e,t,b){ e.textContent=''; var ic=document.createElement('div'); ic.className='tIc'; ic.innerHTML='<svg width="26" height="23"><use href="#logo"/></svg>'; var bd=document.createElement('div'); bd.className='tBd'; var hd=document.createElement('div'); hd.className='tHd'; var a=document.createElement('b'); a.textContent='VOLKA'; var c=document.createElement('span'); c.textContent='ahora'; hd.appendChild(a); hd.appendChild(c); var tx=document.createElement('div'); tx.className='tTx'; tx.textContent=t; bd.appendChild(hd); bd.appendChild(tx); if(b){ var bb=document.createElement('div'); bb.className='tB2'; bb.textContent=b; bd.appendChild(bb); } e.appendChild(ic); e.appendChild(bd); e.style.transform=''; e.style.opacity=''; }
+  function showToastText(t,ms,b){ var e=$('toast'); paintToast(e,t,b); e.classList.remove('hidden'); e.onclick=function(){ e.classList.add('hidden'); }; clearTimeout(toastT); toastT=setTimeout(function(){ e.classList.add('hidden'); },ms||3500); }
   function showToast(x){
-    var t=$('toast'); t.textContent='💬 Mensaje privado de '+nameOf(x.from); t.classList.remove('hidden');
+    var t=$('toast'); paintToast(t,'Mensaje privado de '+nameOf(x.from),'Toca para abrirlo'); t.classList.remove('hidden');
     t.onclick=function(){ t.classList.add('hidden'); showView('inbox'); openDm(x.from); };
     clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.add('hidden'); },7000);
     try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
@@ -3720,6 +3741,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ tag(n); if(n.nodeType===1&&n.querySelectorAll) n.querySelectorAll(SEL).forEach(tag); }); }); }).observe(document.body,{childList:true,subtree:true});
   window.addEventListener('scroll',function(){ win(700); },{passive:true,capture:true});
   document.querySelectorAll('.view').forEach(function(v){ var was=v.classList.contains('hidden'); new MutationObserver(function(){ var h=v.classList.contains('hidden'); if(was&&!h){ was=false; win(1400); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); setTimeout(function(){ v.classList.remove('vin'); },400); } else was=h; }).observe(v,{attributes:true,attributeFilter:['class']}); });
+}catch(e){} })();
+</script>
+<script>
+(function(){ try{ var t=document.getElementById('toast'); if(!t) return; var y0=null,dy=0;
+  t.addEventListener('touchstart',function(e){ y0=e.touches[0].clientY; dy=0; },{passive:true});
+  t.addEventListener('touchmove',function(e){ if(y0===null) return; dy=Math.min(0,e.touches[0].clientY-y0); t.style.transform='translate(-50%,'+dy+'px)'; t.style.opacity=String(Math.max(.2,1+dy/120)); },{passive:true});
+  t.addEventListener('touchend',function(){ if(y0===null) return; if(dy<-28){ t.classList.add('hidden'); } t.style.transform=''; t.style.opacity=''; y0=null; dy=0; });
 }catch(e){} })();
 </script>
 </body>
