@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b247">
+<meta name="volka-build" content="b248">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1023,6 +1023,12 @@ body.adult .rpbar button{background:rgba(255,255,255,.12)!important;color:#fbeee
 .pfS b{font-size:.92rem}.pfS .pfh{display:flex;gap:8px;align-items:center}.pfS .pfh span{flex:none}.pfS p{margin:0;font-size:.8rem;line-height:1.4;opacity:.85}
 .pfS button{align-self:flex-start;border:0;border-radius:12px;padding:9px 14px;font-weight:700;background:#C8F23A;color:#111;font-size:.85rem}
 .pfS details summary{font-size:.8rem;font-weight:600;cursor:pointer}
+
+#pfHome{position:relative;margin:10px 0;padding:14px;border-radius:18px;background:var(--other);color:var(--otherfg);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+#pfHome .pfHt{font-weight:800;font-size:.95rem;padding-right:34px}#pfHome #pfHl{line-height:1.5}
+#pfHx{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bd2);background:transparent;color:inherit;font-size:1rem;padding:0}
+#pfHb{height:8px;border-radius:8px;background:rgba(127,127,127,.25);overflow:hidden}#pfHb i{display:block;height:100%;width:0;background:#C8F23A;border-radius:8px}
+#pfHgo{align-self:flex-start;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#C8F23A;color:#111}
 </style>
 </head>
 <body>
@@ -1169,6 +1175,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   <div id="vHome" class="view hidden">
     <div id="stBand"><div class="hsec" id="stHdr">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div></div>
     <button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button>
+    <div id="pfHome" class="hidden"><button id="pfHx" type="button" aria-label="Cerrar">✕</button><div class="pfHt">🏆 Sé un integrante perfecto de VOLKA</div><div id="pfHb"><i></i></div><div id="pfHl" class="small"></div><button id="pfHgo" type="button">Completar ahora</button></div>
     <div id="hmAnn"></div>
     <div id="hmFicha" class="hmf">
       <div class="hsec">AHORA EN LÍNEA</div><div id="hmPicksNote" class="small hidden"></div><div id="hmPicks"></div>
@@ -3827,6 +3834,23 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       L.appendChild(step(4,acc,'Guardar tu cuenta',acc?'Tu cuenta está guardada: no perderás nada.':'Con email y contraseña no pierdes tu perfil, fotos ni mensajes si cambias de móvil.','🔐 Guardar mi cuenta',function(){ $('acBtn').click(); }));
       L.appendChild(step(5,photo,'Poner tu foto de perfil',photo?'Genial, la gente te reconoce.':'Los perfiles con foto reciben muchos más fuegos y mensajes.','📷 Poner mi foto',function(){ openSheet(myId,null,null,true); }));
     }
+
+    /* b248 tarjeta en inicio */
+    function pfDay(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+    function pfHome(){
+      var c=$('pfHome'); if(!c) return;
+      var nOn=false,acc=false; try{ nOn=notifOn(); }catch(e){} try{ acc=acLinked(); }catch(e){}
+      var items=[[!!(loc&&island),'📍 Ubicación e isla'],[isStandalone,'📲 Instalar la app'],[nOn,'🔔 Activar notificaciones'],[acc,'🔐 Guardar tu cuenta'],[!!(myAvatar||pav(myId)),'📷 Foto de perfil']];
+      var miss=items.filter(function(x){return !x[0];});
+      var skip=''; try{ skip=store('volka_pfskip')||''; }catch(e){}
+      var show=!!(myId&&myName)&&store('volka_v2')==='1'&&miss.length>0&&skip!==pfDay();
+      c.classList.toggle('hidden',!show); if(!show) return;
+      $('pfHb').firstChild.style.width=Math.round((items.length-miss.length)/items.length*100)+'%';
+      $('pfHl').textContent='Te falta: '+miss.map(function(x){return x[1];}).join(' · ');
+    }
+    $('pfHx').addEventListener('click',function(){ store('volka_pfskip',pfDay()); pfHome(); });
+    $('pfHgo').addEventListener('click',function(){ openDrawer(); var e=$('pfSec'); if(e) setTimeout(function(){ try{ e.scrollIntoView({block:'start'}); }catch(x){} },250); });
+    setInterval(pfHome,2000); setTimeout(pfHome,800);
     window.__pfDraw=pfDraw; pfDraw();
     setInterval(function(){ if($('drawer').classList.contains('open')) pfDraw(); },2000);
   })();
