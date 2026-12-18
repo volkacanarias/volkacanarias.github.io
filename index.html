@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b265">
+<meta name="volka-build" content="b266">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1842,6 +1842,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adNotifs(){
     var out=[]; adMerge(adLikes,adGL).forEach(function(l){ if(l.to===myId&&l.uid&&l.uid!==myId&&!adBlk(l.uid)&&+l.ts) out.push({ts:+l.ts,u:l.uid,t:'le gustó tu instante',go:function(){ adSet(3); }}); });
     adMerge(adComs,adGC).forEach(function(c){ if(c.to===myId&&c.uid&&c.uid!==myId&&!adBlk(c.uid)&&+c.ts) out.push({ts:+c.ts,u:c.uid,t:'comentó: «'+String(c.text||'').slice(0,60)+'»',go:function(){ adOpenCm[c.inst]=1; adSet(3); }}); });
+    (function(){ var all=adMerge(adComs,adGC), mi={}; adComs.forEach(function(c){ if(c.uid===myId&&c.inst){ var t=+c.ts||0; if(!mi[c.inst]||t<mi[c.inst]) mi[c.inst]=t; } });
+      all.forEach(function(c){ if(c.to===myId||!c.uid||c.uid===myId||adBlk(c.uid)||!mi[c.inst]||!(+c.ts)||+c.ts<=mi[c.inst]) return; out.push({ts:+c.ts,u:c.uid,t:'también ha comentado en un instante donde comentaste: «'+String(c.text||'').slice(0,60)+'»',go:function(){ adOpenCm[c.inst]=1; adSet(3); }}); });
+      var me={}; (evComm||[]).forEach(function(c){ if(c.uid===myId&&c.ev){ var t=+c.ts||0; if(!me[c.ev]||t<me[c.ev]) me[c.ev]=t; } });
+      (evComm||[]).forEach(function(c){ if(!c.uid||c.uid===myId||adBlk(c.uid)||!me[c.ev]||!(+c.ts)||+c.ts<=me[c.ev]) return; var ev=events.filter(function(z){return z._id===c.ev;})[0]; if(!ev||ev.uid===myId||ev.cat!=='cruising') return; out.push({ts:+c.ts,u:c.uid,t:'también ha comentado en una quedada donde comentaste: «'+String(c.text||'').slice(0,60)+'»',go:function(){ adSet(4); }}); }); })();
     return out.sort(function(a,b){ return b.ts-a.ts; });
   }
   function adNdUpd(){ try{
@@ -3099,6 +3103,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       evComm.forEach(function(x){ if(!ok(x.uid)) return; var ev=events.filter(function(z){return z._id===x.ev;})[0]; if(ev&&ev.uid===myId) add('ecom',x,{ts:+x.ts||0,uid:ev.cat==='cruising'?'anon:'+animLb(x.name,x.uid):x.uid,ref:'ev:'+x.ev+':'+(ev.cat||''),t:'💬 comentó en tu plan: «'+String(x.text).slice(0,60)+'»'}); });
       Object.keys(rsvps).forEach(function(k){ var r=rsvps[k]; if(!r||r.st==='private'||!ok(r.uid)||!num(r.ts)) return; var ev=events.filter(function(z){return z._id===r.ev;})[0]; if(ev&&ev.uid===myId) add('ersv',r,{ts:r.ts,uid:ev.cat==='cruising'?'anon:'+animLb(r.anim,r.uid):r.uid,ref:'ev:'+r.ev+':'+(ev.cat||''),t:(r.st==='yes'?'✅ va a tu plan':'🤔 se está pensando tu plan')}); });
     })();
+    (function(){ var rx2=function(tx){ return typeof tx==='string'&&tx.toLowerCase().indexOf(mh)>=0; }, firstOf=function(arr,keyf){ var m={}; arr.forEach(function(x){ if(x.uid===myId){ var k=keyf(x), t=+x.ts||0; if(k&&(!m[k]||t<m[k])) m[k]=t; } }); return m; };
+      var mi=firstOf(icAll,function(x){ return x.inst; }); icAll.forEach(function(x){ if(!ok(x.uid)||x.to===myId||!mi[x.inst]||(+x.ts||0)<=mi[x.inst]||rx2(x.text)) return; add('icom',x,{ts:+x.ts||0,uid:x.uid,ref:x.inst,t:'💬 también ha comentado en un instante donde comentaste: «'+String(x.text||'').slice(0,60)+'»'}); });
+      var ms=firstOf(stCom,function(x){ return x.story; }); stCom.forEach(function(x){ if(!ok(x.uid)||!ms[x.story]||(+x.ts||0)<=ms[x.story]||rx2(x.text)) return; var st=stories.filter(function(z){return z._id===x.story;})[0]; if(!st||st.uid===myId) return; add('men',x,{ts:+x.ts||0,uid:x.uid,ref:'st:'+x.story,t:'💬 también ha comentado en una historia donde comentaste: «'+String(x.text||'').slice(0,60)+'»'}); });
+      var me=firstOf(evComm,function(x){ return x.ev; }); evComm.forEach(function(x){ if(!ok(x.uid)||!me[x.ev]||(+x.ts||0)<=me[x.ev]||rx2(x.text)) return; var ev=events.filter(function(z){return z._id===x.ev;})[0]; if(!ev||ev.uid===myId||ev.cat==='cruising') return; add('men',x,{ts:+x.ts||0,uid:x.uid,ref:'ev:'+x.ev,t:'💬 también ha comentado en un plan donde comentaste: «'+String(x.text||'').slice(0,60)+'»'}); }); })();
     fireRaw.forEach(function(x){ if(x.to===myId&&ok(x.from)) add('fire',x,{ts:x.ts,uid:x.from,t:'🔥 te ha dado fuego'}); });
     slRaw.forEach(function(x){ var st=stories.filter(function(z){return z._id===x.story;})[0]; if(st&&st.uid===myId&&ok(x.uid)) add('sfire',x,{ts:+x.ts||0,uid:x.uid,ref:x.story,t:'🔥 ha dado fuego a tu historia'}); });
     stCom.forEach(function(x){ var st=stories.filter(function(z){return z._id===x.story;})[0]; if(st&&st.uid===myId&&ok(x.uid)) add('scom',x,{ts:+x.ts||0,uid:x.uid,ref:x.story,t:'💬 comentó tu historia: «'+String(x.text).slice(0,60)+'»'}); });
