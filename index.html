@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b269">
+<meta name="volka-build" content="b270">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1542,7 +1542,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     Object.keys(profiles).forEach(function(id){
       var v=profiles[id]; if(id===myId||!v||myBlocks[id]) return; var _gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); if(_gs&&Date.now()-_gs>7*864e5) return;
       if(exFilter&&exFilter.length&&exFilter.indexOf(v.gender)<0) return;
-      var _on=online(v); if(exOnly&&!_on&&!(num(v.seen)&&now-v.seen<36e5)) return;
+      var _on=online(v); if(exOnly&&!_on&&!(num(v.seen)&&now-v.seen<72e5)) return;
       if(exPhoto&&String(v.avatar||'').length<100) return;
       var d=null,label='';
       if(loc&&num(v.lat)&&num(v.lon)){ d=km(loc,{lat:v.lat,lon:v.lon}); label=band(d); }
@@ -1917,6 +1917,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(keep!==true) renderExFilter();
     var g=$('grid'), n=$('exNote'); g.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
+    if(exOnly&&!window.__exRec){ window.__exRec=1; exLoadPage(function(){ if(!$('vExplore').classList.contains('hidden')) renderExplore(true); }); }
     var c=candidates();
     var allL=exDone||exOnly;
     if(!c.length){ if(!allL){ n.textContent='Buscando perfiles…'; exLoadPage(function(){ renderExplore(true); }); return; } n.textContent=exOnly?'Ahora mismo no hay nadie en línea con este filtro.':'Todavía no hay perfiles que mostrar con este filtro.'; return; }
@@ -1924,7 +1925,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var _nn=exOnly?c.filter(function(u){return !u.rec}).length:c.length; n.textContent=_nn+(allL?'':'+')+(_nn===1?' perfil':' perfiles')+(exOnly&&_nn<c.length?' en línea':'');
     var _dv=false;
     c.slice(0,exShown).forEach(function(u){
-      if(exOnly&&u.rec&&!_dv){ _dv=true; var dl=document.createElement('div'); dl.className='exrec'; dl.textContent='Se desconectaron hace menos de 1 hora'; g.appendChild(dl); }
+      if(exOnly&&u.rec&&!_dv){ _dv=true; var dl=document.createElement('div'); dl.className='exrec'; dl.textContent='Se desconectaron hace poco'; g.appendChild(dl); }
       var b=document.createElement('button'); b.type='button'; b.className='card'; var src=pav(u.id);
       if(AVRE.test(src)){ var im=document.createElement('img'); im.alt=''; im.src=src; b.appendChild(im); }
       else { var d=document.createElement('div'); d.className='ini'; d.textContent=nameOf(u.id).charAt(0).toUpperCase(); b.appendChild(d); }
