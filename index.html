@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b259">
+<meta name="volka-build" content="b260">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1838,7 +1838,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adNotifs(){
     var out=[]; adMerge(adLikes,adGL).forEach(function(l){ if(l.to===myId&&l.uid&&l.uid!==myId&&!adBlk(l.uid)&&+l.ts) out.push({ts:+l.ts,u:l.uid,t:'le gustó tu instante',go:function(){ adSet(3); }}); });
     adMerge(adComs,adGC).forEach(function(c){ if(c.to===myId&&c.uid&&c.uid!==myId&&!adBlk(c.uid)&&+c.ts) out.push({ts:+c.ts,u:c.uid,t:'comentó: «'+String(c.text||'').slice(0,60)+'»',go:function(){ adOpenCm[c.inst]=1; adSet(3); }}); });
-    adTh.forEach(function(t){ if(adUnread(t)&&!adBlk(adOther(t))) out.push({ts:+t.ts||0,u:adOther(t),t:'te escribió: '+String(t.last||'').slice(0,60),dm:1,go:function(){ adSet(2); adOpenConv(adOther(t)); }}); });
     return out.sort(function(a,b){ return b.ts-a.ts; });
   }
   function adNdUpd(){ try{
