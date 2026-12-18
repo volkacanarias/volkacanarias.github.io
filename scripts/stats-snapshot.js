@@ -40,7 +40,8 @@ function computeSnap(data, now, goals) {
   const isl = {}; P.forEach((p) => { const k = p.island || 'Sin indicar'; isl[k] = (isl[k] || 0) + 1; });
   const gm = {}; ks.forEach((k) => { gm[k] = 0; }); PF.forEach((p) => { if (!isGh(p)) return; const k = dayKey(day0((p.seen || p.joined) + 7 * D + 3600000) + 12 * 3600000); if (k in gm) gm[k]++; });
   out.m.ghost = ks.map((k) => gm[k]);
-  const snap = { v: 1, ts: now, days: ks, m: out.m, hrs: out.hrs, total: P.length, ghostN: PF.length - P.length, pf: PF.length, online: P.filter((p) => p.seen > now - 300000).length, isl: isl, goals: goals || {},
+  const ret = ks.map((k) => { const ds = day0(new Date(k + 'T12:00:00Z').getTime()); const C = PF.filter((p) => p.joined && p.joined >= ds - 6 * D && p.joined < ds + D && p.joined < now - 2 * D); return [C.filter((p) => p.seen > p.joined + D).length, C.length]; });
+  const snap = { v: 1, ts: now, days: ks, m: out.m, hrs: out.hrs, ret: ret, total: P.length, ghostN: PF.length - P.length, pf: PF.length, online: P.filter((p) => p.seen > now - 300000).length, isl: isl, goals: goals || {},
     health: { h_notif: data.pushIds ? [P.filter((p) => data.pushIds[p.id]).length, P.length] : null, h_acct: [P.filter((p) => p.acct === 1).length, P.length], h_isl: [P.filter((p) => p.island).length, P.length], h_ret: [r1.filter((p) => p.seen > p.joined + D).length, r1.length] } };
   return { snap, cache: newCache };
 }
@@ -74,6 +75,11 @@ if (require.main === module) (async () => {
   const pushIds = {}; (await db.collection('pushtokens').get()).docs.forEach((d) => { pushIds[d.id] = 1; });
   const gd = await db.doc('statshare_cfg/goals').get(), goals = gd.exists ? (gd.data() || {}) : {};
   const r = computeSnap({ profiles, events, usage, pushIds, cache }, now, goals);
+  const hd = await db.doc('statshare_cfg/hist').get(), hist = hd.exists ? ((hd.data() || {}).days || {}) : {}, tk = dayKey(now), hh = r.snap.health;
+  hist[tk] = { h_notif: hh.h_notif, h_acct: hh.h_acct, h_isl: hh.h_isl };
+  Object.keys(hist).sort().slice(0, -60).forEach((k) => { delete hist[k]; });
+  await db.doc('statshare_cfg/hist').set({ days: hist });
+  r.snap.hist = hist;
   const enc = encrypt(r.snap, c.key);
   await db.doc('statshare/' + c.id).set({ iv: enc.iv, ct: enc.ct, ts: now });
   await db.doc('statshare_cfg/cache').set({ days: r.cache });
