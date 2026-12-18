@@ -515,6 +515,23 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update, delete: if admin();
     }
+    function tpOk(id) { return signedIn() && id.split('_').size() == 3 && (id.split('_')[0] == request.auth.uid || id.split('_')[1] == request.auth.uid); }
+    match /typing/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts is number;
+    }
+    match /atyping/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts is number;
+    }
+    match /dmtyping/{id} {
+      allow read: if tpOk(id);
+      allow create, update: if tpOk(id) && id.split('_')[2] == request.auth.uid && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts is number;
+    }
+    match /adtyping/{id} {
+      allow read: if tpOk(id);
+      allow create, update: if tpOk(id) && id.split('_')[2] == request.auth.uid && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts is number;
+    }
     match /statshare_cfg/{id} {
       allow read, write: if admin();
     }

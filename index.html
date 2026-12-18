@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b260">
+<meta name="volka-build" content="b261">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1038,6 +1038,7 @@ html.ios #dmList,html.ios #adCv{padding-bottom:calc(124px + var(--kb,0px))!impor
 html.ios #vChat #list,html.ios #adCh{padding-bottom:calc(156px + var(--kbc,0px))!important}
 #stOv.held #stHead,#stOv.held #stBot,#stOv.held #stX{opacity:0;transition:opacity .15s}#stOv #stL,#stOv #stR{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.adult #fOv{z-index:76}
+.tyline{display:none;align-items:center;gap:8px;align-self:flex-start;font-size:.78rem;font-weight:600;opacity:.8;padding:4px 12px;border-radius:999px;background:rgba(127,127,127,.14);margin:2px 4px 4px;flex:none}.tyd{display:inline-flex;gap:3px}.tyd i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:tyb 1.2s infinite ease-in-out}.tyd i:nth-child(2){animation-delay:.18s}.tyd i:nth-child(3){animation-delay:.36s}@keyframes tyb{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
 </style>
 </head>
 <body>
@@ -4025,6 +4026,33 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(window.visualViewport){ window.visualViewport.addEventListener('resize',kbVar); window.visualViewport.addEventListener('scroll',kbVar); } window.addEventListener('resize',kbVar); window.addEventListener('focusin',function(){ setTimeout(kbVar,300); setTimeout(kbVar,700); }); window.addEventListener('focusout',function(){ setTimeout(kbVar,150); setTimeout(kbVar,500); });
     function kb(){ var h=window.visualViewport?window.visualViewport.height:innerHeight; if(h>pv+60){ [0,100,250,500,900].forEach(function(t){ setTimeout(down,t); }); } pv=h; }
     if(window.visualViewport) window.visualViewport.addEventListener('resize',kb); window.addEventListener('resize',kb);
+  })(); }catch(e){}
+  try{ (function(){
+    var FRESH=7000, lastW={}, act={}, tp=null;
+    function Line(listId){ var el=document.createElement('div'); el.className='tyline'; el.innerHTML='<span class="tyd"><i></i><i></i><i></i></span><span class="tyt"></span>'; var on=false, obs=null, host=null, txt=el.querySelector('.tyt');
+      function near(h){ return h.scrollHeight-h.scrollTop-h.clientHeight<170; }
+      function attach(){ var l=document.getElementById(listId); if(!l) return; var nr=near(l);
+        if(host!==l){ if(obs) obs.disconnect(); host=l; obs=new MutationObserver(function(){ if(!on||!host) return; if(el.parentNode===host&&host.lastChild===el) return; obs.disconnect(); var n2=near(host); host.appendChild(el); if(n2) host.scrollTop=host.scrollHeight; obs.observe(host,{childList:true}); }); obs.observe(host,{childList:true}); }
+        if(el.parentNode!==host||host.lastChild!==el){ obs.disconnect(); host.appendChild(el); obs.observe(host,{childList:true}); }
+        if(nr) host.scrollTop=host.scrollHeight; }
+      return { show:function(t){ if(txt.textContent!==t) txt.textContent=t; if(!on){ on=true; el.style.display='flex'; } attach(); }, hide:function(){ if(on){ on=false; el.style.display='none'; } } }; }
+    function ping(path){ var t=Date.now(); if(t-(lastW[path]||0)<2500) return; lastW[path]=t; act[path]=1; db.doc(path).set({ts:t}).catch(function(){}); }
+    var ins=[['txt',function(){ return 'typing/'+myId; }],['adIn',function(){ return 'atyping/'+myId; }],['dmTxt',function(){ return curPair?'dmtyping/'+curPair+'_'+myId:null; }],['adCIn',function(){ return adPair?'adtyping/'+adPair+'_'+myId:null; }]];
+    ins.forEach(function(x){ var e=document.getElementById(x[0]); if(!e) return; e.addEventListener('input',function(){ if(!myId||!e.value.trim()) return; var p=x[1](); if(p) ping(p); }); });
+    setInterval(function(){ Object.keys(act).forEach(function(p){ var x=null; ins.forEach(function(i){ if(i[1]()===p) x=document.getElementById(i[0]); }); if(!x||!x.value.trim()||Date.now()-lastW[p]>60000){ if(Date.now()-lastW[p]>1200||!x||!x.value.trim()){ delete act[p]; lastW[p]=0; db.doc(p).set({ts:0}).catch(function(){}); } } }); },1500);
+    function watchColl(coll,listId,blk){ var unsub=null, docs={}, rs=0, line=Line(listId);
+      function stop(){ if(unsub){ unsub(); unsub=null; } docs={}; }
+      function start(){ stop(); rs=Date.now(); unsub=db.collection(coll).where('ts','>',Date.now()-20000).onSnapshot(function(sn){ docs={}; sn.docs.forEach(function(d){ if(d.id!==myId) docs[d.id]=(d.data()||{}).ts||0; }); paint(); },function(){}); }
+      function paint(){ var n=0, t=Date.now(); Object.keys(docs).forEach(function(k){ if(t-docs[k]<FRESH&&!blk(k)) n++; }); if(n) line.show(n>1?'Varias personas están escribiendo…':'Alguien está escribiendo…'); else line.hide(); }
+      setInterval(function(){ var l=document.getElementById(listId), vis=!!(l&&l.offsetParent!==null&&myId&&db); if(vis&&(!unsub||Date.now()-rs>50000)) start(); else if(!vis&&unsub){ stop(); line.hide(); } else paint(); },1500); }
+    function watchDoc(listId,getPath){ var cur=null, unsub=null, ts=0, line=Line(listId);
+      setInterval(function(){ var p=null; try{ p=getPath(); }catch(e){} if(p!==cur){ if(unsub){ unsub(); unsub=null; } cur=p; ts=0; line.hide(); if(p) unsub=db.doc(p).onSnapshot(function(d){ ts=d.exists?((d.data()||{}).ts||0):0; },function(){}); }
+        if(cur&&Date.now()-ts<FRESH) line.show('Escribiendo…'); else line.hide(); },1000); }
+    function oth(p){ var a=String(p).split('_'); return a[0]===myId?a[1]:a[0]; }
+    watchColl('typing','list',function(k){ return !!myBlocks[k]; });
+    watchColl('atyping','adCh',function(k){ try{ return !!adBlk(k); }catch(e){ return false; } });
+    watchDoc('dmList',function(){ return curPair&&!$('vDm').classList.contains('hidden')?'dmtyping/'+curPair+'_'+oth(curPair):null; });
+    watchDoc('adCv',function(){ var b=$('adConvBox'); return adPair&&b&&!b.classList.contains('hidden')?'adtyping/'+adPair+'_'+oth(adPair):null; });
   })(); }catch(e){}
   try{ var vv=window.visualViewport, mx=Math.max(window.innerHeight,vv?vv.height:0); if(vv){ vv.addEventListener('resize',function(){ mx=Math.max(mx,vv.height); if(vv.height>=mx-80){ var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); } }); } }catch(e){}
 })();
