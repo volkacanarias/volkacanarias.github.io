@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b263">
+<meta name="volka-build" content="b264">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1040,6 +1040,7 @@ html.ios #vChat #list,html.ios #adCh{padding-bottom:calc(156px + var(--kbc,0px))
 body.adult #fOv{z-index:76}
 .tyline{display:none;align-items:center;gap:8px;align-self:flex-start;font-size:.78rem;font-weight:600;opacity:.8;padding:4px 12px;border-radius:999px;background:rgba(127,127,127,.14);margin:2px 4px 4px;flex:none}.tyd{display:inline-flex;gap:3px}.tyd i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:tyb 1.2s infinite ease-in-out}.tyd i:nth-child(2){animation-delay:.18s}.tyd i:nth-child(3){animation-delay:.36s}@keyframes tyb{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
 #hmNew{position:fixed;left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top,0px));z-index:25;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:.85rem;background:#c8f560;color:#111;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}body.adult #hmNew{display:none!important}
+.thread .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 3px rgba(255,59,92,.25);margin-left:8px}
 </style>
 </head>
 <body>
@@ -1887,7 +1888,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adEnter(){ adBodyOn(true); adStartThreads(); adStartLC(); adSet(window.__adTab===undefined?3:window.__adTab); adBellUpd(); clearInterval(window.__adOT); window.__adOT=setInterval(function(){ if(adTab===3&&document.body.classList.contains('adult')) adDrawHome(); if(adTab===1) adBanUpd(); },20000); }
   function adLeave(){ adStopAll(); if(adRdU){ try{ adRdU(); }catch(e){} adRdU=null; } clearInterval(window.__adOT); adBodyOn(false); document.body.classList.remove('crs','msgs'); var a=$('adAll'); if(a) a.remove(); }
   function showView(v){ document.body.classList.remove('mapfull');
-    var _pv=window.__v; animSwitch(_pv,v); if(_pv&&_pv!==v&&['chat','events','cruising','explore'].indexOf(_pv)>=0) store('volka_vs_'+_pv,seenNow(_pv)); window.__v=v; navUpd(); if(['chat','events','cruising','explore'].indexOf(v)>=0){ store('volka_vs_'+v,seenNow(v)); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
+    var _pv=window.__v; if(_pv==='inbox'||v==='inbox') store('volka_inbseen',String(Date.now())); animSwitch(_pv,v); if(_pv&&_pv!==v&&['chat','events','cruising','explore'].indexOf(_pv)>=0) store('volka_vs_'+_pv,seenNow(_pv)); window.__v=v; navUpd(); if(v==='inbox'){ try{ updateBadge(); }catch(e){} } if(['chat','events','cruising','explore'].indexOf(v)>=0){ store('volka_vs_'+v,seenNow(v)); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
     ['home','chat','explore','events','cruising','inbox','dm','profile'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
     document.body.classList.toggle('msgs',v==='chat'||v==='inbox'||v==='dm'); var TT={home:'VOLKA',chat:'La Tribu',explore:'Explorar',events:'Planes',cruising:'Zona +18',inbox:'Mensajes',dm:'Mensajes',profile:'Perfil'}; if($('ttlTx')) $('ttlTx').textContent='VOLKA'; document.querySelector('header').dataset.w=(v==='events'?'e':v==='cruising'?'c':'h'); $('hdEv').classList.toggle('act',v==='events'); $('hdCr').classList.toggle('act',v==='cruising'); $('ttlBtn').classList.toggle('off',v==='events'||v==='cruising'); var hh=document.querySelector('header'); if(hh) hh.style.display=(v==='profile')?'none':'';
     document.querySelectorAll('#tabs button').forEach(function(b){ var on=b.dataset.v===(v==='dm'?'inbox':v)||(b.id==='nvMsg'&&(v==='inbox'||v==='dm')); b.classList.toggle('on',on); if(on&&b.scrollIntoView) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
@@ -2084,7 +2085,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function clearedAt(p){ return +store('volka_clear_'+p)||0; }
   function readTs(p){ return +store('volka_read_'+p)||0; }
   function isUnread(t){ return t.from!==myId&&num(t.ts)&&t.ts>clearedAt(t.id)&&num(t.ts)&&t.ts>readTs(t.id)&&!myBlocks[otherOf(t.id)]; }
-  function updateBadge(){ var n=threads.filter(isUnread).length, b=$('badge'); window.__nrmDm=n; document.title=(n?'('+n+') ':'')+'VOLKA Canarias'; b.textContent=n; b.classList.toggle('hidden',!n); var b2=$('badge2'); if(b2){ b2.textContent=n; b2.classList.toggle('hidden',!n); } }
+  function updateBadge(){ var ibs=+store('volka_inbseen')||0, inb=window.__v==='inbox'; if(inb){ ibs=Date.now(); store('volka_inbseen',String(ibs)); } var n=inb?0:threads.filter(function(t){ return isUnread(t)&&t.ts>ibs; }).length, b=$('badge'); window.__nrmDm=n; document.title=(n?'('+n+') ':'')+'VOLKA Canarias'; b.textContent=n; b.classList.toggle('hidden',!n); var b2=$('badge2'); if(b2){ b2.textContent=n; b2.classList.toggle('hidden',!n); } }
   function renderInbox(){
     var box=$('threads'), n=$('inNote'); box.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
@@ -2096,7 +2097,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var av=document.createElement('div'); av.className='av'; fillAv(av,pav(o),nameOf(o));
       var w=document.createElement('div'), nm=document.createElement('div'), l=document.createElement('div');
       nm.style.fontWeight='800'; nm.textContent=nameOf(o); var st=seenTxt(profiles[o]); if(st){ var ss=document.createElement('span'); ss.style.cssText='font-weight:600;font-size:.68rem;opacity:.7;margin-left:6px'; ss.textContent=st.replace('Últ. vez ','· '); nm.appendChild(ss); } l.className='l'; l.textContent=String(t.last||'').slice(0,80);
-      w.style.flex='1'; w.style.minWidth='0'; w.appendChild(nm); w.appendChild(l); b.appendChild(av); b.appendChild(w); b.addEventListener('click',function(){ openDm(o); });
+      w.style.flex='1'; w.style.minWidth='0'; w.appendChild(nm); w.appendChild(l); b.appendChild(av); b.appendChild(w); if(isUnread(t)){ var ud=document.createElement('i'); ud.className='udot'; ud.setAttribute('aria-label','Mensaje nuevo'); b.appendChild(ud); } b.addEventListener('click',function(){ openDm(o); });
       var wrap=document.createElement('div'); wrap.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px'; b.style.marginBottom='0'; b.style.flex='1'; b.style.minWidth='0';
       var del=document.createElement('button'); del.type='button'; del.className='ib sv'; del.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg>'; del.setAttribute('aria-label','Borrar conversación'); del.addEventListener('click',function(){ clearConv(t.id); });
       wrap.appendChild(b); wrap.appendChild(del); box.appendChild(wrap);
