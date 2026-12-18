@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b266">
+<meta name="volka-build" content="b267">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1071,7 +1071,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   </g>
 </symbol></defs></svg>
 
-<div id="acOv" class="hidden" role="dialog" aria-modal="true" aria-label="Cuenta"><h2 id="acT">🔐 Guarda tu cuenta</h2><p id="acP">Con tu email y una contraseña no perderás tus fotos, mensajes y álbumes si cambias de móvil o borras los datos.</p><input id="acEm" type="email" autocomplete="email" placeholder="Tu email"><input id="acPw" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)"><button class="main" id="acGo" type="button">Guardar mi cuenta</button><button class="lk" id="acSw" type="button">Ya tengo cuenta → entrar</button><button class="lk" id="acFg" type="button">He olvidado mi contraseña</button><p class="acm" id="acMsg"></p><button class="lk" id="acNo" type="button" style="color:#fff;font-weight:600">Ahora no</button></div>
+<div id="acOv" class="hidden" role="dialog" aria-modal="true" aria-label="Cuenta"><h2 id="acT">🔐 Guarda tu cuenta</h2><p id="acP">Con tu email y una contraseña no perderás tus fotos, mensajes y álbumes si cambias de móvil o borras los datos.</p><input id="acEm" type="email" autocomplete="email" placeholder="Tu email"><input id="acPw" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)"><input id="acPw2" type="password" autocomplete="new-password" placeholder="Contraseña nueva (mínimo 6 caracteres)" style="display:none"><button class="main" id="acGo" type="button">Guardar mi cuenta</button><button class="lk" id="acSw" type="button">Ya tengo cuenta → entrar</button><button class="lk" id="acFg" type="button">He olvidado mi contraseña</button><p class="acm" id="acMsg"></p><button class="lk" id="acNo" type="button" style="color:#fff;font-weight:600">Ahora no</button></div>
 <section id="intro" class="hidden">
   <div class="ihero"><svg><use href="#logo"/></svg><div class="brand">VOLKA</div><div class="sub">CANARIAS</div>
     <p class="itag">LA TRIBU de las islas: conoce gente, chatea y queda. Sin registros ni complicaciones.</p>
@@ -1136,7 +1136,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
         <div class="hidden"><input type="checkbox" id="notif"></div>
         <p class="small hidden" id="notifMsg"></p></section>
       <section class="dsec"><h3 class="sec">Tu cuenta</h3>
-        <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p></section>
+        <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button></section>
       <section class="dsec"><h3 class="sec">Ubicación</h3>
         <p class="small">📍 Solo se muestra la distancia, nunca un mapa.</p>
         <button class="main" id="locBtn" type="button">📍 Usar mi ubicación</button>
@@ -3958,13 +3958,19 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var acMode='save';
   function acUser(){ try{ return firebase.auth().currentUser; }catch(e){ return null; } }
   function acLinked(){ var u=acUser(); return !!(u&&u.email); }
-  function acSetMode(m){ acMode=m; var sv=(m==='save'); $('acT').textContent=sv?'🔐 Guarda tu cuenta':'🔐 Entrar a mi cuenta'; $('acP').textContent=sv?'Con tu email y una contraseña no perderás tus fotos, mensajes y álbumes si cambias de móvil o borras los datos.':'Escribe el email y la contraseña con los que guardaste tu cuenta para recuperar tu perfil, tus fotos y tus mensajes.'; $('acGo').textContent=sv?'Guardar mi cuenta':'Entrar'; $('acSw').textContent=sv?'Ya tengo cuenta → entrar':'← Quiero guardar mi cuenta actual'; $('acSw').style.display=(sv&&!acUserAnon())?'none':''; $('acPw').autocomplete=sv?'new-password':'current-password'; $('acMsg').textContent=''; }
+  function acSetMode(m){ acMode=m; var sv=(m==='save'); $('acT').textContent=sv?'🔐 Guarda tu cuenta':'🔐 Entrar a mi cuenta'; $('acP').textContent=sv?'Con tu email y una contraseña no perderás tus fotos, mensajes y álbumes si cambias de móvil o borras los datos.':'Escribe el email y la contraseña con los que guardaste tu cuenta para recuperar tu perfil, tus fotos y tus mensajes.'; $('acGo').textContent=sv?'Guardar mi cuenta':'Entrar'; $('acSw').textContent=sv?'Ya tengo cuenta → entrar':'← Quiero guardar mi cuenta actual'; $('acSw').style.display=(sv&&!acUserAnon())?'none':''; $('acPw').autocomplete=sv?'new-password':'current-password'; $('acMsg').textContent=''; var pwm=(m==='pw'); $('acPw2').style.display=pwm?'':'none'; $('acEm').style.display=pwm?'none':''; if(pwm){ $('acT').textContent='🔑 Cambiar contraseña'; $('acP').textContent='Escribe tu contraseña actual y la nueva. Si no te acuerdas de la actual, toca “He olvidado mi contraseña”.'; $('acPw').placeholder='Contraseña actual'; $('acPw').autocomplete='current-password'; $('acPw').value=''; $('acPw2').value=''; $('acGo').textContent='Cambiar contraseña'; $('acSw').style.display='none'; var uu=acUser(); if(uu&&uu.email) $('acEm').value=uu.email; } else { $('acPw').placeholder='Contraseña (mínimo 6 caracteres)'; } }
   function acUserAnon(){ return true; }
   function acOpen(m){ if(acLinked()&&m==='save'){ acRefresh(); return; } acSetMode(m||'save'); $('acOv').classList.remove('hidden'); }
   function acErr(e){ var c=(e&&e.code)||''; return c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'?'Ese email ya tiene una cuenta. Toca “Ya tengo cuenta → entrar”.':c==='auth/weak-password'?'La contraseña es demasiado corta (mínimo 6 caracteres).':c==='auth/invalid-email'?'Ese email no es válido.':(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')?'Email o contraseña incorrectos.':c==='auth/user-not-found'?'No hay ninguna cuenta con ese email.':c==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':c==='auth/operation-not-allowed'?'El acceso con email aún no está activado. Avisa al administrador.':c==='auth/network-request-failed'?'Sin conexión. Inténtalo de nuevo.':'No se pudo completar. Inténtalo de nuevo.'; }
-  function acRefresh(){ var u=acUser(), ok=!!(u&&u.email); $('acSt').textContent=ok?'✅ Cuenta guardada: '+u.email:'⚠️ Cuenta sin guardar. Si cambias de móvil o borras datos, perderás tu perfil.'; $('acBtn').textContent=ok?'🔐 Mi cuenta (guardada)':'🔐 Guardar mi cuenta'; try{ acBanUpd(); }catch(e){} }
+  function acRefresh(){ var u=acUser(), ok=!!(u&&u.email); $('acSt').textContent=ok?'✅ Cuenta guardada: '+u.email:'⚠️ Cuenta sin guardar. Si cambias de móvil o borras datos, perderás tu perfil.'; $('acBtn').textContent=ok?'🔐 Mi cuenta (guardada)':'🔐 Guardar mi cuenta'; var pb=$('acPwBtn'); if(pb) pb.classList.toggle('hidden',!ok); try{ acBanUpd(); }catch(e){} }
   function acBanUpd(){ var b=$('acBan'); if(!b) return; var sk=0; try{ sk=+store('volka_acskip')||0; }catch(e){} b.classList.toggle('hidden',!(myName&&myId&&!acLinked()&&Date.now()-sk>3*86400000)); }
+  async function acChangePw(){ var msg=$('acMsg'), go=$('acGo'), cur=$('acPw').value, nw=$('acPw2').value; if(!cur||!nw){ msg.textContent='Escribe tu contraseña actual y la nueva.'; return; } if(nw.length<6){ msg.textContent='La contraseña nueva es demasiado corta (mínimo 6 caracteres).'; return; } if(nw===cur){ msg.textContent='La nueva contraseña tiene que ser distinta de la actual.'; return; }
+    go.disabled=true; msg.textContent='Un momento…';
+    try{ await window.claude.use('db'); var u=firebase.auth().currentUser; if(!u||!u.email) throw {code:'x'}; await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur)); await u.updatePassword(nw); msg.textContent='✅ Contraseña cambiada.'; $('acPw').value=''; $('acPw2').value=''; setTimeout(function(){ $('acOv').classList.add('hidden'); acSetMode('save'); },1600); }
+    catch(e){ var c=(e&&e.code)||''; msg.textContent=c==='auth/requires-recent-login'?'Por seguridad, cierra sesión y vuelve a entrar con tu email; luego repite el cambio.':acErr(e); }
+    go.disabled=false; }
   async function acSubmit(){
+    if(acMode==='pw') return acChangePw();
     var em=$('acEm').value.trim(), pw=$('acPw').value, msg=$('acMsg'), go=$('acGo');
     if(!em||!pw){ msg.textContent='Escribe tu email y tu contraseña.'; return; }
     go.disabled=true; msg.textContent='Un momento…';
@@ -3987,6 +3993,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('acSw').addEventListener('click',function(){ acSetMode(acMode==='save'?'in':'save'); });
   $('acNo').addEventListener('click',function(){ $('acOv').classList.add('hidden'); store('volka_acskip',String(Date.now())); acBanUpd(); });
   $('acFg').addEventListener('click',async function(){ var em=$('acEm').value.trim(), msg=$('acMsg'); if(!em){ msg.textContent='Escribe primero tu email.'; return; } try{ await window.claude.use('db'); await firebase.auth().sendPasswordResetEmail(em); msg.textContent='Te hemos enviado un correo para cambiar la contraseña. Mira también el spam.'; }catch(e){ msg.textContent=acErr(e); } });
+  $('acPwBtn').addEventListener('click',function(){ try{ closeDrawer(); }catch(e){} acSetMode('pw'); $('acOv').classList.remove('hidden'); });
   $('acBtn').addEventListener('click',function(){ if(acLinked()){ if(confirm('Tu cuenta ('+acUser().email+') está guardada. ¿Quieres cerrar sesión en este móvil? Podrás volver a entrar con tu email y contraseña.')){ firebase.auth().signOut().then(function(){ ['volka_name','volka_v2','volka_loc','volka_avatar'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} }); location.reload(); }); } } else acOpen('save'); });
   $('acBan').addEventListener('click',function(){ acOpen('save'); });
   $('acIntro').addEventListener('click',async function(){ await window.claude.use('db'); acSetMode('in'); $('acSw').style.display='none'; $('acOv').classList.remove('hidden'); });
