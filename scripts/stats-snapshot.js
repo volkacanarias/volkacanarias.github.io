@@ -14,11 +14,13 @@ function dayKeys(now) { const t0 = day0(now), ks = []; for (let k = NDAYS - 1; k
 // data: {profiles:[{id,name,joined,seen,island,acct}], events:[{m,t,u}], usage:[{u,key}], pushIds:{}, cache:{days:{}}}
 function computeSnap(data, now, goals) {
   const adm = {}; data.profiles.forEach((p) => { if (/^adminvolka$/i.test(p.name || '') || p.bot) adm[p.id] = 1; });
-  const P = data.profiles.filter((p) => !adm[p.id]);
+  const PF = data.profiles.filter((p) => !adm[p.id]);
+  const isGh = (p) => { const t = p.seen || p.joined; return !!t && now - t > 7 * D; };
+  const P = PF.filter((p) => !isGh(p));
   const EV = data.events.filter((e) => !adm[e.u]), US = (data.usage || []).filter((x) => !adm[x.u]);
   const ks = dayKeys(now), cache = (data.cache && data.cache.days) || {}, todayKey = ks[ks.length - 1];
   const out = { m: {}, hrs: [] }; ['new', 'open', 'act'].concat(MET).forEach((k) => { out.m[k] = []; });
-  const newDays = {}; P.forEach((p) => { if (p.joined) { const k = dayKey(p.joined); newDays[k] = (newDays[k] || 0) + 1; } });
+  const newDays = {}; PF.forEach((p) => { if (p.joined) { const k = dayKey(p.joined); newDays[k] = (newDays[k] || 0) + 1; } });
   const newCache = {};
   ks.forEach((k) => {
     let c = cache[k];
@@ -26,7 +28,7 @@ function computeSnap(data, now, goals) {
       const m = {}; MET.forEach((x) => { m[x] = 0; }); const act = {}, open = {}, hrs = []; for (let h = 0; h < 24; h++) hrs.push(0);
       EV.forEach((e) => { if (dayKey(e.t) !== k) return; if (m[e.m] !== undefined) m[e.m]++; if (e.m !== 'rep') { hrs[hourOf(e.t)]++; if (e.u) { act[e.u] = 1; open[e.u] = 1; } } });
       US.forEach((x) => { if (x.key === k && x.u) open[x.u] = 1; });
-      if (k === todayKey) P.forEach((p) => { if (p.seen && dayKey(p.seen) === todayKey) open[p.id] = 1; });
+      if (k === todayKey) PF.forEach((p) => { if (p.seen && dayKey(p.seen) === todayKey) open[p.id] = 1; });
       m.act = Object.keys(act).length; m.open = Object.keys(open).length;
       const dayEnd = day0(new Date(k + 'T12:00:00Z').getTime()) + D; // fin del dia local
       c = { m: m, hrs: hrs, fin: now >= dayEnd + 3600000 };
@@ -34,9 +36,11 @@ function computeSnap(data, now, goals) {
     newCache[k] = c;
     out.m.new.push(newDays[k] || 0); out.m.open.push(c.m.open); out.m.act.push(c.m.act); MET.forEach((x) => out.m[x].push(c.m[x] || 0)); out.hrs.push(c.hrs);
   });
-  const r1 = P.filter((p) => p.joined && p.joined < now - 2 * D && p.joined > now - 30 * D);
+  const r1 = PF.filter((p) => p.joined && p.joined < now - 2 * D && p.joined > now - 30 * D);
   const isl = {}; P.forEach((p) => { const k = p.island || 'Sin indicar'; isl[k] = (isl[k] || 0) + 1; });
-  const snap = { v: 1, ts: now, days: ks, m: out.m, hrs: out.hrs, total: P.length, online: P.filter((p) => p.seen > now - 300000).length, isl: isl, goals: goals || {},
+  const gm = {}; ks.forEach((k) => { gm[k] = 0; }); PF.forEach((p) => { if (!isGh(p)) return; const k = dayKey(day0((p.seen || p.joined) + 7 * D + 3600000) + 12 * 3600000); if (k in gm) gm[k]++; });
+  out.m.ghost = ks.map((k) => gm[k]);
+  const snap = { v: 1, ts: now, days: ks, m: out.m, hrs: out.hrs, total: P.length, ghostN: PF.length - P.length, pf: PF.length, online: P.filter((p) => p.seen > now - 300000).length, isl: isl, goals: goals || {},
     health: { h_notif: data.pushIds ? [P.filter((p) => data.pushIds[p.id]).length, P.length] : null, h_acct: [P.filter((p) => p.acct === 1).length, P.length], h_isl: [P.filter((p) => p.island).length, P.length], h_ret: [r1.filter((p) => p.seen > p.joined + D).length, r1.length] } };
   return { snap, cache: newCache };
 }
