@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b267">
+<meta name="volka-build" content="b268">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1042,6 +1042,7 @@ body.adult #fOv{z-index:76}
 #hmNew{position:fixed;left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top,0px));z-index:25;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:.85rem;background:#c8f560;color:#111;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}body.adult #hmNew{display:none!important}
 .thread .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 3px rgba(255,59,92,.25);margin-left:8px}
 .adth{align-items:center}.adth .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 3px rgba(255,59,92,.25);margin-left:auto}
+.exrec{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:10px 0 2px;color:#d4ff00;font-weight:700;font-size:.9rem;border-top:2px solid #d4ff00;padding-top:10px}
 </style>
 </head>
 <body>
@@ -1541,18 +1542,18 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     Object.keys(profiles).forEach(function(id){
       var v=profiles[id]; if(id===myId||!v||myBlocks[id]) return; var _gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); if(_gs&&Date.now()-_gs>7*864e5) return;
       if(exFilter&&exFilter.length&&exFilter.indexOf(v.gender)<0) return;
-      if(exOnly&&!online(v)) return;
+      var _on=online(v); if(exOnly&&!_on&&!(num(v.seen)&&now-v.seen<36e5)) return;
       if(exPhoto&&String(v.avatar||'').length<100) return;
       var d=null,label='';
       if(loc&&num(v.lat)&&num(v.lon)){ d=km(loc,{lat:v.lat,lon:v.lon}); label=band(d); }
       else if(island&&island!=='Otra'&&v.island===island){ d=1e6; label='En tu isla: '+island; }
       else { d=1e7; label=v.island?('En '+v.island):'Canarias'; }
-      out.push({id:id,v:v,d:d,label:label});
+      out.push({id:id,v:v,d:d,label:label,rec:!_on});
     });
     var seenK={}; function mineK(hasA,u){ return (myName||'').trim().toLowerCase()+'|'+(hasA?(myAvatar||'').slice(-60):[myAge||'',myGender||'',island||'',String(myBio||'').slice(0,20)].join('/')); }
     out.sort(function(a,b){return (b.v.seen||0)-(a.v.seen||0)});
     out=out.filter(function(u){ var hasA=String(u.v.avatar||'').length>=100, k=String(u.v.name||'').trim().toLowerCase()+'|'+(hasA?String(u.v.avatar).slice(-60):[u.v.age||'',u.v.gender||'',u.v.island||'',String(u.v.bio||'').slice(0,20)].join('/')); if(k===mineK(hasA,u)||seenK[k]) return false; seenK[k]=1; return true; });
-    out.sort(exSort==='fire'?function(a,b){ return ((fireCnt[b.id]||0)-(fireCnt[a.id]||0))||(a.d-b.d); }:function(a,b){return a.d-b.d}); return out;
+    out.sort(exSort==='fire'?function(a,b){ return ((fireCnt[b.id]||0)-(fireCnt[a.id]||0))||(a.d-b.d); }:function(a,b){return a.d-b.d}); if(exOnly) out=out.filter(function(u){return !u.rec}).concat(out.filter(function(u){return u.rec})); return out;
   }
   function adultGate(box){
     if(ageOk) return true;
@@ -1920,8 +1921,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var allL=exDone||exOnly;
     if(!c.length){ if(!allL){ n.textContent='Buscando perfiles…'; exLoadPage(function(){ renderExplore(true); }); return; } n.textContent=exOnly?'Ahora mismo no hay nadie en línea con este filtro.':'Todavía no hay perfiles que mostrar con este filtro.'; return; }
     if(keep!==true) exShown=60;
-    n.textContent=c.length+(allL?'':'+')+(c.length===1?' perfil':' perfiles');
+    var _nn=exOnly?c.filter(function(u){return !u.rec}).length:c.length; n.textContent=_nn+(allL?'':'+')+(_nn===1?' perfil':' perfiles')+(exOnly&&_nn<c.length?' en línea':'');
+    var _dv=false;
     c.slice(0,exShown).forEach(function(u){
+      if(exOnly&&u.rec&&!_dv){ _dv=true; var dl=document.createElement('div'); dl.className='exrec'; dl.textContent='🕐 Se desconectaron hace menos de 1 hora'; g.appendChild(dl); }
       var b=document.createElement('button'); b.type='button'; b.className='card'; var src=pav(u.id);
       if(AVRE.test(src)){ var im=document.createElement('img'); im.alt=''; im.src=src; b.appendChild(im); }
       else { var d=document.createElement('div'); d.className='ini'; d.textContent=nameOf(u.id).charAt(0).toUpperCase(); b.appendChild(d); }
