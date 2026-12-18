@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b255">
+<meta name="volka-build" content="b256">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1255,7 +1255,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <div id="camBot"><label class="camb" id="camGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><input type="file" id="camFile" accept="image/*,video/*" class="hidden"></label><button id="camSh" type="button" aria-label="Disparador"></button><span style="width:48px"></span></div>
   </div>
   <div id="toast" class="hidden"></div>
-  <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button><button id="viewerX" type="button" aria-label="Cerrar" style="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:1.3rem;z-index:2">✕</button></div>
+  <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button><button id="viewerX" type="button" aria-label="Cerrar" style="position:absolute;top:calc(34px + env(safe-area-inset-top,0px));right:16px;width:50px;height:50px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:rgba(255,255,255,.95);color:#111;font-size:1.5rem;font-weight:800;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.6)">✕</button></div>
   <div id="albums" class="ov hidden"><div class="ovh"><button class="ib" id="albBack" type="button">←</button><span>MI ÁLBUM PRIVADO</span></div>
     <div class="tabs2" style="display:none"><button id="albTpub" class="on" type="button">Galería del perfil</button><button id="albTpriv" type="button">Privado</button></div>
     <p class="small" id="albHint"></p><div class="thumbs" id="albGrid"></div>
@@ -1381,7 +1381,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       URL.revokeObjectURL(url);
       myAvatar=out; avatarCleared=false; store('volka_avatar',myAvatar); pendingAvatar=true;
       refreshMine(); saveAvatar();
-      try{ compressImg(f,[1440,1280,1080,900,720],650000,0.6).then(function(hd){ var r=db.doc('albums/'+myId+'/p/main'); return r.delete().catch(function(){}).then(function(){ return r.set({img:hd,pub:true,ts:Date.now()}); }); }).then(function(){ pubCache={}; },function(){ showToastText("⚠️ La foto grande no se pudo guardar. Prueba otra vez o con otra foto.",5000); }); }catch(e){}
+      try{ compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(hd){ var r=db.doc('albums/'+myId+'/p/main'); return r.delete().catch(function(){}).then(function(){ return r.set({img:hd,pub:true,ts:Date.now()}); }); }).then(function(){ pubCache={}; },function(){}); }catch(e){}
     };
     im.onerror=function(){ URL.revokeObjectURL(url); alert_('No se pudo leer esa imagen. Prueba con otra (JPG o PNG).'); };
     im.src=url;
@@ -2017,7 +2017,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         imgs.forEach(function(z){ tileImg(z.el.src,false,function(){ $('fOv').classList.add('hidden'); var oldDu=cur?cur.el.src:''; var mk=swapMain(z.id,z.el.src,oldDu); mk.then(function(){ pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ alert('No se pudo cambiar la foto principal.'); }); }); });
         var up=document.createElement('button'); up.type='button'; up.className='main'; up.textContent='📷 Subir una foto nueva como principal'; up.style.width='100%'; b.appendChild(up);
         var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.style.display='none'; b.appendChild(fi); up.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } fi.click(); });
-        fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; if(!f) return; up.disabled=true; up.textContent='Subiendo…'; var oldDu=cur?cur.el.src:''; compressImg(f,[1440,1280,1080,900,720],650000,0.6).then(function(d){ return setMainFromData(d); }).then(function(){ if(oldDu&&imgs.length<8) return db.collection('albums/'+myId+'/p').add({img:oldDu,pub:true,ts:Date.now()-1000}); }).then(function(){ $('fOv').classList.add('hidden'); pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ up.disabled=false; up.textContent='📷 Subir una foto nueva como principal'; alert('No se pudo subir la foto. Prueba con otra imagen.'); }); }); };
+        fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; if(!f) return; up.disabled=true; up.textContent='Subiendo…'; var oldDu=cur?cur.el.src:''; compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(d){ return setMainFromData(d); }).then(function(){ if(oldDu&&imgs.length<8) return db.collection('albums/'+myId+'/p').add({img:oldDu,pub:true,ts:Date.now()-1000}); }).then(function(){ $('fOv').classList.add('hidden'); pubCache={}; showToastText('⭐ Foto principal cambiada'); reopenSheet(); },function(){ up.disabled=false; up.textContent='📷 Subir una foto nueva como principal'; alert('No se pudo subir la foto. Prueba con otra imagen.'); }); }); };
       mbtn=document.createElement('button'); mbtn.type='button'; mbtn.className='pgstar mf'; mbtn.setAttribute('data-ed','1'); mbtn.textContent='📷 Mis fotos'; mbtn.addEventListener('click',function(){ openMgr(); }); pw.appendChild(mbtn);
     }
     var pubP=(pubCache[uid]&&Date.now()-pubCache[uid].t<300000)?Promise.resolve(pubCache[uid].arr):db.collection('albums/'+uid+'/p').where('pub','==',true).get().then(function(sn){ var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return (typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)); }).sort(function(a,b){return (a.ts||0)-(b.ts||0)}); pubCache[uid]={t:Date.now(),arr:arr}; return arr; });
@@ -2200,7 +2200,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
   $('albFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
-    compressImg(f,[1440,1280,1080,900,720],650000,0.6).then(function(d){
+    compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(d){
       var pb=(albTab==='pub'); return db.collection('albums/'+myId+'/p').add({img:d,pub:pb,ts:Date.now()}).then(function(){ if(pb){ pubCache={}; reopenSheet(); } else if(window.__mgrPriv) window.__mgrPriv(); });
     }).catch(function(){ alert('No se pudo subir la foto. Prueba con otra imagen.'); });
   });
