@@ -13,7 +13,7 @@ function dayKeys(now) { const t0 = day0(now), ks = []; for (let k = NDAYS - 1; k
 
 // data: {profiles:[{id,name,joined,seen,island,acct}], events:[{m,t,u}], usage:[{u,key}], pushIds:{}, cache:{days:{}}}
 function computeSnap(data, now, goals) {
-  const adm = {}; data.profiles.forEach((p) => { if (/^adminvolka$/i.test(p.name || '')) adm[p.id] = 1; });
+  const adm = {}; data.profiles.forEach((p) => { if (/^adminvolka$/i.test(p.name || '') || p.bot) adm[p.id] = 1; });
   const P = data.profiles.filter((p) => !adm[p.id]);
   const EV = data.events.filter((e) => !adm[e.u]), US = (data.usage || []).filter((x) => !adm[x.u]);
   const ks = dayKeys(now), cache = (data.cache && data.cache.days) || {}, todayKey = ks[ks.length - 1];
@@ -64,7 +64,7 @@ if (require.main === module) (async () => {
   await add(W('fires'), () => 'fire', (d, x) => x.from || ''); await add(W('reports'), () => 'rep', (d, x) => x.by || '');
   await add(db.collectionGroup('m').where('ts', '>=', from), (d) => { const g = d.ref.parent.parent && d.ref.parent.parent.parent && d.ref.parent.parent.parent.id; return g === 'adms' ? 'adm' : (g === 'dms' ? 'dm' : ''); }, (d, x) => x.from || '');
   await add(db.collectionGroup('p').where('ts', '>=', from), () => 'alb', (d) => (d.ref.parent.parent ? d.ref.parent.parent.id : ''));
-  const profiles = (await db.collection('profiles').get()).docs.map((d) => { const x = d.data() || {}; return { id: d.id, name: x.name || '', joined: +x.joined || 0, seen: +x.seen || 0, island: x.island || '', acct: x.acct === true ? 1 : (x.acct === false ? 0 : -1) }; });
+  const profiles = (await db.collection('profiles').get()).docs.map((d) => { const x = d.data() || {}; return { id: d.id, name: x.name || '', joined: +x.joined || 0, seen: +x.seen || 0, island: x.island || '', bot: x.bot === true, acct: x.acct === true ? 1 : (x.acct === false ? 0 : -1) }; });
   const dk0 = (() => { const k = dayKey(from); return k.replace(/-/g, ''); })();
   const usage = (await db.collection('usage').where('day', '>=', dk0).limit(20000).get()).docs.map((d) => { const x = d.data() || {}, s = String(x.day); return { u: x.uid, key: s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) }; });
   const pushIds = {}; (await db.collection('pushtokens').get()).docs.forEach((d) => { pushIds[d.id] = 1; });
