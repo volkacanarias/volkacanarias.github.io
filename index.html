@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b309">
+<meta name="volka-build" content="b310">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1219,7 +1219,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
         <div class="dgrid"><button class="main" id="notifTest" type="button">🔔 Probar aviso</button><button class="main" id="notifFix" type="button">🔧 Reparar avisos</button></div></section>
       <section class="dsec"><h3 class="sec">Tu cuenta</h3>
         <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button>
-        <button class="main dng" id="delMe" type="button" style="margin-top:6px">🗑 Borrar cuenta</button></section>
+        <button type="button" id="delShow" style="display:block;margin:18px auto 0;background:none;border:0;color:inherit;opacity:.35;font:inherit;font-size:11px;text-decoration:underline;padding:6px">Darme de baja</button><button class="main dng" id="delMe" type="button" style="margin-top:6px;display:none">🗑 Borrar cuenta</button></section>
       <section class="dsec"><h3 class="sec">Ubicación</h3>
         <p class="small">📍 Tu ubicación se muestra solo de forma aproximada (~1 km) en el mapa y como distancia.</p>
         <button class="main" id="locBtn" type="button">📍 Usar mi ubicación</button>
@@ -4416,6 +4416,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function go(){ if(done) return; done=true; document.body.classList.add('sp-in'); sp.classList.add('out'); setTimeout(function(){ document.body.classList.remove('sp-in'); },1100); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },1400); }
   var iv=setInterval(function(){ var el=Date.now()-t0; if((el>1000&&ready())||el>4500){ clearInterval(iv); go(); } },150);
 })();
+;(function(){var a=document.getElementById('delShow'),b=document.getElementById('delMe');if(a&&b)a.addEventListener('click',function(){a.style.display='none';b.style.display='';});})();
 </script>
 </body>
 </html>
