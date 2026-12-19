@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b295">
+<meta name="volka-build" content="b296">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1089,6 +1089,28 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 .exapx{flex:none;font-size:.66rem;opacity:.7;text-align:center;margin-top:6px}
 #exInfoOv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}#exInfoOv .bx{max-width:340px;width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}#exInfoOv h3{margin:0 0 8px;font-size:1.05rem}#exInfoOv p{margin:8px 0;font-size:.86rem;line-height:1.4}#exInfoOv .main{width:100%;margin-top:8px}
 .mkp.old{border-color:#8a8a8a;filter:grayscale(1);opacity:.8}#locBan{background:var(--btn)!important;color:var(--btnfg)!important;border:0!important;border-radius:16px!important;font-size:.82rem!important;font-weight:600;padding:10px 14px;margin:6px 0;width:100%}
+#edOv{position:fixed;inset:0;z-index:58;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:none}
+#edTop{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;flex:none}
+#edTools{display:flex;gap:6px}#edTools.vid{display:none}
+.edT{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.15rem;font-weight:800;display:grid;place-items:center;font-family:inherit}.edT.act{background:#d4ff00;color:#111}
+#edStageW{flex:1;display:grid;place-items:center;min-height:0;overflow:hidden}
+#edStage{position:relative;overflow:hidden;border-radius:14px;background:#111}
+#edMedia{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+#edDraw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#edDraw.on{pointer-events:auto}
+#edItems{position:absolute;inset:0;pointer-events:none}
+.edIt{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;white-space:nowrap;line-height:1.1;user-select:none;-webkit-user-select:none;cursor:grab}
+.edIt.txt{font-weight:800;font-family:Montserrat,Arial,sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 6px rgba(0,0,0,.7)}
+.edIt.chip{background:rgba(255,255,255,.95);color:#111;font-weight:700;font-family:Montserrat,Arial,sans-serif;padding:.25em .7em;border-radius:999px}
+#edFl{position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:800;font-size:1.4rem;opacity:0;pointer-events:none;text-shadow:0 2px 10px #000}#edFl.show{animation:edfl 1s ease}@keyframes edfl{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+#edBot{flex:none;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#edDest{display:flex;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px}#edDest button{flex:1;border:0;border-radius:999px;background:none;color:#fff;font:inherit;font-weight:700;padding:11px 0}#edDest button.on{background:#d4ff00;color:#111}
+#edTrash{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) scale(.8);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.4);display:none;place-items:center;font-size:1.8rem;z-index:3}#edTrash.on{display:grid}#edTrash.hot{background:#e5484d;transform:translateX(-50%) scale(1.15)}
+#edPanel{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#161910;border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;touch-action:auto}#edPanel.hidden{display:none}
+#edPanel input{width:100%;font-size:1.1rem;font-weight:700;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#0d0f0b;color:#fff}
+.edCols{display:flex;gap:10px;justify-content:center}.edCol{width:32px;height:32px;border-radius:50%;border:2px solid #fff;padding:0}
+.edEmo{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:34vh;overflow-y:auto}.edEmo button{background:none;border:0;font-size:1.7rem;padding:6px 0}
+.edChips{display:flex;flex-wrap:wrap;gap:8px}.edChips button{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:600;padding:9px 14px}
+#edDrawBar{position:absolute;left:0;right:0;bottom:130px;z-index:3;display:flex;justify-content:center;align-items:center;gap:12px}#edDrawBar.hidden{display:none}#edDrawCols{display:flex;gap:10px}
 </style>
 </head>
 <body>
@@ -1308,6 +1330,15 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <div id="camTop"><button class="camb" id="camX" type="button" aria-label="Cerrar cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="camb" id="camFlip" type="button" aria-label="Girar cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg></button></div>
     <div id="camHint">Toca: foto · Mantén: vídeo · Doble toque: girar cámara</div>
     <div id="camBot"><label class="camb" id="camGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><input type="file" id="camFile" accept="image/*,video/*" class="hidden"></label><button id="camSh" type="button" aria-label="Disparador"></button><span style="width:48px"></span></div>
+  </div>
+    <div id="edOv" class="hidden" role="dialog" aria-modal="true" aria-label="Editor">
+    <div id="edTop"><button class="camb" id="edX" type="button" aria-label="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="edTools"><button type="button" class="edT" id="edBtnTxt" aria-label="Texto">Aa</button><button type="button" class="edT" id="edBtnEmo" aria-label="Emojis">😀</button><button type="button" class="edT" id="edBtnLoc" aria-label="Lugar">📍</button><button type="button" class="edT" id="edBtnTime" aria-label="Hora">🕒</button><button type="button" class="edT" id="edBtnDraw" aria-label="Dibujar">✏️</button><button type="button" class="edT" id="edFiltBtn" aria-label="Filtro">🎨</button></div></div>
+    <div id="edStageW"><div id="edStage"><img id="edMedia" alt=""><canvas id="edDraw"></canvas><div id="edItems"></div><div id="edFl"></div></div></div>
+    <div id="edDrawBar" class="hidden"><div id="edDrawCols"></div><button type="button" id="edUndo" class="edT">↩️</button></div>
+    <div id="edTrash">🗑️</div>
+    <div id="edPanel" class="hidden"></div>
+    <div id="edBot"><div id="edDest"><button type="button" id="edBInst">📸 Instante</button><button type="button" id="edBStory">⭕ Historia</button></div><div id="edAnon" style="display:none;text-align:center;font-weight:700;margin-bottom:8px">🔞 Instante anónimo</div><button type="button" class="main" id="edNext">Siguiente ➜</button></div>
   </div>
   <div id="toast" class="hidden"></div>
   <div id="viewer" class="hidden"><img alt=""><video id="viewerVid" controls playsinline class="hidden"></video><button class="main hidden" id="viewerRep" type="button">Denunciar foto</button><button id="viewerX" type="button" aria-label="Cerrar" style="position:absolute;top:calc(34px + env(safe-area-inset-top,0px));right:16px;width:50px;height:50px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:rgba(255,255,255,.95);color:#111;font-size:1.5rem;font-weight:800;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.6)">✕</button></div>
@@ -3124,14 +3155,73 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       v.onloadedmetadata=function(){ var ar=v.videoWidth/(v.videoHeight||1), sr=innerWidth/innerHeight;
         if(att===0&&sr<1&&ar>1.05){ camStart(1); return; }
         v.style.objectFit=(Math.abs(Math.log(ar/sr))<0.25)?'cover':'contain'; };
-      var p=v.play(); if(p&&p.catch) p.catch(function(){}); },function(){ closeCam(); newInstante(); }); }
+      var p=v.play(); if(p&&p.catch) p.catch(function(){}); },function(){ camDenied=true; var mm=camMode; camMode=''; closeCam(); if(mm==='story') newStory(null); else newInstante(); }); }
   var camMode='';
+  /* editor tipo Instagram tras la cámara */
+  var camDenied=false;
+  var ED={f:null,url:'',isV:false,dest:'inst',choose:true,items:[],draw:false,col:'#ffffff',fi:0,strokes:[],cur:null,sw:0,sh:0,iw:0,ih:0};
+  var ED_FILTERS=[['Normal',''],['Vivo','contrast(1.1) saturate(1.35)'],['Blanco y negro','grayscale(1) contrast(1.1)'],['Vintage','sepia(.55) contrast(1.05) brightness(1.05)'],['Cálido','saturate(1.2) sepia(.25) brightness(1.05)'],['Frío','saturate(1.1) hue-rotate(-12deg) brightness(1.03)']];
+  var ED_COLS=['#ffffff','#d4ff00','#ff4d8d','#ffb300','#35c7ff','#111111'];
+  var ED_EMO=['😀','😂','😍','😎','🥵','😈','🔥','❤️','💋','👀','🍆','🍑','💦','🌴','🏝️','🌋','☀️','🌊','🍹','🍻','🎉','✨','💃','🕺','🏳️‍🌈','🌈','👑','💯','🙈','😏','🤤','😘','👻','🎶','⭐','💪','🐚','🏖️','🌅','🫶'];
+  function edCanFilter(){ try{ return 'filter' in document.createElement('canvas').getContext('2d'); }catch(e){ return false; } }
+  function edClose(){ var o=$('edOv'); o.classList.add('hidden'); var m=$('edMedia'); try{ if(m.pause) m.pause(); }catch(e){} m.removeAttribute('src'); if(ED.url){ try{ URL.revokeObjectURL(ED.url); }catch(e){} ED.url=''; } $('edItems').textContent=''; $('edPanel').classList.add('hidden'); ED.f=null; ED.items=[]; ED.strokes=[]; }
+  function edOpen(f,dest,choose){
+    ED.f=f; ED.dest=dest; ED.choose=choose; ED.items=[]; ED.strokes=[]; ED.cur=null; ED.draw=false; ED.fi=0; ED.isV=/^video\//.test(f.type); ED.url=URL.createObjectURL(f);
+    var o=$('edOv'); o.classList.remove('hidden'); $('edItems').textContent=''; $('edPanel').classList.add('hidden'); $('edDraw').classList.remove('on'); $('edTools').classList.toggle('vid',ED.isV);
+    var old=$('edMedia'); var m=document.createElement(ED.isV?'video':'img'); m.id='edMedia'; if(ED.isV){ m.muted=true; m.loop=true; m.autoplay=true; m.setAttribute('playsinline',''); } old.parentNode.replaceChild(m,old);
+    m.style.filter=''; $('edFl').textContent=''; $('edFiltBtn').style.display=(!ED.isV&&edCanFilter())?'':'none';
+    function fit(){ var iw=ED.isV?(m.videoWidth||9):(m.naturalWidth||9), ih=ED.isV?(m.videoHeight||16):(m.naturalHeight||16); ED.iw=iw; ED.ih=ih; var aw=innerWidth, ah=innerHeight-64-150, s=Math.min(aw/iw,ah/ih); ED.sw=Math.max(80,Math.round(iw*s)); ED.sh=Math.max(80,Math.round(ih*s)); var st=$('edStage'); st.style.width=ED.sw+'px'; st.style.height=ED.sh+'px'; var c=$('edDraw'); c.width=ED.sw*2; c.height=ED.sh*2; edRedraw(); }
+    if(ED.isV){ m.onloadedmetadata=fit; } else { m.onload=fit; } m.src=ED.url; if(ED.isV){ var p=m.play(); if(p&&p.catch) p.catch(function(){}); }
+    $('edDest').style.display=choose?'':'none'; $('edAnon').style.display=choose?'none':''; edDestUi(); fit();
+  }
+  function edDestUi(){ $('edBInst').classList.toggle('on',ED.dest==='inst'); $('edBStory').classList.toggle('on',ED.dest==='story'); $('edNext').textContent=ED.dest==='story'?'Siguiente · Historia ➜':ED.dest==='anon'?'Siguiente ➜':'Siguiente · Instante ➜'; }
+  function edRedraw(){ var c=$('edDraw'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); x.lineCap='round'; x.lineJoin='round'; ED.strokes.concat(ED.cur?[ED.cur]:[]).forEach(function(s){ if(!s.p.length) return; x.strokeStyle=s.c; x.lineWidth=s.w*2; x.beginPath(); x.moveTo(s.p[0][0]*2,s.p[0][1]*2); if(s.p.length===1) x.lineTo(s.p[0][0]*2+.1,s.p[0][1]*2); for(var i=1;i<s.p.length;i++) x.lineTo(s.p[i][0]*2,s.p[i][1]*2); x.stroke(); }); }
+  function edAdd(kind,text,col){ var it={k:kind,t:text,c:col||'#ffffff',x:.5,y:.45,sz:1,el:null}; var base=kind==='emo'?64:kind==='txt'?34:20; it.fs=base; var e=document.createElement('div'); e.className='edIt '+kind; e.textContent=text; e.style.fontSize=base+'px'; if(kind==='txt'){ e.style.color=col; } it.el=e; edPos(it); $('edItems').appendChild(e); ED.items.push(it); edDrag(it); }
+  function edPos(it){ it.el.style.left=(it.x*100)+'%'; it.el.style.top=(it.y*100)+'%'; it.el.style.fontSize=(it.fs*it.sz)+'px'; }
+  function edDrag(it){ var e=it.el, sx=0,sy=0,ox=0,oy=0,moved=false,id=null;
+    e.addEventListener('pointerdown',function(ev){ ev.preventDefault(); ev.stopPropagation(); id=ev.pointerId; try{ e.setPointerCapture(id); }catch(x){} sx=ev.clientX; sy=ev.clientY; ox=it.x; oy=it.y; moved=false; $('edTrash').classList.add('on'); });
+    e.addEventListener('pointermove',function(ev){ if(id!==ev.pointerId) return; var dx=ev.clientX-sx, dy=ev.clientY-sy; if(Math.abs(dx)+Math.abs(dy)>6) moved=true; if(!moved) return; var st=$('edStage').getBoundingClientRect(); it.x=Math.max(0,Math.min(1,ox+dx/st.width)); it.y=Math.max(0,Math.min(1,oy+dy/st.height)); edPos(it); var tr=$('edTrash').getBoundingClientRect(); $('edTrash').classList.toggle('hot',ev.clientY>tr.top-10&&Math.abs(ev.clientX-(tr.left+tr.width/2))<80); });
+    function end(ev){ if(id!==ev.pointerId) return; id=null; var hot=$('edTrash').classList.contains('hot'); $('edTrash').classList.remove('on','hot'); if(moved&&hot){ e.remove(); ED.items=ED.items.filter(function(z){ return z!==it; }); return; } if(!moved){ it.sz=it.sz>=1.9?.7:it.sz+.4; edPos(it); } }
+    e.addEventListener('pointerup',end); e.addEventListener('pointercancel',end); }
+  function edPanel(kind){ var p=$('edPanel'); p.textContent=''; p.classList.remove('hidden'); ED.draw=false; $('edDraw').classList.remove('on'); $('edDrawBar').classList.add('hidden');
+    function done(){ p.classList.add('hidden'); p.textContent=''; }
+    if(kind==='txt'){ var inp=document.createElement('input'); inp.maxLength=40; inp.placeholder='Escribe algo…'; var col=ED_COLS[0], row=document.createElement('div'); row.className='edCols'; ED_COLS.forEach(function(c){ var d=document.createElement('button'); d.type='button'; d.className='edCol'; d.style.background=c; d.addEventListener('click',function(){ col=c; inp.style.color=c; }); row.appendChild(d); }); var ok=document.createElement('button'); ok.type='button'; ok.className='main'; ok.textContent='Añadir texto'; ok.addEventListener('click',function(){ var v=inp.value.trim(); if(v) edAdd('txt',v,col); done(); }); inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter') ok.click(); }); p.appendChild(inp); p.appendChild(row); p.appendChild(ok); setTimeout(function(){ try{ inp.focus(); }catch(e){} },80); }
+    else if(kind==='emo'){ var g=document.createElement('div'); g.className='edEmo'; ED_EMO.forEach(function(em){ var b=document.createElement('button'); b.type='button'; b.textContent=em; b.addEventListener('click',function(){ edAdd('emo',em); done(); }); g.appendChild(b); }); p.appendChild(g); }
+    else if(kind==='loc'){ var inp2=document.createElement('input'); inp2.maxLength=36; inp2.placeholder='¿Dónde estás?'; var ch=document.createElement('div'); ch.className='edChips'; var opts=[]; try{ if(island) opts.push(island); }catch(e){} try{ allSpots().slice(0,0); }catch(e){} ['Tenerife','Gran Canaria','Lanzarote','Fuerteventura','La Palma','La Gomera','El Hierro','La Graciosa'].forEach(function(n){ if(opts.indexOf(n)<0) opts.push(n); }); opts.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent='📍 '+n; b.addEventListener('click',function(){ edAdd('chip','📍 '+n); done(); }); ch.appendChild(b); }); var ok2=document.createElement('button'); ok2.type='button'; ok2.className='main'; ok2.textContent='Añadir lugar'; ok2.addEventListener('click',function(){ var v=inp2.value.trim(); if(v) edAdd('chip','📍 '+v); done(); }); inp2.addEventListener('keydown',function(ev){ if(ev.key==='Enter') ok2.click(); }); p.appendChild(inp2); p.appendChild(ch); p.appendChild(ok2); }
+    else if(kind==='time'){ var d=new Date(), hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2), days=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], ch2=document.createElement('div'); ch2.className='edChips'; [['🕒 '+hm],['📅 '+days[d.getDay()]],['🌴 Buenos días'],['🌙 Buenas noches'],['🔥 Esta noche']].forEach(function(a){ var b=document.createElement('button'); b.type='button'; b.textContent=a[0]; b.addEventListener('click',function(){ edAdd('chip',a[0]); done(); }); ch2.appendChild(b); }); p.appendChild(ch2); } }
+  function edDrawOn(){ ED.draw=!ED.draw; $('edPanel').classList.add('hidden'); $('edDraw').classList.toggle('on',ED.draw); $('edDrawBar').classList.toggle('hidden',!ED.draw); $('edBtnDraw').classList.toggle('act',ED.draw); }
+  (function(){ var c=$('edDraw'), dn=false; function pt(ev){ var r=c.getBoundingClientRect(); return [ev.clientX-r.left,ev.clientY-r.top]; }
+    c.addEventListener('pointerdown',function(ev){ if(!ED.draw) return; ev.preventDefault(); dn=true; try{ c.setPointerCapture(ev.pointerId); }catch(e){} ED.cur={c:ED.col,w:Math.max(3,ED.sw/70),p:[pt(ev)]}; edRedraw(); });
+    c.addEventListener('pointermove',function(ev){ if(!dn||!ED.cur) return; ED.cur.p.push(pt(ev)); edRedraw(); });
+    function up(){ if(!dn) return; dn=false; if(ED.cur) ED.strokes.push(ED.cur); ED.cur=null; edRedraw(); } c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+    var cb=$('edDrawCols'); ED_COLS.forEach(function(col,i){ var d=document.createElement('button'); d.type='button'; d.className='edCol'; d.style.background=col; d.addEventListener('click',function(){ ED.col=col; }); cb.appendChild(d); });
+    $('edUndo').addEventListener('click',function(){ ED.strokes.pop(); edRedraw(); });
+    $('edBtnTxt').addEventListener('click',function(){ edPanel('txt'); }); $('edBtnEmo').addEventListener('click',function(){ edPanel('emo'); }); $('edBtnLoc').addEventListener('click',function(){ edPanel('loc'); }); $('edBtnTime').addEventListener('click',function(){ edPanel('time'); }); $('edBtnDraw').addEventListener('click',edDrawOn);
+    $('edFiltBtn').addEventListener('click',function(){ ED.fi=(ED.fi+1)%ED_FILTERS.length; $('edMedia').style.filter=ED_FILTERS[ED.fi][1]; var t=$('edFl'); t.textContent=ED_FILTERS[ED.fi][0]; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); });
+    $('edBInst').addEventListener('click',function(){ ED.dest='inst'; edDestUi(); }); $('edBStory').addEventListener('click',function(){ ED.dest='story'; edDestUi(); });
+    $('edX').addEventListener('click',edClose);
+    $('edStage').addEventListener('pointerdown',function(ev){ if(ev.target.id==='edStage'||ev.target.id==='edItems'||ev.target.id==='edMedia') $('edPanel').classList.add('hidden'); });
+    $('edNext').addEventListener('click',edNext); })();
+  function edRound(x,a,b,w,h,r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+  function edNext(){ var f=ED.f, dest=ED.dest; if(!f) return;
+    var changed=ED.items.length||ED.strokes.length||ED.fi>0;
+    if(ED.isV||!changed){ edClose(); edFinish(f,dest); return; }
+    var im=$('edMedia'), sc=Math.min(1,1600/Math.max(ED.iw,ED.ih)), W=Math.round(ED.iw*sc), H=Math.round(ED.ih*sc), cv=document.createElement('canvas'); cv.width=W; cv.height=H; var x=cv.getContext('2d');
+    try{ if(ED.fi>0) x.filter=ED_FILTERS[ED.fi][1]; x.drawImage(im,0,0,W,H); x.filter='none'; }catch(e){ edClose(); edFinish(f,dest); return; }
+    if(ED.strokes.length){ x.drawImage($('edDraw'),0,0,W,H); }
+    var k=W/ED.sw; x.textAlign='center'; x.textBaseline='middle';
+    ED.items.forEach(function(it){ var fs=it.fs*it.sz*k, cx=it.x*W, cy=it.y*H;
+      if(it.k==='emo'){ x.font=fs+'px sans-serif'; x.fillText(it.t,cx,cy); }
+      else if(it.k==='txt'){ x.font='800 '+fs+'px Montserrat,Arial,sans-serif'; x.lineWidth=fs*.14; x.lineJoin='round'; x.strokeStyle='rgba(0,0,0,.85)'; x.strokeText(it.t,cx,cy); x.fillStyle=it.c; x.fillText(it.t,cx,cy); }
+      else { x.font='700 '+fs+'px Montserrat,Arial,sans-serif'; var tw=x.measureText(it.t).width, pw=tw+fs*1.4, ph=fs*1.9; x.fillStyle='rgba(255,255,255,.95)'; edRound(x,cx-pw/2,cy-ph/2,pw,ph,ph/2); x.fill(); x.fillStyle='#111'; x.fillText(it.t,cx,cy+fs*.04); } });
+    cv.toBlob(function(b){ edClose(); if(!b){ edFinish(f,dest); return; } edFinish(new File([b],'foto.jpg',{type:'image/jpeg'}),dest); },'image/jpeg',.92); }
+  function edFinish(f,dest){ if(dest==='story'){ newStory(null,f); return; } if(dest==='anon'){ adPublish(f); return; } newInstante(f); }
   function openCam(m){ camMode=(m==='story')?'story':(m==='anon')?'anon':'';
     if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
     if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ newInstante(); return; }
     $('camOv').classList.remove('hidden'); camStart();
   }
-  function camChoose(f){ var m=camMode; camMode=''; if(m==='story'){ newStory(null,f); return; } if(document.body.classList.contains('adult')&&typeof animCur!=='undefined'&&animCur){ adPublish(f); return; } newInstante(f); }
+  function camChoose(f){ var m=camMode; camMode=''; var adm=document.body.classList.contains('adult')&&typeof animCur!=='undefined'&&animCur; var dest=m==='story'?'story':(adm?'anon':'inst'); edOpen(f,dest,!(adm&&m!=='story')); }
   function camShot(){ var v=$('camV'); if(!v.videoWidth){ return; } var c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0,c.width,c.height);
     c.toBlob(function(b){ if(!b) return; closeCam(); camChoose(new File([b],'foto.jpg',{type:'image/jpeg'})); },'image/jpeg',.92); }
   function camRecStart(){ if(!camStream||typeof MediaRecorder==='undefined') return; var mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].filter(function(t){ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } })[0];
@@ -3196,6 +3286,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   };
   function newInstante(pre){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
+    if(!pre&&!camDenied&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){ openCam(); return; }
     var b=openForm('Nuevo instante'); var fi={value:''}, pk=mediaPicker(function(f){ onF(f); }); var media={img:'',vid:''}, eph=false, pv=document.createElement('img'); pv.style.cssText='max-width:100%;max-height:40vh;border-radius:14px;display:none;margin:0 auto';
     var cap=fEl('input','Texto (opcional)',120); var st=fEl('div'); st.className='small'; st.textContent='Foto o vídeo de hasta 1 minuto. Se queda en tu perfil y en el feed de la tribu. Sin desnudos explícitos ni menores; la moderación puede retirarlo.';
     var tg=fEl('button'); tg.type='button'; function ut(){ tg.className='eph'+(eph?' on':''); tg.textContent=eph?'💣 Efímero activado: cada persona lo ve una sola vez':'💣 Hacerlo efímero (se ve una sola vez)'; } ut(); tg.addEventListener('click',function(){ eph=!eph; ut(); });
@@ -3273,6 +3364,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function newStory(th,pre){
     if(!(ageOk&&vis)){ alert('Para subir historias confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
     if(th&&!th.title) th=null;
+    if(!pre&&!th&&!camDenied&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){ openCam('story'); return; }
     var b=openForm(th?(th.emoji+' Historia: '+th.title):'Nueva historia'); var fi={value:''}, pk=mediaPicker(function(f){ onF(f); }); var media={img:'',vid:''}, pv=document.createElement('img'), pvv=document.createElement('video'); pv.style.cssText=pvv.style.cssText='max-width:100%;max-height:50vh;border-radius:14px;display:none;margin:0 auto'; pvv.controls=true; pvv.muted=true; pvv.setAttribute('playsinline','');
     var cap=fEl('input','Texto (opcional)',120); if(th&&th.cap) cap.value=th.cap; var note=fEl('div'); note.className='small'; note.textContent='Foto o vídeo de hasta 1 minuto. Las historias duran 24 horas. Sin desnudos explícitos ni contenido de menores. Puedes borrarla cuando quieras; la moderación puede retirarla.';
     var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar historia'; go.disabled=true;
