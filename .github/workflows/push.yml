@@ -52,6 +52,7 @@ jobs:
             }
             console.log('Avisos de prueba enviados:', ok);
           }
+          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['men-','mention'],['ev-','newplan'],['sp-','newplan'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
           function add(uid, title, body, tag, from) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '' }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
@@ -143,7 +144,7 @@ jobs:
               }
             }
             // planes y quedadas de cruising nuevos (para todos)
-            const evNew = (await since('events')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title && x.uid);
+            const evNew = (await since('events')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title && x.uid && !x.auto);
             if (evNew.length) {
               await loadToks();
               for (const u of allUids) for (const e of evNew) {
@@ -162,7 +163,10 @@ jobs:
               }
             }
             // historias nuevas (un aviso agrupado por persona que sube)
-            const stNew = (await since('stories')).docs.map(d => d.data()).filter(x => x.uid && x.name);
+            const stAll = (await since('stories')).docs.map(d => ({ id: d.id, ...d.data() }));
+            const stV = stAll.filter(x => x.uid === 'volka');
+            if (stV.length) { await loadToks(); for (const u of allUids) add(u, '📢 VOLKA', String(stV[stV.length - 1].cap || 'Nueva novedad en las historias').slice(0, 100), 'vk-' + stV[stV.length - 1].id); }
+            const stNew = stAll.filter(x => x.uid && x.name && x.uid !== 'volka');
             if (stNew.length) {
               await loadToks();
               for (const u of allUids) {
@@ -188,18 +192,37 @@ jobs:
               await loadToks();
               for (const b of bcs) {
                 for (const t of tokSnap.docs) {
+                  if ((t.data().np || {}).volka === false) continue;
                   try { await admin.messaging().send({ token: t.data().token, data: { title: String(b.title).slice(0, 80), body: String(b.body || '').slice(0, 200), tag: 'bc-' + b.id }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } }); bsent++; }
                   catch (e) { console.log('Error aviso general', t.id, e.code); if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete(); }
                 }
               }
               console.log('Avisos del administrador enviados:', bsent);
             }
+            // recordatorio diario de la quedada de tu isla (19:00 hora de Canarias)
+            {
+              const hr = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Canary', hour: '2-digit', hour12: false }).format(new Date(now));
+              const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Canary', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+              if (hr === 19 && (meta.data() || {}).qday !== day) {
+                await loadToks();
+                const slug = (z) => z.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+                const evc = {}; let nq = 0;
+                for (const u of allUids) {
+                  const p = await db.doc('profiles/' + u).get(); const isl = p.exists ? p.data().island : ''; if (!isl) continue;
+                  if (evc[isl] === undefined) { const e = await db.doc('events/vq-' + slug(isl) + '-' + day).get(); evc[isl] = e.exists ? e.data() : null; }
+                  const e = evc[isl]; if (!e) continue;
+                  add(u, '🔥 Hoy hay quedada VOLKA en ' + isl, (e.time || '20:00') + ' · ' + String(e.place || '').slice(0, 60) + ' · ¿Te apuntas?', 'quedada-' + day); nq++;
+                }
+                await metaRef.set({ qday: day }, { merge: true });
+                console.log('Recordatorios de quedada:', nq);
+              }
+            }
             // enviar
             let sent = 0, fail = 0;
             if (Object.keys(out).length) await loadToks();
             for (const uid of Object.keys(out)) {
               const t = tokSnap.docs.find(z => z.id === uid); if (!t) continue;
-              const token = t.data().token; const list = out[uid];
+              const token = t.data().token; const np = t.data().np || {}; const list = out[uid].filter(m => np[typeOf(m.tag)] !== false); if (!list.length) continue;
               const msg = list.length > 4 ? { title: '🔔 Tienes ' + list.length + ' novedades en VOLKA', body: 'Ábrela para verlas', tag: 'resumen' } : null;
               for (const m of (msg ? [msg] : list)) {
                 try {

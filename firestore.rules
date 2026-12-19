@@ -490,7 +490,8 @@ service cloud.firestore {
     match /pushtokens/{uid} {
       allow read: if admin();
       allow create, update: if signedIn() && request.auth.uid == uid && !banned()
-        && request.resource.data.keys().hasOnly(['token','ts'])
+        && request.resource.data.keys().hasOnly(['token','ts','np'])
+        && (!('np' in request.resource.data) || (request.resource.data.np is map && request.resource.data.np.size() <= 24))
         && request.resource.data.token is string && request.resource.data.token.size() < 400
         && request.resource.data.ts is number;
       allow delete: if signedIn() && request.auth.uid == uid;
