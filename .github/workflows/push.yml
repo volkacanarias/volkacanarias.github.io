@@ -52,7 +52,7 @@ jobs:
             }
             console.log('Avisos de prueba enviados:', ok);
           }
-          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['men-','mention'],['ev-','newplan'],['sp-','newplan'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
+          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
           function add(uid, title, body, tag, from) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '' }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
@@ -95,11 +95,11 @@ jobs:
             // respuestas y comentarios de planes
             for (const d of (await since('eventrsvp')).docs) {
               const x = d.data(); if (x.st === 'private') continue; const o = await owner('events', x.ev); const cr = await evCr(x.ev);
-              if (o && x.uid && o !== x.uid) add(o, '📅 ' + (cr ? String(x.anim || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' responde a tu plan', 'Ábrelo en VOLKA', 'rs-' + d.id);
+              if (o && x.uid && o !== x.uid) add(o, '📅 ' + (cr ? String(x.anim || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' responde a tu plan', 'Ábrelo en VOLKA', (cr ? 'rc-' : 'rs-') + d.id);
             }
             for (const d of (await since('eventcomments')).docs) {
               const x = d.data(); const o = await owner('events', x.ev); const cr = await evCr(x.ev);
-              if (o && x.uid && o !== x.uid) add(o, '💬 ' + (cr ? String(x.name || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' comentó en tu plan', String(x.text || '').slice(0, 80), 'ec-' + d.id);
+              if (o && x.uid && o !== x.uid) add(o, '💬 ' + (cr ? String(x.name || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' comentó en tu plan', String(x.text || '').slice(0, 80), (cr ? 'cc-' : 'ec-') + d.id);
             }
             // chat general: un solo aviso con lo nuevo
             let tokSnap = null, allUids = [];
@@ -150,7 +150,7 @@ jobs:
               for (const u of allUids) for (const e of evNew) {
                 if (e.uid === u) continue;
                 const cr = e.cat === 'cruising';
-                add(u, (cr ? '🔥 Nueva quedada cruising' : '📅 Nuevo plan') + ' · ' + String(e.title).slice(0, 50), [e.date, e.time, e.place].filter(Boolean).join(' · ').slice(0, 100), 'ev-' + e.id);
+                add(u, (cr ? '🔥 Nueva quedada cruising' : '📅 Nuevo plan') + ' · ' + String(e.title).slice(0, 50), [e.date, e.time, e.place].filter(Boolean).join(' · ').slice(0, 100), (cr ? 'evc-' : 'ev-') + e.id);
               }
             }
             // zonas de cruising nuevas
@@ -199,23 +199,30 @@ jobs:
               }
               console.log('Avisos del administrador enviados:', bsent);
             }
-            // recordatorio diario de la quedada de tu isla (19:00 hora de Canarias)
+            // recordatorios 2 horas antes: quedadas cruising de tu isla y planes a los que vas
             {
-              const hr = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Canary', hour: '2-digit', hour12: false }).format(new Date(now));
-              const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Canary', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
-              if (hr === 19 && (meta.data() || {}).qday !== day) {
+              const tzOff = (ts) => { const z = new Intl.DateTimeFormat('en-US', { timeZone: 'Atlantic/Canary', timeZoneName: 'shortOffset' }).formatToParts(new Date(ts)).find(p => p.type === 'timeZoneName'); const m = z && z.value.match(/GMT([+-]\d+)?/); return m && m[1] ? +m[1] : 0; };
+              const startMs = (date, time) => { const [y, mo, d] = String(date).split('-').map(Number); const [hh, mi] = String(time || '20:00').split(':').map(Number); const g = Date.UTC(y, mo - 1, d, hh || 0, mi || 0); return g - tzOff(g) * 3600000; };
+              const dayOf = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Canary', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+              const evs = (await db.collection('events').where('date', 'in', [dayOf(now), dayOf(now + 86400000)]).get()).docs;
+              let nr = 0, isl = null;
+              for (const d of evs) {
+                const e = d.data(); if (e.remSent || !e.date || !e.title) continue;
+                const st = startMs(e.date, e.time), diff = st - now;
+                if (diff <= 0 || diff > 2 * 3600000) continue;
+                if (e.ts && st - e.ts < 2 * 3600000) { await d.ref.update({ remSent: true }); continue; }
                 await loadToks();
-                const slug = (z) => z.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
-                const evc = {}; let nq = 0;
-                for (const u of allUids) {
-                  const p = await db.doc('profiles/' + u).get(); const isl = p.exists ? p.data().island : ''; if (!isl) continue;
-                  if (evc[isl] === undefined) { const e = await db.doc('events/vq-' + slug(isl) + '-' + day).get(); evc[isl] = e.exists ? e.data() : null; }
-                  const e = evc[isl]; if (!e) continue;
-                  add(u, '🔥 Hoy hay quedada VOLKA en ' + isl, (e.time || '20:00') + ' · ' + String(e.place || '').slice(0, 60) + ' · ¿Te apuntas?', 'quedada-' + day); nq++;
+                const rs = (await db.collection('eventrsvp').where('ev', '==', d.id).get()).docs.map(z => z.data());
+                const st2 = {}; rs.forEach(r => { st2[r.uid] = r.st; });
+                if (e.cat === 'cruising') {
+                  if (!isl) { isl = {}; for (const u of allUids) { const p = await db.doc('profiles/' + u).get(); isl[u] = p.exists ? p.data().island : ''; } }
+                  for (const u of allUids) { if (!e.island || isl[u] !== e.island || st2[u] === 'no') continue; add(u, '🔥 Quedada en 2 horas · ' + e.island, (e.time || '') + ' · ' + String(e.place || e.title).slice(0, 60) + ' · ¿Te apuntas?', 'quedada-' + d.id); nr++; }
+                } else {
+                  for (const u of Object.keys(st2)) { if (st2[u] !== 'yes' && st2[u] !== 'maybe') continue; add(u, '📅 Tu plan empieza en 2 horas', String(e.title).slice(0, 60) + ' · ' + [e.time, e.place].filter(Boolean).join(' · ').slice(0, 60), 'planrem-' + d.id); nr++; }
                 }
-                await metaRef.set({ qday: day }, { merge: true });
-                console.log('Recordatorios de quedada:', nq);
+                await d.ref.update({ remSent: true });
               }
+              console.log('Recordatorios 2 h antes:', nr);
             }
             // enviar
             let sent = 0, fail = 0;
