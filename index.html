@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b310">
+<meta name="volka-build" content="b311">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3549,11 +3549,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var NP_TYPES=[['#','Personas'],['dm','💬','Mensajes privados','Cuando alguien te escribe'],['fire','🔥','Fuegos','Cuando te dan fuego'],['like','❤️','Me gusta','En tus historias e instantes'],['comment','🗨️','Comentarios','En tus historias e instantes'],['mention','📣','Menciones','Cuando alguien te nombra con @'],
     ['#','📅 Planes'],['plan','📅','Tus planes','Respuestas y comentarios'],['newplan','🆕','Planes nuevos','Cuando alguien crea un plan'],['planrem','⏰','Recordatorio','2 h antes de los planes a los que vas'],
     ['#','🔥 Cruising'],['cruise','🔥','Tus quedadas','Respuestas y comentarios'],['newcruise','📍','Quedadas y zonas nuevas','Nuevas quedadas y lugares de cruising'],['quedada','⏰','Quedada de tu isla','2 h antes de que empiece'],
+    ['#','🔞 Zona +18'],['adinst','🔞','Instantes +18 nuevos','Resumen de lo nuevo'],['adlike','❤️','Me gusta +18','En tus instantes +18'],['adcom','🗨️','Comentarios +18','En tus instantes +18'],['addm','🕶️','Privados +18','Cuando alguien te escribe en anónimo'],
     ['#','Comunidad'],['tribu','👥','La Tribu','Mensajes del chat general'],['story','📖','Historias nuevas','Cuando alguien sube una'],['inst','📸','Instantes nuevos','Resumen de lo nuevo'],['volka','📢','Novedades de VOLKA','Historias y anuncios del equipo']];
   function npGet(){ var o={}; try{ o=JSON.parse(store('volka_np')||'{}')||{}; }catch(e){} return o; }
+  function npPush(){ var o=npGet(); if(ageOk===true) o._ad=true; return o; }
   function npOn(t){ return npGet()[t]!==false; }
-  function npTagType(tag){ tag=String(tag||''); var m=[['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise']].filter(function(z){ return tag.indexOf(z[0])===0; })[0]; return m?m[1]:''; }
-  function npSync(){ try{ if(db&&myId&&store('volka_ptoksaved')===myId) db.doc('pushtokens/'+myId).update({np:npGet()}).catch(function(){}); }catch(e){} }
+  function npTagType(tag){ tag=String(tag||''); var m=[['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adinst','adinst']].filter(function(z){ return tag.indexOf(z[0])===0; })[0]; return m?m[1]:''; }
+  function npSync(){ try{ if(db&&myId&&store('volka_ptoksaved')===myId) db.doc('pushtokens/'+myId).update({np:npPush()}).catch(function(){}); }catch(e){} }
   (function(){ var box=$('npList'); if(!box) return; var np=npGet();
     NP_TYPES.forEach(function(t){ if(t[0]==='#'){ var hh=document.createElement('div'); hh.className='nph'; hh.textContent=t[1]; box.appendChild(hh); return; } var l=document.createElement('label'); l.className='npr'; var ic=document.createElement('span'); ic.className='ni'; ic.textContent=t[1]; var tx=document.createElement('span'); tx.className='nt'; tx.textContent=t[2]; var sm=document.createElement('small'); sm.textContent=t[3]; tx.appendChild(sm); var sw=document.createElement('span'); sw.className='sw'; var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=np[t[0]]!==false; cb.setAttribute('aria-label',t[2]); var i=document.createElement('i'); sw.appendChild(cb); sw.appendChild(i);
       cb.addEventListener('change',function(){ var o=npGet(); if(cb.checked) delete o[t[0]]; else o[t[0]]=false; store('volka_np',JSON.stringify(o)); npSync(); }); l.appendChild(ic); l.appendChild(tx); l.appendChild(sw); box.appendChild(l); });
@@ -3569,6 +3571,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(k==='events'){ showView('events'); return; }
     if(k==='cruising'){ showView('cruising'); return; }
     if(k==='ev'){ if(!events.length&&n<10){ setTimeout(function(){ goTo(g,n+1); },500); return; } var ev=events.filter(function(z){return z._id===v;})[0]; showView(ev&&ev.cat==='cruising'?'cruising':'events'); return; }
+    if(k==='ad'){ showView('cruising'); if(ageOk!==true) return; setTimeout(function(){ try{ adSet(v==='dm'?2:3); }catch(e){} },350); return; }
     if(k==='home'){ showView('home'); return; }
     if(k==='inst'){ if(v){ db.doc('instantes/'+v).get().then(function(d){ if(!d.exists){ openInstantes(); return; } var it=d.data()||{}; it._id=d.id; openInstantes({items:[it],start:0}); },function(){ openInstantes(); }); } else openInstantes(); return; }
     if(k==='mystory'||k==='vk'){ showView('home'); var who=k==='vk'?'volka':myId; (function t(i){ var has=stories.some(function(z){return z.uid===who;}); if(!has&&i<12){ setTimeout(function(){ t(i+1); },500); return; } if(has) openStories(who); else showToastText('⌛ Esta historia ya no está',3000); })(0); return; }
@@ -3633,7 +3636,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         store('volka_ptok',''); store('volka_ptoksaved','');
         var tk=await firebase.messaging().getToken({vapidKey:window.VAPID_KEY,serviceWorkerRegistration:reg});
         if(!tk) throw new Error('sin dirección de avisos');
-        await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now(),np:npGet()}); store('volka_ptok',tk); store('volka_ptoksaved',myId);
+        await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now(),np:npPush()}); store('volka_ptok',tk); store('volka_ptoksaved',myId);
         alert('✅ Avisos reparados. Ya puedes cerrar la app y probar.');
       }catch(e){ alert('No se pudo reparar: '+(e&&e.message||e)); }
       b.disabled=false; b.textContent='🔧 Reparar avisos';
@@ -3643,7 +3646,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         if(firebase.messaging.isSupported&&!(await firebase.messaging.isSupported())) return;
         var reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
         var tk=await firebase.messaging().getToken({vapidKey:window.VAPID_KEY,serviceWorkerRegistration:reg});
-        if(tk&&(tk!==store('volka_ptok')+''||store('volka_ptoksaved')!==myId)){ await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now(),np:npGet()}); store('volka_ptok',tk); store('volka_ptoksaved',myId); }
+        if(tk&&(tk!==store('volka_ptok')+''||store('volka_ptoksaved')!==myId)){ await db.doc('pushtokens/'+myId).set({token:tk,ts:Date.now(),np:npPush()}); store('volka_ptok',tk); store('volka_ptoksaved',myId); }
       }catch(e){ try{ console.log('push',e&&e.message); }catch(x){} }
     }
     cb.addEventListener('change',function(){ if(cb.checked){ setTimeout(regPush,1500); } else { try{ if(db&&myId) db.doc('pushtokens/'+myId).delete(); store('volka_ptoksaved',''); }catch(e){} } });
@@ -3968,7 +3971,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     window.__dPage=function(k){ var d=defs.filter(function(x){ return x[0]===k; })[0]; if(d) openPage(d[0],d[2]); };
   })();
   $('menuBtn').addEventListener('click',openDrawer); $('dClose').addEventListener('click',closeDrawer); $('scrim').addEventListener('click',closeDrawer);
-  function persistLoc(){ store('volka_loc',JSON.stringify({loc:loc,island:island,vis:vis,age:ageOk})); }
+  function persistLoc(){ store('volka_loc',JSON.stringify({loc:loc,island:island,vis:vis,age:ageOk})); try{ if(ageOk===true&&!store('volka_adflag')){ store('volka_adflag','1'); npSync(); } }catch(e){} }
   function syncUi(){ vis=ageOk; $('age').checked=ageOk; $('age').disabled=ageOk; $('vis').disabled=true; $('vis').checked=ageOk; $('island').value=island; }
   $('locBtn').addEventListener('click',function(){
     var m=$('locMsg'); m.textContent='Buscando tu ubicación…';

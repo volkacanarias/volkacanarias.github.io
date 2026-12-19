@@ -52,8 +52,8 @@ jobs:
             }
             console.log('Avisos de prueba enviados:', ok);
           }
-          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
-          function goOf(tag, from) { tag = String(tag || ''); if (tag.startsWith('dm-')) return 'dm:' + from; if (tag.startsWith('fire-')) return 'prof:' + from; if (tag.startsWith('sl-') || tag.startsWith('sc-')) return 'mystory'; if (tag.startsWith('story')) return 'home'; if (tag === 'inst') return 'inst'; if (tag === 'chat' || tag.startsWith('men-')) return 'tribu'; if (tag.startsWith('vk-')) return 'vk'; if (tag.startsWith('sp-') || tag.startsWith('evc-')) return 'cruising'; if (tag.startsWith('ev-')) return 'events'; return ''; }
+          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adinst','adinst']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
+          function goOf(tag, from) { tag = String(tag || ''); if (tag.startsWith('dm-')) return 'dm:' + from; if (tag.startsWith('fire-')) return 'prof:' + from; if (tag.startsWith('sl-') || tag.startsWith('sc-')) return 'mystory'; if (tag.startsWith('story')) return 'home'; if (tag === 'inst') return 'inst'; if (tag === 'chat' || tag.startsWith('men-')) return 'tribu'; if (tag.startsWith('vk-')) return 'vk'; if (tag.startsWith('sp-') || tag.startsWith('evc-')) return 'cruising'; if (tag.startsWith('ev-')) return 'events'; if (tag === 'adinst' || tag.startsWith('ail-') || tag.startsWith('aic-')) return 'ad:feed'; if (tag.startsWith('adm-')) return 'ad:dm'; return ''; }
           function add(uid, title, body, tag, from, go) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '', go: go || goOf(tag, from) }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
@@ -122,6 +122,24 @@ jobs:
             for (const d of (await since('instcomments')).docs) {
               const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id, '', 'inst:' + x.inst);
             }
+            // zona +18 (siempre anónimo: nunca nombres reales ni fotos)
+            for (const d of (await since('ainstlikes')).docs) {
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '🔞 Le gusta tu instante +18', 'Alguien de la zona +18', 'ail-' + d.id, '', 'ad:feed');
+            }
+            for (const d of (await since('ainstcom')).docs) {
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '🔞 ' + String(x.name || 'Alguien').slice(0, 24) + ' comentó tu instante +18', String(x.text || '').slice(0, 80), 'aic-' + d.id, '', 'ad:feed');
+            }
+            for (const d of (await since('adindex')).docs) {
+              const x = d.data(); const to = (x.users || []).find(u => u !== x.from);
+              if (to && x.from) add(to, '🕶️ Privado +18', 'Te han escrito en anónimo', 'adm-' + d.id + '-' + String(x.ts || ''), '', 'ad:dm');
+            }
+            { const aiNew = (await since('ainst')).docs.map(d => d.data()).filter(x => x.uid);
+              if (aiNew.length) {
+                await loadToks();
+                for (const t of tokSnap.docs) { const u = t.id; if (!((t.data().np || {})._ad === true)) continue;
+                  const o = aiNew.filter(x => x.uid !== u); if (!o.length) continue;
+                  add(u, o.length === 1 ? '🔞 Nuevo instante +18' : '🔞 ' + o.length + ' instantes +18 nuevos', 'Míralos en la zona +18', 'adinst'); }
+              } }
             // peticiones de ayuda con los avisos -> aviso al administrador (el correo se lee de firestore.rules)
             {
               const helpR = (await since('reports')).docs.map(d => d.data()).filter(x => String(x.mid || '').startsWith('help:'));
