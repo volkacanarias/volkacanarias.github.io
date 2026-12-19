@@ -53,7 +53,8 @@ jobs:
             console.log('Avisos de prueba enviados:', ok);
           }
           function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
-          function add(uid, title, body, tag, from) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '' }); }
+          function goOf(tag, from) { tag = String(tag || ''); if (tag.startsWith('dm-')) return 'dm:' + from; if (tag.startsWith('fire-')) return 'prof:' + from; if (tag.startsWith('sl-') || tag.startsWith('sc-')) return 'mystory'; if (tag.startsWith('story')) return 'home'; if (tag === 'inst') return 'inst'; if (tag === 'chat' || tag.startsWith('men-')) return 'tribu'; if (tag.startsWith('vk-')) return 'vk'; if (tag.startsWith('sp-') || tag.startsWith('evc-')) return 'cruising'; if (tag.startsWith('ev-')) return 'events'; return ''; }
+          function add(uid, title, body, tag, from, go) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '', go: go || goOf(tag, from) }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
             console.log('Cartero v6: sin avisos de en línea ni de nuevos usuarios');
@@ -95,11 +96,11 @@ jobs:
             // respuestas y comentarios de planes
             for (const d of (await since('eventrsvp')).docs) {
               const x = d.data(); if (x.st === 'private') continue; const o = await owner('events', x.ev); const cr = await evCr(x.ev);
-              if (o && x.uid && o !== x.uid) add(o, '📅 ' + (cr ? String(x.anim || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' responde a tu plan', 'Ábrelo en VOLKA', (cr ? 'rc-' : 'rs-') + d.id);
+              if (o && x.uid && o !== x.uid) add(o, '📅 ' + (cr ? String(x.anim || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' responde a tu plan', 'Ábrelo en VOLKA', (cr ? 'rc-' : 'rs-') + d.id, '', 'ev:' + x.ev);
             }
             for (const d of (await since('eventcomments')).docs) {
               const x = d.data(); const o = await owner('events', x.ev); const cr = await evCr(x.ev);
-              if (o && x.uid && o !== x.uid) add(o, '💬 ' + (cr ? String(x.name || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' comentó en tu plan', String(x.text || '').slice(0, 80), (cr ? 'cc-' : 'ec-') + d.id);
+              if (o && x.uid && o !== x.uid) add(o, '💬 ' + (cr ? String(x.name || '🎭 Anónimo').slice(0, 24) : await nm(x.uid)) + ' comentó en tu plan', String(x.text || '').slice(0, 80), (cr ? 'cc-' : 'ec-') + d.id, '', 'ev:' + x.ev);
             }
             // chat general: un solo aviso con lo nuevo
             let tokSnap = null, allUids = [];
@@ -116,10 +117,10 @@ jobs:
             }
             // instantes: me gusta y comentarios
             for (const d of (await since('instlikes')).docs) {
-              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '❤️ A ' + await nm(x.uid) + ' le gusta tu instante', 'Míralo en VOLKA', 'il-' + d.id);
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '❤️ A ' + await nm(x.uid) + ' le gusta tu instante', 'Míralo en VOLKA', 'il-' + d.id, '', 'inst:' + x.inst);
             }
             for (const d of (await since('instcomments')).docs) {
-              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id);
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id, '', 'inst:' + x.inst);
             }
             // menciones @usuario en chat, comentarios de historias, planes e instantes
             {
@@ -150,7 +151,7 @@ jobs:
               for (const u of allUids) for (const e of evNew) {
                 if (e.uid === u) continue;
                 const cr = e.cat === 'cruising';
-                add(u, (cr ? '🔥 Nueva quedada cruising' : '📅 Nuevo plan') + ' · ' + String(e.title).slice(0, 50), [e.date, e.time, e.place].filter(Boolean).join(' · ').slice(0, 100), (cr ? 'evc-' : 'ev-') + e.id);
+                add(u, (cr ? '🔥 Nueva quedada cruising' : '📅 Nuevo plan') + ' · ' + String(e.title).slice(0, 50), [e.date, e.time, e.place].filter(Boolean).join(' · ').slice(0, 100), (cr ? 'evc-' : 'ev-') + e.id, '', 'ev:' + e.id);
               }
             }
             // zonas de cruising nuevas
@@ -216,9 +217,9 @@ jobs:
                 const st2 = {}; rs.forEach(r => { st2[r.uid] = r.st; });
                 if (e.cat === 'cruising') {
                   if (!isl) { isl = {}; for (const u of allUids) { const p = await db.doc('profiles/' + u).get(); isl[u] = p.exists ? p.data().island : ''; } }
-                  for (const u of allUids) { if (!e.island || isl[u] !== e.island || st2[u] === 'no') continue; add(u, '🔥 Quedada en 2 horas · ' + e.island, (e.time || '') + ' · ' + String(e.place || e.title).slice(0, 60) + ' · ¿Te apuntas?', 'quedada-' + d.id); nr++; }
+                  for (const u of allUids) { if (!e.island || isl[u] !== e.island || st2[u] === 'no') continue; add(u, '🔥 Quedada en 2 horas · ' + e.island, (e.time || '') + ' · ' + String(e.place || e.title).slice(0, 60) + ' · ¿Te apuntas?', 'quedada-' + d.id, '', 'ev:' + d.id); nr++; }
                 } else {
-                  for (const u of Object.keys(st2)) { if (st2[u] !== 'yes' && st2[u] !== 'maybe') continue; add(u, '📅 Tu plan empieza en 2 horas', String(e.title).slice(0, 60) + ' · ' + [e.time, e.place].filter(Boolean).join(' · ').slice(0, 60), 'planrem-' + d.id); nr++; }
+                  for (const u of Object.keys(st2)) { if (st2[u] !== 'yes' && st2[u] !== 'maybe') continue; add(u, '📅 Tu plan empieza en 2 horas', String(e.title).slice(0, 60) + ' · ' + [e.time, e.place].filter(Boolean).join(' · ').slice(0, 60), 'planrem-' + d.id, '', 'ev:' + d.id); nr++; }
                 }
                 await d.ref.update({ remSent: true });
               }
@@ -233,7 +234,7 @@ jobs:
               const msg = list.length > 4 ? { title: '🔔 Tienes ' + list.length + ' novedades en VOLKA', body: 'Ábrela para verlas', tag: 'resumen' } : null;
               for (const m of (msg ? [msg] : list)) {
                 try {
-                  await admin.messaging().send({ token, data: Object.assign({ title: m.title, body: m.body, tag: m.tag }, m.from ? { from: String(m.from).slice(0, 40) } : {}), webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+                  await admin.messaging().send({ token, data: Object.assign({ title: m.title, body: m.body, tag: m.tag }, m.from ? { from: String(m.from).slice(0, 40) } : {}, m.go ? { go: String(m.go).slice(0, 90) } : {}), webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
                   sent++;
                 } catch (e) {
                   fail++; console.log('Error con', uid, e.code);
