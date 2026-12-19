@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b292">
+<meta name="volka-build" content="b293">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1088,6 +1088,7 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 .exinfo{position:relative;flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bd2);background:none;color:var(--fg);display:grid;place-items:center;padding:0;cursor:pointer;margin-right:auto}.exinfo svg{width:18px;height:18px}.exinfo i{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#ff2d55;border:2px solid var(--bg)}.exinfo i.hidden{display:none}
 .exapx{flex:none;font-size:.66rem;opacity:.7;text-align:center;margin-top:6px}
 #exInfoOv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}#exInfoOv .bx{max-width:340px;width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}#exInfoOv h3{margin:0 0 8px;font-size:1.05rem}#exInfoOv p{margin:8px 0;font-size:.86rem;line-height:1.4}#exInfoOv .main{width:100%;margin-top:8px}
+.mkp.old{border-color:#8a8a8a;filter:grayscale(1);opacity:.8}#locBan{background:var(--btn)!important;color:var(--btnfg)!important;border:0!important;border-radius:16px!important;font-size:.82rem!important;font-weight:600;padding:10px 14px;margin:6px 0;width:100%}
 </style>
 </head>
 <body>
@@ -1184,7 +1185,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
       <section class="dsec"><h3 class="sec">Tu cuenta</h3>
         <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button></section>
       <section class="dsec"><h3 class="sec">Ubicación</h3>
-        <p class="small">📍 Solo se muestra la distancia, nunca un mapa.</p>
+        <p class="small">📍 Tu ubicación se muestra solo de forma aproximada (~1 km) en el mapa y como distancia.</p>
         <button class="main" id="locBtn" type="button">📍 Usar mi ubicación</button>
         <div id="locMsg" class="small"></div>
         <select id="island" aria-label="Tu isla">
@@ -1235,6 +1236,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   </nav>
   <div id="vHome" class="view hidden">
     <div id="stBand"><div class="hsec" id="stHdr">HISTORIAS</div><div id="stBar"></div><div id="stNote" class="small hidden" style="margin-top:6px"></div></div>
+    <button id="locBan" class="hidden" type="button">📍 Activa tu ubicación para aparecer en el mapa (aproximada, ~1 km)</button>
     <button id="acBan" class="hidden" type="button">🔐 Guarda tu cuenta con tu email para no perder tus fotos y mensajes</button>
     <div id="pfHome" class="hidden"><button id="pfHx" type="button" aria-label="Cerrar">✕</button><div class="pfHt">🏆 Sé un integrante perfecto de VOLKA</div><div id="pfHb"><i></i></div><div id="pfHl" class="small"></div><button id="pfHgo" type="button">Completar ahora</button></div>
     <div id="hmAnn"></div>
@@ -1254,7 +1256,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   </div>
   </div>
   <div id="vExplore" class="view hidden"><div class="exfw"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg></button></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
-  <div id="vMap" class="view hidden"><div class="exmt"><label class="exsw"><span class="swt">Mostrarme en el mapa</span><span class="sw"><input type="checkbox" id="exMeChk" aria-label="Mostrarme en el mapa"><i></i></span></label><button type="button" id="exInfo" class="exinfo" aria-label="Información sobre el mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 19.6a1 1 0 0 0 .9 1.5h17a1 1 0 0 0 .9-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.15" fill="currentColor"/></svg><i id="exInfoDot"></i></button><div class="small exlg"><span class="lgd" style="background:#2ecc40"></span>en línea<span class="lgd" style="background:#e5484d"></span>desconectado · <span id="exMapN"></span></div></div><div id="exMapEl"></div><div class="exapx">📍 Ubicaciones aproximadas por seguridad (radio de ~1 km).</div></div>
+  <div id="vMap" class="view hidden"><div class="exmt"><label class="exsw"><span class="swt">Mostrarme en el mapa</span><span class="sw"><input type="checkbox" id="exMeChk" aria-label="Mostrarme en el mapa"><i></i></span></label><button type="button" id="exInfo" class="exinfo" aria-label="Información sobre el mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 19.6a1 1 0 0 0 .9 1.5h17a1 1 0 0 0 .9-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.15" fill="currentColor"/></svg><i id="exInfoDot"></i></button><div class="small exlg"><span class="lgd" style="background:#2ecc40"></span>en línea<span class="lgd" style="background:#e5484d"></span>desconectado<span class="lgd" style="background:#8a8a8a"></span>hace tiempo · <span id="exMapN"></span></div></div><div id="exMapEl"></div><div class="exapx">📍 Ubicaciones aproximadas por seguridad (radio de ~1 km).</div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -2039,7 +2041,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(ageOk!==true){ $('exMapN').textContent='Confirma que tienes 18 años en Explorar'; return; }
     $('exMapN').textContent='cargando…';
     loadLeaf(function(){
-      if(!exMap){ exMap=L.map($('exMapEl'),{zoomControl:true}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(exMap); exMap.setView([28.3,-15.8],7); exMap.on('zoomend',exMapSize); exMapSize(); }
+      if(!exMap){ exMap=L.map($('exMapEl'),{zoomControl:true}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(exMap); exMap.setView([28.3,-15.8],7); exMap.options.minZoom=2; exMap.on('zoomend',exMapSize); exMapSize(); }
       setTimeout(function(){ try{ exMap.invalidateSize(); }catch(e){} exMapSize(); },80);
       exMapFit=false; exMapDraw();
       var n=0; (function more(){ if($('vMap').classList.contains('hidden')||exDone||n++>8) return; exLoadPage(function(){ exMapDraw(); more(); }); })();
@@ -2048,18 +2050,18 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function exMapDraw(){
     if(!exMap||!window.L) return; exMk.forEach(function(m){ exMap.removeLayer(m); }); exMk=[]; var pts=[], now=Date.now(), nOn=0;
-    function add(id,v,la,lo,me){ var p=exAppr(id,la,lo), on=me||online(v), src=me?(myAvatar||pav(id)):pav(id), nm=me?'Tú':nameOf(id); var h=document.createElement('div'); h.className='mkp'+(on?' on':' off'); if(AVRE.test(src)){ var im=document.createElement('img'); im.src=src; im.alt=''; h.appendChild(im); } else { h.textContent=String(nm||'?').charAt(0).toUpperCase(); }
+    function add(id,v,la,lo,me){ var p=exAppr(id,la,lo), on=me||online(v), old=!on&&!me&&v.__old, src=me?(myAvatar||pav(id)):pav(id), nm=me?'Tú':nameOf(id); var h=document.createElement('div'); h.className='mkp'+(on?' on':old?' old':' off'); if(AVRE.test(src)){ var im=document.createElement('img'); im.src=src; im.alt=''; h.appendChild(im); } else { h.textContent=String(nm||'?').charAt(0).toUpperCase(); }
       var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker(p,{icon:ic,zIndexOffset:on?500:0}).addTo(exMap); if(on) nOn++;
-      mk.on('click',function(){ if(me){ return; } var d=loc?band(km(loc,{lat:la,lon:lo})):''; exNav=null; openSheet(id,d); }); exMk.push(mk); pts.push(p); }
-    Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||v.nomap===true||myBlocks[id]||!num(v.lat)||!num(v.lon)||!okPt(v.lat,v.lon)) return; var gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); if(gs&&now-gs>7*864e5) return; add(id,v,v.lat,v.lon,false); });
+      mk.on('click',function(){ if(me){ return; } var d=loc?band(km(loc,{lat:la,lon:lo})):''; exNav=null; openSheet(id,d); }); exMk.push(mk); if(okPt(la,lo)) pts.push(p); }
+    Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||v.nomap===true||myBlocks[id]||!num(v.lat)||!num(v.lon)||Math.abs(v.lat)>90||Math.abs(v.lon)>180||(v.lat===0&&v.lon===0)) return; var gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); var vv=Object.assign({},v,{__old:!!(gs&&now-gs>7*864e5)}); add(id,vv,v.lat,v.lon,false); });
     if(!mapOffMe()&&loc&&okPt(loc.lat,loc.lon)) add(myId,{},loc.lat,loc.lon,true);
-    $('exMapN').textContent=exMk.length+(exMk.length===1?' persona':' personas')+' · '+nOn+' en línea';
+    $('exMapN').textContent=nOn+' en línea';
     if(!exMapFit&&pts.length){ exMapFit=true; try{ exMap.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:11}); }catch(e){} } exMapSize();
   }
   function exInfoDot(){ var d=$('exInfoDot'); if(d) d.classList.toggle('hidden',store('volka_mapinfo')==='1'); }
   exInfoDot();
   $('exInfo').addEventListener('click',function(){ store('volka_mapinfo','1'); exInfoDot(); var o=document.createElement('div'); o.id='exInfoOv'; var b=document.createElement('div'); b.className='bx'; var h=document.createElement('h3'); h.textContent='⚠️ Ubicaciones aproximadas'; b.appendChild(h);
-    ['Por seguridad, nadie aparece en su posición exacta: cada persona se dibuja con un margen de unos 1 km de radio alrededor de donde está.','Así el mapa sirve para ver dónde hay ambiente sin revelar dónde vive o dónde está alguien en concreto.','Con el interruptor “Mostrarme en el mapa” decides si apareces o no. Si lo apagas, desapareces del mapa para todo el mundo.','Verde: en línea ahora. Rojo: desconectado (visto en los últimos 7 días).'].forEach(function(t){ var p=document.createElement('p'); p.textContent=t; b.appendChild(p); });
+    ['Por seguridad, nadie aparece en su posición exacta: cada persona se dibuja con un margen de unos 1 km de radio alrededor de donde está.','Así el mapa sirve para ver dónde hay ambiente sin revelar dónde vive o dónde está alguien en concreto.','Con el interruptor “Mostrarme en el mapa” decides si apareces o no. Si lo apagas, desapareces del mapa para todo el mundo.','Verde: en línea ahora. Rojo: desconectado (visto en los últimos 7 días). Gris: hace tiempo que no entra.'].forEach(function(t){ var p=document.createElement('p'); p.textContent=t; b.appendChild(p); });
     var ok=document.createElement('button'); ok.type='button'; ok.className='main'; ok.textContent='Entendido'; ok.addEventListener('click',function(){ o.remove(); }); b.appendChild(ok); o.appendChild(b); o.addEventListener('click',function(e){ if(e.target===o) o.remove(); }); document.body.appendChild(o); });
   $('exMeChk').addEventListener('change',function(){ var off=!this.checked; store('volka_mapoff',off?'1':'0'); if(profiles[myId]) profiles[myId].nomap=off?true:undefined; try{ saveAvatar(); }catch(e){} exMapDraw(); showToastText(off?'Ya no apareces en el mapa':'Apareces en el mapa de forma aproximada (~1 km)',3000); });
   var sheetFire=function(){};
@@ -4089,6 +4091,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function acOpen(m){ if(acLinked()&&m==='save'){ acRefresh(); return; } acSetMode(m||'save'); $('acOv').classList.remove('hidden'); }
   function acErr(e){ var c=(e&&e.code)||''; return c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'?'Ese email ya tiene una cuenta. Toca “Ya tengo cuenta → entrar”.':c==='auth/weak-password'?'La contraseña es demasiado corta (mínimo 6 caracteres).':c==='auth/invalid-email'?'Ese email no es válido.':(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')?'Email o contraseña incorrectos.':c==='auth/user-not-found'?'No hay ninguna cuenta con ese email.':c==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':c==='auth/operation-not-allowed'?'El acceso con email aún no está activado. Avisa al administrador.':c==='auth/network-request-failed'?'Sin conexión. Inténtalo de nuevo.':'No se pudo completar. Inténtalo de nuevo.'; }
   function acRefresh(){ var u=acUser(), ok=!!(u&&u.email); $('acSt').textContent=ok?'✅ Cuenta guardada: '+u.email:'⚠️ Cuenta sin guardar. Si cambias de móvil o borras datos, perderás tu perfil.'; $('acBtn').textContent=ok?'🔐 Mi cuenta (guardada)':'🔐 Guardar mi cuenta'; var pb=$('acPwBtn'); if(pb) pb.classList.toggle('hidden',!ok); try{ acBanUpd(); }catch(e){} }
+  function locBanUpd(){ var b=$('locBan'); if(!b) return; var sk=0; try{ sk=+store('volka_locban')||0; }catch(e){} b.classList.toggle('hidden',!(myName&&myId&&!loc&&Date.now()-sk>2*86400000)); }
+  $('locBan').addEventListener('click',function(){ store('volka_locban',String(Date.now())); locBanUpd(); try{ $('locBtn').click(); }catch(e){} });
+  setInterval(locBanUpd,4000); setTimeout(locBanUpd,1500);
   function acBanUpd(){ var b=$('acBan'); if(!b) return; var sk=0; try{ sk=+store('volka_acskip')||0; }catch(e){} b.classList.toggle('hidden',!(myName&&myId&&!acLinked()&&Date.now()-sk>3*86400000)); }
   async function acChangePw(){ var msg=$('acMsg'), go=$('acGo'), cur=$('acPw').value, nw=$('acPw2').value; if(!cur||!nw){ msg.textContent='Escribe tu contraseña actual y la nueva.'; return; } if(nw.length<6){ msg.textContent='La contraseña nueva es demasiado corta (mínimo 6 caracteres).'; return; } if(nw===cur){ msg.textContent='La nueva contraseña tiene que ser distinta de la actual.'; return; }
     go.disabled=true; msg.textContent='Un momento…';
