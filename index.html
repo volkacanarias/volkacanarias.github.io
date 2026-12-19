@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b305">
+<meta name="volka-build" content="b306">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1210,7 +1210,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
         <div class="dgrid"><button class="main" id="notifTest" type="button">🔔 Probar aviso</button><button class="main" id="notifFix" type="button">🔧 Reparar avisos</button></div></section>
       <section class="dsec"><h3 class="sec">Tu cuenta</h3>
         <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button>
-        <button class="main dng" id="delMe" type="button" style="margin-top:6px">🗑 Borrar mis datos y mensajes</button></section>
+        <button class="main dng" id="delMe" type="button" style="margin-top:6px">🗑 Borrar cuenta</button></section>
       <section class="dsec"><h3 class="sec">Ubicación</h3>
         <p class="small">📍 Tu ubicación se muestra solo de forma aproximada (~1 km) en el mapa y como distancia.</p>
         <button class="main" id="locBtn" type="button">📍 Usar mi ubicación</button>
@@ -1545,7 +1545,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var dmSeen={}, dmInit=false, chSeen={}, chInit=false;
   var erased=false, myBlocks={}, threads=[], curPair=null, dmUnsub=null, dmDocs=[], dmRdUnsub=null, peerRd={}, rdSent={};
   $('delMe').addEventListener('click',async function(){
-    if(!db||!myId||!confirm('¿Borrar tu perfil, tu foto y todos tus mensajes (públicos y privados enviados)? No se puede deshacer.')) return;
+    if(!db||!myId||!confirm('¿Borrar tu cuenta? Se eliminarán tu perfil, tu foto, tus historias, instantes y todos tus mensajes enviados. No se puede deshacer.')) return;
     try{
       erased=true;
       var q=await db.collection('messages').where('uid','==',myId).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
@@ -1569,7 +1569,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       await db.doc('profiles/'+myId).delete();
       myAge=null; myBio=''; myGender=''; myInto=[]; mySoc={}; store('volka_prof',''); try{ fillGender($('gEdit'),''); mkChips($('intoEdit'),[]); SOCK.forEach(function(k){ $('soc'+k.charAt(0).toUpperCase()+k.slice(1)).value=''; }); }catch(e){} $('ageIn').value=''; $('bioIn').value='';
       store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
-      try{ var pt=await db.collection('pushtokens').where('uid','==',myId).get(); await Promise.all(pt.docs.map(function(d){return d.ref.delete();})); }catch(e){}
+      try{ await db.doc('pushtokens/'+myId).delete(); }catch(e){}
       var accDel=false; try{ var cu=firebase.auth().currentUser; if(cu){ await cu.delete(); accDel=true; } }catch(e){ try{ await firebase.auth().signOut(); }catch(e2){} }
       try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('volka')===0) localStorage.removeItem(k); }); sessionStorage.clear(); }catch(e){}
       alert(accDel?'Tu cuenta y tus datos se han borrado.':'Tus datos se han borrado y has cerrado sesión. Si entrabas con Google o correo, ese acceso sigue existiendo: puedes volver a entrar con él, o pedirnos por correo que lo eliminemos.');
