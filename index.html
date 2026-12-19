@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b293">
+<meta name="volka-build" content="b294">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2051,7 +2051,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function exMapDraw(){
     if(!exMap||!window.L) return; exMk.forEach(function(m){ exMap.removeLayer(m); }); exMk=[]; var pts=[], now=Date.now(), nOn=0;
     function add(id,v,la,lo,me){ var p=exAppr(id,la,lo), on=me||online(v), old=!on&&!me&&v.__old, src=me?(myAvatar||pav(id)):pav(id), nm=me?'Tú':nameOf(id); var h=document.createElement('div'); h.className='mkp'+(on?' on':old?' old':' off'); if(AVRE.test(src)){ var im=document.createElement('img'); im.src=src; im.alt=''; h.appendChild(im); } else { h.textContent=String(nm||'?').charAt(0).toUpperCase(); }
-      var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker(p,{icon:ic,zIndexOffset:on?500:0}).addTo(exMap); if(on) nOn++;
+      var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker(p,{icon:ic,zIndexOffset:on?3000:old?-3000:1500}).addTo(exMap); if(on) nOn++;
       mk.on('click',function(){ if(me){ return; } var d=loc?band(km(loc,{lat:la,lon:lo})):''; exNav=null; openSheet(id,d); }); exMk.push(mk); if(okPt(la,lo)) pts.push(p); }
     Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||v.nomap===true||myBlocks[id]||!num(v.lat)||!num(v.lon)||Math.abs(v.lat)>90||Math.abs(v.lon)>180||(v.lat===0&&v.lon===0)) return; var gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); var vv=Object.assign({},v,{__old:!!(gs&&now-gs>7*864e5)}); add(id,vv,v.lat,v.lon,false); });
     if(!mapOffMe()&&loc&&okPt(loc.lat,loc.lon)) add(myId,{},loc.lat,loc.lon,true);
