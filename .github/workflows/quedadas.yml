@@ -1,0 +1,23 @@
+name: Quedadas diarias
+on:
+  schedule:
+    - cron: '20 4 * * *'
+  workflow_dispatch:
+concurrency:
+  group: quedadas
+  cancel-in-progress: false
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install firebase-admin@12 --no-audit --no-fund
+      - run: node scripts/daily-quedadas.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

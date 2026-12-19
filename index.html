@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b282">
+<meta name="volka-build" content="b283">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1640,8 +1640,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var box=$('adOnl'); box.textContent=''; var ids=adOnlineList(); $('adAllBtn').textContent='Ver todos ('+ids.length+') ›';
     if(!ids.length){ var e=document.createElement('div'); e.className='small'; e.textContent='No hay más animales activos en las últimas 4 h.'; box.appendChild(e); }
     ids.slice(0,14).forEach(function(id){ var lab=adLabelOf(id), b=document.createElement('button'); b.type='button'; b.appendChild(mkAv('av',lab)); var t=document.createElement('span'); t.className='t'; t.textContent=animOf(lab).label.replace(/^\S+ /,''); b.appendChild(t); b.addEventListener('click',function(){ adProfile(id,lab,null); }); box.appendChild(b); });
-    var nx=$('adNext'); nx.textContent=''; var td=todayStr(), ev=events.filter(function(e){ return e.cat==='cruising'&&e.date>=td; })[0];
-    if(ev){ var r=document.createElement('button'); r.type='button'; r.className='adth'; var ic=document.createElement('span'); ic.textContent='🔥'; ic.style.fontSize='1.5rem'; var d=document.createElement('div'); var nb=document.createElement('b'); nb.textContent='Próxima quedada · '+ev.title; var sm=document.createElement('small'); sm.textContent=(ev.date===td?'Hoy':fmtDay(ev.date))+(ev.time?' · '+ev.time:'')+(ev.place?' · '+ev.place:''); d.appendChild(nb); d.appendChild(sm); r.appendChild(ic); r.appendChild(d); r.addEventListener('click',function(){ var K=CAL.cr, p=ev.date.split('-'); K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; renderCal(K); adSet(4); }); nx.appendChild(r); }
+    var nx=$('adNext'); nx.textContent=''; var td=todayStr(), ev=homePick(events.filter(function(e){ return e.cat==='cruising'&&e.date>=td; }))[0];
+    if(ev){ var r=document.createElement('button'); r.type='button'; r.className='adth'; var ic=document.createElement('span'); ic.textContent='🔥'; ic.style.fontSize='1.5rem'; var d=document.createElement('div'); var nb=document.createElement('b'); nb.textContent='Próxima quedada · '+ev.title; var sm=document.createElement('small'); sm.textContent=(ev.date===td?'Hoy':fmtDay(ev.date))+(ev.time?' · '+ev.time:'')+(ev.place?' · '+ev.place:'')+rsTag(ev); d.appendChild(nb); d.appendChild(sm); r.appendChild(ic); r.appendChild(d); r.addEventListener('click',function(){ var K=CAL.cr, p=ev.date.split('-'); K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; renderCal(K); adSet(4); }); nx.appendChild(r); }
   }
 
   function adInstEl(x,mine,lab){
@@ -2521,7 +2521,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       sb.addEventListener('click',go); inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); go(); } }); f.appendChild(inp); f.appendChild(sb); cm.appendChild(f);
     }
     drawCm(); cmFns[e._id]=drawCm;
-    if(e.name){ var ow=document.createElement('div'); ow.className='own'; ow.textContent='Creado por '+(e.cat==='cruising'?(e.uid===myId?'ti · ':'')+animOf(animLb(e.name,e.uid)).label:(e.uid===myId?'ti':String(e.name).slice(0,24))); c.appendChild(ow); }
+    if(e.name){ var ow=document.createElement('div'); ow.className='own'; ow.textContent=e.auto?'Quedada organizada por VOLKA':'Creado por '+(e.cat==='cruising'?(e.uid===myId?'ti · ':'')+animOf(animLb(e.name,e.uid)).label:(e.uid===myId?'ti':String(e.name).slice(0,24))); c.appendChild(ow); }
     if(e.uid&&e._id){ var rw=document.createElement('div'); rw.className='rowb'; var xb2=document.createElement('button'); xb2.type='button';
       if(e.uid===myId){ xb2.textContent='🗑 Borrar mi plan'; xb2.addEventListener('click',function(){ if(confirm('¿Borrar este plan?')) db.doc('events/'+e._id).delete().catch(function(){alert('No se pudo borrar.');}); }); }
       else { xb2.textContent='⚑ Denunciar'; xb2.addEventListener('click',function(){ reportItem('ev:'+e._id,{title:e.title,desc:e.desc,name:e.name,uid:e.uid},'este plan'); }); }
@@ -2551,7 +2551,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   function renderEvents(){ renderCal(CAL.ev); }
   var SPOTS=[], DEFAULT_SPOTS=[
-   {name:'Dunas y playas de Corralejo',lat:28.722,lon:-13.83,ap:1,island:'Fuerteventura',zone:'Corralejo · Parque Natural de las Dunas de Corralejo',desc:'Gran extensión de arena blanca y dunas, con zonas nudistas. Según guías turísticas LGBT es un punto habitual de encuentro entre hombres, de día y de noche.',tips:'Es un espacio natural protegido: no dejes basura, no pises la vegetación y evita zonas con familias. Lleva agua y cuidado con el sol y el viento.'},
    {name:'Playa del Bajo Negro',lat:28.73,lon:-13.865,ap:1,island:'Fuerteventura',zone:'Corralejo · carretera FV-1',desc:'Playa nudista de unos 500 m dentro del Parque Natural, de arena blanca pese a su nombre. Tiene un pequeño bar cerca.',tips:'Algo apartada: ve con la hora de vuelta controlada y avisa a alguien de dónde estás.'},
    {name:'Playa de Mal Nombre',lat:28.13,lon:-14.24,ap:1,island:'Fuerteventura',zone:'Jandía · junto a Sotavento',desc:'Playa amplia con dunas, a la que se llega por un sendero sobre las dunas. Las guías mencionan algo de ambiente de cruising.',tips:'Zona expuesta, sin servicios: lleva agua, sombra y calzado. Cuidado con el oleaje y las mareas.'},
    {name:'Playa de La Tejita',lat:28.0485,lon:-16.5365,ap:1,island:'Tenerife',zone:'Granadilla de Abona · junto a Montaña Roja',desc:'Playa larga de arena junto a Montaña Roja. La parte sureste es nudista y las guías LGBT la mencionan como zona frecuentada por hombres.',tips:'Espacio natural: no dejes basura ni pises la vegetación. Respeta a quien no busque contacto y evita zonas con familias.'},
@@ -2734,6 +2733,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   var ISLANDS=['Fuerteventura','Lanzarote','Gran Canaria','Tenerife','La Gomera','La Palma','El Hierro','La Graciosa'];
   function homeIsl(){ try{ if(island&&ISLANDS.indexOf(island)>=0) return island; if(loc){ var bd=1e9, di=''; ISLANDS.forEach(function(n){ var c=ISL_C[n]; if(!c) return; var d=km(loc,{lat:c[0],lon:c[1]}); if(d<bd&&d<120){ bd=d; di=n; } }); return di; } }catch(e){} return ''; }
+  var RSRANK={yes:0,maybe:1,no:2};
+  function homePick(arr){ var hi=homeIsl(); function rk(e){ var r=rsvps&&rsvps[e._id+'_'+myId]; return r&&RSRANK[r.st]!==undefined?RSRANK[r.st]:3; } return arr.slice().sort(function(a,b){ var ha=(hi&&a.island===hi)?0:1, hb=(hi&&b.island===hi)?0:1; return ha-hb||rk(a)-rk(b)||String((a.date||'')+(a.time||'')).localeCompare(String((b.date||'')+(b.time||''))); }); }
+  function rsTag(e){ var r=rsvps&&rsvps[e._id+'_'+myId], st=r&&r.st; return st==='yes'?' · ✅ Vas':st==='maybe'?' · 🤔 Pensándolo':st==='no'?' · ❌ No vas':''; }
   function homeFirst(arr){ var hi=homeIsl(); return arr.slice().sort(function(a,b){ var ha=(hi&&a.island===hi)?0:1, hb=(hi&&b.island===hi)?0:1; return ha-hb||String((a.date||'')+(a.time||'')).localeCompare(String((b.date||'')+(b.time||''))); }); }
 
   var ISL_C={'Fuerteventura':[28.35,-14.0],'Lanzarote':[29.04,-13.63],'Gran Canaria':[27.96,-15.58],'Tenerife':[28.29,-16.55],'La Gomera':[28.1,-17.22],'La Palma':[28.68,-17.85],'El Hierro':[27.74,-18.0],'La Graciosa':[29.25,-13.5]};
@@ -3319,9 +3321,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     box=$('hmPlans'); box.textContent='';
     function prow(label,e,cat){ var w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='+'; pb.setAttribute('aria-label','Añadir'); pb.addEventListener('click',function(){ newEvent(cat); }); w.appendChild(pb);
       var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=e?label+' · '+e.title:label; d.appendChild(h); var s2=document.createElement('div'); s2.className='s';
-      s2.textContent=e?((e.date===td?'Hoy':fmtDay(e.date))+(e.time?' · '+e.time:'')+(e.place?' · '+e.place:(e.island?' · '+e.island:''))):'Todavía no hay ninguno. ¡Crea el primero con el +!'; d.appendChild(s2); b.appendChild(d);
+      s2.textContent=e?((e.date===td?'Hoy':fmtDay(e.date))+(e.time?' · '+e.time:'')+(e.place?' · '+e.place:(e.island?' · '+e.island:''))+rsTag(e)):'Todavía no hay ninguno. ¡Crea el primero con el +!'; d.appendChild(s2); b.appendChild(d);
       b.addEventListener('click',function(){ if(!e){ newEvent(cat); return; } var K=cat==='cruising'?CAL.cr:CAL.ev, p=e.date.split('-'); K.y=+p[0]; K.m=+p[1]-1; K.sel=e.date; showView(cat==='cruising'?'cruising':'events'); }); w.appendChild(b); box.appendChild(w); }
-    function nextOf(cat){ var l=events.filter(function(e){ return (cat==='cruising'?e.cat==='cruising':e.cat!=='cruising')&&e.date>=td; }); return homeFirst(l)[0]; }
+    function nextOf(cat){ var l=events.filter(function(e){ return (cat==='cruising'?e.cat==='cruising':e.cat!=='cruising')&&e.date>=td; }); return homePick(l)[0]; }
     prow('📅 Próximo plan',nextOf(''),'');
     if(ageOk) prow('🔥 Próxima quedada cruising',nextOf('cruising'),'cruising');
     var iv=$('hmInv'); iv.textContent=''; var ib=document.createElement('button'); ib.type='button'; ib.className='hp'; var idv=document.createElement('div'); var ih=document.createElement('b'); ih.textContent='📲 Invitar por WhatsApp'; idv.appendChild(ih); var is2=document.createElement('div'); is2.className='s'; is2.textContent='Comparte VOLKA con un amigo'; idv.appendChild(is2); ib.appendChild(idv); ib.addEventListener('click',inviteFriend); iv.appendChild(ib);
@@ -3425,7 +3427,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     },function(){});
     db.collection('albumgrants').where('owner','==',myId).onSnapshot(function(sn){ myGrants={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.to==='string') myGrants[x.to]=1; }); updateDmBtns(); },function(){});
     db.collection('albumgrants').where('to','==',myId).onSnapshot(function(sn){ grantsToMe={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(typeof x.owner==='string') grantsToMe[x.owner]=1; }); updateDmBtns(); },function(){});
-    db.collection('events').where('date','>=',new Date(Date.now()-14*86400000).toISOString().slice(0,10)).orderBy('date').limit(300).onSnapshot(function(sn){
+    db.collection('events').where('date','>=',new Date(Date.now()-14*86400000).toISOString().slice(0,10)).orderBy('date').limit(500).onSnapshot(function(sn){
       events=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return typeof x.title==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date); }).sort(function(a,b){ return (a.date+(a.time||''))<(b.date+(b.time||''))?-1:1; }); events=withAgenda(events);
       if(!$('vEvents').classList.contains('hidden')) renderEvents(); if(!$('vCruising').classList.contains('hidden')) renderCruising();
       if(!dayDone&&events.length){ dayDone=true; var td0=todayStr(); if(store('volka_day')!==td0){ store('volka_day',td0); var nt=events.filter(function(e){return e.date===td0;}).length; if(nt) setTimeout(function(){ showToastText('📅 Hoy hay '+nt+(nt===1?' plan':' planes')+' en la tribu'); },2500); } }
