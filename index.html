@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b290">
+<meta name="volka-build" content="b291">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1085,6 +1085,9 @@ body.adult #fOv{z-index:76}
 body.adult #tabs>button[data-v=map]{display:none!important}
 
 body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{display:none!important}
+.exinfo{position:relative;flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bd2);background:none;color:var(--fg);display:grid;place-items:center;padding:0;cursor:pointer;margin-right:auto}.exinfo svg{width:18px;height:18px}.exinfo i{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#ff2d55;border:2px solid var(--bg)}.exinfo i.hidden{display:none}
+.exapx{flex:none;font-size:.66rem;opacity:.7;text-align:center;margin-top:6px}
+#exInfoOv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}#exInfoOv .bx{max-width:340px;width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}#exInfoOv h3{margin:0 0 8px;font-size:1.05rem}#exInfoOv p{margin:8px 0;font-size:.86rem;line-height:1.4}#exInfoOv .main{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -1251,7 +1254,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   </div>
   </div>
   <div id="vExplore" class="view hidden"><div class="exfw"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg></button></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
-  <div id="vMap" class="view hidden"><div class="exmt"><label class="exsw"><span class="swt">Mostrarme en el mapa</span><span class="sw"><input type="checkbox" id="exMeChk" aria-label="Mostrarme en el mapa"><i></i></span></label><div class="small exlg"><span class="lgd" style="background:#2ecc40"></span>en línea<span class="lgd" style="background:#e5484d"></span>desconectado · <span id="exMapN"></span></div></div><div id="exMapEl"></div></div>
+  <div id="vMap" class="view hidden"><div class="exmt"><label class="exsw"><span class="swt">Mostrarme en el mapa</span><span class="sw"><input type="checkbox" id="exMeChk" aria-label="Mostrarme en el mapa"><i></i></span></label><button type="button" id="exInfo" class="exinfo" aria-label="Información sobre el mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 19.6a1 1 0 0 0 .9 1.5h17a1 1 0 0 0 .9-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.15" fill="currentColor"/></svg><i id="exInfoDot"></i></button><div class="small exlg"><span class="lgd" style="background:#2ecc40"></span>en línea<span class="lgd" style="background:#e5484d"></span>desconectado · <span id="exMapN"></span></div></div><div id="exMapEl"></div><div class="exapx">📍 Ubicaciones aproximadas por seguridad (radio de ~1 km).</div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -2053,6 +2056,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     $('exMapN').textContent=exMk.length+(exMk.length===1?' persona':' personas')+' · '+nOn+' en línea';
     if(!exMapFit&&pts.length){ exMapFit=true; try{ exMap.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:11}); }catch(e){} } exMapSize();
   }
+  function exInfoDot(){ var d=$('exInfoDot'); if(d) d.classList.toggle('hidden',store('volka_mapinfo')==='1'); }
+  exInfoDot();
+  $('exInfo').addEventListener('click',function(){ store('volka_mapinfo','1'); exInfoDot(); var o=document.createElement('div'); o.id='exInfoOv'; var b=document.createElement('div'); b.className='bx'; var h=document.createElement('h3'); h.textContent='⚠️ Ubicaciones aproximadas'; b.appendChild(h);
+    ['Por seguridad, nadie aparece en su posición exacta: cada persona se dibuja con un margen de unos 1 km de radio alrededor de donde está.','Así el mapa sirve para ver dónde hay ambiente sin revelar dónde vive o dónde está alguien en concreto.','Con el interruptor “Mostrarme en el mapa” decides si apareces o no. Si lo apagas, desapareces del mapa para todo el mundo.','Verde: en línea ahora. Rojo: desconectado (visto en los últimos 7 días).'].forEach(function(t){ var p=document.createElement('p'); p.textContent=t; b.appendChild(p); });
+    var ok=document.createElement('button'); ok.type='button'; ok.className='main'; ok.textContent='Entendido'; ok.addEventListener('click',function(){ o.remove(); }); b.appendChild(ok); o.appendChild(b); o.addEventListener('click',function(e){ if(e.target===o) o.remove(); }); document.body.appendChild(o); });
   $('exMeChk').addEventListener('change',function(){ var off=!this.checked; store('volka_mapoff',off?'1':'0'); if(profiles[myId]) profiles[myId].nomap=off?true:undefined; try{ saveAvatar(); }catch(e){} exMapDraw(); showToastText(off?'Ya no apareces en el mapa':'Apareces en el mapa de forma aproximada (~1 km)',3000); });
   var sheetFire=function(){};
   function toggleFire(uid){
