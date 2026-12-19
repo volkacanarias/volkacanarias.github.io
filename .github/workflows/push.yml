@@ -52,7 +52,7 @@ jobs:
             }
             console.log('Avisos de prueba enviados:', ok);
           }
-          function add(uid, title, body, tag) { (out[uid] = out[uid] || []).push({ title, body, tag }); }
+          function add(uid, title, body, tag, from) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '' }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
             console.log('Cartero v6: sin avisos de en línea ni de nuevos usuarios');
@@ -73,11 +73,11 @@ jobs:
             // mensajes privados
             for (const d of (await since('dmindex')).docs) {
               const x = d.data(); const to = (x.users || []).find(u => u !== x.from);
-              if (to && x.from) add(to, '💬 ' + await nm(x.from), 'Te ha escrito en privado', 'dm-' + x.from);
+              if (to && x.from) add(to, '💬 ' + await nm(x.from), 'Te ha escrito en privado', 'dm-' + x.from, x.from);
             }
             // fuegos
             for (const d of (await since('fires')).docs) {
-              const x = d.data(); if (x.to && x.from && x.to !== x.from) add(x.to, '🔥 ' + await nm(x.from) + ' te ha dado fuego', 'Mira tu perfil en VOLKA', 'fire-' + d.id);
+              const x = d.data(); if (x.to && x.from && x.to !== x.from) add(x.to, '🔥 ' + await nm(x.from) + ' te ha dado fuego', 'Mira tu perfil en VOLKA', 'fire-' + d.id, x.from);
             }
             // me gusta y comentarios de historias
             const storyOwner = {};
@@ -85,11 +85,11 @@ jobs:
             const crc = {}; async function evCr(id) { if (crc[id] === undefined) { const e = await db.doc('events/' + id).get(); crc[id] = e.exists && e.data().cat === 'cruising'; } return crc[id]; }
             for (const d of (await since('storylikes')).docs) {
               const x = d.data(); const o = await owner('stories', x.story);
-              if (o && x.uid && o !== x.uid) add(o, '❤️ A ' + await nm(x.uid) + ' le gusta tu historia', 'Ábrela en VOLKA', 'sl-' + d.id);
+              if (o && x.uid && o !== x.uid) add(o, '❤️ A ' + await nm(x.uid) + ' le gusta tu historia', 'Ábrela en VOLKA', 'sl-' + d.id, x.uid);
             }
             for (const d of (await since('storycomments')).docs) {
               const x = d.data(); const o = await owner('stories', x.story);
-              if (o && x.uid && o !== x.uid) add(o, '💬 ' + await nm(x.uid) + ' comentó tu historia', String(x.text || '').slice(0, 80), 'sc-' + d.id);
+              if (o && x.uid && o !== x.uid) add(o, '💬 ' + await nm(x.uid) + ' comentó tu historia', String(x.text || '').slice(0, 80), 'sc-' + d.id, x.uid);
             }
             // respuestas y comentarios de planes
             for (const d of (await since('eventrsvp')).docs) {
@@ -203,7 +203,7 @@ jobs:
               const msg = list.length > 4 ? { title: '🔔 Tienes ' + list.length + ' novedades en VOLKA', body: 'Ábrela para verlas', tag: 'resumen' } : null;
               for (const m of (msg ? [msg] : list)) {
                 try {
-                  await admin.messaging().send({ token, data: { title: m.title, body: m.body, tag: m.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+                  await admin.messaging().send({ token, data: Object.assign({ title: m.title, body: m.body, tag: m.tag }, m.from ? { from: String(m.from).slice(0, 40) } : {}), webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
                   sent++;
                 } catch (e) {
                   fail++; console.log('Error con', uid, e.code);

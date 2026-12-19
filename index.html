@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b300">
+<meta name="volka-build" content="b301">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3519,13 +3519,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.add('hidden'); },7000);
     try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
   }
-  function sysNotify(title,body,tag){
+  function sysNotify(title,body,tag,icon){
     if(!navigator.serviceWorker) return Promise.reject(new Error('sin serviceWorker'));
-    return navigator.serviceWorker.getRegistration().then(function(r){ if(!r) throw new Error('sw.js no está registrado'); return r.showNotification(title,{body:body,tag:tag,renotify:true}); });
+    return navigator.serviceWorker.getRegistration().then(function(r){ if(!r) throw new Error('sw.js no está registrado'); var o={body:body,tag:tag,renotify:true,badge:'icon-192.png'}; if(icon&&AVRE.test(icon)) o.icon=icon; return r.showNotification(title,o); });
   }
   function notifyDm(x){
     if(!document.hidden){ showToast(x); return; }
-    if(notifOn()) sysNotify('VOLKA Canarias','Tienes un mensaje privado de '+nameOf(x.from)+'.','dm-'+x.from).catch(function(){});
+    if(notifOn()) sysNotify('💬 '+nameOf(x.from),'Te ha escrito en privado','dm-'+x.from,pav(x.from)).catch(function(){});
   }
   (function(){
     var cb=$('notif'), msg=$('notifMsg');
@@ -4122,6 +4122,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   (function(){ var v=store('volka_inst'); if(isStandalone||v==='never') return; if(v&&Date.now()-(+v||0)<2*86400000) return; setTimeout(function(){ if(!deferredInstall&&!/android|iphone|ipad|ipod/i.test(navigator.userAgent)) return; $('instOv').classList.remove('hidden'); },4500); })();
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)) $('installHelp').textContent='En iPhone/iPad: pulsa Compartir y luego “Añadir a pantalla de inicio”.';
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+  function sendAvs(){ try{ if(!navigator.serviceWorker||!navigator.serviceWorker.controller) return; var map={},n=0; Object.keys(profiles).sort(function(x,y){ return ((profiles[y]||{}).seen||0)-((profiles[x]||{}).seen||0); }).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||n>=70) return; if(typeof v.avatar==='string'&&AVRE.test(v.avatar)&&v.avatar.length<60000){ map[id]=v.avatar; n++; } }); if(n) navigator.serviceWorker.controller.postMessage({type:'avs',map:map}); }catch(e){} }
+  setTimeout(sendAvs,15000); setInterval(sendAvs,600000);
   /* aviso de versión nueva: si el servidor tiene otra versión, sale un pop-up para actualizar */
   try{ var cur=(document.querySelector('meta[name="volka-build"]')||{}).content, lastChk=0, updShown=false;
     var bnum=function(x){ return parseInt(String(x||'').replace(/\D/g,''),10)||0; };
