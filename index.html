@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b306">
+<meta name="volka-build" content="b307">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4123,6 +4123,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var acc=false; try{ acc=acLinked(); }catch(e){}
       var photo=!!(myAvatar||pav(myId));
       var st=[locOk,inst,nOn,acc,photo], n=st.filter(Boolean).length;
+      try{ $('pfSec').classList.toggle('hidden',n===st.length); }catch(e){}
       $('pfBar').firstChild.style.width=Math.round(n/st.length*100)+'%';
       $('pfCnt').textContent=n===st.length?'🎉 ¡Eres un integrante perfecto de VOLKA!':n+' de '+st.length+' pasos completados';
       L.appendChild(step(1,locOk,'Ubicación e isla al día',locOk?'Tu ubicación y tu isla están guardadas.':(hasLoc?'':'Falta tu ubicación. ')+(hasIsl?'':'Falta elegir tu isla (abajo, en Ubicación). ')+'Así ves a quién tienes cerca.',hasLoc?'':'📍 Activar ubicación',function(){ $('locBtn').click(); setTimeout(pfDraw,2500); },geoDenied||(!hasLoc)?['¿Te da error?',locTxt]:null));
