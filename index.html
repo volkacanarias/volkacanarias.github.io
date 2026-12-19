@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b284">
+<meta name="volka-build" content="b285">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1233,7 +1233,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
       </div>
       <div id="adP4" class="hidden"><h3 class="sec" style="margin-top:18px">CALENDARIO DE QUEDADAS</h3><button class="main" id="newMeet" type="button" style="margin-top:8px;width:100%;font-size:.88rem;padding:10px">➕ Crear una quedada</button>
       <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0"><button class="ib" id="ccalPrev" type="button" aria-label="Mes anterior">‹</button><b id="ccalTitle"></b><button class="ib" id="ccalNext" type="button" aria-label="Mes siguiente">›</button></div>
-      <div class="cal" id="ccalHead"></div><div class="cal" id="ccalGrid"></div>
+      <div class="crch" id="ccalIsl" style="margin:4px 0 10px;flex:none;min-height:44px;align-items:center"></div><div class="cal" id="ccalHead"></div><div class="cal" id="ccalGrid"></div>
       <h3 class="sec" id="cevTitle" style="margin-top:14px"></h3><div id="cevList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
       </div>
       <div id="adP1" class="hidden"><div class="adban"><span id="adOn"></span><button type="button" id="adHi">👋 Saludar</button></div><div id="adCh"></div><div class="adbar"><button class="ib sv" id="adAtt" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><input id="adIn" maxlength="500" placeholder="Escribe como tu animal…" autocomplete="off"><button class="sendc" id="adSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
@@ -2533,8 +2533,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
            cr:{p:'c',f:function(e){return e.cat==='cruising';},y:new Date().getFullYear(),m:new Date().getMonth(),sel:''}};
   function renderCal(K){
     var p=K.p;
-    if(!p&&K.isl===undefined){ var sv=store('volka_calisl'); if(sv!==null&&sv!==undefined) K.isl=sv; else { var di=''; try{ if(island&&ISLANDS.indexOf(island)>=0) di=island; else if(loc){ var bd=1e9; ISLANDS.forEach(function(n){ var c=ISL_C[n]; if(!c) return; var d=km(loc,{lat:c[0],lon:c[1]}); if(d<bd&&d<120){ bd=d; di=n; } }); } }catch(x){} K.isl=''; } }
-    if(!p){ var ic=$('calIsl'); if(ic){ ic.textContent=''; ['Todas'].concat(ISLANDS).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='crc'+((K.isl||'Todas')===n?' on':''); b.textContent=n; b.addEventListener('click',function(){ K.isl=(n==='Todas'?'':n); store('volka_calisl',K.isl); renderCal(K); }); ic.appendChild(b); }); } }
+    if(!K.init){ K.init=1; if(!K.sel) K.sel=todayStr(); }
+    if(K.isl===undefined){ var sv=store(p?'volka_ccalisl':'volka_calisl'); if(sv!==null&&sv!==undefined) K.isl=sv; else K.isl=p?(homeIsl()||''):''; }
+    var ic=$(p?'ccalIsl':'calIsl'); if(ic){ ic.textContent=''; ['Todas'].concat(ISLANDS).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='crc'+((K.isl||'Todas')===n?' on':''); b.textContent=n; b.addEventListener('click',function(){ K.isl=(n==='Todas'?'':n); store(p?'volka_ccalisl':'volka_calisl',K.isl); renderCal(K); }); ic.appendChild(b); }); }
     $(p?'ccalTitle':'calTitle').textContent=MESES[K.m]+' '+K.y;
     var hd=$(p+'calHead'); hd.textContent=''; ['L','M','X','J','V','S','D'].forEach(function(x){ var e=document.createElement('div'); e.className='dw'; e.textContent=x; hd.appendChild(e); });
     var g=$(p+'calGrid'); g.textContent='';
