@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b294">
+<meta name="volka-build" content="b295">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2044,7 +2044,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(!exMap){ exMap=L.map($('exMapEl'),{zoomControl:true}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(exMap); exMap.setView([28.3,-15.8],7); exMap.options.minZoom=2; exMap.on('zoomend',exMapSize); exMapSize(); }
       setTimeout(function(){ try{ exMap.invalidateSize(); }catch(e){} exMapSize(); },80);
       exMapFit=false; exMapDraw();
-      var n=0; (function more(){ if($('vMap').classList.contains('hidden')||exDone||n++>8) return; exLoadPage(function(){ exMapDraw(); more(); }); })();
+      var n=0; (function more(){ if($('vMap').classList.contains('hidden')||exDone||n++>60) return; if(exBusy){ setTimeout(more,500); return; } exLoadPage(function(){ exMapDraw(); setTimeout(more,60); }); })();
       clearInterval(exMapT); exMapT=setInterval(function(){ if(!$('vMap').classList.contains('hidden')) exMapDraw(); },30000);
     },function(){ $('exMapN').textContent='No se pudo cargar el mapa'; });
   }
