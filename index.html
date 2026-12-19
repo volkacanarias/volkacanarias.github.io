@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b286">
+<meta name="volka-build" content="b287">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1052,9 +1052,12 @@ body.adult #fOv{z-index:76}
 .adcml{flex:1;overflow-y:auto;padding:4px 14px;display:flex;flex-direction:column;gap:10px}.adcml .ci{display:flex;gap:10px;align-items:flex-start;padding:6px;border-radius:12px}.adcml .ci .cb{flex:1;min-width:0;word-break:break-word}.adcml .ci .cb b{display:block;font-size:.85rem;opacity:.85}.adcml .adhl{background:rgba(225,29,46,.22);animation:adhl 2.4s ease-out}@keyframes adhl{0%{background:rgba(225,29,46,.55)}100%{background:rgba(225,29,46,.22)}}
 .adcmf{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,120,130,.2)}.adcmf input{flex:1;min-width:0;height:46px;box-sizing:border-box;border-radius:23px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:0 16px;font:inherit;font-size:1rem}.adcmf input::placeholder{color:#c79a9e}.adcmf .main{height:46px;border-radius:23px;padding:0 20px}
 .adfl{animation:adfl 2.4s ease-out}@keyframes adfl{0%,40%{box-shadow:0 0 0 3px #ff4757,0 0 24px rgba(255,71,87,.6)}100%{box-shadow:0 0 0 0 transparent}}
-.exvt{flex:none;margin-bottom:8px}#exMapBox{flex:1;display:flex;flex-direction:column;min-height:0}#exMapBox.hidden{display:none}.exmt{flex:none;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.exme{border:1.5px solid var(--bd2);background:var(--btn);color:var(--btnfg);font:inherit;font-weight:700;border-radius:999px;padding:9px 14px;cursor:pointer}.exme.off{background:none;color:var(--fg)}.exlg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgd{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px}
-#exMapEl{flex:1;min-height:55dvh;border-radius:16px;overflow:hidden;z-index:1}
-.mkp{width:46px;height:46px;border-radius:50%;box-sizing:border-box;border:4px solid #e5484d;background:#2a2a2a;color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.45)}.mkp.on{border-color:#2ecc40}.mkp img{width:100%;height:100%;object-fit:cover;display:block}
+#vMap{display:flex;flex-direction:column}#vMap.hidden{display:none}.exmt{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.exsw{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8rem;font-weight:600}.sw{position:relative;display:inline-block;width:40px;height:24px;flex:none}.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:2}.sw i{position:absolute;inset:0;border-radius:999px;background:#5a5a5e;transition:background .2s}.sw i:before{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}.sw input:checked+i{background:#34c759}.sw input:checked+i:before{transform:translateX(16px)}
+.exlg{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:.7rem}.lgd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px}
+#exMapEl{flex:1;min-height:60dvh;border-radius:16px;overflow:hidden;z-index:1;--ms:14px;--mb:2px}
+.mkp{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:var(--ms);height:var(--ms);border-radius:50%;box-sizing:border-box;border:var(--mb) solid #e5484d;background:#2a2a2a;color:#fff;display:grid;place-items:center;font-weight:800;font-size:calc(var(--ms)*.4);overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.45)}.mkp.on{border-color:#2ecc40}.mkp img{width:100%;height:100%;object-fit:cover;display:block}
+body.adult #tabs>button[data-v=map]{display:none!important}
 </style>
 </head>
 <body>
@@ -1193,6 +1196,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   <nav id="tabs">
 <button data-v="home" class="on" type="button" aria-label="Inicio"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3 2.4 11.2l1.3 1.5L5 11.6V20.5h5.3v-6h3.4v6H19V11.6l1.3 1.1 1.3-1.5z"/></svg></span><span id="inBadge" class="hidden"></span></button>
 <button data-v="explore" type="button" aria-label="Explorar"><span class="ti sv"><svg class="adi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6"/><path d="M12 3.2c2.5 2.4 3.8 5.4 3.8 8.8s-1.3 6.4-3.8 8.8c-2.5-2.4-3.8-5.4-3.8-8.8S9.5 5.6 12 3.2z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8zM4.9 11.2h3.2c.1-2 .5-3.800 1.200-5.200a7.200 7.200 0 0 0-4.400 5.200zm5.100 0h4c-.1-1.900-.6-3.600-1.400-4.900a.8.8 0 0 0-1.200 0c-.8 1.300-1.300 3-1.400 4.900zm5.900 0h3.200a7.200 7.200 0 0 0-4.400-5.200c.7 1.400 1.100 3.200 1.200 5.200zM4.900 12.800a7.200 7.200 0 0 0 4.400 5.200c-.7-1.400-1.100-3.200-1.200-5.200zm5.100 0c.1 1.900.6 3.600 1.400 4.900.3.500.9.500 1.200 0 .8-1.300 1.300-3 1.400-4.900zm5.900 0c-.1 2-.5 3.800-1.200 5.200a7.200 7.200 0 0 0 4.400-5.200z"/></svg></span></button>
+<button data-v="map" type="button" aria-label="Mapa"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.2 9 4l6 2.2 5.5-2.2v13.8L15 20l-6-2.2-5.5 2.2z"/><path d="M9 4v13.8M15 6.2V20"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.6 3 6v14.400l6-2.400 6 2.400 6-2.400V3.600l-6 2.400zM9.900 5.600l4.200 1.600v11.200l-4.200-1.600z"/></svg></span></button>
 <div id="nvCr"><button data-v="crg" type="button" aria-label="Guía de zonas"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zm0-14a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></svg></span></button><button data-v="crq" type="button" aria-label="Quedadas"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5V10H4V7.5A2.5 2.5 0 0 1 6.5 5zM4 11.5h16v6A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5zM8.5 3v4M15.5 3v4"/></svg></span></button></div>
 <button data-v="create" type="button" aria-label="Crear"><span class="ti sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
 <button id="nvMsg" data-v="chat" type="button" aria-label="Mensajes"><span class="ti sv"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.4 1.6 9.8 12.2l1.9 1.9 10.7-12.5zM21.6 2.4 14.9 22l-3.7-8.4L2.8 9.9z" style="display:none"/><path d="M21.8 2.2 2.4 9.1l8.9 3.6 3.6 8.9z"/></svg></span><span id="badge" class="hidden"></span></button>
@@ -1219,7 +1223,8 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <button class="sendc" id="send" type="button" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div class="exvt"><div class="tabs2" id="exView"><button type="button" data-m="list" class="on">👥 Lista</button><button type="button" data-m="map">🗺️ Mapa</button></div></div><div id="exMapBox" class="hidden"><div class="exmt"><button type="button" id="exMeBtn" class="exme"></button><div class="small exlg"><span class="lgd" style="background:#2ecc40"></span> en línea <span class="lgd" style="background:#e5484d"></span> desconectado · <span id="exMapN"></span></div></div><div id="exMapEl"></div></div><div class="exfw"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg></button></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="exfw"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg></button></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vMap" class="view hidden"><div class="exmt"><label class="exsw"><span class="swt">Mostrarme en el mapa</span><span class="sw"><input type="checkbox" id="exMeChk" aria-label="Mostrarme en el mapa"><i></i></span></label><div class="small exlg"><span class="lgd" style="background:#2ecc40"></span>en línea<span class="lgd" style="background:#e5484d"></span>desconectado · <span id="exMapN"></span></div></div><div id="exMapEl"></div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
     <button class="main" id="newPlan" type="button" style="margin-top:10px;width:100%;font-size:.9rem;padding:11px">➕ Crear un plan</button>
@@ -1942,12 +1947,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adLeave(){ adStopAll(); if(adRdU){ try{ adRdU(); }catch(e){} adRdU=null; } clearInterval(window.__adOT); adBodyOn(false); document.body.classList.remove('crs','msgs'); var a=$('adAll'); if(a) a.remove(); }
   function showView(v){ document.body.classList.remove('mapfull');
     var _pv=window.__v; if(_pv==='inbox'||v==='inbox') store('volka_inbseen',String(Date.now())); animSwitch(_pv,v); if(_pv&&_pv!==v&&['chat','events','cruising','explore'].indexOf(_pv)>=0) store('volka_vs_'+_pv,seenNow(_pv)); window.__v=v; navUpd(); if(v==='inbox'){ try{ updateBadge(); }catch(e){} } if(['chat','events','cruising','explore'].indexOf(v)>=0){ store('volka_vs_'+v,seenNow(v)); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
-    ['home','chat','explore','events','cruising','inbox','dm','profile'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
+    ['home','chat','explore','map','events','cruising','inbox','dm','profile'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
     document.body.classList.toggle('msgs',v==='chat'||v==='inbox'||v==='dm'); var TT={home:'VOLKA',chat:'La Tribu',explore:'Explorar',events:'Planes',cruising:'Zona +18',inbox:'Mensajes',dm:'Mensajes',profile:'Perfil'}; if($('ttlTx')) $('ttlTx').textContent='VOLKA'; document.querySelector('header').dataset.w=(v==='events'?'e':v==='cruising'?'c':'h'); $('hdEv').classList.toggle('act',v==='events'); $('hdCr').classList.toggle('act',v==='cruising'); $('ttlBtn').classList.toggle('off',v==='events'||v==='cruising'); var hh=document.querySelector('header'); if(hh) hh.style.display=(v==='profile')?'none':'';
     document.querySelectorAll('#tabs button').forEach(function(b){ var on=b.dataset.v===(v==='dm'?'inbox':v)||(b.id==='nvMsg'&&(v==='inbox'||v==='dm')); b.classList.toggle('on',on); if(on&&b.scrollIntoView) try{ b.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
     if(v!=='dm'&&dmUnsub){ dmUnsub(); dmUnsub=null; } if(v!=='dm'&&dmRdUnsub){ dmRdUnsub(); dmRdUnsub=null; }
     if((v==='chat'||v==='dm')&&typeof stickBottom==='function'){ stick.list=true; stick.dm=true; stickBottom(); }
-    if(v==='chat') chBanUpd(); if(v==='explore') renderExplore(); if(v==='inbox') renderInbox(); if(v==='events') renderEvents(); if(v==='cruising') renderCruising(); if(v==='home') renderHome(); if(v==='profile') renderProfile(); if(document.body.classList.contains('adult')) adNavOn();
+    if(v==='chat') chBanUpd(); if(v==='explore') renderExplore(); if(v==='map') exMapOpen(); if(v!=='map') clearInterval(exMapT); if(v==='inbox') renderInbox(); if(v==='events') renderEvents(); if(v==='cruising') renderCruising(); if(v==='home') renderHome(); if(v==='profile') renderProfile(); if(document.body.classList.contains('adult')) adNavOn();
   }
   document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ if(document.body.classList.contains('adult')&&animCur){ adNav(b); return; } if(b.dataset.v==='home'&&!$('vHome').classList.contains('hidden')){ var vh=$('vHome'); try{ vh.scrollTo({top:0,behavior:'smooth'}); }catch(e){ vh.scrollTop=0; } if(inNew>0) setTimeout(homeFeedReset,350); return; } if(b.dataset.v==='create'){ openCr(); return; } if(b.dataset.v==='profile'){ if(document.body.classList.contains('adult')&&animCur){ animModal(false); return; } openSheet(myId,null,null,true); return; } showView(b.dataset.v); }); });
 
@@ -1962,7 +1967,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     document.querySelectorAll('#exSort button').forEach(function(b){ b.classList.toggle('on',b.dataset.s===exSort); });
     document.querySelectorAll('#exOn button').forEach(function(b){ b.classList.toggle('on',(b.dataset.o==='1')===exOnly); });
     if(keep!==true) renderExFilter();
-    if(!store('volka_mapnote')&&ageOk){ store('volka_mapnote','1'); setTimeout(function(){ showToastText('🗺️ Nuevo: el mapa de Explorar. Apareces de forma aproximada (~1 km). Puedes ocultarte con el botón del mapa.',9000); },1200); }
+    if(!store('volka_mapnote')&&ageOk){ store('volka_mapnote','1'); setTimeout(function(){ showToastText('🗺️ Nuevo: el mapa de Explorar. Apareces de forma aproximada (~1 km). Puedes ocultarte en la pestaña Mapa.',9000); },1200); }
     var g=$('grid'), n=$('exNote'); g.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
     if(exOnly&&!window.__exRec){ window.__exRec=1; exLoadPage(function(){ if(!$('vExplore').classList.contains('hidden')) renderExplore(true); }); }
@@ -1994,35 +1999,34 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   document.querySelectorAll('#exOn button').forEach(function(b){ b.addEventListener('click',function(){ exOnly=b.dataset.o==='1'; store('volka_exon',exOnly?'1':'0'); renderExplore(true); }); });
 
 
-  // ===== Explorar: mapa =====
-  var exMode='list', exMap=null, exMk=[], exMapT=0, exMapFit=false;
+  // ===== Mapa (pestaña propia) =====
+  var exMap=null, exMk=[], exMapT=0, exMapFit=false;
   function mapOffMe(){ return store('volka_mapoff')==='1'; }
-  function exMeUpd(){ var b=$('exMeBtn'); if(b){ var off=mapOffMe(); b.textContent=off?'📍 Mostrarme en el mapa: NO':'📍 Mostrarme en el mapa: SÍ'; b.classList.toggle('off',off); } }
-  function exSetMode(m){ exMode=m; document.querySelectorAll('#exView button').forEach(function(b){ b.classList.toggle('on',b.dataset.m===m); }); var mp=(m==='map'); $('exMapBox').classList.toggle('hidden',!mp); var fw=document.querySelector('#vExplore .exfw'); if(fw) fw.style.display=mp?'none':''; $('exNote').style.display=mp?'none':''; $('grid').style.display=mp?'none':''; if(mp){ exMeUpd(); exMapOpen(); } else { clearInterval(exMapT); } }
-  document.querySelectorAll('#exView button').forEach(function(b){ b.addEventListener('click',function(){ exSetMode(b.dataset.m); }); });
   function exAppr(id,la,lo){ var c=0.012, h=0; for(var i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; var jx=((h%1000)/1000-.5)*c*.8, jy=(((h>>>10)%1000)/1000-.5)*c*.8; return [Math.round(la/c)*c+jy, Math.round(lo/c)*c+jx]; }
+  function exMapSize(){ if(!exMap) return; var z=exMap.getZoom(), sz=Math.round(Math.max(14,Math.min(46,(z-5)*6.5))), el=$('exMapEl'); el.style.setProperty('--ms',sz+'px'); el.style.setProperty('--mb',(sz<24?2:sz<36?3:4)+'px'); }
   function exMapOpen(){
-    if(ageOk!==true){ exSetMode('list'); renderExplore(); return; }
+    var chk=$('exMeChk'); if(chk) chk.checked=!mapOffMe();
+    if(ageOk!==true){ $('exMapN').textContent='Confirma que tienes 18 años en Explorar'; return; }
     $('exMapN').textContent='cargando…';
     loadLeaf(function(){
-      if(!exMap){ exMap=L.map($('exMapEl'),{zoomControl:true}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(exMap); exMap.setView([28.3,-15.8],7); }
-      setTimeout(function(){ try{ exMap.invalidateSize(); }catch(e){} },80);
+      if(!exMap){ exMap=L.map($('exMapEl'),{zoomControl:true}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(exMap); exMap.setView([28.3,-15.8],7); exMap.on('zoomend',exMapSize); exMapSize(); }
+      setTimeout(function(){ try{ exMap.invalidateSize(); }catch(e){} exMapSize(); },80);
       exMapFit=false; exMapDraw();
-      var n=0; (function more(){ if(exMode!=='map'||exDone||n++>8) return; exLoadPage(function(){ exMapDraw(); more(); }); })();
-      clearInterval(exMapT); exMapT=setInterval(function(){ if(exMode==='map'&&!$('vExplore').classList.contains('hidden')) exMapDraw(); },30000);
+      var n=0; (function more(){ if($('vMap').classList.contains('hidden')||exDone||n++>8) return; exLoadPage(function(){ exMapDraw(); more(); }); })();
+      clearInterval(exMapT); exMapT=setInterval(function(){ if(!$('vMap').classList.contains('hidden')) exMapDraw(); },30000);
     },function(){ $('exMapN').textContent='No se pudo cargar el mapa'; });
   }
   function exMapDraw(){
     if(!exMap||!window.L) return; exMk.forEach(function(m){ exMap.removeLayer(m); }); exMk=[]; var pts=[], now=Date.now(), nOn=0;
     function add(id,v,la,lo,me){ var p=exAppr(id,la,lo), on=me||online(v), src=me?(myAvatar||pav(id)):pav(id), nm=me?'Tú':nameOf(id); var h=document.createElement('div'); h.className='mkp'+(on?' on':' off'); if(AVRE.test(src)){ var im=document.createElement('img'); im.src=src; im.alt=''; h.appendChild(im); } else { h.textContent=String(nm||'?').charAt(0).toUpperCase(); }
-      var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[46,46],iconAnchor:[23,23]}); var mk=L.marker(p,{icon:ic,zIndexOffset:on?500:0}).addTo(exMap); if(on) nOn++;
+      var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker(p,{icon:ic,zIndexOffset:on?500:0}).addTo(exMap); if(on) nOn++;
       mk.on('click',function(){ if(me){ return; } var d=loc?band(km(loc,{lat:la,lon:lo})):''; exNav=null; openSheet(id,d); }); exMk.push(mk); pts.push(p); }
     Object.keys(profiles).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||v.nomap===true||myBlocks[id]||!num(v.lat)||!num(v.lon)||!okPt(v.lat,v.lon)) return; var gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); if(gs&&now-gs>7*864e5) return; add(id,v,v.lat,v.lon,false); });
     if(!mapOffMe()&&loc&&okPt(loc.lat,loc.lon)) add(myId,{},loc.lat,loc.lon,true);
     $('exMapN').textContent=exMk.length+(exMk.length===1?' persona':' personas')+' · '+nOn+' en línea';
-    if(!exMapFit&&pts.length){ exMapFit=true; try{ exMap.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:11}); }catch(e){} }
+    if(!exMapFit&&pts.length){ exMapFit=true; try{ exMap.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:11}); }catch(e){} } exMapSize();
   }
-  $('exMeBtn').addEventListener('click',function(){ var off=!mapOffMe(); store('volka_mapoff',off?'1':'0'); if(profiles[myId]) profiles[myId].nomap=off?true:undefined; exMeUpd(); try{ saveAvatar(); }catch(e){} exMapDraw(); showToastText(off?'Ya no apareces en el mapa':'Apareces en el mapa de forma aproximada (~1 km)',3500); });
+  $('exMeChk').addEventListener('change',function(){ var off=!this.checked; store('volka_mapoff',off?'1':'0'); if(profiles[myId]) profiles[myId].nomap=off?true:undefined; try{ saveAvatar(); }catch(e){} exMapDraw(); showToastText(off?'Ya no apareces en el mapa':'Apareces en el mapa de forma aproximada (~1 km)',3000); });
   var sheetFire=function(){};
   function toggleFire(uid){
     if(!db||!myId||uid===myId) return; var id=uid+'_'+myId;
