@@ -122,6 +122,17 @@ jobs:
             for (const d of (await since('instcomments')).docs) {
               const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id, '', 'inst:' + x.inst);
             }
+            // peticiones de ayuda con los avisos -> aviso al administrador (el correo se lee de firestore.rules)
+            {
+              const helpR = (await since('reports')).docs.map(d => d.data()).filter(x => String(x.mid || '').startsWith('help:'));
+              if (helpR.length) {
+                try {
+                  const mail = (require('fs').readFileSync('firestore.rules', 'utf8').match(/token\.email == '([^']+)'/) || [])[1];
+                  const au = await admin.auth().getUserByEmail(mail); await loadToks();
+                  for (const h of helpR) add(au.uid, '🆘 ' + String(h.name || 'Alguien').slice(0, 24) + ' necesita ayuda con los avisos', 'Míralo en el panel · Denuncias', 'help-' + h.ts, '', 'home');
+                } catch (e) { console.log('Aviso de ayuda: no se pudo avisar al admin', e.code || e.message); }
+              }
+            }
             // menciones @usuario en chat, comentarios de historias, planes e instantes
             {
               const men = [];

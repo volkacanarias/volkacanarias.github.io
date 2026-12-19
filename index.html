@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b307">
+<meta name="volka-build" content="b308">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1207,6 +1207,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
         <div class="hidden"><input type="checkbox" id="notif"></div>
         <p class="small hidden" id="notifMsg"></p>
         <div id="npBox"><div class="small" style="margin-top:4px">Elige qué avisos quieres recibir:</div><div id="npList"></div></div>
+        <button class="main" id="notifHelp" type="button" style="display:none">🆘 No me funcionan · necesito ayuda<small>Avisamos al equipo de VOLKA con los datos de tu móvil</small></button>
         <div class="dgrid"><button class="main" id="notifTest" type="button">🔔 Probar aviso</button><button class="main" id="notifFix" type="button">🔧 Reparar avisos</button></div></section>
       <section class="dsec"><h3 class="sec">Tu cuenta</h3>
         <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button>
@@ -3526,6 +3527,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
   }
 
+
+  /* ayuda con los avisos: manda un mensaje automático a la moderación */
+  (function(){ var b=$('notifHelp'); if(!b) return;
+    function show(){ b.style.display=(myId&&myName&&!notifOn())?'':'none'; } show(); setInterval(show,2000);
+    b.addEventListener('click',function(){ if(!db||!myId) return; var last=+store('volka_nhelp')||0; if(Date.now()-last<6*3600e3){ showToastText('🆘 Ya avisamos al equipo. Te respondemos en cuanto podamos.',4000); return; }
+      if(!confirm('¿Avisar al equipo de VOLKA de que no te funcionan las notificaciones? Enviaremos tu nombre y datos técnicos de tu móvil (navegador y permisos).')) return;
+      var perm=typeof Notification!=='undefined'?Notification.permission:'sin soporte', sw='?'; try{ sw=navigator.serviceWorker&&navigator.serviceWorker.controller?'sí':'no'; }catch(e){}
+      var ua=String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,110);
+      var txt='Avisos: permiso='+perm+' · activados en la app='+(store('volka_notif')==='1'?'sí':'no')+' · instalada='+(isStandalone?'sí':'no')+' · iOS='+(ios()?'sí':'no')+' · service worker='+sw+' · token guardado='+(store('volka_ptoksaved')===myId?'sí':'no')+' · '+ua;
+      b.disabled=true; db.collection('reports').add({mid:'help:notif',text:txt.slice(0,490),name:String(myName||'').slice(0,24),uid:String(myId),by:String(myId),ts:Date.now()}).then(function(){ store('volka_nhelp',String(Date.now())); b.disabled=false; alert('✅ Hemos avisado al equipo de VOLKA. Te echaremos una mano lo antes posible.'); },function(){ b.disabled=false; alert('No se pudo enviar el aviso. Inténtalo de nuevo en un momento.'); }); }); })();
   /* preferencias de avisos */
   var NP_TYPES=[['#','Personas'],['dm','💬','Mensajes privados','Cuando alguien te escribe'],['fire','🔥','Fuegos','Cuando te dan fuego'],['like','❤️','Me gusta','En tus historias e instantes'],['comment','🗨️','Comentarios','En tus historias e instantes'],['mention','📣','Menciones','Cuando alguien te nombra con @'],
     ['#','📅 Planes'],['plan','📅','Tus planes','Respuestas y comentarios'],['newplan','🆕','Planes nuevos','Cuando alguien crea un plan'],['planrem','⏰','Recordatorio','2 h antes de los planes a los que vas'],
