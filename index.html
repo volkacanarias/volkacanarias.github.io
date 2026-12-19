@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b308">
+<meta name="volka-build" content="b309">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1113,6 +1113,14 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 #edDrawBar{position:absolute;left:0;right:0;bottom:130px;z-index:3;display:flex;justify-content:center;align-items:center;gap:12px}#edDrawBar.hidden{display:none}#edDrawCols{display:flex;gap:10px}
 #drawer .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#drawer .dgrid .main,#drawer .dgrid .contact{flex-direction:column;align-items:flex-start;justify-content:center;min-height:62px;margin:0}#drawer .dgrid .main.hidden{display:none!important}
 #npList{display:flex;flex-direction:column}.npr{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}.npr:first-child{border-top:0}.nph{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin:12px 2px 2px}.npr .ni{font-size:1.25rem;width:28px;text-align:center;flex:none}.npr .nt{flex:1;min-width:0;font-size:.9rem;font-weight:600;line-height:1.2}.npr .nt small{display:block;font-weight:400;font-size:.72rem;color:var(--mu);margin-top:1px}#npBox.off #npList{opacity:.4;pointer-events:none}
+#drawer .dsec.dpage{display:none}#drawer .dsec.dpage.dact{display:flex}#drawer .dsec.dpage>h3.sec{display:none}
+#drawer.dsub #dHi,#drawer.dsub #pfSec,#drawer.dsub #dMenu{display:none!important}#drawer:not(.dsub) #dBack{display:none}
+#dMenu{background:var(--other);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dmr{display:flex;align-items:center;gap:13px;width:100%;padding:13px 14px;background:none;border:0;border-top:1px solid var(--line);color:var(--fg);font:inherit;text-align:left;cursor:pointer;position:relative}.dmr:first-child{border-top:0}
+.dmr .dmi{width:38px;height:38px;border-radius:11px;background:rgba(200,242,58,.18);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.dmr .dmt{flex:1;min-width:0;font-weight:700;font-size:.95rem;line-height:1.2}.dmr .dmt small{display:block;font-weight:500;font-size:.74rem;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmr .dmc{font-size:1.4rem;color:var(--mu);flex:none}.dmr .dmd{position:absolute;left:44px;top:11px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid var(--other)}.dmr .dmd.hidden{display:none}
+#dBack{display:flex;align-items:center;gap:6px;padding:2px 0 4px}#dBack button{background:none;border:0;color:var(--fg);font:inherit;font-weight:700;font-size:1rem;padding:6px 8px 6px 0;cursor:pointer}#dBack b{font-size:1.1rem;font-weight:800}
 </style>
 </head>
 <body>
@@ -1202,7 +1210,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
       <div id="dHi"><div id="hmHello"></div><div id="hmStreak"></div><div id="hmToday"></div><div id="hmInv"></div></div>
       <section class="dsec" id="pfSec"><h3 class="sec">🏆 ¿Cómo ser el perfecto integrante de VOLKA?</h3>
         <div id="pfBar"><i></i></div><div class="small" id="pfCnt"></div><div id="pfList"></div></section>
-      <section class="dsec"><h3 class="sec">Avisos</h3>
+      <section class="dsec"><h3 class="sec">Notificaciones</h3>
         <button id="nbBig" type="button"><span class="ni">🔕</span><span id="nbTx">Avisos desactivados<small>Toca para activarlos</small></span></button>
         <div class="hidden"><input type="checkbox" id="notif"></div>
         <p class="small hidden" id="notifMsg"></p>
@@ -3938,6 +3946,27 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('setBtn').addEventListener('click',function(){ openDrawer(); });
   function openDrawer(){ $('drawer').classList.add('open'); $('scrim').classList.remove('hidden'); $('drawer').setAttribute('aria-hidden','false'); renderNear(); try{ window.__pfDraw&&window.__pfDraw(); }catch(e){} }
   function closeDrawer(){ $('drawer').classList.remove('open'); $('scrim').classList.add('hidden'); $('drawer').setAttribute('aria-hidden','true'); }
+
+  /* menú de ajustes por pantallas */
+  (function(){ var dr=$('drawer'), body=dr&&dr.querySelector('.dbody'); if(!body) return;
+    var defs=[['Notificaciones','🔔','Notificaciones',function(){ var on=false; try{ on=notifOn(); }catch(e){} return [on?'Activadas':'Desactivadas · toca para activarlas',!on]; }],
+      ['Tu cuenta','🔐','Tu cuenta',function(){ var l=false; try{ l=acLinked(); }catch(e){} return [l?'Guardada con tu email':'Sin guardar · no pierdas tus datos',!l]; }],
+      ['Ubicación','📍','Ubicación e isla',function(){ return [island?island+(loc?' · ubicación guardada':''):'Sin configurar',!(loc&&island)]; }],
+      ['Apariencia','🎨','Apariencia',function(){ var t=store('volka_theme')||'auto'; return [t==='light'?'Claro':t==='dark'?'Oscuro':'Automática',false]; }],
+      ['La app','📲','La app',function(){ var v=document.querySelector('meta[name="volka-build"]'); return ['Instalar, actualizar, tutorial y contacto · '+(v?v.content:''),false]; }]];
+    var secs={}; body.querySelectorAll('.dsec').forEach(function(s){ var h=s.querySelector('h3.sec'); if(h) secs[h.textContent.trim()]=s; });
+    var menu=document.createElement('div'); menu.id='dMenu'; var rows=[];
+    defs.forEach(function(d){ var s=secs[d[0]]; if(!s) return; s.classList.add('dpage'); var r=document.createElement('button'); r.type='button'; r.className='dmr'; r.innerHTML='<span class="dmi"></span><span class="dmt"></span><span class="dmc">›</span><i class="dmd hidden"></i>'; r.querySelector('.dmi').textContent=d[1]; r.querySelector('.dmt').appendChild(document.createTextNode(d[2])); var sm=document.createElement('small'); r.querySelector('.dmt').appendChild(sm); r.addEventListener('click',function(){ openPage(d[0],d[2]); }); menu.appendChild(r); rows.push([r,sm,d[3]]); });
+    var first=body.querySelector('.dsec.dpage'); body.insertBefore(menu,first);
+    var back=document.createElement('div'); back.id='dBack'; back.innerHTML='<button type="button">‹ Ajustes</button><b></b>'; body.insertBefore(back,body.firstChild);
+    var cur=''; function openPage(k,t){ cur=k; dr.classList.add('dsub'); Object.keys(secs).forEach(function(n){ secs[n].classList.toggle('dact',n===k); }); back.querySelector('b').textContent=t; body.scrollTop=0; }
+    function toMenu(){ cur=''; dr.classList.remove('dsub'); Object.keys(secs).forEach(function(n){ secs[n].classList.remove('dact'); }); body.scrollTop=0; upd(); }
+    back.querySelector('button').addEventListener('click',toMenu);
+    function upd(){ rows.forEach(function(x){ try{ var v=x[2](); x[1].textContent=v[0]; x[0].querySelector('.dmd').classList.toggle('hidden',!v[1]); }catch(e){} }); }
+    var wasOpen=dr.classList.contains('open'); new MutationObserver(function(){ var o=dr.classList.contains('open'); if(o&&!wasOpen) toMenu(); wasOpen=o; }).observe(dr,{attributes:true,attributeFilter:['class']});
+    setInterval(function(){ if(dr.classList.contains('open')&&!cur) upd(); },1500); upd();
+    window.__dPage=function(k){ var d=defs.filter(function(x){ return x[0]===k; })[0]; if(d) openPage(d[0],d[2]); };
+  })();
   $('menuBtn').addEventListener('click',openDrawer); $('dClose').addEventListener('click',closeDrawer); $('scrim').addEventListener('click',closeDrawer);
   function persistLoc(){ store('volka_loc',JSON.stringify({loc:loc,island:island,vis:vis,age:ageOk})); }
   function syncUi(){ vis=ageOk; $('age').checked=ageOk; $('age').disabled=ageOk; $('vis').disabled=true; $('vis').checked=ageOk; $('island').value=island; }
