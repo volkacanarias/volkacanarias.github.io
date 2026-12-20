@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b375">
+<meta name="volka-build" content="b376">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2789,7 +2789,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var cm=document.createElement('div'); cm.className='ecm'; c.appendChild(cm); var open=!!cmOpen[e._id];
     function drawCm(){
       cm.textContent=''; var list=evComm.filter(function(x){return x.ev===e._id&&!myBlocks[x.uid];}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
-      var tg=document.createElement('button'); tg.type='button'; tg.className='tg'; tg.textContent='💬 Comentarios ('+list.length+')'; tg.addEventListener('click',function(){ openAlisio({_id:e._id,uid:e.uid||'',name:e.name||''},null,e.cat==='cruising',{key:'ev',com:'eventcomments',title:'Comentarios',head:e.title||'',rep:'evc:',max:300,nomedia:true}); }); cm.appendChild(tg);
+      var tg=document.createElement('button'); tg.type='button'; tg.className='tg'; tg.textContent='💬 Comentarios ('+list.length+')'; tg.addEventListener('click',function(){ openAlisio({_id:e._id,uid:e.uid||'',name:e.name||''},null,e.cat==='cruising',{key:'ev',com:'eventcomments',title:'Comentarios',head:e.title||'',rep:'evc:',max:300}); }); cm.appendChild(tg);
     }
     drawCm(); cmFns[e._id]=drawCm;
     if(e.name){ var ow=document.createElement('div'); ow.className='own'; ow.textContent=e.auto?'Quedada organizada por VOLKA':'Creado por '+(e.cat==='cruising'?(e.uid===myId?'ti · ':'')+animOf(animLb(e.name,e.uid)).label:(e.uid===myId?'ti':String(e.name).slice(0,24))); c.appendChild(ow); }
@@ -3731,7 +3731,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('stX').addEventListener('click',closeStories); $('stR').addEventListener('click',function(){ if(Date.now()<stNoClk) return; if(stCmOpen){ $('stCmClose').click(); return; } stNext(); }); $('stL').addEventListener('click',function(){ if(Date.now()<stNoClk) return; if(stCmOpen){ $('stCmClose').click(); return; } stPrev(); });
   $('stLike').addEventListener('click',function(){ var x=curStory(); if(!x||!db) return; var id=x._id+'_'+myId, m=(stLikes[x._id]=stLikes[x._id]||{});
     if(m[myId]){ delete m[myId]; updStoryBtns(); db.doc('storylikes/'+id).delete().catch(function(){}); } else { m[myId]=true; updStoryBtns(); db.doc('storylikes/'+id).set({story:x._id,uid:myId,ts:Date.now()}).catch(function(){ delete m[myId]; updStoryBtns(); }); } });
-  $('stCm').addEventListener('click',function(){ stWhoMode=false; stCmOpen=true; clearTimeout(stTimer); try{ $('stVid').pause(); }catch(e){} var c=document.querySelector('#stProg .cur'); if(c){ var w=getComputedStyle(c.firstChild).width; c.firstChild.style.transition='none'; c.firstChild.style.width=w; } var xs=curStory(); if(!xs){ stCmOpen=false; return; } openAlisio({_id:xs._id,uid:xs.uid||'',name:xs.name||''},null,false,{key:'story',com:'storycomments',title:'Comentarios',head:'',rep:'scom:',max:200,nomedia:true,onClose:function(){ stCmOpen=false; showStory(); }}); });
+  $('stCm').addEventListener('click',function(){ stWhoMode=false; stCmOpen=true; clearTimeout(stTimer); try{ $('stVid').pause(); }catch(e){} var c=document.querySelector('#stProg .cur'); if(c){ var w=getComputedStyle(c.firstChild).width; c.firstChild.style.transition='none'; c.firstChild.style.width=w; } var xs=curStory(); if(!xs){ stCmOpen=false; return; } openAlisio({_id:xs._id,uid:xs.uid||'',name:xs.name||''},null,false,{key:'story',com:'storycomments',title:'Comentarios',head:'',rep:'scom:',max:200,onClose:function(){ stCmOpen=false; showStory(); }}); });
   $('stWho').addEventListener('click',function(){ stWhoMode=true; stCmOpen=true; clearTimeout(stTimer); try{ $('stVid').pause(); }catch(e){} var c=document.querySelector('#stProg .cur'); if(c){ var w=getComputedStyle(c.firstChild).width; c.firstChild.style.transition='none'; c.firstChild.style.width=w; } $('stCmP').classList.remove('hidden'); drawStCm(); });
   $('stCmClose').addEventListener('click',function(){ stWhoMode=false; stCmOpen=false; $('stCmP').classList.add('hidden'); showStory(); });
   function sendStCm(){ var x=curStory(), v=$('stCmIn').value.trim(); if(!x||!v) return; var b=$('stCmSend'); b.disabled=true; db.collection('storycomments').add({story:x._id,text:v.slice(0,200),name:myName,uid:myId,ts:Date.now()}).then(function(){ $('stCmIn').value=''; b.disabled=false; },function(){ b.disabled=false; alert('No se pudo enviar el comentario.'); }); }
