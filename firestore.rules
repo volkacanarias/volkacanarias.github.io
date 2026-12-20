@@ -393,7 +393,8 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if signedIn() && !banned()
-        && request.resource.data.keys().hasOnly(['story','text','name','uid','ts'])
+        && request.resource.data.keys().hasOnly(['story','text','name','uid','ts','re','rn'])
+        && (!('re' in request.resource.data) || (request.resource.data.re is string && request.resource.data.re.size() <= 40 && request.resource.data.rn is string && request.resource.data.rn.size() <= 40))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.story is string && request.resource.data.story.size() <= 40
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
@@ -462,7 +463,8 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if signedIn() && !banned()
-        && request.resource.data.keys().hasOnly(['ev','text','name','uid','ts'])
+        && request.resource.data.keys().hasOnly(['ev','text','name','uid','ts','re','rn'])
+        && (!('re' in request.resource.data) || (request.resource.data.re is string && request.resource.data.re.size() <= 40 && request.resource.data.rn is string && request.resource.data.rn.size() <= 40))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.ev is string && request.resource.data.ev.size() <= 40
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
