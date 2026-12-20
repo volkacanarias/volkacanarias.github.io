@@ -619,7 +619,8 @@ service cloud.firestore {
     match /delarch/{id} {
       allow read, delete: if admin();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','c','t','ts','exp'])
+        && request.resource.data.keys().hasOnly(['uid','c','t','ts','exp','pair','from'])
+        && (!('pair' in request.resource.data) || (request.resource.data.pair is string && request.resource.data.pair.size() <= 100 && request.resource.data.from is string && request.resource.data.from.size() <= 100))
         && request.resource.data.c is string && request.resource.data.c.size() <= 30
         && request.resource.data.t is string && request.resource.data.t.size() <= 500
         && request.resource.data.ts is number && request.resource.data.exp is number;

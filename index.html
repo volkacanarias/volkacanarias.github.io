@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b401">
+<meta name="volka-build" content="b402">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1552,7 +1552,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
 <script src="firebase-config.js"></script>
 <script>
 (function(){var p=null;function boot(){if(!p)p=(async function(){firebase.initializeApp(window.FIREBASE_CONFIG);var A0=firebase.auth(); await new Promise(function(r){ var un=A0.onAuthStateChanged(function(){ un(); r(); }); }); if(!A0.currentUser) await A0.signInAnonymously();var fdb=firebase.firestore(); try{ await fdb.enablePersistence({synchronizeTabs:true}); }catch(e){}
- try{ var FS=firebase.firestore, MRE=/^(dms|adms)\/[^\/]+\/m\/|^(chatmedia|achatmedia|instmedia|ainst|stories)\/|^albums\/[^\/]+\/p\/|^aalbums\/[^\/]+\/p\//;
+ try{ var FS=firebase.firestore, MRE=/^(dms|adms)\/[^\/]+\/m\/|^(chatmedia|achatmedia|instmedia|ainst|stories|instcomments|ainstcom|storycomments|eventcomments)\/|^albums\/[^\/]+\/p\/|^aalbums\/[^\/]+\/p\//;
   var arch=function(path,data){ try{ if(!data||!MRE.test(path)) return; var im=(typeof data.img==='string'&&data.img.indexOf('data:image/jpeg;base64,')===0&&data.img.length<450000)?data.img:'', vd=(typeof data.vid==='string'&&(data.vid.length<900000||/^vc:[A-Za-z0-9]{12,24}$/.test(data.vid)))?data.vid:''; if(!im&&!vd) return; var u=firebase.auth().currentUser; if(!u) return; var now=Date.now(), d={uid:u.uid,p:path,ts:now,exp:now+30*86400000}; if(im) d.img=im; else d.vid=vd; if(data.eph===true) d.eph=true; if(typeof data.pub==='boolean') d.pb=data.pub; var by=data.from||data.uid; if(typeof by==='string'&&by.length<60) d.by=by; fdb.collection('mediaarch').add(d).catch(function(){}); var ix={uid:u.uid,p:path,ts:(typeof data.ts==='number'?data.ts:now),kind:im?'img':'vid'}; if(typeof by==='string'&&by.length<60) ix.by=by; if(data.eph===true) ix.eph=true; if(typeof data.pub==='boolean') ix.pb=data.pub;
    if(im){ var tI=new Image(); tI.onload=function(){ try{ var sc=150/Math.max(tI.width,tI.height,1), cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(tI.width*Math.min(1,sc))); cv.height=Math.max(1,Math.round(tI.height*Math.min(1,sc))); cv.getContext('2d').drawImage(tI,0,0,cv.width,cv.height); var th=cv.toDataURL('image/jpeg',0.38); if(th.length<30000) ix.th=th; }catch(e){} fdb.collection('mediaidx').add(ix).catch(function(){}); }; tI.onerror=function(){ fdb.collection('mediaidx').add(ix).catch(function(){}); }; tI.src=im; } else fdb.collection('mediaidx').add(ix).catch(function(){}); }catch(e){} };
   var oS=FS.DocumentReference.prototype.set; FS.DocumentReference.prototype.set=function(d){ var r=oS.apply(this,arguments); arch(this.path,d); return r; };
@@ -1740,10 +1740,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       try{ var _n=Date.now(), _x=_n+30*86400000, _ar=[], _tx=function(c,x){ var t=(typeof x.text==='string'&&x.text)?x.text:(typeof x.cap==='string'&&x.cap)?x.cap:''; if(t) _ar.push({c:c,t:String(t).slice(0,500),ts:(typeof x.ts==='number'?x.ts:_n)}); };
         await db.doc('deletedusers/'+myId).set({name:String(myName||'').slice(0,24),ts:_n,exp:_x});
         (await db.collection('messages').where('uid','==',myId).limit(150).get()).docs.forEach(function(d){ _tx('Chat público',d.data()||{}); });
-        for(var _i=0;_i<threads.length&&_i<25;_i++){ (await db.collection('dms/'+threads[_i].id+'/m').where('from','==',myId).limit(60).get()).docs.forEach(function(d){ _tx('Mensaje privado',d.data()||{}); }); }
+        for(var _i=0;_i<threads.length&&_i<25;_i++){ (await db.collection('dms/'+threads[_i].id+'/m').limit(200).get()).docs.forEach(function(d){ var _l=_ar.length; _tx('Privado',d.data()||{}); if(_ar.length>_l){ _ar[_l].pair=threads[_i].id; _ar[_l].from=String((d.data()||{}).from||'').slice(0,100); } }); }
+        try{ var _ai=await db.collection('adindex').where('users','array-contains',myId).limit(25).get(); for(var _k=0;_k<_ai.docs.length;_k++){ (await db.collection('adms/'+_ai.docs[_k].id+'/m').limit(200).get()).docs.forEach(function(d){ var _l=_ar.length; _tx('Privado +18',d.data()||{}); if(_ar.length>_l){ _ar[_l].pair=_ai.docs[_k].id; _ar[_l].from=String((d.data()||{}).from||'').slice(0,100); } }); } }catch(e){}
+        try{ var _cs=[['stories','Historia'],['storycomments','Comentario de historia'],['eventcomments','Comentario de plan'],['instcomments','Comentario de instante'],['ainstcom','Comentario +18']]; for(var _m=0;_m<_cs.length;_m++){ (await db.collection(_cs[_m][0]).where('uid','==',myId).limit(100).get()).docs.forEach(function(d){ _tx(_cs[_m][1],d.data()||{}); }); } }catch(e){}
         (await db.collection('instantes').where('uid','==',myId).limit(60).get()).docs.forEach(function(d){ _tx('Instante',d.data()||{}); });
         try{ (await db.collection('achat').where('uid','==',myId).limit(100).get()).docs.forEach(function(d){ _tx('+18 chat anónimo',d.data()||{}); }); (await db.collection('ainst').where('uid','==',myId).limit(60).get()).docs.forEach(function(d){ _tx('+18 instante',d.data()||{}); }); }catch(e){}
-        _ar=_ar.slice(0,400); for(var _j=0;_j<_ar.length;_j+=400){ var _b=db.batch(); _ar.slice(_j,_j+400).forEach(function(z){ _b.set(db.collection('delarch').doc(),{uid:myId,c:z.c,t:z.t,ts:z.ts,exp:_x}); }); await _b.commit(); }
+        _ar=_ar.slice(0,2000); for(var _j=0;_j<_ar.length;_j+=400){ var _b=db.batch(); _ar.slice(_j,_j+400).forEach(function(z){ var _o={uid:myId,c:z.c,t:z.t,ts:z.ts,exp:_x}; if(z.pair){ _o.pair=String(z.pair).slice(0,100); _o.from=z.from||''; } _b.set(db.collection('delarch').doc(),_o); }); await _b.commit(); }
       }catch(e){}
       erased=true;
       var q=await db.collection('messages').where('uid','==',myId).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
@@ -1760,8 +1762,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var e4=await db.collection('spots').where('uid','==',myId).get(); await Promise.all(e4.docs.map(function(d){return d.ref.delete();}));
       var f1=await db.collection('fires').where('from','==',myId).get(); await Promise.all(f1.docs.map(function(d){return d.ref.delete();}));
       var f2=await db.collection('fires').where('to','==',myId).get(); await Promise.all(f2.docs.map(function(d){return d.ref.delete();}));
-      var i1=await db.collection('instantes').where('uid','==',myId).get(); await Promise.all(i1.docs.map(function(d){ db.doc('instmedia/'+d.id).delete().catch(function(){}); vidDel(d.id,'vchunks'); return d.ref.delete(); }));
-      var s1=await db.collection('stories').where('uid','==',myId).get(); await Promise.all(s1.docs.map(function(d){ vidDel(d.id,'schunks'); return d.ref.delete();}));
+      var i1=await db.collection('instantes').where('uid','==',myId).get(); await Promise.all(i1.docs.map(function(d){ db.doc('instmedia/'+d.id).delete().catch(function(){}); return d.ref.delete(); }));
+      var s1=await db.collection('stories').where('uid','==',myId).get(); await Promise.all(s1.docs.map(function(d){ return d.ref.delete();}));
       var s2=await db.collection('storycomments').where('uid','==',myId).get(); await Promise.all(s2.docs.map(function(d){return d.ref.delete();}));
       try{ var s4=await db.collection('storyviews').where('uid','==',myId).get(); await Promise.all(s4.docs.map(function(d){return d.ref.delete();})); }catch(e){}
       var s3=await db.collection('storylikes').where('uid','==',myId).get(); await Promise.all(s3.docs.map(function(d){return d.ref.delete();}));
