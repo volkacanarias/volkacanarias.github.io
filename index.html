@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b336">
+<meta name="volka-build" content="b337">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1140,8 +1140,10 @@ body.navslim #tabs button[data-v=create] .ti.sv svg{width:13px!important;height:
 body.navslim #tabs .av.sm{width:18px!important;height:18px!important;font-size:.5rem}
 body.navslim #tabs .nd{top:-3px}
 #inIg{position:absolute;right:20px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:4;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.4);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}#inIg svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
-.ins .igb{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:linear-gradient(90deg,#f09433,#e6683c 30%,#dc2743 55%,#cc2366 75%,#bc1888);color:#fff!important;font-weight:800;font-size:.85rem;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
-.ins .igf{position:absolute;left:50%;top:calc(116px + env(safe-area-inset-top,0px));bottom:150px;transform:translateX(-50%);width:min(calc(100% - 24px),480px);border:0;border-radius:14px;background:#fff}
+.ins .igw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:64px 12px 130px;box-sizing:border-box;pointer-events:auto}
+#hmFeed .ins .igw{padding-top:14px;padding-bottom:110px}
+.ins .igw .igb{position:static;transform:none;flex:none;height:auto!important;width:auto!important;align-self:center;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:999px;background:linear-gradient(90deg,#f09433,#dc2743 55%,#bc1888);color:#fff!important;font-weight:800;font-size:.85rem;line-height:1.2;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
+.ins .igw .igf{position:static;transform:none;flex:1 1 auto;min-height:0;width:100%;max-width:480px;border:0;border-radius:14px;background:#fff;display:block}
 </style>
 </head>
 <body>
@@ -3093,7 +3095,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function icoBtn(cls,svg,label,fn){ var b=document.createElement('button'); b.type='button'; b.className='ia '+cls; var i=document.createElement('span'); i.className='ii2'; i.innerHTML=svg; b.appendChild(i); var n=document.createElement('span'); n.className='in2'; n.textContent=label||''; b.appendChild(n); b.addEventListener('click',function(e){ e.stopPropagation(); fn(b); }); return b; }
   function inLoadMedia(e,x,force){
     if(e.dataset.ld==='1') return Promise.resolve(); e.dataset.ld='1';
-    if(x.k==='ig'&&/^(reel|p|tv)\/[A-Za-z0-9_-]{5,20}$/.test(x.ig||'')){ var m0=e.querySelector('.imd'); m0.textContent=''; if(!e.querySelector('.igb')){ var ab=document.createElement('a'); ab.className='igb'; ab.href='https://www.instagram.com/'+x.ig+'/'; ab.target='_blank'; ab.rel='noopener noreferrer'; ab.textContent='📸 Ver en Instagram ↗'; e.appendChild(ab); } var fr=document.createElement('iframe'); fr.className='igf'; fr.src='https://www.instagram.com/'+x.ig+'/embed/'; fr.setAttribute('loading','lazy'); fr.setAttribute('scrolling','no'); fr.setAttribute('allow','encrypted-media; autoplay'); fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin'); fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'); e.appendChild(fr); e.classList.add('shown'); return Promise.resolve(); }
+    if(x.k==='ig'&&/^(reel|p|tv)\/[A-Za-z0-9_-]{5,20}$/.test(x.ig||'')){ var m0=e.querySelector('.imd'); m0.textContent=''; var wr=document.createElement('div'); wr.className='igw'; var ab=document.createElement('a'); ab.className='igb'; ab.href='https://www.instagram.com/'+x.ig+'/'; ab.target='_blank'; ab.rel='noopener noreferrer'; ab.textContent='📸 Ver en Instagram ↗'; wr.appendChild(ab); var fr=document.createElement('iframe'); fr.className='igf'; fr.src='https://www.instagram.com/'+x.ig+'/embed/'; fr.setAttribute('loading','lazy'); fr.setAttribute('scrolling','no'); fr.setAttribute('allow','encrypted-media; autoplay'); fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin'); fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'); wr.appendChild(fr); m0.appendChild(wr); e.classList.add('shown'); return Promise.resolve(); }
     var p=imCache[x._id]?Promise.resolve(imCache[x._id]):db.doc('instmedia/'+x._id).get().then(function(d){ var v=d.exists?(d.data()||{}):null; if(v) imCache[x._id]=v; return v; });
     return p.then(function(v){ var med=e.querySelector('.imd'); med.textContent=''; if(!v){ e.dataset.ld='0'; var er=document.createElement('div'); er.className='ier'; er.textContent='No disponible'; med.appendChild(er); return; }
       if(VIDRE.test(v.vid||'')){ var vd=document.createElement('video'); vd.muted=true; vd.loop=true; vd.autoplay=true; vd.setAttribute('playsinline',''); vd.playsInline=true; vd.preload='auto'; vd.addEventListener('click',function(){ vd.muted=!vd.muted; }); med.appendChild(vd);
