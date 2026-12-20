@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b405">
+<meta name="volka-build" content="b406">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1285,6 +1285,18 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 #inapOv .sk{display:block;margin:12px auto 0;background:none;border:0;color:#9aa;font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer}
 
 #login #gBtn svg{width:20px!important;height:20px!important;max-width:20px;margin:0;flex:none;fill:none}#login #gBtn{width:100%;font-weight:800;padding:13px 16px;border-radius:999px}#login #emBox input{margin:0}
+
+#nbOv{padding:18px}
+#nbOv .nbc{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:22px 20px 16px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);text-align:center;max-height:92vh;overflow:auto}
+#nbOv .ni{font-size:3.2rem;line-height:1;animation:nbs 1.2s ease-in-out infinite alternate}
+#nbOv h2{font-size:1.45rem;margin:0}
+#nbOv .nbsub{font-size:.9rem;opacity:.75;margin-top:-4px}
+#nbOv .nbl{list-style:none;margin:6px 0 6px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+#nbOv .nbl li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.09);border-radius:14px;padding:11px 14px;font-weight:700;font-size:.95rem}
+#nbOv .nbl li span{font-size:1.3rem}
+#nbOv #nbGo{width:100%;padding:15px;font-size:1.05rem}
+#nbOv .nbm{font-size:.82rem;line-height:1.4;background:rgba(255,90,120,.16);border:1px solid rgba(255,120,150,.4);border-radius:14px;padding:10px 12px;color:#ffd6e0;text-align:left;max-width:none}
+#nbOv button.nbs{border:0;background:none;color:rgba(255,255,255,.8);text-decoration:underline;padding:8px;margin:0;font-size:.85rem;font-weight:600}
 </style>
 </head>
 <body>
@@ -1545,7 +1557,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   <div id="ntOv" class="ov hidden"><div class="ovh"><button class="ib" id="ntBack" type="button" aria-label="Cerrar">←</button><span>Notificaciones</span></div><div id="ntList" style="display:flex;flex-direction:column;gap:8px"></div></div>
   <div id="gal" class="ov hidden"><div class="ovh"><button class="ib" id="galBack" type="button">←</button><span id="galTitle"></span></div><div class="thumbs" id="galGrid"></div></div>
   <div id="sheet" class="hidden"><button id="sheetX" type="button" aria-label="Cerrar">✕</button><div id="sheetIn"></div></div>
-  <div id="nbOv" class="hidden"><div class="ni">🔔</div><h2>Activa las notificaciones</h2><p>Para usar VOLKA necesitas recibir los avisos: mensajes, fuegos, planes y gente que se conecta.</p><p>1. Toca el botón y acepta el permiso.<br>2. Si no sale, activa también las <b>notificaciones de tu navegador</b> en los ajustes del móvil.</p><button id="nbGo" type="button">🔔 Activar avisos</button><p class="nbm hidden" id="nbMsg"></p><button type="button" id="nbHelp" class="nbs">🆘 No me funciona · necesito ayuda</button><button type="button" id="nbSkip" class="nbs">Ahora no, seguir sin avisos (no mostrar en 24 h)</button></div>
+  <div id="nbOv" class="hidden"><div class="nbc"><div class="ni">🔔</div><h2>Activa los avisos</h2><div class="nbsub">Para no perderte nada de VOLKA</div><ul class="nbl"><li><span>💬</span>Mensajes nuevos</li><li><span>🔥</span>Fuegos</li><li><span>📅</span>Planes y quedadas</li></ul><button id="nbGo" type="button">🔔 Activar avisos</button><p class="nbm hidden" id="nbMsg"></p><button type="button" id="nbHelp" class="nbs">¿No te funciona? Te ayudo</button><button type="button" id="nbSkip" class="nbs">Ahora no · preguntar mañana</button></div></div>
 </section>
 
 <input type="file" id="file" accept="image/*" class="hidden">
@@ -3951,7 +3963,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var sk=0; try{ sk=+store('volka_nbskip')||0; }catch(e){} var need=!!(myId&&myName)&&$('intro').classList.contains('hidden')&&!notifOn()&&Date.now()-sk>86400000;
       var denied=typeof Notification!=='undefined'&&Notification.permission==='denied';
       nb.classList.toggle('hidden',!need);
-      if(need&&denied){ nbm.classList.remove('hidden'); nbm.textContent='Las notificaciones están bloqueadas. '+window.VBRS+' Luego vuelve aquí.'; } else nbm.classList.add('hidden');
+      if(need&&denied){ nbm.classList.remove('hidden'); nbm.textContent='🚫 Están bloqueadas. Toca el icono junto a la dirección (arriba) → Permisos → Notificaciones → Permitir. Luego vuelve aquí.'; } else nbm.classList.add('hidden');
       paint();
     }
     window.__nbChk=nbChk; setInterval(nbChk,1500);
