@@ -38,6 +38,9 @@ service cloud.firestore {
         && (!('dts' in request.resource.data) || request.resource.data.dts is number);
       allow delete: if admin();
     }
+    match /meta/support {
+      allow read: if signedIn();
+    }
     match /dmindex/{pair} {
       allow create, update: if admin();
       allow read: if admin() || (signedIn() && request.auth.uid in resource.data.users);

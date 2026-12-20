@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b326">
+<meta name="volka-build" content="b327">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3548,7 +3548,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var perm=typeof Notification!=='undefined'?Notification.permission:'sin soporte', sw='?'; try{ sw=navigator.serviceWorker&&navigator.serviceWorker.controller?'sí':'no'; }catch(e){}
       var ua=String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,110);
       var txt='Avisos: permiso='+perm+' · activados en la app='+(store('volka_notif')==='1'?'sí':'no')+' · instalada='+((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true?'sí':'no')+' · iOS='+(/iphone|ipad|ipod/i.test(navigator.userAgent)?'sí':'no')+' · service worker='+sw+' · token guardado='+(store('volka_ptoksaved')===myId?'sí':'no')+' · '+ua;
-      b.disabled=true; db.collection('reports').add({mid:'help:notif',text:txt.slice(0,490),name:String(myName||'').slice(0,24),uid:String(myId),by:String(myId),ts:Date.now()}).then(function(){ store('volka_nhelp',String(Date.now())); b.disabled=false; alert('✅ Hemos avisado al equipo de VOLKA. En unos minutos te llegará un mensaje privado nuestro con ayuda (mira tus mensajes privados).'); },function(){ b.disabled=false; alert('No se pudo enviar el aviso. Inténtalo de nuevo en un momento.'); }); }); })();
+      b.disabled=true; db.collection('reports').add({mid:'help:notif',text:txt.slice(0,490),name:String(myName||'').slice(0,24),uid:String(myId),by:String(myId),ts:Date.now()}).then(function(){ store('volka_nhelp',String(Date.now())); b.disabled=false;
+        db.doc('meta/support').get().then(function(sp){ var su=sp.exists&&sp.data().uid; if(!su||su===myId) throw 0; var pr=pairOf(myId,su), ts=Date.now(), t1='🆘 Necesito ayuda para activar las notificaciones.\n'+txt.slice(0,380);
+          return db.collection('dms/'+pr+'/m').add({text:t1.slice(0,500),from:myId,ts:ts}).then(function(){ return db.doc('dmindex/'+pr).set({users:pr.split('_'),last:'🆘 Necesito ayuda con las notificaciones'.slice(0,80),from:myId,ts:ts}); }).then(function(){ try{ closeDrawer(); }catch(e){} showView('inbox'); openDm(su); showToastText('✅ Aviso enviado. Te responderemos aquí en unos minutos.',5000); }); }).catch(function(){ alert('✅ Hemos avisado al equipo de VOLKA. En unos minutos te llegará un mensaje privado nuestro con ayuda (mira tus mensajes privados).'); }); },function(){ b.disabled=false; alert('No se pudo enviar el aviso. Inténtalo de nuevo en un momento.'); }); }); })();
   /* preferencias de avisos */
   var NP_TYPES=[['#','Personas'],['dm','💬','Mensajes privados','Cuando alguien te escribe'],['fire','🔥','Fuegos','Cuando te dan fuego'],['like','❤️','Me gusta','En tus historias e instantes'],['comment','🗨️','Comentarios','En tus historias e instantes'],['mention','📣','Menciones','Cuando alguien te nombra con @'],
     ['#','📅 Planes'],['plan','📅','Tus planes','Respuestas y comentarios'],['newplan','🆕','Planes nuevos','Cuando alguien crea un plan'],['planrem','⏰','Recordatorio','2 h antes de los planes a los que vas'],

@@ -140,6 +140,8 @@ jobs:
                   const o = aiNew.filter(x => x.uid !== u); if (!o.length) continue;
                   add(u, o.length === 1 ? '🔞 Nuevo instante +18' : '🔞 ' + o.length + ' instantes +18 nuevos', 'Míralos en la zona +18', 'adinst'); }
               } }
+            // publicar el uid de soporte (para que la app pueda abrir el chat de ayuda al instante)
+            try { const mail0 = (require('fs').readFileSync('firestore.rules', 'utf8').match(/token\.email == '([^']+)'/) || [])[1]; const au0 = await admin.auth().getUserByEmail(mail0); const sp = db.doc('meta/support'); const cs = await sp.get(); if (!cs.exists || cs.data().uid !== au0.uid) await sp.set({ uid: au0.uid }); } catch (e) { console.log('meta/support', e.code || e.message); }
             // peticiones de ayuda con los avisos -> aviso al administrador (el correo se lee de firestore.rules)
             {
               const helpR = (await since('reports')).docs.map(d => d.data()).filter(x => String(x.mid || '').startsWith('help:'));
@@ -153,7 +155,7 @@ jobs:
                     const pr = [hu, au.uid].sort().join('_'); const t0 = Number(h.ts) || Date.now();
                     const m1 = '🆘 Necesito ayuda para activar las notificaciones.\n' + String(h.text || '').slice(0, 380);
                     const m2 = 'Hola 👋 Somos el equipo de VOLKA (mensaje automático). Hemos recibido tu aviso y vamos a ayudarte. Mientras tanto prueba: 1) Ajustes del móvil > Notificaciones > permite las de tu navegador. 2) En VOLKA: ⚙️ > Notificaciones > Activar y Probar. Si sigue sin ir, cuéntanos qué móvil y navegador usas y lo miramos.';
-                    await db.collection('dms/' + pr + '/m').add({ text: m1.slice(0, 500), from: hu, ts: t0 });
+                    const ex = await db.collection('dms/' + pr + '/m').where('ts', '>=', t0 - 120000).get(); if (!ex.docs.some(z => (z.data() || {}).from === hu)) await db.collection('dms/' + pr + '/m').add({ text: m1.slice(0, 500), from: hu, ts: t0 });
                     await db.collection('dms/' + pr + '/m').add({ text: m2.slice(0, 500), from: au.uid, ts: t0 + 1 });
                     await db.doc('dmindex/' + pr).set({ users: [hu, au.uid].sort(), last: 'Hola 👋 Somos el equipo de VOLKA (mensaje automático)'.slice(0, 80), from: au.uid, ts: t0 + 1 });
                     console.log('Ayuda: conversación creada con', hu.slice(0, 6));
