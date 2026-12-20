@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b334">
+<meta name="volka-build" content="b335">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1139,6 +1139,9 @@ body.navslim #tabs button[data-v=create] .ti.sv{width:32px!important;height:20px
 body.navslim #tabs button[data-v=create] .ti.sv svg{width:13px!important;height:13px!important}
 body.navslim #tabs .av.sm{width:18px!important;height:18px!important;font-size:.5rem}
 body.navslim #tabs .nd{top:-3px}
+#inIg{position:absolute;right:20px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:4;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.4);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}#inIg svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+.ins .igb{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:linear-gradient(90deg,#f09433,#e6683c 30%,#dc2743 55%,#cc2366 75%,#bc1888);color:#fff!important;font-weight:800;font-size:.85rem;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
+.ins .igf{position:absolute;left:50%;top:calc(116px + env(safe-area-inset-top,0px));bottom:150px;transform:translateX(-50%);width:min(calc(100% - 24px),480px);border:0;border-radius:14px;background:#fff}
 </style>
 </head>
 <body>
@@ -1387,7 +1390,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   <div id="inOv" class="hidden" role="dialog" aria-modal="true" aria-label="Instantes">
     <div id="inFeed"></div>
     <div id="inTop"><span style="width:42px"></span><b>INSTANTES</b><button class="inb" id="inX" type="button" aria-label="Cerrar">✕</button></div>
-    <button id="inAdd" type="button" aria-label="Subir un instante"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="inIg" type="button" aria-label="Añadir un reel de Instagram"><svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r="1" fill="currentColor" stroke="none"/></svg></button><button id="inAdd" type="button" aria-label="Subir un instante"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <div id="inIntro" class="hidden"><div class="ii">🎬</div><h2>Instantes</h2><p>Fotos y vídeos cortos de la tribu, a pantalla completa.</p><p>👆 <b>Desliza</b> para ver el siguiente.</p><p>❤️ Da me gusta y 💬 comenta.</p><p>📸 Tus instantes se quedan en tu perfil. Toca <b>＋</b> para subir el tuyo, y si lo haces <b>💣 efímero</b> cada persona lo ve una sola vez.</p><button class="main" id="inOk" type="button">¡Entendido!</button></div>
   </div>
   <div id="fOv" class="ov hidden"><div class="ovh"><button class="ib" id="fBack" type="button" aria-label="Cerrar">←</button><span id="fTitle"></span></div><div id="fBody" style="display:flex;flex-direction:column;gap:8px"></div></div>
@@ -3089,6 +3092,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function icoBtn(cls,svg,label,fn){ var b=document.createElement('button'); b.type='button'; b.className='ia '+cls; var i=document.createElement('span'); i.className='ii2'; i.innerHTML=svg; b.appendChild(i); var n=document.createElement('span'); n.className='in2'; n.textContent=label||''; b.appendChild(n); b.addEventListener('click',function(e){ e.stopPropagation(); fn(b); }); return b; }
   function inLoadMedia(e,x,force){
     if(e.dataset.ld==='1') return Promise.resolve(); e.dataset.ld='1';
+    if(x.k==='ig'&&/^(reel|p|tv)\/[A-Za-z0-9_-]{5,20}$/.test(x.ig||'')){ var m0=e.querySelector('.imd'); m0.textContent=''; if(!e.querySelector('.igb')){ var ab=document.createElement('a'); ab.className='igb'; ab.href='https://www.instagram.com/'+x.ig+'/'; ab.target='_blank'; ab.rel='noopener noreferrer'; ab.textContent='📸 Ver en Instagram ↗'; e.appendChild(ab); } var fr=document.createElement('iframe'); fr.className='igf'; fr.src='https://www.instagram.com/'+x.ig+'/embed/'; fr.setAttribute('loading','lazy'); fr.setAttribute('scrolling','no'); fr.setAttribute('allow','encrypted-media; autoplay'); fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin'); fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'); e.appendChild(fr); e.classList.add('shown'); return Promise.resolve(); }
     var p=imCache[x._id]?Promise.resolve(imCache[x._id]):db.doc('instmedia/'+x._id).get().then(function(d){ var v=d.exists?(d.data()||{}):null; if(v) imCache[x._id]=v; return v; });
     return p.then(function(v){ var med=e.querySelector('.imd'); med.textContent=''; if(!v){ e.dataset.ld='0'; var er=document.createElement('div'); er.className='ier'; er.textContent='No disponible'; med.appendChild(er); return; }
       if(VIDRE.test(v.vid||'')){ var vd=document.createElement('video'); vd.muted=true; vd.loop=true; vd.autoplay=true; vd.setAttribute('playsinline',''); vd.playsInline=true; vd.preload='auto'; vd.addEventListener('click',function(){ vd.muted=!vd.muted; }); med.appendChild(vd);
@@ -3343,6 +3347,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var l=fEl('div'); l.className='small'; l.textContent='Haz una foto o un vídeo, o elígelo de tu galería:'; [l,pk,pv,cap,tg,st,go].forEach(function(e){ b.appendChild(e); });
     if(pre&&typeof pre==='object'&&pre.size) onF(pre);
   }
+
+  function igParse(u){ var m=String(u||'').trim().match(/^https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(reels?|p|tv)\/([A-Za-z0-9_-]{5,20})/i); if(!m) return ''; var k=m[1].toLowerCase(); if(k==='reels') k='reel'; return k+'/'+m[2]; }
+  function igThumb(){ var c=document.createElement('canvas'); c.width=360; c.height=640; var g=c.getContext('2d'), gr=g.createLinearGradient(0,0,360,640); gr.addColorStop(0,'#f09433'); gr.addColorStop(.35,'#dc2743'); gr.addColorStop(.7,'#bc1888'); gr.addColorStop(1,'#4c1d95'); g.fillStyle=gr; g.fillRect(0,0,360,640); g.fillStyle='#fff'; g.textAlign='center'; g.font='700 120px sans-serif'; g.fillText('▶',180,300); g.font='800 34px sans-serif'; g.fillText('Reel de Instagram',180,380); return c.toDataURL('image/jpeg',0.6); }
+  function newInstagram(){
+    if(!ageOk){ alert('Confirma que tienes 18 años o más para subir instantes.'); return; }
+    var b=openForm('Reel de Instagram'); var url=fEl('input','Pega aquí el enlace del reel',300); url.type='url'; var cap=fEl('input','Texto (opcional)',120); var st=fEl('div'); st.className='small'; st.textContent='Solo reels y publicaciones públicas de Instagram. Se verá dentro de VOLKA con un botón «Ver en Instagram», y aquí podrás dar me gusta y comentar. Si la cuenta es privada no se verá.';
+    var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Publicar instante';
+    go.addEventListener('click',function(){ var code=igParse(url.value); if(!code){ alert('Ese enlace no es de un reel o publicación de Instagram.'); return; } go.disabled=true; go.textContent='Publicando…'; var now=Date.now();
+      db.collection('instantes').add({uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:now,k:'ig',ig:code,th:igThumb(),eph:false}).then(function(){ store('volka_inlast',String(now)); inNew=0; inGrid={}; $('fOv').classList.add('hidden'); showToastText('✅ Reel publicado'); if(!$('inOv').classList.contains('hidden')&&IF.mode==='all'){ openInstantes(); } homeFeedReset(); },function(){ go.disabled=false; go.textContent='Publicar instante'; alert('No se pudo publicar el instante.'); }); });
+    [url,cap,st,go].forEach(function(e){ b.appendChild(e); }); }
+  $('inIg').addEventListener('click',newInstagram);
 
   /* centro de notificaciones */
   function personRow(u,flag,closeFn,cls,onOpen){ if(typeof u==='string'&&u.indexOf('anon:')===0){ var ar=document.createElement('div'); ar.className='ntr'+(cls?' '+cls:''); var aw=document.createElement('button'); aw.type='button'; aw.className='hp'; aw.style.cssText='display:flex;align-items:center;gap:8px;min-width:0'; var aa=document.createElement('div'); aa.className='av sm'; animAv(aa,u.slice(5)); aw.appendChild(aa); var atx=document.createElement('div'); atx.className='tx'; var ab=document.createElement('b'); ab.textContent=u.slice(5); atx.appendChild(ab); aw.appendChild(atx); aw.addEventListener('click',function(){ if(onOpen) onOpen(); }); ar.appendChild(aw); return {row:ar,tx:atx,who:aw}; } var r=document.createElement('div'); r.className='ntr'+(cls?' '+cls:''); var who=document.createElement('button'); who.type='button'; who.className='hp'; who.style.cssText='display:flex;align-items:center;gap:8px;min-width:0'; var av=document.createElement('div'); av.className='av sm'; fillAv(av,pav(u),nameOf(u)); who.appendChild(av);

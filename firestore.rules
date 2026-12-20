@@ -301,10 +301,12 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if signedIn() && !banned() && visible(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['uid','name','cap','ts','k','th','eph'])
+        && request.resource.data.keys().hasOnly(['uid','name','cap','ts','k','th','eph','ig'])
         && request.resource.data.uid == request.auth.uid
         && okName(request.resource.data.name)
-        && request.resource.data.k in ['img','vid']
+        && request.resource.data.k in ['img','vid','ig']
+        && (request.resource.data.k != 'ig' || (('ig' in request.resource.data) && request.resource.data.ig is string && request.resource.data.ig.matches('^(reel|p|tv)/[A-Za-z0-9_-]{5,20}$')))
+        && (request.resource.data.k == 'ig' || !('ig' in request.resource.data))
         && request.resource.data.th is string && request.resource.data.th.size() < 30000 && request.resource.data.th.matches('data:image/jpeg;base64,.*')
         && (!('eph' in request.resource.data) || request.resource.data.eph is bool)
         && request.resource.data.cap is string && request.resource.data.cap.size() <= 120
