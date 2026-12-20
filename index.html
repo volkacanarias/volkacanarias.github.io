@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b362">
+<meta name="volka-build" content="b363">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2114,7 +2114,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(isT){ var ac=document.createElement('div'); ac.className='alc'; var av=document.createElement('div'); av.className='av ala'; animAv(av,lab); var am=document.createElement('div'); am.className='alm'; var ah=document.createElement('div'); ah.className='alh'; var nb=document.createElement('b'); nb.textContent=mine?'Tú':animOf(lab).label; var sp=document.createElement('span'); sp.textContent='· '+ago(x.ts); ah.appendChild(nb); ah.appendChild(sp); am.appendChild(ah); var tx=document.createElement('div'); tx.className='alt'; tx.textContent=x.tx; am.appendChild(tx);
       if(hasM){ var pw=document.createElement('div'); pw.className='alpw'; pw.appendChild(adInstEl(x,mine,lab)); seeBtn(pw); am.appendChild(pw); }
       ac.appendChild(av); ac.appendChild(am); med.appendChild(ac); e.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('.irc,.adsee,button,a')) return; openAlisio(x,null,true); }); }
-    else { var _me=adInstEl(x,mine,lab); med.appendChild(_me); if(hasM) seeBtn(med);
+    else { var _me=adInstEl(x,mine,lab); if(_me.tagName==='IMG') _me=_me.cloneNode(true); med.appendChild(_me); if(hasM) seeBtn(med); e.addEventListener('click',function(ev){ var t=ev.target; if(t.closest&&t.closest('.irc,.adsee,button,a,.mview')) return; if(t.tagName==='VIDEO') return; if(!mine&&hasM&&!adRev[x._id]) return; openAlisio(x,null,true); });
       var w=document.createElement('div'); w.className='iw'; var u=document.createElement('div'); u.className='iu'; var a=document.createElement('div'); a.className='av sm'; animAv(a,lab); var n=document.createElement('span'); n.textContent=mine?'Tú':animOf(lab).label; var tg=document.createElement('span'); tg.className='itm'; tg.textContent=ago(x.ts); u.appendChild(a); u.appendChild(n); u.appendChild(tg); w.appendChild(u); if(x.cap){ var c=document.createElement('div'); c.className='ic'; c.textContent=String(x.cap).slice(0,120); w.appendChild(c); } e.appendChild(w); }
     var lks=adLikes.filter(function(z){ return z.inst===x._id&&!adBlk(z.uid); }), iLike=lks.some(function(z){ return z.uid===myId; }), cms=adComs.filter(function(z){ return z.inst===x._id&&!adBlk(z.uid); });
     var col=document.createElement('div'); col.className='irc';
@@ -3263,8 +3263,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var lt=0,lx=0,ly=0;
     e.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('.irc,.iu,.ibomb,button,a')) return; if(e.classList.contains('eph')&&!e.classList.contains('shown')) return;
       var n=Date.now(), r=e.getBoundingClientRect(), px=ev.clientX-r.left, py=ev.clientY-r.top;
-      if(n-lt<320&&Math.abs(px-lx)<70&&Math.abs(py-ly)<70){ lt=0; var h=document.createElement('div'); h.className='hbig'; h.textContent='❤️'; h.style.left=px+'px'; h.style.top=py+'px'; e.appendChild(h); setTimeout(function(){ h.remove(); },900); if(!mine&&!lk.classList.contains('on')) lk.click(); }
-      else { lt=n; lx=px; ly=py; } });
+      if(n-lt<320&&Math.abs(px-lx)<70&&Math.abs(py-ly)<70){ lt=0; var h=document.createElement('div'); h.className='hbig'; h.textContent='❤️'; h.style.left=px+'px'; h.style.top=py+'px'; e.appendChild(h); setTimeout(function(){ h.remove(); },900); if(!mine&&!lk.classList.contains('on')) lk.click(); clearTimeout(e._ot); }
+      else { lt=n; lx=px; ly=py; clearTimeout(e._ot); if(!x.eph&&x.k!=='al'&&x.k!=='ig'&&ev.target.tagName!=='VIDEO') e._ot=setTimeout(function(){ openAlisio(x,e); },300); } });
     return e;
   }
   function inActivate(e){
