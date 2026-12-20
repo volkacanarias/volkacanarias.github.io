@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b331">
+<meta name="volka-build" content="b332">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2276,7 +2276,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function renderInbox(){
     var box=$('threads'), n=$('inNote'); box.textContent=''; n.textContent='';
     if(!adultGate(n)) return;
-    (function(){ var b=document.createElement('button'); b.type='button'; b.className='thread'; var av=document.createElement('div'); av.className='av'; av.textContent='💬'; var w=document.createElement('div'), nm=document.createElement('div'), l=document.createElement('div'); nm.style.fontWeight='600'; nm.textContent='La Tribu'; l.className='l'; l.textContent='Chat general de la comunidad'; w.appendChild(nm); w.appendChild(l); b.appendChild(av); b.appendChild(w); b.addEventListener('click',function(){ showView('chat'); }); box.appendChild(b); })();
     var ts=threads.filter(function(t){return !myBlocks[otherOf(t.id)]&&(t.ts||0)>clearedAt(t.id);}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
     if(!ts.length){ n.textContent='Aún no tienes mensajes privados. Abre un perfil en Explorar para escribir.'; n.style.marginTop='10px'; box.parentNode.appendChild(n); return; }
     ts.forEach(function(t){
@@ -4458,13 +4457,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 ;(function(){
   var btn=document.createElement('button'); btn.id='upBtn'; btn.type='button'; btn.setAttribute('aria-label','Subir al principio'); btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>'; document.body.appendChild(btn);
   function hid(id){ var e=document.getElementById(id); return !e||e.classList.contains('hidden'); }
-  function scroller(){ if(!hid('vHome')) return document.getElementById('vHome'); if(!hid('vCruising')&&!hid('adP3')) return document.getElementById('vCruising'); return null; }
+  function scroller(){ if(!hid('vHome')) return document.getElementById('vHome'); if(!hid('vExplore')) return document.getElementById('vExplore'); if(!hid('vCruising')&&!hid('adP3')) return document.getElementById('vCruising'); return null; }
   var slim=false;
   function upd(){ var sc=scroller(), b=document.body;
     if(!sc){ slim=false; b.classList.remove('navslim'); btn.classList.remove('on'); return; }
     var t=sc.scrollTop||0; if(!slim&&t>170) slim=true; else if(slim&&t<70) slim=false;
     b.classList.toggle('navslim',slim); btn.classList.toggle('on',slim); }
-  document.addEventListener('scroll',function(e){ var t=e.target; if(t&&(t.id==='vHome'||t.id==='vCruising')) upd(); },true);
+  document.addEventListener('scroll',function(e){ var t=e.target; if(t&&(t.id==='vHome'||t.id==='vCruising'||t.id==='vExplore')) upd(); },true);
   setInterval(upd,400);
   btn.addEventListener('click',function(){ var sc=scroller(); if(sc) sc.scrollTo({top:0,behavior:'smooth'}); });
 })();
