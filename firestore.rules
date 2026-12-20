@@ -149,6 +149,32 @@ service cloud.firestore {
         && id == request.auth.uid + '_' + request.resource.data.to;
       allow delete: if admin() || (signedIn() && (resource.data.owner == request.auth.uid || resource.data.to == request.auth.uid));
     }
+    match /aalbums/{owner}/p/{id} {
+      allow create, update: if admin();
+      allow read: if signedIn() && (request.auth.uid == owner || admin()
+        || exists(/databases/$(database)/documents/aalbumgrants/$(owner + '_' + request.auth.uid)));
+      allow create: if signedIn() && request.auth.uid == owner && !banned()
+        && request.resource.data.keys().hasOnly(['img','vid','pub','ts'])
+        && request.resource.data.pub == false && request.resource.data.ts is number
+        && (
+          (('img' in request.resource.data) && !('vid' in request.resource.data)
+            && request.resource.data.img is string && request.resource.data.img.size() < 450000
+            && request.resource.data.img.matches('data:image/jpeg;base64,.*'))
+          || (('vid' in request.resource.data) && !('img' in request.resource.data)
+            && request.resource.data.vid is string && (request.resource.data.vid.size() < 900000 || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))
+            && id in ['video_priv','video_priv2','video_priv3','video_priv4'])
+        );
+      allow delete: if admin() || (signedIn() && request.auth.uid == owner);
+    }
+    match /aalbumgrants/{id} {
+      allow read, create, update: if admin();
+      allow read: if signedIn() && (resource.data.owner == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['owner','to'])
+        && request.resource.data.owner == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to;
+      allow delete: if admin() || (signedIn() && (resource.data.owner == request.auth.uid || resource.data.to == request.auth.uid));
+    }
     match /{path=**}/p/{id} {
       allow read: if admin();
     }
