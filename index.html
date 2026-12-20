@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b393">
+<meta name="volka-build" content="b394">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1274,6 +1274,14 @@ body.adult #adP3 #adHello{font-size:1.05rem}#adP3 #adNext{display:flex;flex-dire
 html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:none}
 #adFeed .ins .adveil{position:absolute;inset:0;overflow:hidden;background:#1a1414}#adFeed .ins .adveil canvas{display:block;width:100%;height:100%}#adFeed .ins .adveil.adv0{background:linear-gradient(145deg,#3a2424,#161010)}#adFeed .ins.al .alpw .adveil{position:relative;inset:auto;min-height:200px}#adFeed .ins.al .alpw .adveil canvas{height:auto;max-height:50vh}
 #adFeed .adcv{position:absolute;inset:0;background:#0d0d0d;z-index:2;pointer-events:none;transition:opacity .6s ease}
+
+#inapOv{position:fixed;inset:0;z-index:100050;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+#inapOv .bx{background:#14170f;color:#fff;border:1.5px solid #d4ff00;border-radius:22px;padding:22px 18px;max-width:420px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+#inapOv h3{font-size:1.15rem;margin-bottom:8px}#inapOv p{font-size:.9rem;line-height:1.4;opacity:.9;margin:6px 0}
+#inapOv ol{text-align:left;margin:10px 0 12px 20px;font-size:.92rem;line-height:1.5}
+#inapOv .go{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:0;background:#d4ff00;color:#000;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;text-decoration:none}
+#inapOv .go2{display:block;width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#inapOv .sk{display:block;margin:12px auto 0;background:none;border:0;color:#9aa;font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4510,7 +4518,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       $('pfBar').firstChild.style.width=Math.round(n/st.length*100)+'%';
       $('pfCnt').textContent=n===st.length?'🎉 ¡Eres un integrante perfecto de VOLKA!':n+' de '+st.length+' pasos completados';
       L.appendChild(step(1,locOk,'Ubicación e isla al día',locOk?'Tu ubicación y tu isla están guardadas.':(hasLoc?'':'Falta tu ubicación. ')+(hasIsl?'':'Falta elegir tu isla (abajo, en Ubicación). ')+'Así ves a quién tienes cerca.',hasLoc?'':'📍 Activar ubicación',function(){ $('locBtn').click(); setTimeout(pfDraw,2500); },geoDenied||(!hasLoc)?['¿Te da error?',locTxt]:null));
-      L.appendChild(step(2,inst,'Tener la app instalada',inst?'Ya tienes VOLKA instalada. 👌':(ios()?'En iPhone es imprescindible para recibir avisos.':'Se abre más rápido, a pantalla completa y sin barras del navegador.'),deferredInstall?'📲 Instalar ahora':'',function(){ $('installBtn').click(); setTimeout(pfDraw,1500); },deferredInstall?null:['Cómo instalarla en '+VB,instTxt+' (Si ya la instalaste, ábrela desde su icono.)']));
+      L.appendChild(step(2,inst,'Tener la app instalada',inst?'Ya tienes VOLKA instalada. 👌':(window.__inApp?'Ahora estás dentro del navegador de '+window.__inApp+'. Ahí NO se puede instalar VOLKA ni recibir avisos. Ábrela en tu navegador (Chrome, Brave…) y ahí instálala.':ios()?'En iPhone es imprescindible para recibir avisos.':'Se abre más rápido, a pantalla completa y sin barras del navegador.'),(window.__inApp?'🌐 Abrir en mi navegador':(deferredInstall?'📲 Instalar ahora':'')),function(){ if(window.__inApp){ window.__inAppOpen(); return; } $('installBtn').click(); setTimeout(pfDraw,1500); },(deferredInstall||window.__inApp)?null:['Cómo instalarla en '+VB,instTxt+' (Si ya la instalaste, ábrela desde su icono.)']));
       L.appendChild(step(3,nOn,'Tener las notificaciones activadas',nOn?'Te avisamos de mensajes, fuegos y planes aunque la app esté cerrada.':'Para no perderte mensajes, fuegos ni comentarios.',(denied||noApi)?'':'🔔 Activar notificaciones',function(){ $('nbBig').click(); setTimeout(pfDraw,1500); setTimeout(pfDraw,4000); },(denied||noApi||!nOn)?[denied?'Están bloqueadas: cómo desbloquearlas':'¿Te da error?',window.VBRS]:null));
       if(!nOn){ var hb3=document.createElement('button'); hb3.type='button'; hb3.textContent='🆘 No me funciona · necesito ayuda'; hb3.addEventListener('click',function(){ try{ window.__notifHelp(hb3); }catch(e){} }); L.lastChild.appendChild(hb3); }
       L.appendChild(step(4,acc,'Guardar tu cuenta',acc?'Tu cuenta está guardada: no perderás nada.':'Con email y contraseña no pierdes tu perfil, fotos ni mensajes si cambias de móvil.','🔐 Guardar mi cuenta',function(){ $('acBtn').click(); }));
@@ -4814,6 +4822,30 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   p.addEventListener('touchmove',function(e){ if(!act) return; dy=e.touches[0].clientY-y0; if(dy<0){ dy=0; } p.style.transform=dy>0?'translateY('+dy+'px)':''; },{passive:true});
   function end(){ if(!act) return; act=false; p.style.transition='transform .22s ease'; if(dy>110){ p.style.transform='translateY(100%)'; setTimeout(function(){ var x=document.getElementById('icX'); if(x) x.click(); p.style.transition=''; p.style.transform=''; },200); } else { p.style.transform=''; setTimeout(function(){ p.style.transition=''; },240); } dy=0; }
   p.addEventListener('touchend',end,{passive:true}); p.addEventListener('touchcancel',end,{passive:true});
+})();
+
+;(function(){
+  var ua=navigator.userAgent||'', nm='';
+  if(/Instagram/i.test(ua)) nm='Instagram'; else if(/FBAN|FBAV|FB_IAB/i.test(ua)) nm='Facebook'; else if(/TikTok|musical_ly|BytedanceWebview/i.test(ua)) nm='TikTok'; else if(/Snapchat/i.test(ua)) nm='Snapchat'; else if(/Twitter/i.test(ua)) nm='X'; else if(/LinkedInApp/i.test(ua)) nm='LinkedIn'; else if(/Pinterest/i.test(ua)) nm='Pinterest'; else if(/\bLine\//i.test(ua)) nm='LINE'; else if(/; wv\)/i.test(ua)&&/Android/i.test(ua)&&!/Brave/i.test(ua)) nm='esta app';
+  var standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  if(!nm||standalone) return;
+  window.__inApp=nm;
+  var isIos=/iphone|ipad|ipod/i.test(ua), URL0='https://volkacanarias.com/';
+  function copy(btn){ var done=function(){ btn.textContent='✅ Enlace copiado. Pégalo en tu navegador'; }; try{ navigator.clipboard.writeText(URL0).then(done,function(){ fb(); }); }catch(e){ fb(); } function fb(){ try{ var t=document.createElement('textarea'); t.value=URL0; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }catch(e){ btn.textContent='volkacanarias.com'; } } }
+  window.__inAppOpen=function(){
+    if(document.getElementById('inapOv')) return;
+    var o=document.createElement('div'); o.id='inapOv'; var b=document.createElement('div'); b.className='bx'; o.appendChild(b);
+    var h=document.createElement('h3'); h.textContent='🌐 Ábrelo en tu navegador'; b.appendChild(h);
+    var p=document.createElement('p'); p.textContent='Estás dentro del navegador de '+nm+'. Aquí no se puede instalar VOLKA ni activar los avisos. Ábrela en '+(isIos?'Safari':'Chrome o Brave')+' y listo.'; b.appendChild(p);
+    if(!isIos){ var a=document.createElement('a'); a.className='go'; a.textContent='Abrir en Chrome'; a.href='intent://volkacanarias.com/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(URL0)+';end'; b.appendChild(a); }
+    var c=document.createElement('button'); c.type='button'; c.className=isIos?'go':'go2'; c.textContent='📋 Copiar enlace'; c.addEventListener('click',function(){ copy(c); }); b.appendChild(c);
+    var q=document.createElement('p'); q.style.cssText='margin-top:14px;font-weight:700'; q.textContent='Si el botón no funciona, hazlo a mano:'; b.appendChild(q);
+    var ol=document.createElement('ol'); (isIos?['Toca los tres puntos «···» (arriba o abajo a la derecha).','Elige «Abrir en Safari».']:['Toca los tres puntos «⋮» (arriba a la derecha).','Elige «Abrir en navegador del sistema» o «Abrir en Chrome».','Una vez dentro: menú del navegador → «Instalar app» o «Añadir a pantalla de inicio».']).forEach(function(t){ var li=document.createElement('li'); li.textContent=t; ol.appendChild(li); }); b.appendChild(ol);
+    var sk=document.createElement('button'); sk.type='button'; sk.className='sk'; sk.textContent='Seguir aquí por ahora'; sk.addEventListener('click',function(){ o.remove(); }); b.appendChild(sk);
+    document.body.appendChild(o);
+  };
+  var seen=false; try{ seen=sessionStorage.getItem('volka_inap')==='1'; }catch(e){}
+  if(!seen) setTimeout(function(){ try{ sessionStorage.setItem('volka_inap','1'); }catch(e){} window.__inAppOpen(); },2500);
 })();
 </script>
 </body>
