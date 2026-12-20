@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b402">
+<meta name="volka-build" content="b403">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1747,35 +1747,36 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         try{ (await db.collection('achat').where('uid','==',myId).limit(100).get()).docs.forEach(function(d){ _tx('+18 chat anónimo',d.data()||{}); }); (await db.collection('ainst').where('uid','==',myId).limit(60).get()).docs.forEach(function(d){ _tx('+18 instante',d.data()||{}); }); }catch(e){}
         _ar=_ar.slice(0,2000); for(var _j=0;_j<_ar.length;_j+=400){ var _b=db.batch(); _ar.slice(_j,_j+400).forEach(function(z){ var _o={uid:myId,c:z.c,t:z.t,ts:z.ts,exp:_x}; if(z.pair){ _o.pair=String(z.pair).slice(0,100); _o.from=z.from||''; } _b.set(db.collection('delarch').doc(),_o); }); await _b.commit(); }
       }catch(e){}
-      erased=true;
-      var q=await db.collection('messages').where('uid','==',myId).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
-      for(var i=0;i<threads.length;i++){ var r=await db.collection('dms/'+threads[i].id+'/m').where('from','==',myId).get(); await Promise.all(r.docs.map(function(d){return d.ref.delete();})); }
-      await Promise.all(threads.map(function(t){return db.doc('dmindex/'+t.id).delete();}));
-      try{ var a1=await db.collection('achat').where('uid','==',myId).get(); await Promise.all(a1.docs.map(function(d){return d.ref.delete();})); var l1=await db.collection('ainstlikes').where('uid','==',myId).get(); await Promise.all(l1.docs.map(function(d){return d.ref.delete();})); var l2=await db.collection('ainstcom').where('uid','==',myId).get(); await Promise.all(l2.docs.map(function(d){return d.ref.delete();})); var a2=await db.collection('ainst').where('uid','==',myId).get(); await Promise.all(a2.docs.map(function(d){return d.ref.delete();})); var a3=await db.collection('adindex').where('users','array-contains',myId).get(); for(var ai=0;ai<a3.docs.length;ai++){ var ar=await db.collection('adms/'+a3.docs[ai].id+'/m').where('from','==',myId).get(); await Promise.all(ar.docs.map(function(d){return d.ref.delete();})); await a3.docs[ai].ref.delete(); } }catch(e){}
-      var ap=await db.collection('albums/'+myId+'/p').get(); await Promise.all(ap.docs.map(function(d){return d.ref.delete();}));
-      try{ var ap2=await db.collection('aalbums/'+myId+'/p').get(); await Promise.all(ap2.docs.map(function(d){return d.ref.delete();})); var ga=await db.collection('aalbumgrants').where('owner','==',myId).get(); await Promise.all(ga.docs.map(function(d){return d.ref.delete();})); var gb=await db.collection('aalbumgrants').where('to','==',myId).get(); await Promise.all(gb.docs.map(function(d){return d.ref.delete();})); }catch(e){}
-      var g1=await db.collection('albumgrants').where('owner','==',myId).get(); await Promise.all(g1.docs.map(function(d){return d.ref.delete();}));
-      var g2=await db.collection('albumgrants').where('to','==',myId).get(); await Promise.all(g2.docs.map(function(d){return d.ref.delete();}));
-      var e1=await db.collection('eventrsvp').where('uid','==',myId).get(); await Promise.all(e1.docs.map(function(d){return d.ref.delete();}));
-      var e2=await db.collection('eventcomments').where('uid','==',myId).get(); await Promise.all(e2.docs.map(function(d){return d.ref.delete();}));
-      var e3=await db.collection('events').where('uid','==',myId).get(); await Promise.all(e3.docs.map(function(d){return d.ref.delete();}));
-      var e4=await db.collection('spots').where('uid','==',myId).get(); await Promise.all(e4.docs.map(function(d){return d.ref.delete();}));
-      var f1=await db.collection('fires').where('from','==',myId).get(); await Promise.all(f1.docs.map(function(d){return d.ref.delete();}));
-      var f2=await db.collection('fires').where('to','==',myId).get(); await Promise.all(f2.docs.map(function(d){return d.ref.delete();}));
-      var i1=await db.collection('instantes').where('uid','==',myId).get(); await Promise.all(i1.docs.map(function(d){ db.doc('instmedia/'+d.id).delete().catch(function(){}); return d.ref.delete(); }));
-      var s1=await db.collection('stories').where('uid','==',myId).get(); await Promise.all(s1.docs.map(function(d){ return d.ref.delete();}));
-      var s2=await db.collection('storycomments').where('uid','==',myId).get(); await Promise.all(s2.docs.map(function(d){return d.ref.delete();}));
-      try{ var s4=await db.collection('storyviews').where('uid','==',myId).get(); await Promise.all(s4.docs.map(function(d){return d.ref.delete();})); }catch(e){}
-      var s3=await db.collection('storylikes').where('uid','==',myId).get(); await Promise.all(s3.docs.map(function(d){return d.ref.delete();}));
+      erased=true; var __df=[]; window.__df=__df;
+      try{ var q=await db.collection('messages').where('uid','==',myId).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('1:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ for(var i=0;i<threads.length;i++){ var r=await db.collection('dms/'+threads[i].id+'/m').where('from','==',myId).get(); await Promise.all(r.docs.map(function(d){return d.ref.delete();})); } }catch(ex){ __df.push('2:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ await Promise.all(threads.map(function(t){return db.doc('dmindex/'+t.id).delete();})); }catch(ex){ __df.push('3:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ try{ var a1=await db.collection('achat').where('uid','==',myId).get(); await Promise.all(a1.docs.map(function(d){return d.ref.delete();})); var l1=await db.collection('ainstlikes').where('uid','==',myId).get(); await Promise.all(l1.docs.map(function(d){return d.ref.delete();})); var l2=await db.collection('ainstcom').where('uid','==',myId).get(); await Promise.all(l2.docs.map(function(d){return d.ref.delete();})); var a2=await db.collection('ainst').where('uid','==',myId).get(); await Promise.all(a2.docs.map(function(d){return d.ref.delete();})); var a3=await db.collection('adindex').where('users','array-contains',myId).get(); for(var ai=0;ai<a3.docs.length;ai++){ var ar=await db.collection('adms/'+a3.docs[ai].id+'/m').where('from','==',myId).get(); await Promise.all(ar.docs.map(function(d){return d.ref.delete();})); await a3.docs[ai].ref.delete(); } }catch(e){} }catch(ex){ __df.push('4:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var ap=await db.collection('albums/'+myId+'/p').get(); await Promise.all(ap.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('5:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ try{ var ap2=await db.collection('aalbums/'+myId+'/p').get(); await Promise.all(ap2.docs.map(function(d){return d.ref.delete();})); var ga=await db.collection('aalbumgrants').where('owner','==',myId).get(); await Promise.all(ga.docs.map(function(d){return d.ref.delete();})); var gb=await db.collection('aalbumgrants').where('to','==',myId).get(); await Promise.all(gb.docs.map(function(d){return d.ref.delete();})); }catch(e){} }catch(ex){ __df.push('6:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var g1=await db.collection('albumgrants').where('owner','==',myId).get(); await Promise.all(g1.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('7:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var g2=await db.collection('albumgrants').where('to','==',myId).get(); await Promise.all(g2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('8:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var e1=await db.collection('eventrsvp').where('uid','==',myId).get(); await Promise.all(e1.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('9:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var e2=await db.collection('eventcomments').where('uid','==',myId).get(); await Promise.all(e2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('10:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var e3=await db.collection('events').where('uid','==',myId).get(); await Promise.all(e3.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('11:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var e4=await db.collection('spots').where('uid','==',myId).get(); await Promise.all(e4.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('12:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var f1=await db.collection('fires').where('from','==',myId).get(); await Promise.all(f1.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('13:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var f2=await db.collection('fires').where('to','==',myId).get(); await Promise.all(f2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('14:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var i1=await db.collection('instantes').where('uid','==',myId).get(); await Promise.all(i1.docs.map(function(d){ db.doc('instmedia/'+d.id).delete().catch(function(){}); return d.ref.delete(); })); }catch(ex){ __df.push('15:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var s1=await db.collection('stories').where('uid','==',myId).get(); await Promise.all(s1.docs.map(function(d){ return d.ref.delete();})); }catch(ex){ __df.push('16:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var s2=await db.collection('storycomments').where('uid','==',myId).get(); await Promise.all(s2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('17:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ try{ var s4=await db.collection('storyviews').where('uid','==',myId).get(); await Promise.all(s4.docs.map(function(d){return d.ref.delete();})); }catch(e){} }catch(ex){ __df.push('18:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var s3=await db.collection('storylikes').where('uid','==',myId).get(); await Promise.all(s3.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('19:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       await db.doc('profiles/'+myId).delete();
       myAge=null; myBio=''; myGender=''; myInto=[]; mySoc={}; store('volka_prof',''); try{ fillGender($('gEdit'),''); mkChips($('intoEdit'),[]); SOCK.forEach(function(k){ $('soc'+k.charAt(0).toUpperCase()+k.slice(1)).value=''; }); }catch(e){} $('ageIn').value=''; $('bioIn').value='';
       store('volka_avatar',''); myAvatar=''; vis=false; loc=null; island=''; persistLoc(); syncUi(); refreshMine(); $('locMsg').textContent='Tus datos se han borrado.';
       try{ await db.doc('pushtokens/'+myId).delete(); }catch(e){}
       var accDel=false; try{ var cu=firebase.auth().currentUser; if(cu){ await cu.delete(); accDel=true; } }catch(e){ try{ await firebase.auth().signOut(); }catch(e2){} }
       try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('volka')===0) localStorage.removeItem(k); }); sessionStorage.clear(); }catch(e){}
-      alert(accDel?'Tu cuenta y tus datos se han borrado.':'Tus datos se han borrado y has cerrado sesión. Si entrabas con Google o correo, ese acceso sigue existiendo: puedes volver a entrar con él, o pedirnos por correo que lo eliminemos.');
+      if(__df.length){ try{ console.warn('borrado parcial',__df.join(' | ')); }catch(e){} }
+      alert((__df.length?'(Algún dato no se pudo borrar del todo; escríbenos y lo eliminamos.)\n\n':'')+(accDel?'Tu cuenta y tus datos se han borrado.':'Tus datos se han borrado y has cerrado sesión. Si entrabas con Google o correo, ese acceso sigue existiendo: puedes volver a entrar con él, o pedirnos por correo que lo eliminemos.'));
       location.replace(location.pathname);
-    }catch(e){ erased=false; $('locMsg').textContent='No se pudo borrar. Inténtalo de nuevo.'; } });
+    }catch(e){ erased=false; var __m='No se pudo borrar ('+((e&&(e.code||e.message))||'error')+'). Inténtalo de nuevo.'; $('locMsg').textContent=__m; alert(__m); } });
 
   function pairOf(a,b){ return a<b?a+'_'+b:b+'_'+a; }
   function otherOf(p){ var a=p.split('_'); return a[0]===myId?a[1]:a[0]; }
