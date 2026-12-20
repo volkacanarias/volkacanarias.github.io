@@ -112,15 +112,15 @@ jobs:
                 const o = msgs.filter(m => m.uid !== u); if (!o.length) continue;
                 const who = [...new Set(o.map(m => String(m.name || 'Alguien').slice(0, 20)))];
                 const last = o[o.length - 1];
-                add(u, '💬 La Tribu', o.length === 1 ? who[0] + ': ' + String(last.text || '').slice(0, 80) : o.length + ' mensajes nuevos de ' + who.slice(0, 2).join(', ') + (who.length > 2 ? ' y ' + (who.length - 2) + ' más' : ''), 'chat');
+                add(u, '💬 La Tribu', o.length === 1 ? who[0] + ': ' + String(last.text || '').slice(0, 80) : o.length + ' mensajes nuevos de ' + who.slice(0, 2).join(', ') + (who.length > 2 ? ' y ' + (who.length - 2) + ' más' : ''), 'chat', new Set(o.map(m => m.uid)).size === 1 ? last.uid : '');
               }
             }
             // instantes: me gusta y comentarios
             for (const d of (await since('instlikes')).docs) {
-              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '❤️ A ' + await nm(x.uid) + ' le gusta tu instante', 'Míralo en VOLKA', 'il-' + d.id, '', 'inst:' + x.inst);
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '❤️ A ' + await nm(x.uid) + ' le gusta tu instante', 'Míralo en VOLKA', 'il-' + d.id, x.uid, 'inst:' + x.inst);
             }
             for (const d of (await since('instcomments')).docs) {
-              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id, '', 'inst:' + x.inst);
+              const x = d.data(); if (x.to && x.uid && x.to !== x.uid) add(x.to, '💬 ' + await nm(x.uid) + ' comentó tu instante', String(x.text || '').slice(0, 80), 'ic-' + d.id, x.uid, 'inst:' + x.inst);
             }
             // zona +18 (siempre anónimo: nunca nombres reales ni fotos)
             for (const d of (await since('ainstlikes')).docs) {
@@ -168,7 +168,7 @@ jobs:
                   for (const mt of x.text.matchAll(RX)) {
                     const u = hmap[mt[1].toLowerCase()];
                     if (!u || u === x.from || seen.has(u)) continue; seen.add(u);
-                    add(u, '📣 @' + hnd(await nm(x.from)) + ' te ha mencionado', x.text.slice(0, 90), 'men-' + x.id + '-' + u);
+                    add(u, '📣 @' + hnd(await nm(x.from)) + ' te ha mencionado', x.text.slice(0, 90), 'men-' + x.id + '-' + u, x.from);
                   }
                 }
               }
@@ -202,7 +202,7 @@ jobs:
               for (const u of allUids) {
                 const o = stNew.filter(x => x.uid !== u); if (!o.length) continue;
                 const who = [...new Set(o.map(x => String(x.name).slice(0, 20)))];
-                add(u, who.length === 1 ? '📖 ' + who[0] + ' ha subido una historia' : '📖 ' + who.length + ' personas han subido historias', 'Velas en VOLKA', 'story');
+                add(u, who.length === 1 ? '📖 ' + who[0] + ' ha subido una historia' : '📖 ' + who.length + ' personas han subido historias', 'Velas en VOLKA', 'story', new Set(o.map(x => x.uid)).size === 1 ? o[0].uid : '');
               }
             }
             // instantes nuevos (un aviso agrupado)
