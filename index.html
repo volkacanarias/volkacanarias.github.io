@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b413">
+<meta name="volka-build" content="b414">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2853,7 +2853,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function evImg(e){ if(typeof e.img==='string'&&IMGRE.test(e.img)) return e.img; var v=EVIMG[evKey(e)]; return (v&&typeof v.img==='string'&&IMGRE.test(v.img))?v.img:''; }
   function proposePhoto(kind,tid,key,tname){ if(!myId){ return; } var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.style.display='none'; document.body.appendChild(inp); inp.addEventListener('change',function(){ var f=inp.files&&inp.files[0]; inp.remove(); if(!f) return; showToastText('⏳ Preparando foto…'); compressImg(f,[1280,1080,900,720],190000,0.62).then(function(d){ return db.collection('photoprops').add({kind:kind,tid:String(tid).slice(0,80),key:String(key).slice(0,60),tname:String(tname||'').slice(0,80),img:d,uid:myId,name:myName,ts:Date.now()}); }).then(function(){ showToastText('📷 Foto enviada. La revisará la moderación'); }).catch(function(){ alert('No se pudo enviar la foto.'); }); }); inp.click(); }
   function evCard(e){
-    var c=document.createElement('div'); c.className='evc';
+    var c=document.createElement('div'); c.className='evc'; if(e._id) c.setAttribute('data-ev',e._id);
     var eimg=evImg(e), slot=document.createElement('div'); slot.className='phslot'+(eimg?'':' phg');
     if(eimg){ var im=document.createElement('img'); im.src=eimg; im.alt='Foto del evento'; im.style.cursor='pointer'; im.addEventListener('click',function(){ showViewer(eimg,null); }); slot.appendChild(im); } else { var em=document.createElement('div'); em.className='phem'; em.textContent=e.cat==='cruising'?'🔥':'📅'; slot.appendChild(em); }
     if(e._id){ var pq=document.createElement('button'); pq.type='button'; pq.className=eimg?'phsm':'phbtn'; pq.textContent=eimg?'📷 Proponer otra':'📷 Proponer una foto'; pq.addEventListener('click',function(){ proposePhoto('event',e._id,evKey(e),e.title); }); slot.appendChild(pq); }
@@ -3726,11 +3726,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     return all.filter(function(o){ return ok(o.uid)&&String(o.uid).indexOf('anon:')!==0&&!/:cruising$/.test(String(o.ref||'')); }).slice(0,60);
   }
   function ntOpen(x){
-    if(x.kind==='evnew'){ closeNt(); showView('events'); return; }
-    if(x.kind==='ecom'||x.kind==='ersv'){ closeNt(); showView(/:cruising$/.test(x.ref)?'cruising':'events'); return; }
+    function goEv(id){ var ev=events.filter(function(z){ return z._id===id; })[0]; if(!ev){ closeNt(); showToastText('Este plan ya no existe',3500); return; } closeNt(); var cr=ev.cat==='cruising', K=cr?CAL.cr:CAL.ev; showView(cr?'cruising':'events'); var p=String(ev.date||'').split('-'); if(p.length===3){ K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; K.isl=''; K.init=1; } renderCal(K); setTimeout(function(){ var el=document.querySelector('.evc[data-ev="'+id+'"]'); if(el){ el.scrollIntoView({block:'center',behavior:'smooth'}); el.style.transition='box-shadow .4s'; el.style.boxShadow='0 0 0 3px #c8f560'; setTimeout(function(){ el.style.boxShadow=''; },2600); } },300); }
+    if(x.kind==='evnew'){ goEv(String(x.ref||'').slice(3).split(':')[0]); return; }
+    if(x.kind==='ecom'||x.kind==='ersv'){ goEv(String(x.ref||'').slice(3).split(':')[0]); return; }
     if(x.kind==='men'){ closeNt(); var rf=String(x.ref||'');
       if(rf.indexOf('st:')===0){ var sid=rf.slice(3), st2=stories.filter(function(z){return z._id===sid;})[0]; if(!st2){ showToastText('⌛ Esta historia ha expirado',3500); return; } openStories(st2.uid); var g2=stOrder[stGi], ix2=g2?g2.items.findIndex(function(z){return z._id===sid;}):-1; if(ix2>=0){ stIi=ix2; showStory(); } setTimeout(function(){ $('stCm').click(); },350); return; }
-      if(rf.indexOf('ev:')===0){ var ev2=events.filter(function(z){return z._id===rf.slice(3);})[0]; showView(ev2&&ev2.cat==='cruising'?'cruising':'events'); return; }
+      if(rf.indexOf('ev:')===0){ goEv(rf.slice(3).split(':')[0]); return; }
       showView('chat'); return; }
     if(x.kind==='fire'){ openSheet(x.uid,'',nameOf(x.uid)); return; }
     if(x.kind==='sfire'||x.kind==='scom'){ var st=stories.filter(function(z){return z._id===x.ref&&z.uid===myId;})[0]; if(!st){ showToastText('⌛ Esta historia ha expirado',3500); return; } openStories(myId); var g=stOrder[stGi], ix=g?g.items.findIndex(function(z){return z._id===x.ref;}):-1; if(ix>=0){ stIi=ix; showStory(); } if(x.kind==='scom') setTimeout(function(){ $('stCm').click(); },350); return; }
