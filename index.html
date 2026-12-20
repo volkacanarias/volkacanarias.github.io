@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b389">
+<meta name="volka-build" content="b390">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1273,6 +1273,7 @@ body.adult #adP3 #adHello{font-size:1.05rem}#adP3 #adNext{display:flex;flex-dire
 #alTh .alt-cx{display:flex;padding:4px}#alTh .alt-cx svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:none}
 #adFeed .ins .adveil{position:absolute;inset:0;overflow:hidden;background:#1a1414}#adFeed .ins .adveil canvas{display:block;width:100%;height:100%}#adFeed .ins .adveil.adv0{background:linear-gradient(145deg,#3a2424,#161010)}#adFeed .ins.al .alpw .adveil{position:relative;inset:auto;min-height:200px}#adFeed .ins.al .alpw .adveil canvas{height:auto;max-height:50vh}
+#adFeed .adcv{position:absolute;inset:0;background:#0d0d0d;z-index:2;pointer-events:none;transition:opacity .6s ease}
 </style>
 </head>
 <body>
@@ -2164,7 +2165,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var l=$('adFeed'), scv=l.closest('.view'), sy=window.scrollY, sty=scv?scv.scrollTop:0; l.textContent=''; var arr=adFeed.filter(function(x){ return ((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid))||typeof x.tx==='string')&&!adBlk(x.uid)&&!adHid[x._id]; });
     Object.keys(adExtra).forEach(function(k){ var x=adExtra[k]; if(!adFeed.some(function(f){return f._id===k;})&&((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)))&&!adBlk(x.uid)&&!adHid[k]) arr.push(x); }); arr.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
     if(!arr.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Aún no hay instantes. ¡Sube el primero!'; l.appendChild(e); return; }
-    arr.forEach(function(x){ l.appendChild(adItemEl(x)); });
+    window.__adSeen=window.__adSeen||{};
+    if(!window.__adIO&&window.IntersectionObserver){ window.__adIO=new IntersectionObserver(function(es){ es.forEach(function(en){ if(!en.isIntersecting) return; var el=en.target; window.__adIO.unobserve(el); window.__adSeen[el.dataset.inst]=1; var cv=el._cv; if(cv&&cv.parentNode){ requestAnimationFrame(function(){ cv.style.opacity='0'; setTimeout(function(){ if(cv.parentNode) cv.remove(); },750); }); } }); },{rootMargin:'120% 0px 120% 0px'}); }
+    arr.forEach(function(x){ var c=adItemEl(x); l.appendChild(c); if(window.__adSeen[x._id]||!window.__adIO) return; var m=c.querySelector('.imd .adveil, .imd>img, .imd>video, .alpw'); var h=m&&(m.closest('.imd')||m.closest('.alpw')); if(!h) return; var cv=document.createElement('div'); cv.className='adcv'; h.appendChild(cv); c._cv=cv; window.__adIO.observe(c); });
     window.scrollTo(0,sy); if(scv) scv.scrollTop=sty;
   }
 
