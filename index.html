@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b395">
+<meta name="volka-build" content="b396">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1345,6 +1345,9 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   </div>
   <form id="nameForm" style="margin-top:6px">
     <input id="nameIn" maxlength="24" placeholder="Tu nombre de usuario (sin espacios)" autocomplete="nickname">
+    <input id="emIn" type="email" placeholder="Tu email" autocomplete="email" inputmode="email" required>
+    <input id="pwIn" type="password" minlength="6" placeholder="Crea una contraseña (mínimo 6)" autocomplete="new-password" required>
+    <div class="small" style="text-align:left;font-size:.68rem;margin:-2px 0 4px">🔐 Con tu email y contraseña no pierdes tu perfil, fotos ni mensajes, y puedes entrar desde cualquier móvil o navegador.</div>
     <select id="gIn" aria-label="Tu género"></select>
     <div class="small" style="text-align:left;margin:4px 0 2px">Estoy interesado en (opcional):</div>
     <div class="chips" id="intoIn" style="margin-bottom:6px"></div>
@@ -1595,13 +1598,26 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         function(){ fallback('No hemos podido obtener tu ubicación.'); },{timeout:15000,maximumAge:600000,enableHighAccuracy:false});
     });
   }
+  function regAcc(){
+    function say(t){ var m=$('lMsg'); if(m){ m.classList.remove('hidden'); m.textContent=t; } else alert(t); return false; }
+    var em=$('emIn').value.trim(), pw=$('pwIn').value;
+    return window.claude.use('db').then(function(){
+      var u=firebase.auth().currentUser; if(u&&u.email) return true;
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return say('Escribe un email válido.');
+      if(pw.length<6) return say('La contraseña tiene que tener al menos 6 caracteres.');
+      if(!u) return say('Espera un momento e inténtalo otra vez.');
+      return u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,pw)).then(function(){ return true; },function(e){ var c=(e&&e.code)||''; return say(c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'?'Ese email ya tiene una cuenta. Pulsa «Ya tengo cuenta» al inicio para entrar con ella.':c==='auth/weak-password'?'La contraseña es demasiado corta (mínimo 6 caracteres).':c==='auth/invalid-email'?'Ese email no es válido.':'No se pudo crear la cuenta. Revisa tu conexión e inténtalo otra vez.'); });
+    },function(){ return say('No se pudo conectar. Inténtalo otra vez.'); });
+  }
   $('nameForm').addEventListener('submit',function(e){
     e.preventDefault();
     var n=hnd($('nameIn').value.trim()); if(!$('nameIn').value.trim()) return; $('nameIn').value=n;
     var go=$('nameGo'); if(go.disabled) return; go.disabled=true; var t0=go.textContent; go.textContent='Un momento…';
     needLoc('lIsl','lMsg').then(function(ok){
       go.disabled=false; go.textContent=t0; if(!ok) return;
+      regAcc().then(function(good){ if(!good) return;
       store('volka_v2','1'); regFlag=true; myName=n; store('volka_name',n); myGender=$('gIn').value; myInto=getChips($('intoIn')); persistProf(); fillGender($('gEdit'),myGender); mkChips($('intoEdit'),myInto); showChat(); saveAvatar(); setTimeout(function(){ if(!acLinked()) acOpen('save'); },4000);
+      });
     });
   });
   $('v2Go').addEventListener('click',function(){
