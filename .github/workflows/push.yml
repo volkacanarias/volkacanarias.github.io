@@ -148,6 +148,16 @@ jobs:
                   const mail = (require('fs').readFileSync('firestore.rules', 'utf8').match(/token\.email == '([^']+)'/) || [])[1];
                   const au = await admin.auth().getUserByEmail(mail); await loadToks();
                   for (const h of helpR) add(au.uid, '🆘 ' + String(h.name || 'Alguien').slice(0, 24) + ' necesita ayuda con los avisos', 'Míralo en el panel · Denuncias', 'help-' + h.ts, '', 'home');
+                  for (const h of helpR) {
+                    const hu = String(h.uid || ''); if (!hu || hu === au.uid) continue;
+                    const pr = [hu, au.uid].sort().join('_'); const t0 = Number(h.ts) || Date.now();
+                    const m1 = '🆘 Necesito ayuda para activar las notificaciones.\n' + String(h.text || '').slice(0, 380);
+                    const m2 = 'Hola 👋 Somos el equipo de VOLKA (mensaje automático). Hemos recibido tu aviso y vamos a ayudarte. Mientras tanto prueba: 1) Ajustes del móvil > Notificaciones > permite las de tu navegador. 2) En VOLKA: ⚙️ > Notificaciones > Activar y Probar. Si sigue sin ir, cuéntanos qué móvil y navegador usas y lo miramos.';
+                    await db.collection('dms/' + pr + '/m').add({ text: m1.slice(0, 500), from: hu, ts: t0 });
+                    await db.collection('dms/' + pr + '/m').add({ text: m2.slice(0, 500), from: au.uid, ts: t0 + 1 });
+                    await db.doc('dmindex/' + pr).set({ users: [hu, au.uid].sort(), last: 'Hola 👋 Somos el equipo de VOLKA (mensaje automático)'.slice(0, 80), from: au.uid, ts: t0 + 1 });
+                    console.log('Ayuda: conversación creada con', hu.slice(0, 6));
+                  }
                 } catch (e) { console.log('Aviso de ayuda: no se pudo avisar al admin', e.code || e.message); }
               }
             }
