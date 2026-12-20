@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b404">
+<meta name="volka-build" content="b405">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1283,6 +1283,8 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 #inapOv .go{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:0;background:#d4ff00;color:#000;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;text-decoration:none}
 #inapOv .go2{display:block;width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 #inapOv .sk{display:block;margin:12px auto 0;background:none;border:0;color:#9aa;font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer}
+
+#login #gBtn svg{width:20px!important;height:20px!important;max-width:20px;margin:0;flex:none;fill:none}#login #gBtn{width:100%;font-weight:800;padding:13px 16px;border-radius:999px}#login #emBox input{margin:0}
 </style>
 </head>
 <body>
@@ -1339,19 +1341,21 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   <svg><use href="#logo"/></svg>
   <div class="brand">VOLKA</div>
   <div class="sub">CANARIAS</div>
-  <div class="pick" style="margin-top:14px">
+  <div class="pick" style="margin-top:14px;display:none">
     <button class="av big" id="avBig" type="button" aria-label="Elegir foto"></button>
     <button class="link" id="avPick" type="button">Añadir foto de perfil</button>
   </div>
   <form id="nameForm" style="margin-top:6px">
+    <button type="button" id="gBtn" class="main" style="background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:10px;border:0"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>
+    <div id="gOk" class="small hidden" style="font-weight:700;color:#6fd36f"></div>
+    <div id="orBox" class="small" style="margin:2px 0;opacity:.7">— o con tu email —</div>
     <input id="nameIn" maxlength="24" placeholder="Tu nombre de usuario (sin espacios)" autocomplete="nickname">
+    <div id="emBox" style="display:flex;flex-direction:column;gap:8px">
     <input id="emIn" type="email" placeholder="Tu email" autocomplete="email" inputmode="email">
     <input id="pwIn" type="password" minlength="6" placeholder="Crea una contraseña (mínimo 6)" autocomplete="new-password">
-    <div class="small" style="text-align:left;font-size:.68rem;margin:-2px 0 4px">🔐 Con tu email y contraseña no pierdes tu perfil, fotos ni mensajes, y puedes entrar desde cualquier móvil o navegador.</div>
-    <select id="gIn" aria-label="Tu género"></select>
-    <div class="small" style="text-align:left;margin:4px 0 2px">Estoy interesado en (opcional):</div>
-    <div class="chips" id="intoIn" style="margin-bottom:6px"></div>
-    <div class="small" style="text-align:left;font-size:.66rem">Género e intereses son opcionales: si los rellenas, aceptas que otros los vean. Al entrar te pediremos tu ubicación.</div>
+    </div>
+    <div style="display:none"><select id="gIn" aria-label="Tu género"></select><div class="chips" id="intoIn"></div></div>
+    <div class="small" style="text-align:left;font-size:.66rem">Foto, género e intereses los puedes añadir después en tu perfil. Al entrar te pediremos tu ubicación.</div>
     <select id="lIsl" aria-label="Tu isla"><option value="">Tu isla (obligatorio)</option><option>Gran Canaria</option><option>Tenerife</option><option>Lanzarote</option><option>Fuerteventura</option><option>La Palma</option><option>La Gomera</option><option>El Hierro</option><option>Otra</option></select>
     <div class="small hidden" id="lMsg" style="text-align:left;font-size:.74rem;font-weight:600"></div>
     <label class="chk" style="font-size:.76rem;text-align:left"><input type="checkbox" id="accept" required><span>Tengo <b>18 años o más</b> y acepto <b>aparecer en Explorar y recibir mensajes privados</b>, la <a href="legal.html#privacidad" target="_blank" style="color:inherit">política de privacidad</a> y las <a href="legal.html#normas" target="_blank" style="color:inherit">normas</a>.</span></label>
@@ -4873,6 +4877,24 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   };
   var seen=false; try{ seen=sessionStorage.getItem('volka_inap')==='1'; }catch(e){}
   if(!seen) setTimeout(function(){ try{ sessionStorage.setItem('volka_inap','1'); }catch(e){} window.__inAppOpen(); },2500);
+})();
+
+;(function(){
+  var b=document.getElementById('gBtn'); if(!b) return;
+  function $$(i){ return document.getElementById(i); }
+  function say(t,ok){ var m=$$('lMsg'); if(!m) return; m.classList.remove('hidden'); m.textContent=t; m.style.color=ok?'#6fd36f':'#ff6b6b'; }
+  function linked(u){ $$('emBox').style.display='none'; $$('orBox').style.display='none'; b.style.display='none'; var g=$$('gOk'); g.classList.remove('hidden'); g.textContent='✅ Cuenta de Google: '+(u.email||''); var n=$$('nameIn'); if(n&&!n.value&&u.displayName){ n.value=String(u.displayName).split(' ')[0].replace(/[^\p{L}\p{N}._-]+/gu,'').slice(0,24); try{ n.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){} } }
+  b.addEventListener('click',function(){
+    b.disabled=true; var t0=b.lastChild.textContent; 
+    window.claude.use('db').then(function(){
+      var A=firebase.auth(), u=A.currentUser, p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+      if(u&&u.email){ linked(u); return; }
+      return u.linkWithPopup(p).then(function(r){ linked(r.user); },function(e){
+        var c=(e&&e.code)||'';
+        if((c==='auth/credential-already-in-use'||c==='auth/email-already-in-use')&&e.credential){ say('Esa cuenta de Google ya estaba en VOLKA. Entrando…',true); return A.signInWithCredential(e.credential).then(function(cr){ var uid=cr.user.uid; return firebase.firestore().doc('profiles/'+uid).get().catch(function(){ return null; }).then(function(d){ try{ if(d&&d.exists){ var v=d.data(); localStorage.setItem('volka_name',String(v.name||'').slice(0,24)); localStorage.setItem('volka_v2','1'); localStorage.setItem('volka_visok','1'); localStorage.setItem('volka_loc',JSON.stringify({loc:(typeof v.lat==='number'&&typeof v.lon==='number')?{lat:v.lat,lon:v.lon}:null,island:typeof v.island==='string'?v.island:'',vis:true,age:true})); } }catch(x){} setTimeout(function(){ location.reload(); },700); }); }); }
+        throw e; });
+    }).catch(function(e){ var c=(e&&e.code)||''; say(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Has cancelado el acceso con Google.':c==='auth/popup-blocked'?'Tu navegador ha bloqueado la ventana de Google. Permítela e inténtalo otra vez.':c==='auth/unauthorized-domain'?'Google aún no está activado para esta web. Usa el email.':c==='auth/operation-not-allowed'?'Google aún no está activado. Usa el email.':'No se pudo entrar con Google. Prueba con el email.'); }).then(function(){ b.disabled=false; });
+  });
 })();
 </script>
 </body>
