@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b417">
+<meta name="volka-build" content="b418">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2706,9 +2706,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function compressVideo1(file,o){ o=o||{};
     return new Promise(function(res,rej){
       if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){ rej(new Error('norec')); return; }
-      var MAXS=o.maxs||10, url=URL.createObjectURL(file), v=document.createElement('video'), done=false, rec=null, raf=0, ac=null, started=false;
+      var MAXS=o.maxs||10, url=URL.createObjectURL(file), v=document.createElement('video'), done=false, rec=null, raf=0, ac=null, started=false, visH=null;
       v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); if(o.muted){ v.muted=true; v.setAttribute('muted',''); } v.preload='auto'; v.src=url; var pre=null; if(o.gesture&&!o.muted){ try{ var AC0=window.AudioContext||window.webkitAudioContext; ac=new AC0(); if(ac.resume) ac.resume(); var s0=ac.createMediaElementSource(v), d0=ac.createMediaStreamDestination(); s0.connect(d0); pre=d0; }catch(e){ pre=null; } try{ var p0=v.play(); if(p0&&p0.catch) p0.catch(function(){}); }catch(e){} }
-      function cleanup(){ cancelAnimationFrame(raf); try{ v.pause(); }catch(e){} URL.revokeObjectURL(url); try{ if(ac) ac.close(); }catch(e){} }
+      function cleanup(){ cancelAnimationFrame(raf); if(visH){ document.removeEventListener('visibilitychange',visH); visH=null; } try{ v.pause(); }catch(e){} URL.revokeObjectURL(url); try{ if(ac) ac.close(); }catch(e){} }
       function fail(e){ if(done) return; done=true; cleanup(); try{ if(rec&&rec.state!=='inactive') rec.stop(); }catch(x){} rej(e); }
       v.onerror=function(){ fail(new Error('read')); };
       v.onloadedmetadata=function(){
@@ -2720,6 +2720,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         var mime=(o.fmt==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']).filter(function(m){ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })[0];
         try{ rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:o.vbps||300000,audioBitsPerSecond:o.abps||56000}:{videoBitsPerSecond:o.vbps||300000}); }catch(e){ fail(new Error('norec')); return; }
         var chunks=[]; rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+        visH=function(){ if(done||!rec||!started) return; if(document.hidden){ try{ v.pause(); }catch(e){} try{ if(rec.state==='recording') rec.pause(); }catch(e){} } else { try{ if(ac&&ac.state==='suspended') ac.resume(); }catch(e){} try{ if(rec.state==='paused') rec.resume(); }catch(e){} try{ var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} } };
+        document.addEventListener('visibilitychange',visH);
         rec.onstop=function(){
           if(done) return; done=true; var type=(rec.mimeType||mime||'video/webm').split(';')[0]; if(type!=='video/mp4') type='video/webm';
           var blob=new Blob(chunks,{type:type}); cleanup();
