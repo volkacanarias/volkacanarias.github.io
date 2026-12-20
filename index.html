@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b353">
+<meta name="volka-build" content="b354">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1200,6 +1200,17 @@ body.navslim #tabs .nd{top:-3px}
 #hmFeed .ins.al{margin:0;border:1px solid rgba(128,128,128,.32);border-radius:22px;background:linear-gradient(160deg,rgba(198,244,50,.07),rgba(128,128,128,.07) 60%);overflow:hidden}
 #hmFeed .ins.al .alc{padding:18px 16px 8px}#hmFeed .ins.al .irc{padding:2px 22px 14px 76px}
 #alTh .alt-card{margin:0 0 4px}#alTh .alt-card .ins{height:min(72dvh,150vw);margin:10px 12px 6px;border-radius:22px;width:auto;scroll-snap-align:none}#alTh .alt-card .ins .irc{display:none}#alTh .alt-card .ins .iw{padding-right:16px!important}
+#adCr{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;justify-content:flex-end}
+#adCr .crd{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#adCr .crs{position:relative;background:var(--panel);border-radius:22px 22px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom,0px));animation:crup .22s ease}
+#adCr .gh{width:38px;height:4px;border-radius:2px;background:var(--bd2);margin:4px auto 10px}
+#adCr h4{margin:0 0 6px;text-align:center;font-size:.95rem;font-weight:600}
+#adCr button[data-k]{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:var(--fg);font:inherit;font-weight:600;font-size:.98rem;text-align:left;padding:11px 6px;border-radius:12px;cursor:pointer}
+#adCr button[data-k] small{display:block;font-weight:400;color:var(--mu);font-size:.72rem;margin-top:2px}
+#adCr .ci{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--bd2);display:flex;align-items:center;justify-content:center;flex:none}
+#adCr .ci svg{width:22px;height:22px;fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#adCr .crs{background:var(--panel)}
+.adtx{padding:12px 2px 6px;font-size:1.12rem;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -1414,7 +1425,6 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   <div id="crOv" class="hidden" role="dialog" aria-modal="true" aria-label="Crear"><div class="crd"></div><div class="crs"><div class="gh"></div><h4>Crear</h4>
     <button type="button" data-k="inst"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3V19H4z"/><circle cx="12" cy="13.6" r="3.6"/></svg></span><span>Instante<small>Foto o vídeo para el feed y tu perfil</small></span></button>
     <button type="button" data-k="al"><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg></span><span>Alisio<small>Un texto corto, con foto si quieres</small></span></button>
-    <button type="button" data-k="ig"><span class="ci"><svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r="1" fill="currentColor" stroke="none"/></svg></span><span>Reel de Instagram<small>Pega el enlace y compártelo en el feed</small></span></button>
     <button type="button" data-k="story"><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg></span><span>Historia<small>Dura 24 horas</small></span></button>
     <button type="button" data-k="plan"><span class="ci"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span>Plan<small>Quedada o evento de la tribu</small></span></button>
     <button type="button" data-k="cruise"><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 1.8 2C10 8 11 5.5 12 3z"/></svg></span><span>Quedada cruising<small>+18 · zonas y calendario</small></span></button>
@@ -1796,9 +1806,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adNavOn(){ if(!document.body.classList.contains('adult')) return; var chatOn=adTab===1||adTab===2; document.body.classList.toggle('msgs',chatOn); document.body.classList.toggle('crs',adTab===0||adTab===4); var m={home:adTab===3,explore:adTab===0||adTab===4}; document.querySelectorAll('#nvCr button').forEach(function(b){ b.classList.toggle('on',(b.dataset.v==='crg'&&adTab===0)||(b.dataset.v==='crq'&&adTab===4)); }); document.querySelectorAll('#tabs > button').forEach(function(b){ var v=b.dataset.v; b.classList.toggle('on',!!m[v]); }); document.querySelectorAll('#nvSplit button').forEach(function(b){ b.classList.toggle('on',(b.dataset.v==='chat'&&adTab===1)||(b.dataset.v==='inbox'&&adTab===2)); }); }
   window.adSwipe=function(L,R){ if(adTab===2&&adPair&&R){ adShowThreads(); return; } if(R&&adTab===3){ openCam('anon'); return; } var ORD=[3,0,4,1,2], t=adTab, i=ORD.indexOf(t), j=i+(L?1:-1); if(L&&t===2){ adProfile(myId,animCur.label,null); return; } if(j>=0&&j<ORD.length) adSet(ORD[j]); };
   function adNav(b){ var v=b.dataset.v; if(v==='home') adSet(3); else if(v==='explore'||v==='crg') adSet(0); else if(v==='crq') adSet(4); else if(v==='create') adCreate(); else if(v==='chat') adSet(1); else if(v==='inbox') adSet(2); else if(v==='profile') adProfile(myId,animCur.label,null); }
-  function adCreate(){ var o=document.createElement('div'); o.id='adMenu'; var b=document.createElement('div'); b.className='bx'; o.appendChild(b); var h=document.createElement('b'); h.textContent='Crear en la zona +18'; b.appendChild(h);
-    function btn(t,fn,main){ var x=document.createElement('button'); x.type='button'; x.className=main?'main':'g'; x.textContent=t; x.addEventListener('click',function(){ o.remove(); fn(); }); b.appendChild(x); }
-    btn('📸 Subir un instante anónimo',function(){ adSet(3); setTimeout(function(){ $('adUp').click(); },100); },true); btn('🗺️ Nueva zona de cruising',function(){ adSet(0); setTimeout(function(){ var n=$('newSpot'); if(n) n.click(); },150); }); btn('📍 Crear una quedada de cruising',function(){ newEvent('cruising'); }); btn('Cancelar',function(){}); o.addEventListener('click',function(e){ if(e.target===o) o.remove(); }); document.body.appendChild(o); }
+  function adCreate(){ var o=document.createElement('div'); o.id='adCr'; o.innerHTML='<div class="crd"></div><div class="crs"><div class="gh"></div><h4>Crear en la zona +18</h4>'
+      +'<button type="button" data-k="ai"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3V19H4z"/><circle cx="12" cy="13.6" r="3.6"/></svg></span><span>Instante anónimo<small>Foto o vídeo para el feed +18</small></span></button>'
+      +'<button type="button" data-k="aal"><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg></span><span>Alisio anónimo<small>Un texto corto, con foto si quieres</small></span></button>'
+      +'<button type="button" data-k="asp"><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg></span><span>Zona de cruising<small>Añade un lugar al mapa</small></span></button>'
+      +'<button type="button" data-k="aev"><span class="ci"><svg viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg></span><span>Quedada de cruising<small>Plan en la zona +18</small></span></button></div>';
+    function cl(){ o.remove(); }
+    o.querySelector('.crd').addEventListener('click',cl);
+    o.querySelectorAll('button[data-k]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.k; cl(); setTimeout(function(){ if(k==='ai'){ adSet(3); setTimeout(function(){ $('adUp').click(); },100); } else if(k==='aal') newAlisio(true); else if(k==='asp'){ adSet(0); setTimeout(function(){ var n=$('newSpot'); if(n) n.click(); },150); } else if(k==='aev') newEvent('cruising'); },30); }); });
+    document.body.appendChild(o); }
   var AD_ONL=4*3600000;
   function adOnlineList(){ var now=Date.now(); return Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&num(v.seen)&&now-v.seen<AD_ONL&&!adBlk(id); }).sort(function(a,b){ return (profiles[b].seen||0)-(profiles[a].seen||0); }); }
   function adDrawHome(){
@@ -2047,17 +2063,20 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   var adRev={}, adHid={}, adExtra={}; try{ adHid=JSON.parse(store('volka_adhid')||'{}')||{}; }catch(e){ adHid={}; }
   function adDrawFeed(){
-    var l=$('adFeed'), scv=l.closest('.view'), sy=window.scrollY, sty=scv?scv.scrollTop:0; l.textContent=''; var arr=adFeed.filter(function(x){ return ((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)))&&!adBlk(x.uid)&&!adHid[x._id]; });
+    var l=$('adFeed'), scv=l.closest('.view'), sy=window.scrollY, sty=scv?scv.scrollTop:0; l.textContent=''; var arr=adFeed.filter(function(x){ return ((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid))||typeof x.tx==='string')&&!adBlk(x.uid)&&!adHid[x._id]; });
     Object.keys(adExtra).forEach(function(k){ var x=adExtra[k]; if(!adFeed.some(function(f){return f._id===k;})&&((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)))&&!adBlk(x.uid)&&!adHid[k]) arr.push(x); }); arr.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
     if(!arr.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Aún no hay instantes. ¡Sube el primero!'; l.appendChild(e); return; }
     arr.forEach(function(x){ var mine=x.uid===myId, lab=animLb(x.name,x.uid), c=document.createElement('div'); c.className='adfi'; c.dataset.inst=x._id; var h=document.createElement('div'); h.className='adfh'; var av=document.createElement('button'); av.type='button'; av.className='av'; animAv(av,lab); h.appendChild(av); var n=document.createElement('b'); n.textContent=animOf(lab).label; h.appendChild(n);
-      var rp={mid:'ain:'+x._id,text:x.cap||'[foto]'};
+      var rp={mid:'ain:'+x._id,text:x.cap||x.tx||'[foto]'};
       var xb=document.createElement('button'); xb.type='button'; xb.className='x'; if(mine){ xb.textContent='🗑'; xb.addEventListener('click',function(){ if(confirm('¿Borrar este instante?')) db.doc('ainst/'+x._id).delete().catch(function(){ alert('No se pudo borrar.'); }); }); } else { xb.textContent='⋯'; xb.addEventListener('click',function(){ adMenu(x.uid,lab,rp); }); } av.addEventListener('click',function(){ adProfile(x.uid,lab,mine?null:rp); }); h.appendChild(xb); c.appendChild(h);
+      if(typeof x.tx==='string'){ var tp=document.createElement('div'); tp.className='adtx'; tp.textContent=x.tx; c.appendChild(tp); }
+      if((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid))){
       var _me=adInstEl(x,mine,lab);
       if(mine) c.appendChild(_me); else { var bw=document.createElement('div'); bw.className='adblur'+(adRev[x._id]?'':' bl'); bw.appendChild(_me);
         if(!adRev[x._id]){ var sb2=document.createElement('button'); sb2.type='button'; sb2.className='adsee'; sb2.textContent='Ver contenido'; sb2.addEventListener('click',function(){ adRev[x._id]=1; adDrawFeed(); }); bw.appendChild(sb2); }
         c.appendChild(bw);
         }
+      }
       if(x.cap){ var p=document.createElement('p'); p.style.paddingTop='8px'; p.textContent=String(x.cap).slice(0,120); c.appendChild(p); }
       var lks=adLikes.filter(function(z){ return z.inst===x._id&&!adBlk(z.uid); }), iLike=lks.some(function(z){ return z.uid===myId; }), cms=adComs.filter(function(z){ return z.inst===x._id&&!adBlk(z.uid); }).sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
       var ac=document.createElement('div'); ac.className='adact'; var lb=document.createElement('button'); lb.type='button'; lb.className=iLike?'on':''; lb.textContent=(iLike?'❤️ ':'🤍 ')+lks.length;
@@ -3218,7 +3237,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var q=db.collection('instantes').orderBy('ts','desc').limit(8); if(IF.last) q=q.startAfter(IF.last);
     q.get().then(function(sn){ if(g!==IF.gen) return; IF.busy=false; if(sn.docs.length<8) IF.done=true; if(sn.docs.length) IF.last=sn.docs[sn.docs.length-1];
       var f=$('inFeed'); if(f.querySelector('.ins.end')) f.textContent='';
-      var add=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; });
+      var add=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.k!=='ig'&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; });
       add.forEach(function(x){ IF.items.push(x); var el=inItemEl(x); f.appendChild(el); if(inIO) inIO.observe(el); });
       if(!IF.items.length) inEmpty(); else if(add.length&&f.children.length===add.length){ f.scrollTop=0; } },function(){ IF.busy=false; if(g===IF.gen&&!IF.items.length){ var f=$('inFeed'); f.textContent=''; var d=document.createElement('div'); d.className='ins end'; d.textContent='No se pudo cargar el feed.'; f.appendChild(d); } });
   }
@@ -3241,7 +3260,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function homeMoreC(){ if(!ageOk||!db||HI.busy||HI.done) return; HI.busy=true; var g=HI.gen;
     var q=db.collection('instantes').orderBy('ts','desc').limit(6); if(HI.last) q=q.startAfter(HI.last);
     q.get().then(function(sn){ if(g!==HI.gen) return; HI.busy=false; if(sn.docs.length<6) HI.done=true; if(sn.docs.length) HI.last=sn.docs[sn.docs.length-1];
-      var f=$('hmFeed'), add=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; });
+      var f=$('hmFeed'), add=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.k!=='ig'&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; });
       add.forEach(function(x){ HI.items.push(x); var el=inItemEl(x); f.appendChild(el); if(hIO) hIO.observe(el); });
       $('hmFeedNote').textContent=(!HI.items.length&&HI.done)?'📸 Aún no hay instantes. ¡Sé el primero con el icono de la cámara!':''; if(!add.length&&!HI.done) homeMoreC(); },function(){ HI.busy=false; }); }
   function hiSeenList(){ try{ return JSON.parse(store('volka_seen')||'[]')||[]; }catch(e){ return []; } }
@@ -3252,7 +3271,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function homeMore(){ if(HI.mode==='c') return homeMoreC(); if(!ageOk||!db||HI.busy||HI.done) return; HI.busy=true; var g=HI.gen;
     var put=function(){ if(g!==HI.gen) return; HI.busy=false; var f=$('hmFeed'), sl=HI.pool.slice(HI.pi,HI.pi+6); HI.pi+=6; if(HI.pi>=HI.pool.length) HI.done=true; sl.forEach(function(x){ HI.items.push(x); var el=inItemEl(x); f.appendChild(el); if(hIO) hIO.observe(el); }); $('hmFeedNote').textContent=(!HI.items.length&&HI.done)?'📸 Aún no hay instantes. ¡Sé el primero con el icono de la cámara!':''; };
     if(HI.pool){ put(); return; }
-    Promise.all([db.collection('instantes').orderBy('ts','desc').limit(45).get(),db.collection('instlikes').orderBy('ts','desc').limit(250).get().then(function(sn){ return sn.docs.map(function(d){ return d.data()||{}; }); },function(){ return []; })]).then(function(r){ if(g!==HI.gen) return; var docs=r[0].docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; }); HI.pool=hiRank(docs,r[1]); HI.pi=0; put(); },function(){ HI.busy=false; }); }
+    Promise.all([db.collection('instantes').orderBy('ts','desc').limit(45).get(),db.collection('instlikes').orderBy('ts','desc').limit(250).get().then(function(sn){ return sn.docs.map(function(d){ return d.data()||{}; }); },function(){ return []; })]).then(function(r){ if(g!==HI.gen) return; var docs=r[0].docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.k!=='ig'&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; }); HI.pool=hiRank(docs,r[1]); HI.pi=0; put(); },function(){ HI.busy=false; }); }
   window.__hiToggle=function(){ HI.mode=HI.mode==='c'?'a':'c'; store('volka_hmode',HI.mode); showToastText(HI.mode==='a'?'✨ Orden: para ti (según lo que más te puede gustar)':'🕒 Orden: cronológico (lo más reciente primero)'); homeFeedReset(); var v=$('vHome'); if(v) v.scrollTo({top:0,behavior:'smooth'}); return HI.mode; };
   window.__hiMode=function(){ return HI.mode; }; window.__hiRefresh=function(){ homeFeedReset(); };
 
@@ -3456,21 +3475,23 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function send(){ var v=inp.value.trim(); if(!v) return; snd.disabled=true; db.collection('instcomments').add({inst:x._id,uid:myId,to:x.uid,name:myName,text:v.slice(0,200),ts:Date.now()}).then(function(){ inp.value=''; snd.disabled=false; draw(); setTimeout(function(){ sc.scrollTop=sc.scrollHeight; },250); },function(){ snd.disabled=false; alert('No se pudo enviar.'); }); }
     snd.addEventListener('click',send); inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); send(); } }); draw(); }
   function alThumb(){ var c=document.createElement('canvas'); c.width=36; c.height=64; var g=c.getContext('2d'), gr=g.createLinearGradient(0,0,36,64); gr.addColorStop(0,'#0f2a2a'); gr.addColorStop(1,'#1d3a12'); g.fillStyle=gr; g.fillRect(0,0,36,64); return c.toDataURL('image/jpeg',0.5); }
-  function newAlisio(){
+  function newAlisio(adult){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para publicar.'); return; }
     var o=document.createElement('div'); o.id='alCo'; var vv=window.visualViewport; function fitH(){ o.style.height=(vv?vv.height:window.innerHeight)+'px'; o.style.top=(vv?vv.offsetTop:0)+'px'; } fitH(); if(vv){ vv.addEventListener('resize',fitH); vv.addEventListener('scroll',fitH); }
     var top=document.createElement('div'); top.className='aco-top'; var cx=document.createElement('button'); cx.type='button'; cx.className='aco-x'; cx.setAttribute('aria-label','Cerrar'); cx.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'; var pub=document.createElement('button'); pub.type='button'; pub.className='aco-pub'; pub.textContent='Publicar'; pub.disabled=true; top.appendChild(cx); top.appendChild(pub);
-    var body=document.createElement('div'); body.className='aco-body'; var av=document.createElement('div'); av.className='av aco-av'; fillAv(av,myAvatar||'',myName||''); var col=document.createElement('div'); col.className='aco-col'; var tx=document.createElement('textarea'); tx.placeholder='¿Qué está pasando?'; tx.maxLength=280; tx.rows=3; tx.className='aco-tx'; col.appendChild(tx);
+    var body=document.createElement('div'); body.className='aco-body'; var av=document.createElement('div'); av.className='av aco-av'; if(adult) animAv(av,animLabel()); else fillAv(av,myAvatar||'',myName||''); var col=document.createElement('div'); col.className='aco-col'; var tx=document.createElement('textarea'); tx.placeholder='¿Qué está pasando?'; tx.maxLength=280; tx.rows=3; tx.className='aco-tx'; col.appendChild(tx);
     var pw=document.createElement('div'); pw.className='aco-pw'; pw.style.display='none'; var pv=document.createElement('img'); pv.alt=''; var px=document.createElement('button'); px.type='button'; px.className='aco-px'; px.textContent='✕'; px.setAttribute('aria-label','Quitar foto'); pw.appendChild(pv); pw.appendChild(px); col.appendChild(pw); body.appendChild(av); body.appendChild(col);
-    var rep=document.createElement('div'); rep.className='aco-rep'; rep.textContent='🌴 Toda la tribu puede ver y responder';
-    var bar=document.createElement('div'); bar.className='aco-bar'; function mkP(ic,cap){ var bt=document.createElement('button'); bt.type='button'; bt.innerHTML=ic; var f=document.createElement('input'); f.type='file'; f.accept='image/*'; if(cap) f.setAttribute('capture','environment'); f.className='hidden'; bt.addEventListener('click',function(){ f.click(); }); f.addEventListener('change',function(){ var fl=f.files&&f.files[0]; try{ f.value=''; }catch(_){} if(!fl) return; compressFile(fl,900000,[1600,1440,1280,1080,900,720],0.92).then(function(d){ photo=d; pv.src=d; pw.style.display='block'; upd(); },function(){ alert('No se pudo usar esa imagen.'); }); }); bar.appendChild(bt); bar.appendChild(f); }
+    var rep=document.createElement('div'); rep.className='aco-rep'; rep.textContent=adult?'🔥 Anónimo · lo verá la zona +18':'🌴 Toda la tribu puede ver y responder';
+    var bar=document.createElement('div'); bar.className='aco-bar'; function mkP(ic,cap){ var bt=document.createElement('button'); bt.type='button'; bt.innerHTML=ic; var f=document.createElement('input'); f.type='file'; f.accept='image/*'; if(cap) f.setAttribute('capture','environment'); f.className='hidden'; bt.addEventListener('click',function(){ f.click(); }); f.addEventListener('change',function(){ var fl=f.files&&f.files[0]; try{ f.value=''; }catch(_){} if(!fl) return; (adult?compressImg(fl,[1024,800,640,480],185000):compressFile(fl,900000,[1600,1440,1280,1080,900,720],0.92)).then(function(d){ photo=d; pv.src=d; pw.style.display='block'; upd(); },function(){ alert('No se pudo usar esa imagen.'); }); }); bar.appendChild(bt); bar.appendChild(f); }
     var photo=''; mkP('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.500 3L16 12l4.500 4.500"/></svg>',false); mkP('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.500h3l1.600-2.200h6.800L17 8.500h3V19H4z"/><circle cx="12" cy="13.600" r="3.600"/></svg>',true);
     var sp=document.createElement('span'); sp.style.flex='1'; bar.appendChild(sp); var cn=document.createElement('span'); cn.className='aco-cn'; cn.innerHTML='<svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="10" fill="none" stroke="rgba(128,128,128,.35)" stroke-width="3"/><circle class="rg" cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" transform="rotate(-90 14 14)" stroke-dasharray="62.83" stroke-dashoffset="62.83"/></svg><b></b>'; bar.appendChild(cn);
     function upd(){ var n=tx.value.length, rg=cn.querySelector('.rg'); rg.style.strokeDashoffset=String(62.83*(1-Math.min(1,n/280))); cn.style.color=n>=280?'#f4212e':n>=260?'#ffd400':'var(--btn,#c6f432)'; var rm=280-n; cn.querySelector('b').textContent=rm<=20?String(rm):''; pub.disabled=!tx.value.trim(); tx.style.height='auto'; tx.style.height=Math.max(96,tx.scrollHeight)+'px'; }
     tx.addEventListener('input',upd); px.addEventListener('click',function(){ photo=''; pv.removeAttribute('src'); pw.style.display='none'; });
     function close(){ if(vv){ vv.removeEventListener('resize',fitH); vv.removeEventListener('scroll',fitH); } o.remove(); }
     cx.addEventListener('click',function(){ if((tx.value.trim()||photo)&&!confirm('¿Descartar este Alisio?')) return; close(); });
-    pub.addEventListener('click',function(){ var t=tx.value.trim(); if(!t) return; pub.disabled=true; pub.textContent='Publicando…'; var id=db.collection('instantes').doc().id, now=Date.now();
+    pub.addEventListener('click',function(){ var t=tx.value.trim(); if(!t) return; pub.disabled=true; pub.textContent='Publicando…';
+      if(adult){ var ad={uid:myId,name:animLabel(),cap:'',ts:Date.now(),tx:t.slice(0,280)}; if(photo) ad.img=photo; db.collection('ainst').add(ad).then(function(){ close(); showToastText('✅ Alisio anónimo publicado'); },function(){ pub.disabled=false; pub.textContent='Publicar'; alert('No se pudo publicar.'); }); return; }
+      var id=db.collection('instantes').doc().id, now=Date.now();
       var pr=photo?Promise.all([thumbOf(photo,false),db.doc('instmedia/'+id).set({uid:myId,ts:now,img:photo})]).then(function(r){ return r[0]; }):Promise.resolve(alThumb());
       pr.then(function(th){ var d={uid:myId,name:myName,cap:'',ts:now,k:'al',th:th,tx:t.slice(0,280),eph:false}; if(photo) d.hp=true; return db.doc('instantes/'+id).set(d); })
       .then(function(){ store('volka_inlast',String(now)); inNew=0; inGrid={}; close(); showToastText('✅ Alisio publicado'); homeFeedReset(); var h=$('vHome'); if(h) h.scrollTo({top:0,behavior:'smooth'}); },function(){ pub.disabled=false; pub.textContent='Publicar'; alert('No se pudo publicar.'); }); });
@@ -4544,6 +4565,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(vis('camOv')) return clk('#camX');
     if(vis('stCmP')) return clk('#stCmClose');
     if(vis('stOv')) return clk('#stX');
+    if(document.getElementById('adCr')){ document.getElementById('adCr').remove(); return true; }
     if(vis('crOv')){ var d=document.querySelector('#crOv .crd'); if(d){ d.click(); return true; } }
     if(vis('icP')) return clk('#icX');
     if(vis('sheet')) return clk('#sheetX');
