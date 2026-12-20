@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b344">
+<meta name="volka-build" content="b345">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1155,6 +1155,13 @@ body.navslim #tabs .nd{top:-3px}
 :root[data-theme=dark] #srtBtn{color:#fff;border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}
 #srtBtn{bottom:calc(146px + env(safe-area-inset-bottom,0px));font-size:21px;line-height:1}#srtBtn svg{display:none}
 #upBtn,#srtBtn{transition:opacity .25s,transform .25s,bottom .3s}body.navslim #upBtn{bottom:calc(66px + env(safe-area-inset-bottom,0px))}body.navslim #srtBtn{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+#vHome{overscroll-behavior-y:contain}
+#ptr{position:fixed;left:50%;top:0;z-index:45;width:46px;height:46px;margin-left:-23px;pointer-events:none;opacity:0;will-change:transform,opacity}#ptr.tr{transition:transform .28s cubic-bezier(.2,.9,.3,1.2),opacity .25s}
+#ptr .ptr-r{width:100%;height:100%;border-radius:50%;box-sizing:border-box;padding:3.5px;background:conic-gradient(var(--btn,#c6f432) var(--a,0deg),rgba(128,128,128,.28) 0);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#ptr .ptr-r span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--bg,#111);font-size:21px;line-height:1;transform:scale(var(--s,.6)) rotate(var(--r,0deg))}
+#ptr.rdy .ptr-r{box-shadow:0 0 0 3px rgba(198,244,50,.25),0 6px 22px rgba(198,244,50,.55)}#ptr.rdy .ptr-r span{animation:ptrPop .35s ease-out}
+#ptr.spin .ptr-r{--a:110deg;animation:ptrSpin .8s linear infinite}#ptr.spin .ptr-r span{animation:ptrCnt .8s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}@keyframes ptrCnt{to{transform:scale(1.1) rotate(-360deg)}}@keyframes ptrPop{0%{transform:scale(1)}50%{transform:scale(1.45) rotate(-12deg)}100%{transform:scale(1.15)}}
 </style>
 </head>
 <body>
@@ -3203,7 +3210,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(HI.pool){ put(); return; }
     Promise.all([db.collection('instantes').orderBy('ts','desc').limit(45).get(),db.collection('instlikes').orderBy('ts','desc').limit(250).get().then(function(sn){ return sn.docs.map(function(d){ return d.data()||{}; }); },function(){ return []; })]).then(function(r){ if(g!==HI.gen) return; var docs=r[0].docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return x.k&&x.th&&typeof x.uid==='string'&&!myBlocks[x.uid]; }); HI.pool=hiRank(docs,r[1]); HI.pi=0; put(); },function(){ HI.busy=false; }); }
   window.__hiToggle=function(){ HI.mode=HI.mode==='c'?'a':'c'; store('volka_hmode',HI.mode); showToastText(HI.mode==='a'?'✨ Orden: para ti (según lo que más te puede gustar)':'🕒 Orden: cronológico (lo más reciente primero)'); homeFeedReset(); var v=$('vHome'); if(v) v.scrollTo({top:0,behavior:'smooth'}); return HI.mode; };
-  window.__hiMode=function(){ return HI.mode; };
+  window.__hiMode=function(){ return HI.mode; }; window.__hiRefresh=function(){ homeFeedReset(); };
 
   /* cámara dentro de la web (deslizar a la derecha desde Instantes) */
   var camStream=null, camFace='environment', camRec=null, camChunks=[], camTimer=null, camHold=null, camDown=0;
@@ -4517,6 +4524,19 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 })();
 
 ;(function(){ window.__igHelp=function(){ if(document.getElementById('igHelpOv')) return; var o=document.createElement('div'); o.id='igHelpOv'; o.innerHTML='<div class="igh"><h3>📸 Cómo compartir un reel de Instagram en VOLKA</h3><ol><li>Abre <b>Instagram</b> y busca el reel que quieres compartir.</li><li>Toca el icono del <b>avión de papel</b> (Compartir).</li><li>Toca <b>Copiar enlace</b>.</li><li>Vuelve a VOLKA y toca el <b>＋</b>. Elige <b>Reel de Instagram</b>.</li><li>Pega el enlace, escribe un pie si quieres y publica.</li></ol><p>Solo funcionan reels de cuentas públicas.</p><button type="button">Entendido</button></div>'; o.onclick=function(e){ if(e.target===o||e.target.tagName==='BUTTON') o.remove(); }; document.body.appendChild(o); }; })();
+
+;(function(){
+  var v=document.getElementById('vHome'); if(!v) return;
+  var ind=document.createElement('div'); ind.id='ptr'; ind.innerHTML='<div class="ptr-r"><span>🌋</span></div>'; document.body.appendChild(ind); var rg=ind.firstChild;
+  var y0=0,x0=0,pull=0,act=false,busy=false,rdy=false,TH=62;
+  function ovOpen(){ return ['sheet','viewer','camOv','stOv','inOv','fOv','albums','gal','ntOv','nbOv','edOv','attOv','adProf','adMenu','tutOv','exMapOv'].some(function(id){ var e=document.getElementById(id); return e&&!e.classList.contains('hidden'); }); }
+  function draw(p){ var top=v.getBoundingClientRect().top; var pr=Math.min(1,p/TH); ind.style.opacity=Math.min(1,p/26); ind.style.transform='translateY('+(top+p-50)+'px)'; rg.style.setProperty('--a',(pr*360)+'deg'); var sp=rg.firstChild; sp.style.setProperty('--s',(0.6+0.55*pr).toFixed(2)); sp.style.setProperty('--r',(pr*50)+'deg'); var r=p>=TH; if(r&&!rdy){ try{ navigator.vibrate&&navigator.vibrate(14); }catch(e){} } rdy=r; ind.classList.toggle('rdy',r); }
+  function hide(){ ind.classList.add('tr'); ind.style.opacity=0; ind.style.transform='translateY('+(v.getBoundingClientRect().top-50)+'px)'; ind.classList.remove('rdy','spin'); rdy=false; setTimeout(function(){ ind.classList.remove('tr'); },320); }
+  v.addEventListener('touchstart',function(e){ if(busy||v.classList.contains('hidden')||v.scrollTop>0||e.touches.length!==1||ovOpen()){ act=false; return; } y0=e.touches[0].clientY; x0=e.touches[0].clientX; act=true; pull=0; ind.classList.remove('tr'); },{passive:true});
+  v.addEventListener('touchmove',function(e){ if(!act) return; var t=e.touches[0], dy=t.clientY-y0, dx=t.clientX-x0; if(pull===0&&Math.abs(dx)>Math.abs(dy)){ act=false; return; } if(v.scrollTop>0){ act=false; hide(); return; } if(dy<=0){ pull=0; draw(0); return; } pull=Math.min(dy*0.5,104); draw(pull); },{passive:true});
+  function end(){ if(!act) return; act=false; if(pull>=TH){ busy=true; ind.classList.add('tr','spin'); ind.style.opacity=1; ind.style.transform='translateY('+(v.getBoundingClientRect().top+14)+'px)'; try{ window.__hiRefresh&&window.__hiRefresh(); }catch(e){} setTimeout(function(){ hide(); busy=false; },1100); } else if(pull>0) hide(); pull=0; }
+  v.addEventListener('touchend',end,{passive:true}); v.addEventListener('touchcancel',end,{passive:true});
+})();
 </script>
 </body>
 </html>
