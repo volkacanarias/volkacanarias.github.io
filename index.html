@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b314">
+<meta name="volka-build" content="b315">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3961,7 +3961,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var secs={}; body.querySelectorAll('.dsec').forEach(function(s){ var h=s.querySelector('h3.sec'); if(h) secs[h.textContent.trim()]=s; });
     var menu=document.createElement('div'); menu.id='dMenu'; var rows=[];
     defs.forEach(function(d){ var s=secs[d[0]]; if(!s) return; s.classList.add('dpage'); var r=document.createElement('button'); r.type='button'; r.className='dmr'; r.innerHTML='<span class="dmi"></span><span class="dmt"></span><span class="dmc">›</span><i class="dmd hidden"></i>'; r.querySelector('.dmi').textContent=d[1]; r.querySelector('.dmt').appendChild(document.createTextNode(d[2])); var sm=document.createElement('small'); r.querySelector('.dmt').appendChild(sm); r.addEventListener('click',function(){ openPage(d[0],d[2]); }); menu.appendChild(r); rows.push([r,sm,d[3]]); });
-    var first=body.querySelector('.dsec.dpage'); body.insertBefore(menu,first);
+    var first=document.getElementById('pfSec')||body.querySelector('.dsec.dpage'); if(first.parentNode!==body) first=body.querySelector('.dsec.dpage'); body.insertBefore(menu,first);
     var back=document.createElement('div'); back.id='dBack'; back.innerHTML='<button type="button">‹ Ajustes</button><b></b>'; body.insertBefore(back,body.firstChild);
     var cur=''; function openPage(k,t){ cur=k; dr.classList.add('dsub'); Object.keys(secs).forEach(function(n){ secs[n].classList.toggle('dact',n===k); }); back.querySelector('b').textContent=t; body.scrollTop=0; }
     function toMenu(){ cur=''; dr.classList.remove('dsub'); Object.keys(secs).forEach(function(n){ secs[n].classList.remove('dact'); }); body.scrollTop=0; upd(); }
