@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b399">
+<meta name="volka-build" content="b400">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1064,7 +1064,7 @@ html.ios #vChat #list,html.ios #adCh{padding-bottom:calc(156px + var(--kbc,0px))
 #stOv.held #stHead,#stOv.held #stBot,#stOv.held #stX{opacity:0;transition:opacity .15s}#stOv #stL,#stOv #stR{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.adult #fOv{z-index:76}
 .tyline{display:none;align-items:center;gap:8px;align-self:flex-start;font-size:.78rem;font-weight:600;opacity:.8;padding:4px 12px;border-radius:999px;background:rgba(127,127,127,.14);margin:2px 4px 4px;flex:none}.tyd{display:inline-flex;gap:3px}.tyd i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:tyb 1.2s infinite ease-in-out}.tyd i:nth-child(2){animation-delay:.18s}.tyd i:nth-child(3){animation-delay:.36s}@keyframes tyb{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
-#hmNew{position:fixed;left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top,0px));z-index:25;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:.85rem;background:#c8f560;color:#111;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}body.adult #hmNew{display:none!important}
+body.adult #hmNewW{display:none!important}
 .thread .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 3px rgba(255,59,92,.25);margin-left:8px}
 .adth{align-items:center}.adth .udot{flex:none;width:12px;height:12px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 3px rgba(255,59,92,.25);margin-left:auto}
 .exrec{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 0;color:#7a9a1c;font-weight:600;font-size:.68rem;letter-spacing:.3px}.exrec:before,.exrec:after{content:'';flex:1;height:1px;background:#5f7a16;opacity:.7}
@@ -1254,7 +1254,7 @@ body.adult #alTh,body.adult #alCo,body.adult .ins.al{--alg:#c6f432}
 #adFeed .ins.al .alpw{position:relative;overflow:hidden;border-radius:16px;margin-top:8px}#adFeed .ins.al .alpw img,#adFeed .ins.al .alpw video{width:100%!important;height:auto!important;max-height:50vh!important}
 #adFeed .ins .imd>.mview{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);width:auto!important;margin:0!important}
 #adFeed .ins .ia.ilk.on svg{fill:#f91880;stroke:#f91880}
-#hmNewW{position:sticky;top:8px;height:0;z-index:7;display:none;justify-content:center;overflow:visible}#hmNewW.on{display:flex}#hmNew{position:absolute;top:0;border:0;border-radius:999px;padding:10px 18px;font-weight:800;font-size:.9rem;background:var(--btn,#c6f432);color:var(--btnfg,#000);box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;animation:insFade .35s ease both}
+#hmNewW{position:sticky;top:8px;height:0;z-index:7;display:none;justify-content:center;overflow:visible}#hmNewW.on{display:flex}#hmNew{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 20px;font:inherit;font-weight:800;font-size:.88rem;color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 1px 2px rgba(0,0,0,.45);cursor:pointer;animation:hmIn .35s ease both}@keyframes hmIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%)}}:root[data-theme=light] #hmNew{color:#111;text-shadow:none;border-color:rgba(0,0,0,.14);background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(255,255,255,.3))}@media (prefers-color-scheme:light){:root:not([data-theme=dark]) #hmNew{color:#111;text-shadow:none;border-color:rgba(0,0,0,.14);background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(255,255,255,.3))}}
 body.adult #ptr{--rk1:#ffb4ab;--rk2:#e0303a;--rk3:#620d13;--rks:#ff7a7a}body.adult #ptr.rdy .ptr-r{box-shadow:0 0 0 3px rgba(255,71,87,.28),0 6px 22px rgba(255,71,87,.6)}
 body.adult #adP3 #adHello{font-size:1rem}body.adult #adP3 #adExit{padding:5px 10px!important;font-size:.7rem!important}
 #adP3 .hsec{font-size:.72rem;margin:6px 0 2px}#adP3 .adon{padding:2px 0 6px;min-height:0;gap:8px}#adP3 .adon button{width:50px;font-size:.6rem}#adP3 .adon .av{width:42px;height:42px;font-size:1.35rem;margin-bottom:2px}
@@ -4627,10 +4627,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     watchDoc('dmList',function(){ return curPair&&!$('vDm').classList.contains('hidden')?'dmtyping/'+curPair+'_'+oth(curPair):null; });
     watchDoc('adCv',function(){ var b=$('adConvBox'); return adPair&&b&&!b.classList.contains('hidden')?'adtyping/'+adPair+'_'+oth(adPair):null; });
   })(); }catch(e){}
-  try{ (function(){ var bt=document.createElement('button'); bt.type='button'; bt.id='hmNew'; bt.textContent='⬆️ Hay algo nuevo'; bt.style.display='none'; document.body.appendChild(bt);
-    function chk(){ var h=$('vHome'); var show=!!(h&&!h.classList.contains('hidden')&&h.scrollTop>350&&inNew>0&&!document.hidden); bt.style.display=show?'block':'none'; }
-    bt.addEventListener('click',function(){ var h=$('vHome'); try{ h.scrollTo({top:0,behavior:'smooth'}); }catch(e){ h.scrollTop=0; } bt.style.display='none'; setTimeout(homeFeedReset,350); });
-    setInterval(chk,900); var hv=$('vHome'); if(hv) hv.addEventListener('scroll',chk,{passive:true}); })(); }catch(e){}
   try{ (function(){ var wid=null, lastW=0;
     function onPos(p){ if(!vis||!p||!p.coords||p.coords.accuracy>250) return; var la=+r2(p.coords.latitude).toFixed(4), lo=+r2(p.coords.longitude).toFixed(4); if(loc&&loc.lat!=null){ var dx=(la-loc.lat)*111000, dy=(lo-loc.lon)*111000*Math.cos(la*Math.PI/180); if(Math.sqrt(dx*dx+dy*dy)<40) return; } if(Date.now()-lastW<60000) return; lastW=Date.now(); loc={lat:la,lon:lo}; persistLoc(); saveAvatar(); try{ renderNear(); }catch(e){} }
     function stop(){ if(wid!==null){ try{ navigator.geolocation.clearWatch(wid); }catch(e){} wid=null; } }
