@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b414">
+<meta name="volka-build" content="b415">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1306,6 +1306,9 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 #sheetIn .pgaddb{flex-direction:row!important;width:auto!important;min-width:0!important;max-width:84%!important;height:auto!important;gap:10px!important;padding:15px 24px!important;border-radius:999px!important;background:#0b0b0b!important;color:#c8f560!important;font-family:inherit!important;font-weight:800!important;font-size:1rem!important;line-height:1.2!important;margin:0!important;box-shadow:0 6px 20px rgba(0,0,0,.25)!important}
 #sheetIn .pgaddb svg{width:26px!important;height:26px!important;flex:none}
 #sheetIn .pgaddb span{font-weight:800!important;font-size:1rem!important;color:#c8f560!important}
+
+.ntfl{animation:ntfl 2.6s ease-out}@keyframes ntfl{0%,45%{box-shadow:0 0 0 3px #c8f560,0 0 26px rgba(200,245,96,.55)}100%{box-shadow:0 0 0 0 transparent}}
+.adfl{animation:ntfl 2.6s ease-out!important}
 </style>
 </head>
 <body>
@@ -2165,10 +2168,10 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     adMerge(adComs,adGC).forEach(function(c){ if(c.to===myId&&c.uid&&c.uid!==myId&&!adBlk(c.uid)&&+c.ts) out.push({ts:+c.ts,u:c.uid,t:'comentó: «'+nq(c.text).slice(0,60)+'»',go:function(){ adSet(3); setTimeout(function(){ adCmOpen(c.inst,c.to,c._id); },180); }}); });
     (function(){ var all=adMerge(adComs,adGC), mi={}; adComs.forEach(function(c){ if(c.uid===myId&&c.inst){ var t=+c.ts||0; if(!mi[c.inst]||t<mi[c.inst]) mi[c.inst]=t; } });
       all.forEach(function(c){ if(c.to===myId||!c.uid||c.uid===myId||adBlk(c.uid)||!mi[c.inst]||!(+c.ts)||+c.ts<=mi[c.inst]) return; out.push({ts:+c.ts,u:c.uid,t:'también ha comentado en un instante donde comentaste: «'+nq(c.text).slice(0,60)+'»',go:function(){ adSet(3); setTimeout(function(){ adCmOpen(c.inst,c.to,c._id); },180); }}); });
-      (evComm||[]).forEach(function(c){ if(!c.uid||c.uid===myId||adBlk(c.uid)||!(+c.ts)) return; var ev=events.filter(function(z){return z._id===c.ev;})[0]; if(!ev||ev.uid!==myId||ev.cat!=='cruising') return; out.push({ts:+c.ts,u:c.uid,lb:animLb(c.name,c.uid),t:'comentó en tu quedada: «'+nq(c.text).slice(0,60)+'»',go:function(){ adSet(4); }}); });
-      Object.keys(rsvps||{}).forEach(function(k){ var r=rsvps[k]; if(!r||r.st==='private'||!r.uid||r.uid===myId||adBlk(r.uid)||!(+r.ts)) return; var ev=events.filter(function(z){return z._id===r.ev;})[0]; if(!ev||ev.uid!==myId||ev.cat!=='cruising') return; out.push({ts:+r.ts,u:r.uid,lb:animLb(r.anim,r.uid),t:(r.st==='yes'?'✅ va a tu quedada':'🤔 se está pensando tu quedada'),go:function(){ adSet(4); }}); });
+      (evComm||[]).forEach(function(c){ if(!c.uid||c.uid===myId||adBlk(c.uid)||!(+c.ts)) return; var ev=events.filter(function(z){return z._id===c.ev;})[0]; if(!ev||ev.uid!==myId||ev.cat!=='cruising') return; out.push({ts:+c.ts,u:c.uid,lb:animLb(c.name,c.uid),t:'comentó en tu quedada: «'+nq(c.text).slice(0,60)+'»',go:function(){ adSet(4); setTimeout(function(){ goEvent(c.ev,true); },350); }}); });
+      Object.keys(rsvps||{}).forEach(function(k){ var r=rsvps[k]; if(!r||r.st==='private'||!r.uid||r.uid===myId||adBlk(r.uid)||!(+r.ts)) return; var ev=events.filter(function(z){return z._id===r.ev;})[0]; if(!ev||ev.uid!==myId||ev.cat!=='cruising') return; out.push({ts:+r.ts,u:r.uid,lb:animLb(r.anim,r.uid),t:(r.st==='yes'?'✅ va a tu quedada':'🤔 se está pensando tu quedada'),go:function(){ adSet(4); setTimeout(function(){ goEvent(r.ev,true); },350); }}); });
       var me={}; (evComm||[]).forEach(function(c){ if(c.uid===myId&&c.ev){ var t=+c.ts||0; if(!me[c.ev]||t<me[c.ev]) me[c.ev]=t; } });
-      (evComm||[]).forEach(function(c){ if(!c.uid||c.uid===myId||adBlk(c.uid)||!me[c.ev]||!(+c.ts)||+c.ts<=me[c.ev]) return; var ev=events.filter(function(z){return z._id===c.ev;})[0]; if(!ev||ev.uid===myId||ev.cat!=='cruising') return; out.push({ts:+c.ts,u:c.uid,t:'también ha comentado en una quedada donde comentaste: «'+nq(c.text).slice(0,60)+'»',go:function(){ adSet(4); }}); }); })();
+      (evComm||[]).forEach(function(c){ if(!c.uid||c.uid===myId||adBlk(c.uid)||!me[c.ev]||!(+c.ts)||+c.ts<=me[c.ev]) return; var ev=events.filter(function(z){return z._id===c.ev;})[0]; if(!ev||ev.uid===myId||ev.cat!=='cruising') return; out.push({ts:+c.ts,u:c.uid,t:'también ha comentado en una quedada donde comentaste: «'+nq(c.text).slice(0,60)+'»',go:function(){ adSet(4); setTimeout(function(){ goEvent(c.ev,true); },350); }}); }); })();
     return out.sort(function(a,b){ return b.ts-a.ts; });
   }
   function adNdUpd(){ try{
@@ -3725,14 +3728,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     all.forEach(function(o){ if(typeof o.t==='string'&&o.t.indexOf('«↩')>=0){ var t2=o.t.replace(/«↩[^«]*«[^»]*»\s*/,'«'); if(t2.indexOf('«↩')>=0) t2=t2.replace(/«↩.*$/,'«…»'); o.t=t2; } });
     return all.filter(function(o){ return ok(o.uid)&&String(o.uid).indexOf('anon:')!==0&&!/:cruising$/.test(String(o.ref||'')); }).slice(0,60);
   }
+  function goEvent(id,noView,tries){ tries=tries||0; var ev=events.filter(function(z){ return z._id===id; })[0]; if(!ev){ if(!events.length&&tries<10){ setTimeout(function(){ goEvent(id,noView,tries+1); },500); return; } try{ closeNt(); }catch(e){} showToastText('Este plan ya no existe',3500); return; } try{ closeNt(); }catch(e){} var cr=ev.cat==='cruising', K=cr?CAL.cr:CAL.ev; if(!noView) showView(cr?'cruising':'events'); var p=String(ev.date||'').split('-'); if(p.length===3){ K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; K.isl=''; K.init=1; } renderCal(K); setTimeout(function(){ flashEl(document.querySelector('.evc[data-ev="'+id+'"]')); },300); }
+  function flashEl(el){ if(!el) return; try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} el.classList.remove('ntfl'); void el.offsetWidth; el.classList.add('ntfl'); setTimeout(function(){ el.classList.remove('ntfl'); },2800); }
+  window.__flashEl=flashEl;
   function ntOpen(x){
-    function goEv(id){ var ev=events.filter(function(z){ return z._id===id; })[0]; if(!ev){ closeNt(); showToastText('Este plan ya no existe',3500); return; } closeNt(); var cr=ev.cat==='cruising', K=cr?CAL.cr:CAL.ev; showView(cr?'cruising':'events'); var p=String(ev.date||'').split('-'); if(p.length===3){ K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; K.isl=''; K.init=1; } renderCal(K); setTimeout(function(){ var el=document.querySelector('.evc[data-ev="'+id+'"]'); if(el){ el.scrollIntoView({block:'center',behavior:'smooth'}); el.style.transition='box-shadow .4s'; el.style.boxShadow='0 0 0 3px #c8f560'; setTimeout(function(){ el.style.boxShadow=''; },2600); } },300); }
+    function goEv(id){ goEvent(id); }
     if(x.kind==='evnew'){ goEv(String(x.ref||'').slice(3).split(':')[0]); return; }
     if(x.kind==='ecom'||x.kind==='ersv'){ goEv(String(x.ref||'').slice(3).split(':')[0]); return; }
     if(x.kind==='men'){ closeNt(); var rf=String(x.ref||'');
       if(rf.indexOf('st:')===0){ var sid=rf.slice(3), st2=stories.filter(function(z){return z._id===sid;})[0]; if(!st2){ showToastText('⌛ Esta historia ha expirado',3500); return; } openStories(st2.uid); var g2=stOrder[stGi], ix2=g2?g2.items.findIndex(function(z){return z._id===sid;}):-1; if(ix2>=0){ stIi=ix2; showStory(); } setTimeout(function(){ $('stCm').click(); },350); return; }
       if(rf.indexOf('ev:')===0){ goEv(rf.slice(3).split(':')[0]); return; }
-      showView('chat'); return; }
+      showView('chat'); if(rf==='ch'){ (function t(i){ var el=document.querySelector('#'+(list&&list.id||'list')+' .row[data-ts="'+x.ts+'"][data-u="'+x.uid+'"]'); if(el) flashEl(el); else if(i<8) setTimeout(function(){ t(i+1); },300); })(0); } return; }
     if(x.kind==='fire'){ openSheet(x.uid,'',nameOf(x.uid)); return; }
     if(x.kind==='sfire'||x.kind==='scom'){ var st=stories.filter(function(z){return z._id===x.ref&&z.uid===myId;})[0]; if(!st){ showToastText('⌛ Esta historia ha expirado',3500); return; } openStories(myId); var g=stOrder[stGi], ix=g?g.items.findIndex(function(z){return z._id===x.ref;}):-1; if(ix>=0){ stIi=ix; showStory(); } if(x.kind==='scom') setTimeout(function(){ $('stCm').click(); },350); return; }
     if(x.kind==='ilike'||x.kind==='icom'){ db.doc('instantes/'+x.ref).get().then(function(d){ if(!d.exists){ showToastText('Este instante ya no existe',3500); return; } var it=d.data()||{}; it._id=d.id; if(x.kind==='icom') window.__altC=1; openAlisio(it,document.createElement('div')); },function(){ showToastText('No se pudo abrir',3000); }); }
@@ -3939,7 +3945,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(k==='tribu'){ showView('chat'); return; }
     if(k==='events'){ showView('events'); return; }
     if(k==='cruising'){ showView('cruising'); return; }
-    if(k==='ev'){ if(!events.length&&n<10){ setTimeout(function(){ goTo(g,n+1); },500); return; } var ev=events.filter(function(z){return z._id===v;})[0]; showView(ev&&ev.cat==='cruising'?'cruising':'events'); return; }
+    if(k==='ev'){ goEvent(v.split(':')[0]); return; }
     if(k==='ad'){ showView('cruising'); if(ageOk!==true) return; setTimeout(function(){ try{ adSet(v==='dm'?2:3); }catch(e){} },350); return; }
     if(k==='home'){ showView('home'); return; }
     if(k==='inst'){ if(v){ db.doc('instantes/'+v).get().then(function(d){ if(!d.exists){ showToastText('Este instante ya no existe',3500); return; } var it=d.data()||{}; it._id=d.id; openAlisio(it,document.createElement('div')); },function(){ showToastText('No se pudo abrir',3000); }); } else { showView('home'); try{ homeFeedReset(); }catch(_){} } return; }
@@ -4444,7 +4450,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       daySep(list,gst,m.ts);
       if(m.sys){ var sr=document.createElement('div'); sr.className='sysrow'; var tx=document.createElement('div'); tx.textContent='🎉 '+String(m.name||'Alguien').slice(0,24)+' acaba de llegar'+(m.island?' desde '+m.island:'')+'. ¡Dale la bienvenida!'; sr.appendChild(tx); if(m.gr){ var gx=document.createElement('div'); gx.style.cssText='font-weight:500;font-size:.74rem;opacity:.75'; gx.textContent='👋 '+(m.gr===1?'1 persona ya le ha dado la bienvenida':m.gr+' personas ya le han dado la bienvenida'); sr.appendChild(gx); } var wb=document.createElement('button'); wb.type='button'; var wd={}; try{ wd=JSON.parse(store('volka_welc')||'{}'); }catch(e){} if(wd[m.uid]||m.mine){ wb.textContent='✓ Ya le diste la bienvenida'; wb.disabled=true; } else { wb.textContent='👋 Dar la bienvenida'; wb.addEventListener('click',function(){ wb.disabled=true; coll.add({text:'¡Te damos la bienvenida, @'+uhnd(m.uid,m.name)+'! 👋🌋',name:myName,uid:myId,ts:Date.now()}).then(function(){ try{ wd=JSON.parse(store('volka_welc')||'{}'); }catch(e2){ wd={}; } wd[m.uid]=1; store('volka_welc',JSON.stringify(wd)); wb.textContent='✓ Ya le diste la bienvenida'; },function(){ wb.disabled=false; }); }); } sr.appendChild(wb); sr.addEventListener('click',function(e){ if(e.target===tx) openSheet(m.uid,'',m.name); }); list.appendChild(sr); return; }
       var mine=m.uid===myId, nm=mine?myName:'@'+uhnd(m.uid,m.name);
-      var row=document.createElement('div'); row.className='row'+(mine?' me':'')+((chInit&&!chSeen[m._id])?' pop':''); chSeen[m._id]=1;
+      var row=document.createElement('div'); row.className='row'+(mine?' me':'')+((chInit&&!chSeen[m._id])?' pop':''); chSeen[m._id]=1; row.setAttribute('data-ts',String(m.ts||'')); row.setAttribute('data-u',String(m.uid||''));
       var av=document.createElement('div'); av.className='av'; fillAv(av,mine?(myAvatar||pav(m.uid)):pav(m.uid),nm);
       var el=document.createElement('div'); el.className='msg'+(mine?' me':'');
       var w=document.createElement('div'); w.className='who'; w.textContent=mine?'Tú':nm;
