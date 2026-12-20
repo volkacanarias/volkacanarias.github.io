@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b316">
+<meta name="volka-build" content="b317">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1121,6 +1121,7 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 .dmr .dmt{flex:1;min-width:0;font-weight:700;font-size:.95rem;line-height:1.2}.dmr .dmt small{display:block;font-weight:500;font-size:.74rem;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dmr .dmc{font-size:1.4rem;color:var(--mu);flex:none}.dmr .dmd{position:absolute;left:44px;top:11px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid var(--other)}.dmr .dmd.hidden{display:none}
 #dBack{display:flex;align-items:center;gap:6px;padding:2px 0 4px}#dBack button{background:none;border:0;color:var(--fg);font:inherit;font-weight:700;font-size:1rem;padding:6px 8px 6px 0;cursor:pointer}#dBack b{font-size:1.1rem;font-weight:800}
+#sheetIn .mapb{position:absolute;bottom:92px;right:14px;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--bd2);background:var(--bg);color:var(--fg);font-size:1.05rem;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.9}
 </style>
 </head>
 <body>
@@ -2221,7 +2222,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var nmb=document.createElement('div'); nmb.className='pfnm'; var nh=document.createElement('h2'); nh.textContent=nm; nmb.appendChild(nh); if(num(v.age)){ var na=document.createElement('span'); na.className='pfag'; na.textContent=v.age; nmb.appendChild(na); } inn.appendChild(nmb);
     var lblEl=null; if(label){ lblEl=document.createElement('div'); lblEl.className='small'; lblEl.textContent=label; inn.appendChild(lblEl); }
     if(!self&&num(v.seen)){ var ls2=document.createElement('div'); ls2.className='small'; ls2.textContent=lastSeen(v.seen); inn.appendChild(ls2); }
-    if(!self&&ageOk===true&&v&&v.nomap!==true&&!myBlocks[uid]&&num(v.lat)&&num(v.lon)&&Math.abs(v.lat)<=90&&Math.abs(v.lon)<=180&&!(v.lat===0&&v.lon===0)){ var mb=document.createElement('button'); mb.type='button'; mb.className='main'; mb.style.cssText='margin-top:8px;width:100%'; mb.textContent='🗺️ Ver en el mapa'; mb.addEventListener('click',function(){ var pt=exAppr(uid,v.lat,v.lon); closeSheet(); showView('map'); exMapFit=true; (function w(i){ if(exMap&&window.L){ try{ exMap.invalidateSize(); exMap.setView(pt,14); }catch(e){} setTimeout(function(){ try{ exMap.setView(pt,14); }catch(e){} },900); } else if(i<30) setTimeout(function(){ w(i+1); },200); })(0); }); inn.appendChild(mb); }
+    if(!self&&ageOk===true&&v&&v.nomap!==true&&!myBlocks[uid]&&num(v.lat)&&num(v.lon)&&Math.abs(v.lat)<=90&&Math.abs(v.lon)<=180&&!(v.lat===0&&v.lon===0)){ var mb=document.createElement('button'); mb.type='button'; mb.className='mapb'; mb.textContent='📍'; mb.setAttribute('aria-label','Ver en el mapa'); mb.title='Ver en el mapa'; mb.addEventListener('click',function(){ var pt=exAppr(uid,v.lat,v.lon); closeSheet(); showView('map'); exMapFit=true; (function w(i){ if(exMap&&window.L){ try{ exMap.invalidateSize(); exMap.setView(pt,14); }catch(e){} setTimeout(function(){ try{ exMap.setView(pt,14); }catch(e){} },900); } else if(i<30) setTimeout(function(){ w(i+1); },200); })(0); }); pw.appendChild(mb); }
     var info=[]; if(v.vis===true&&typeof v.gender==='string'&&v.gender) info.push(v.gender);
     if(info.length&&self&&lblEl){ lblEl.textContent+=' · '+info.join(' · '); } else if(info.length){ var ag=document.createElement('div'); ag.className='small'; ag.textContent=info.join(' · '); inn.appendChild(ag); }
     if(typeof v.bio==='string'&&v.bio){ var bo=document.createElement('p'); bo.className='pfbio'; bo.textContent=v.bio.slice(0,300); inn.appendChild(bo); }
