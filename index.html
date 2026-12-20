@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b355">
+<meta name="volka-build" content="b356">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1216,6 +1216,11 @@ body.navslim #tabs .nd{top:-3px}
 #alTh .alt-rimg,#alTh .alt-rvid{display:block;width:100%;max-height:52vh;object-fit:cover;border-radius:16px;border:1px solid rgba(128,128,128,.3);margin-top:8px;cursor:pointer;background:#000}
 #alTh .alt-ra{display:flex;margin-top:8px}#alTh .alt-ra button{background:none;border:0;color:var(--mu,#8b98a5);padding:4px 2px;cursor:pointer;display:flex}#alTh .alt-ra svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #alTh .alt-rpb{display:none}#alTh .alt-bw{position:relative;border-radius:16px;overflow:hidden;margin-top:8px}#alTh .alt-bw>button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:999px;padding:10px 16px;font-weight:700;background:rgba(0,0,0,.7);color:#fff;cursor:pointer}#alTh .alt-bw img,#alTh .alt-bw video{margin-top:0}
+#alTh,#alCo,.ins.al{--alg:#3d7a0a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #alTh,:root:not([data-theme=light]) #alCo,:root:not([data-theme=light]) .ins.al{--alg:#c6f432}}
+:root[data-theme=dark] #alTh,:root[data-theme=dark] #alCo,:root[data-theme=dark] .ins.al{--alg:#c6f432}
+body.adult #alTh,body.adult #alCo,body.adult .ins.al{--alg:#c6f432}
+#alTh .alt-mn,#alCo .aco-rep,#alCo .aco-bar button,#alTh .alt-pb{color:var(--alg)!important}#alCo .aco-cn{color:var(--alg)}
 </style>
 </head>
 <body>
@@ -3513,7 +3518,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var bar=document.createElement('div'); bar.className='aco-bar'; function mkP(ic,cap){ var bt=document.createElement('button'); bt.type='button'; bt.innerHTML=ic; var f=document.createElement('input'); f.type='file'; f.accept='image/*'; if(cap) f.setAttribute('capture','environment'); f.className='hidden'; bt.addEventListener('click',function(){ f.click(); }); f.addEventListener('change',function(){ var fl=f.files&&f.files[0]; try{ f.value=''; }catch(_){} if(!fl) return; (adult?compressImg(fl,[1024,800,640,480],185000):compressFile(fl,900000,[1600,1440,1280,1080,900,720],0.92)).then(function(d){ photo=d; pv.src=d; pw.style.display='block'; upd(); },function(){ alert('No se pudo usar esa imagen.'); }); }); bar.appendChild(bt); bar.appendChild(f); }
     var photo=''; mkP('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.500 3L16 12l4.500 4.500"/></svg>',false); mkP('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.500h3l1.600-2.200h6.800L17 8.500h3V19H4z"/><circle cx="12" cy="13.600" r="3.600"/></svg>',true);
     var sp=document.createElement('span'); sp.style.flex='1'; bar.appendChild(sp); var cn=document.createElement('span'); cn.className='aco-cn'; cn.innerHTML='<svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="10" fill="none" stroke="rgba(128,128,128,.35)" stroke-width="3"/><circle class="rg" cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" transform="rotate(-90 14 14)" stroke-dasharray="62.83" stroke-dashoffset="62.83"/></svg><b></b>'; bar.appendChild(cn);
-    function upd(){ var n=tx.value.length, rg=cn.querySelector('.rg'); rg.style.strokeDashoffset=String(62.83*(1-Math.min(1,n/280))); cn.style.color=n>=280?'#f4212e':n>=260?'#ffd400':'var(--btn,#c6f432)'; var rm=280-n; cn.querySelector('b').textContent=rm<=20?String(rm):''; pub.disabled=!tx.value.trim(); tx.style.height='auto'; tx.style.height=Math.max(96,tx.scrollHeight)+'px'; }
+    function upd(){ var n=tx.value.length, rg=cn.querySelector('.rg'); rg.style.strokeDashoffset=String(62.83*(1-Math.min(1,n/280))); cn.style.color=n>=280?'#f4212e':n>=260?'#d99a00':'var(--alg,#3d7a0a)'; var rm=280-n; cn.querySelector('b').textContent=rm<=20?String(rm):''; pub.disabled=!tx.value.trim(); tx.style.height='auto'; tx.style.height=Math.max(96,tx.scrollHeight)+'px'; }
     tx.addEventListener('input',upd); px.addEventListener('click',function(){ photo=''; pv.removeAttribute('src'); pw.style.display='none'; });
     function close(){ if(vv){ vv.removeEventListener('resize',fitH); vv.removeEventListener('scroll',fitH); } o.remove(); }
     cx.addEventListener('click',function(){ if((tx.value.trim()||photo)&&!confirm('¿Descartar este Alisio?')) return; close(); });
