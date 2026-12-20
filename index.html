@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b317">
+<meta name="volka-build" content="b318">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3026,7 +3026,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   setInterval(chBanUpd,30000);
   $('chHi').addEventListener('click',function(){ var b=this; if(!coll||sending) return; b.disabled=true; coll.add({text:'👋 ¡Hola, tribu!',name:myName,uid:myId,ts:Date.now()}).then(function(){ stickBottom(); },function(){}); setTimeout(function(){ b.disabled=false; },30000); });
   (function(){ var q=$('dmQuick'); ['👋 Hola','¿Qué tal?','😄','¿De dónde eres?','¿Estás cerca?','¿Quedamos?'].forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.addEventListener('click',function(){ sendDm('',t); }); q.appendChild(b); }); })();
-  function notifyEvt(title,body,tag,o){ var nt=npTagType(tag); if(nt&&!npOn(nt)) return; if(!document.hidden){ showToastText(title,undefined,body,o); try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){} return; } if(notifOn()) sysNotify(title,body||'VOLKA Canarias',tag,undefined,tagGo(tag,o)).catch(function(){}); }
+  function notifyEvt(title,body,tag,o){ var nt=npTagType(tag); if(nt&&!npOn(nt)) return; if(!document.hidden){ showToastText(title,undefined,body,o); try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){} return; } if(notifOn()) sysNotify(title,body||'VOLKA Canarias',tag,(o&&o.uid?pav(o.uid):undefined),tagGo(tag,o)).catch(function(){}); }
   function chg(sn,fn){ try{ sn.docChanges().forEach(function(c){ if(c.type==='added') fn(c.doc.data()||{},c.doc.id); }); }catch(e){} }
   function makeInstFile(src){ return new Promise(function(res,rej){
     var im=new Image(); im.onload=function(){
@@ -3584,7 +3584,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function tagGo(tag,o){ tag=String(tag||''); o=o||{}; if(tag.indexOf('dm-')===0) return 'dm:'+tag.slice(3); if(tag.indexOf('fire-')===0&&o.uid) return 'prof:'+o.uid; if(tag.indexOf('sl-')===0||tag.indexOf('sc-')===0) return 'mystory'; if(tag.indexOf('evc-')===0) return 'cruising'; if(tag.indexOf('ev-')===0) return 'events'; return ''; }
   function sysNotify(title,body,tag,icon,go){
     if(!navigator.serviceWorker) return Promise.reject(new Error('sin serviceWorker'));
-    return navigator.serviceWorker.getRegistration().then(function(r){ if(!r) throw new Error('sw.js no está registrado'); var o={body:body,tag:tag,renotify:true,badge:'icon-192.png',data:{go:String(go||'').slice(0,100)}}; if(icon&&AVRE.test(icon)) o.icon=icon; return r.showNotification(title,o); });
+    return navigator.serviceWorker.getRegistration().then(function(r){ if(!r) throw new Error('sw.js no está registrado'); var o={body:body,tag:tag,renotify:true,badge:'icon-192.png',data:{go:String(go||'').slice(0,100)}}; o.icon=(icon&&AVRE.test(icon))?icon:'icon-192.png'; return r.showNotification(title,o); });
   }
   function notifyDm(x){
     if(!npOn('dm')) return;
