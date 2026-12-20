@@ -264,7 +264,8 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if signedIn() && !banned() && hasProfile(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['inst','to','text','name','uid','ts','img','vid'])
+        && request.resource.data.keys().hasOnly(['inst','to','text','name','uid','ts','img','vid','re','rn'])
+        && (!('re' in request.resource.data) || (request.resource.data.re is string && request.resource.data.re.size() <= 40 && request.resource.data.rn is string && request.resource.data.rn.size() <= 40))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.inst is string && request.resource.data.inst.size() <= 40
         && request.resource.data.to is string && request.resource.data.to.size() <= 60
@@ -344,7 +345,8 @@ service cloud.firestore {
     }
     match /instcomments/{id} {
       allow read: if signedIn();
-      allow create: if signedIn() && !banned() && request.resource.data.keys().hasOnly(['inst','uid','name','text','ts','to','img','vid'])
+      allow create: if signedIn() && !banned() && request.resource.data.keys().hasOnly(['inst','uid','name','text','ts','to','img','vid','re','rn'])
+        && (!('re' in request.resource.data) || (request.resource.data.re is string && request.resource.data.re.size() <= 40 && request.resource.data.rn is string && request.resource.data.rn.size() <= 40))
         && (!('to' in request.resource.data) || request.resource.data.to is string)
         && request.resource.data.uid == request.auth.uid && request.resource.data.inst is string
         && okName(request.resource.data.name)
