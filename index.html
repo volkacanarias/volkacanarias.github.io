@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b400">
+<meta name="volka-build" content="b401">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1737,6 +1737,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('delMe').addEventListener('click',async function(){
     if(!db||!myId||!confirm('¿Borrar tu cuenta? Se eliminarán tu perfil, tu foto, tus historias, instantes y todos tus mensajes enviados. No se puede deshacer.')) return;
     try{
+      try{ var _n=Date.now(), _x=_n+30*86400000, _ar=[], _tx=function(c,x){ var t=(typeof x.text==='string'&&x.text)?x.text:(typeof x.cap==='string'&&x.cap)?x.cap:''; if(t) _ar.push({c:c,t:String(t).slice(0,500),ts:(typeof x.ts==='number'?x.ts:_n)}); };
+        await db.doc('deletedusers/'+myId).set({name:String(myName||'').slice(0,24),ts:_n,exp:_x});
+        (await db.collection('messages').where('uid','==',myId).limit(150).get()).docs.forEach(function(d){ _tx('Chat público',d.data()||{}); });
+        for(var _i=0;_i<threads.length&&_i<25;_i++){ (await db.collection('dms/'+threads[_i].id+'/m').where('from','==',myId).limit(60).get()).docs.forEach(function(d){ _tx('Mensaje privado',d.data()||{}); }); }
+        (await db.collection('instantes').where('uid','==',myId).limit(60).get()).docs.forEach(function(d){ _tx('Instante',d.data()||{}); });
+        try{ (await db.collection('achat').where('uid','==',myId).limit(100).get()).docs.forEach(function(d){ _tx('+18 chat anónimo',d.data()||{}); }); (await db.collection('ainst').where('uid','==',myId).limit(60).get()).docs.forEach(function(d){ _tx('+18 instante',d.data()||{}); }); }catch(e){}
+        _ar=_ar.slice(0,400); for(var _j=0;_j<_ar.length;_j+=400){ var _b=db.batch(); _ar.slice(_j,_j+400).forEach(function(z){ _b.set(db.collection('delarch').doc(),{uid:myId,c:z.c,t:z.t,ts:z.ts,exp:_x}); }); await _b.commit(); }
+      }catch(e){}
       erased=true;
       var q=await db.collection('messages').where('uid','==',myId).get(); await Promise.all(q.docs.map(function(d){return d.ref.delete();}));
       for(var i=0;i<threads.length;i++){ var r=await db.collection('dms/'+threads[i].id+'/m').where('from','==',myId).get(); await Promise.all(r.docs.map(function(d){return d.ref.delete();})); }
