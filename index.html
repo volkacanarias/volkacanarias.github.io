@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b330">
+<meta name="volka-build" content="b331">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1129,9 +1129,11 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 :root:not([data-theme=dark]) #upBtn{color:#111;border-color:rgba(0,0,0,.14);background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.22))}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #upBtn{color:#fff;border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}}
 :root[data-theme=dark] #upBtn{color:#fff;border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}
-body.navdyn #tabs{padding:calc(4px - 2.5px*var(--nsl,0)) 6px!important;transition:padding .12s linear}
-body.navdyn #tabs button{padding:calc(6px - 4px*var(--nsl,0)) 0 calc(5px - 3.5px*var(--nsl,0))!important}
-body.navdyn #tabs .ti{scale:calc(1 - .16*var(--nsl,0))}
+#tabs,#tabs button,#tabs .ti.sv,#tabs .ti.sv svg{transition:padding .35s cubic-bezier(.3,.8,.3,1),height .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1),background-color .2s,border-color .25s,opacity .25s!important}
+body.navslim #tabs{padding:2px 6px!important}
+body.navslim #tabs button{padding:3px 0 2px!important}
+body.navslim #tabs .ti.sv{height:15px!important}
+body.navslim #tabs .ti.sv svg{width:15px!important;height:15px!important}
 </style>
 </head>
 <body>
@@ -4457,9 +4459,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var btn=document.createElement('button'); btn.id='upBtn'; btn.type='button'; btn.setAttribute('aria-label','Subir al principio'); btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>'; document.body.appendChild(btn);
   function hid(id){ var e=document.getElementById(id); return !e||e.classList.contains('hidden'); }
   function scroller(){ if(!hid('vHome')) return document.getElementById('vHome'); if(!hid('vCruising')&&!hid('adP3')) return document.getElementById('vCruising'); return null; }
+  var slim=false;
   function upd(){ var sc=scroller(), b=document.body;
-    if(!sc){ b.classList.remove('navdyn'); b.style.removeProperty('--nsl'); btn.classList.remove('on'); return; }
-    var t=sc.scrollTop||0, n=Math.max(0,Math.min(1,t/240)); b.classList.add('navdyn'); b.style.setProperty('--nsl',n.toFixed(3)); btn.classList.toggle('on',t>450); }
+    if(!sc){ slim=false; b.classList.remove('navslim'); btn.classList.remove('on'); return; }
+    var t=sc.scrollTop||0; if(!slim&&t>170) slim=true; else if(slim&&t<70) slim=false;
+    b.classList.toggle('navslim',slim); btn.classList.toggle('on',slim); }
   document.addEventListener('scroll',function(e){ var t=e.target; if(t&&(t.id==='vHome'||t.id==='vCruising')) upd(); },true);
   setInterval(upd,400);
   btn.addEventListener('click',function(){ var sc=scroller(); if(sc) sc.scrollTo({top:0,behavior:'smooth'}); });
