@@ -21,7 +21,7 @@ self.addEventListener('message',function(e){
 function avFor(uid){ if(!uid||!/^[A-Za-z0-9_-]{1,40}$/.test(uid)) return Promise.resolve(''); return caches.open(AVC).then(function(c){ return c.match('/__av/'+uid); }).then(function(r){ return r?r.text():''; }).catch(function(){ return ''; }); }
 self.addEventListener('push',function(e){
   var d={}; try{ var j=e.data?e.data.json():{}; d=j.data||j.notification||j||{}; }catch(x){ try{ d={body:e.data.text()}; }catch(y){} }
-  e.waitUntil(avFor(d.from).then(function(av){
+  e.waitUntil(avFor(d.av||d.from).then(function(av){
     return self.registration.showNotification(d.title||'VOLKA Canarias',{body:d.body||'Tienes novedades en VOLKA',tag:d.tag||'volka',renotify:true,icon:av||'icon-192.png',badge:'icon-192.png',data:{go:String(d.go||'').slice(0,100)}});
   }));
 });

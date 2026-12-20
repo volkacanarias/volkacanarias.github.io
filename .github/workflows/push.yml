@@ -263,7 +263,7 @@ jobs:
               const msg = list.length > 4 ? { title: '🔔 Tienes ' + list.length + ' novedades en VOLKA', body: 'Ábrela para verlas', tag: 'resumen' } : null;
               for (const m of (msg ? [msg] : list)) {
                 try {
-                  await admin.messaging().send({ token, data: Object.assign({ title: m.title, body: m.body, tag: m.tag }, m.from ? { from: String(m.from).slice(0, 40) } : {}, m.go ? { go: String(m.go).slice(0, 90) } : {}), webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+                  await admin.messaging().send({ token, data: Object.assign({ title: m.title, body: m.body, tag: m.tag }, m.from ? { av: String(m.from).slice(0, 40) } : {}, m.go ? { go: String(m.go).slice(0, 90) } : {}), webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
                   sent++;
                 } catch (e) {
                   fail++; console.log('Error con', uid, e.code);
