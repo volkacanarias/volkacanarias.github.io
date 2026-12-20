@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b409">
+<meta name="volka-build" content="b410">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1399,7 +1399,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
         <button class="main" id="notifHelp" type="button" style="display:none">🆘 No me funcionan · necesito ayuda<small>Avisamos al equipo de VOLKA con los datos de tu móvil</small></button>
         <div class="dgrid"><button class="main" id="notifTest" type="button">🔔 Probar aviso</button><button class="main" id="notifFix" type="button">🔧 Reparar avisos</button></div></section>
       <section class="dsec"><h3 class="sec">Tu cuenta</h3>
-        <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button>
+        <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button><button id="acOut" type="button" class="main hidden" style="margin-top:8px">↪️ Cerrar sesión</button>
         <button type="button" id="delShow" style="display:block;margin:18px auto 0;background:none;border:0;color:inherit;opacity:.35;font:inherit;font-size:11px;text-decoration:underline;padding:6px">Darme de baja</button><button class="main dng" id="delMe" type="button" style="margin-top:6px;display:none">🗑 Borrar cuenta</button></section>
       <section class="dsec"><h3 class="sec">Ubicación</h3>
         <p class="small">📍 Tu ubicación se muestra solo de forma aproximada (~1 km) en el mapa y como distancia.</p>
@@ -4671,7 +4671,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function acUserAnon(){ return true; }
   function acOpen(m){ if(acLinked()&&m==='save'){ acRefresh(); return; } acSetMode(m||'save'); $('acOv').classList.remove('hidden'); }
   function acErr(e){ var c=(e&&e.code)||''; return c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'?'Ese email ya tiene una cuenta. Toca “Ya tengo cuenta → entrar”.':c==='auth/weak-password'?'La contraseña es demasiado corta (mínimo 6 caracteres).':c==='auth/invalid-email'?'Ese email no es válido.':(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')?'Email o contraseña incorrectos.':c==='auth/user-not-found'?'No hay ninguna cuenta con ese email.':c==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':c==='auth/operation-not-allowed'?'El acceso con email aún no está activado. Avisa al administrador.':c==='auth/network-request-failed'?'Sin conexión. Inténtalo de nuevo.':'No se pudo completar. Inténtalo de nuevo.'; }
-  function acRefresh(){ var u=acUser(), ok=!!(u&&u.email); $('acSt').textContent=ok?'✅ Cuenta guardada: '+u.email:'⚠️ Cuenta sin guardar. Si cambias de móvil o borras datos, perderás tu perfil.'; $('acBtn').textContent=ok?'🔐 Mi cuenta (guardada)':'🔐 Guardar mi cuenta'; var pb=$('acPwBtn'); if(pb) pb.classList.toggle('hidden',!ok); try{ acBanUpd(); }catch(e){} }
+  function acRefresh(){ var u=acUser(), ok=!!(u&&u.email); $('acSt').textContent=ok?'✅ Cuenta guardada: '+u.email:'⚠️ Cuenta sin guardar. Si cambias de móvil o borras datos, perderás tu perfil.'; $('acBtn').textContent=ok?'🔐 Mi cuenta (guardada)':'🔐 Guardar mi cuenta'; var pb=$('acPwBtn'); if(pb){ var gp=!!(u&&(u.providerData||[]).some(function(p){ return p.providerId==='password'; })); pb.classList.toggle('hidden',!(ok&&gp)); } var ob=$('acOut'); if(ob) ob.classList.toggle('hidden',!ok); try{ acBanUpd(); }catch(e){} }
   function locBanUpd(){ var b=$('locBan'); if(!b) return; var sk=0; try{ sk=+store('volka_locban')||0; }catch(e){} b.classList.toggle('hidden',!(myName&&myId&&!loc&&Date.now()-sk>2*86400000)); }
   $('locBan').addEventListener('click',function(){ store('volka_locban',String(Date.now())); locBanUpd(); try{ $('locBtn').click(); }catch(e){} });
   setInterval(locBanUpd,4000); setTimeout(locBanUpd,1500);
@@ -4924,6 +4924,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     }).catch(function(e){ var c=(e&&e.code)||''; msg(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Has cancelado el acceso con Google.':c==='auth/popup-blocked'?'Tu navegador ha bloqueado la ventana de Google. Permítela e inténtalo otra vez.':(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed')?'Google aún no está activado para esta web. Usa el email.':'No se pudo entrar con Google. Prueba con el email.'); }).then(function(){ b.disabled=false; });
   });
 })();
+
+;(function(){ var b=document.getElementById('acOut'); if(!b) return; b.addEventListener('click',async function(){
+  if(!confirm('¿Cerrar sesión en este móvil?\n\nNo se borra nada: tu perfil, fotos y mensajes se quedan guardados. Podrás volver a entrar con tu email o con Google.')) return;
+  b.disabled=true;
+  try{ await window.claude.use('db'); var A=firebase.auth(), u=A.currentUser; try{ if(u) await firebase.firestore().doc('pushtokens/'+u.uid).delete(); }catch(e){} await A.signOut(); }catch(e){}
+  try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('volka')===0) localStorage.removeItem(k); }); sessionStorage.clear(); }catch(e){}
+  location.replace(location.pathname);
+}); })();
 </script>
 </body>
 </html>
