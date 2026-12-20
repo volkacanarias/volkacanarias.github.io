@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b396">
+<meta name="volka-build" content="b397">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1604,6 +1604,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     return window.claude.use('db').then(function(){
       var u=firebase.auth().currentUser; if(u&&u.email) return true;
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return say('Escribe un email válido.');
+      var TY={'gmial.com':'gmail.com','gmai.com':'gmail.com','gamil.com':'gmail.com','gnail.com':'gmail.com','gmail.con':'gmail.com','gmail.co':'gmail.com','gmail.es':'gmail.com','gmil.com':'gmail.com','gmail.comm':'gmail.com','hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','hotmal.com':'hotmail.com','hotnail.com':'hotmail.com','outlok.com':'outlook.com','outlook.con':'outlook.com','yahoo.con':'yahoo.com','yaho.com':'yahoo.com','yahoo.comm':'yahoo.com','icloud.con':'icloud.com','iclod.com':'icloud.com'};
+      var dm=em.split('@')[1].toLowerCase(), fx=TY[dm];
+      if(fx){ var sg=em.split('@')[0]+'@'+fx; if(confirm('¿Seguro que tu email es '+em+'?\n\nParece que hay un error. ¿Quisiste decir '+sg+'?\n\nAceptar: usar '+sg+'\nCancelar: dejarlo tal como lo escribiste')){ em=sg; $('emIn').value=sg; } }
       if(pw.length<6) return say('La contraseña tiene que tener al menos 6 caracteres.');
       if(!u) return say('Espera un momento e inténtalo otra vez.');
       return u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,pw)).then(function(){ return true; },function(e){ var c=(e&&e.code)||''; return say(c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'?'Ese email ya tiene una cuenta. Pulsa «Ya tengo cuenta» al inicio para entrar con ella.':c==='auth/weak-password'?'La contraseña es demasiado corta (mínimo 6 caracteres).':c==='auth/invalid-email'?'Ese email no es válido.':'No se pudo crear la cuenta. Revisa tu conexión e inténtalo otra vez.'); });
