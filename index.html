@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b335">
+<meta name="volka-build" content="b336">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1355,6 +1355,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <div id="icP" class="hidden"><div class="icH"><b id="icT">Comentarios</b><button class="inb" id="icX" type="button" aria-label="Cerrar">✕</button></div><div id="icL"></div><div class="icF"><input id="icIn" maxlength="200" placeholder="Escribe un comentario…" autocomplete="off"><button class="sendc" id="icSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
   <div id="crOv" class="hidden" role="dialog" aria-modal="true" aria-label="Crear"><div class="crd"></div><div class="crs"><div class="gh"></div><h4>Crear</h4>
     <button type="button" data-k="inst"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3V19H4z"/><circle cx="12" cy="13.6" r="3.6"/></svg></span><span>Instante<small>Foto o vídeo para el feed y tu perfil</small></span></button>
+    <button type="button" data-k="ig"><span class="ci"><svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r="1" fill="currentColor" stroke="none"/></svg></span><span>Reel de Instagram<small>Pega el enlace y compártelo en el feed</small></span></button>
     <button type="button" data-k="story"><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg></span><span>Historia<small>Dura 24 horas</small></span></button>
     <button type="button" data-k="plan"><span class="ci"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span>Plan<small>Quedada o evento de la tribu</small></span></button>
     <button type="button" data-k="cruise"><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 1.8 2C10 8 11 5.5 12 3z"/></svg></span><span>Quedada cruising<small>+18 · zonas y calendario</small></span></button>
@@ -1390,7 +1391,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   <div id="inOv" class="hidden" role="dialog" aria-modal="true" aria-label="Instantes">
     <div id="inFeed"></div>
     <div id="inTop"><span style="width:42px"></span><b>INSTANTES</b><button class="inb" id="inX" type="button" aria-label="Cerrar">✕</button></div>
-    <button id="inIg" type="button" aria-label="Añadir un reel de Instagram"><svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r="1" fill="currentColor" stroke="none"/></svg></button><button id="inAdd" type="button" aria-label="Subir un instante"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="inAdd" type="button" aria-label="Subir un instante"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <div id="inIntro" class="hidden"><div class="ii">🎬</div><h2>Instantes</h2><p>Fotos y vídeos cortos de la tribu, a pantalla completa.</p><p>👆 <b>Desliza</b> para ver el siguiente.</p><p>❤️ Da me gusta y 💬 comenta.</p><p>📸 Tus instantes se quedan en tu perfil. Toca <b>＋</b> para subir el tuyo, y si lo haces <b>💣 efímero</b> cada persona lo ve una sola vez.</p><button class="main" id="inOk" type="button">¡Entendido!</button></div>
   </div>
   <div id="fOv" class="ov hidden"><div class="ovh"><button class="ib" id="fBack" type="button" aria-label="Cerrar">←</button><span id="fTitle"></span></div><div id="fBody" style="display:flex;flex-direction:column;gap:8px"></div></div>
@@ -2812,7 +2813,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function openCr(){ $('crOv').classList.remove('hidden'); }
   function closeCr(){ $('crOv').classList.add('hidden'); }
   $('crOv').querySelector('.crd').addEventListener('click',closeCr);
-  $('crOv').querySelectorAll('button[data-k]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.k; closeCr(); setTimeout(function(){ if(k==='inst') newInstante(); else if(k==='story') openCam('story'); else if(k==='plan') newEvent(''); else if(k==='cruise') newEvent('cruising'); },60); }); });
+  $('crOv').querySelectorAll('button[data-k]').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.k; closeCr(); setTimeout(function(){ if(k==='inst') newInstante(); else if(k==='ig') newInstagram(); else if(k==='story') openCam('story'); else if(k==='plan') newEvent(''); else if(k==='cruise') newEvent('cruising'); },60); }); });
   $('createBtn').addEventListener('click',function(){ if(document.body.classList.contains('adult')&&animCur) adCreate(); else openCr(); });
   $('hdEv').addEventListener('click',function(){ showView('events'); }); $('hdCr').addEventListener('click',function(){ if(document.body.classList.contains('adult')&&window.__v==='cruising'){ showView('home'); return; } showView('cruising'); });
   $('ttlBtn').addEventListener('click',function(){ showView('home'); });
@@ -3357,7 +3358,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     go.addEventListener('click',function(){ var code=igParse(url.value); if(!code){ alert('Ese enlace no es de un reel o publicación de Instagram.'); return; } go.disabled=true; go.textContent='Publicando…'; var now=Date.now();
       db.collection('instantes').add({uid:myId,name:myName,cap:cap.value.trim().slice(0,120),ts:now,k:'ig',ig:code,th:igThumb(),eph:false}).then(function(){ store('volka_inlast',String(now)); inNew=0; inGrid={}; $('fOv').classList.add('hidden'); showToastText('✅ Reel publicado'); if(!$('inOv').classList.contains('hidden')&&IF.mode==='all'){ openInstantes(); } homeFeedReset(); },function(){ go.disabled=false; go.textContent='Publicar instante'; alert('No se pudo publicar el instante.'); }); });
     [url,cap,st,go].forEach(function(e){ b.appendChild(e); }); }
-  $('inIg').addEventListener('click',newInstagram);
 
   /* centro de notificaciones */
   function personRow(u,flag,closeFn,cls,onOpen){ if(typeof u==='string'&&u.indexOf('anon:')===0){ var ar=document.createElement('div'); ar.className='ntr'+(cls?' '+cls:''); var aw=document.createElement('button'); aw.type='button'; aw.className='hp'; aw.style.cssText='display:flex;align-items:center;gap:8px;min-width:0'; var aa=document.createElement('div'); aa.className='av sm'; animAv(aa,u.slice(5)); aw.appendChild(aa); var atx=document.createElement('div'); atx.className='tx'; var ab=document.createElement('b'); ab.textContent=u.slice(5); atx.appendChild(ab); aw.appendChild(atx); aw.addEventListener('click',function(){ if(onOpen) onOpen(); }); ar.appendChild(aw); return {row:ar,tx:atx,who:aw}; } var r=document.createElement('div'); r.className='ntr'+(cls?' '+cls:''); var who=document.createElement('button'); who.type='button'; who.className='hp'; who.style.cssText='display:flex;align-items:center;gap:8px;min-width:0'; var av=document.createElement('div'); av.className='av sm'; fillAv(av,pav(u),nameOf(u)); who.appendChild(av);
