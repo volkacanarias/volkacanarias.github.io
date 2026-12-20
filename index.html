@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b366">
+<meta name="volka-build" content="b367">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2134,6 +2134,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       col.appendChild(icoBtn('ifl',ICO.flag,'',function(){ adMenu(x.uid,lab,rp); }));
       col.appendChild(icoBtn('ihd','<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.600 6.100A9.500 9.500 0 0 1 12 6c5 0 8.500 4 9.500 6-.4.800-1.200 2-2.400 3.100M6.500 6.700C4.300 8.100 2.900 10.200 2.500 12c1 2 4.500 6 9.500 6 1.500 0 2.800-.4 4-.9"/></svg>','',function(){ if(!confirm('¿Quitar esta publicación de tu feed?\n\nEs una acción irreversible: no habrá manera de recuperarla ni de volver a verla.')) return; adHid[x._id]=1; store('volka_adhid',JSON.stringify(adHid)); adDrawFeed(); })); }
     e.appendChild(col); return e; }
+  window.__adBack=function(){ if(adTab!==3){ adSet(3); return true; } return false; };
   window.__adRefresh=function(){ try{ if(adU.fd){ adU.fd(); adU.fd=null; } adU.fd=db.collection('ainst').orderBy('ts','desc').limit(30).onSnapshot(function(sn){ adFeed=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }); adDrawFeed(); },function(){}); }catch(e){} adDrawFeed(); };
   function adDrawFeed(){
     var l=$('adFeed'), scv=l.closest('.view'), sy=window.scrollY, sty=scv?scv.scrollTop:0; l.textContent=''; var arr=adFeed.filter(function(x){ return ((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid))||typeof x.tx==='string')&&!adBlk(x.uid)&&!adHid[x._id]; });
@@ -4640,6 +4641,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function closeTop(noHome){
     var b=document.activeElement; if(b&&/^(INPUT|TEXTAREA)$/.test(b.tagName)){ try{ b.blur(); }catch(e){} }
     if(vis('viewer')) return clk('#viewerX');
+    var xm=document.getElementById('adMenu'); if(xm){ xm.remove(); return true; }
+    var xa=document.getElementById('adAll'); if(xa){ xa.remove(); return true; }
+    var xc=document.querySelector('.adcmo'); if(xc){ xc.remove(); window.__adTyping=0; return true; }
     if(document.getElementById('igHelpOv')){ document.getElementById('igHelpOv').remove(); return true; }
     if(document.getElementById('alTh')){ if(document.getElementById('alTh').classList.contains('big')){ clk('#alTh .alt-xp'); return true; } if(clk('#alTh .alt-top button')) return true; document.getElementById('alTh').remove(); return true; }
     if(document.getElementById('alCo')){ if(clk('#alCo .aco-x')) return true; document.getElementById('alCo').remove(); return true; }
@@ -4659,6 +4663,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var dr=document.getElementById('drawer'); if(dr&&dr.classList.contains('open')){ return clk('#scrim'); }
     if(vis('vDm')) return clk('#dmBack');
     if(vis('adConvBox')&&vis('vCruising')) return clk('#adBack');
+    if(document.body.classList.contains('adult')&&window.__adBack&&window.__adBack()) return true;
     if(!noHome&&window.__v&&window.__v!=='home'){ return clk('#tabs button[data-v="home"]'); }
     return false;
   }
