@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b415">
+<meta name="volka-build" content="b416">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3406,7 +3406,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var HI={mode:(store('volka_hmode')==='c'?'c':'a'),pool:null,pi:0,items:[],last:null,done:false,busy:false,gen:0,t:0}, hIO=null, hPre=null;
   function homeFeedReset(){ var f=$('hmFeed'); if(!f||!ageOk||!db) return; HI.gen++; HI.items=[]; HI.pool=null; HI.pi=0; HI.last=null; HI.done=false; HI.busy=false; HI.t=Date.now(); var nw=$('hmNewW'); if(nw) nw.classList.remove('on'); f.textContent=''; $('hmFeedNote').textContent='';
     if(hIO) hIO.disconnect(); if(hPre) hPre.disconnect();
-    hPre=window.IntersectionObserver?new IntersectionObserver(function(en){ en.forEach(function(r){ if(!r.isIntersecting) return; hPre.unobserve(r.target); var x=r.target._x; if(x&&!x.eph&&x.k!=='vid') try{ inLoadMedia(r.target,x); }catch(_){} }); },{root:$('vHome'),rootMargin:'130% 0px 130% 0px'}):null;
+    hPre=window.IntersectionObserver?new IntersectionObserver(function(en){ en.forEach(function(r){ if(!r.isIntersecting) return; hPre.unobserve(r.target); var x=r.target._x; if(x) try{ inCounts(r.target,x); }catch(_){} if(x&&!x.eph&&x.k!=='vid') try{ inLoadMedia(r.target,x); }catch(_){} }); },{root:$('vHome'),rootMargin:'130% 0px 130% 0px'}):null;
     hIO=window.IntersectionObserver?new IntersectionObserver(function(en){ en.forEach(function(r){ var ifr=r.target.querySelector('iframe.igf'); if(ifr){ if(r.intersectionRatio<.25){ if(ifr.src&&ifr.src.indexOf('about:blank')!==0){ ifr.dataset.u=ifr.src; ifr.src='about:blank'; } } else if(r.intersectionRatio>=.5&&ifr.dataset.u&&ifr.src.indexOf('about:blank')===0){ ifr.src=ifr.dataset.u; } } if(r.isIntersecting&&r.intersectionRatio>=.6){ hiSeen(r.target.dataset.id); inActivate(r.target); } else if(!r.isIntersecting){ var v=r.target.querySelector('video'); if(v) try{ v.pause(); }catch(x){} } }); },{root:$('vHome'),threshold:[0,.25,.5,.6]}):null;
     store('volka_inlast',String(Date.now())); inNew=0; inBadge(); homeMore(); }
   function homeMoreC(){ if(!ageOk||!db||HI.busy||HI.done) return; HI.busy=true; var g=HI.gen;
