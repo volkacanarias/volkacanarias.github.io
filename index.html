@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b321">
+<meta name="volka-build" content="b322">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1902,7 +1902,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
           n.addEventListener('click',async function(){ store(ak,'no'); dq(); try{ await adSendTo(other,'🚫 Por ahora no te dejo ver mi álbum privado.'); }catch(e){} }); })(); } }
       else if(m.text){ adQ(el,m.text); el._rt=adBody(m.text); el._rw=animOf(adLabelOf(m.from)).label; }
       if(m.eph&&(hasImg||hasVid)){ var eb=document.createElement('button'); eb.type='button'; eb.className='mview'; if(mine){ eb.textContent='💣 Efímero enviado (se ve una sola vez)'; eb.disabled=true; eb.style.opacity='.7'; } else { eb.textContent=hasVid?'💣 Vídeo efímero · toca para verlo (solo una vez)':'💣 Foto efímera · toca para verla (solo una vez)'; eb.addEventListener('click',function(){ eb.disabled=true; db.doc('adms/'+adPair+'/m/'+m._id).delete().catch(function(){}); showViewer(hasVid?m.vid:m.img,null,hasVid); }); } el.appendChild(eb); addTm(el,m.ts); row.appendChild(el); l.appendChild(row); return; }
-      if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
+      if(hasImg){ var pi=document.createElement('img'); pi.className='dmimg'; pi.alt='Foto'; pi.src=m.img; pi.addEventListener('load',function(){ if(near){ l.scrollTop=l.scrollHeight; } }); pi.addEventListener('click',function(){ showViewer(m.img,null); }); el.appendChild(pi); }
       if(hasVid){ el.appendChild(vidInl(m.vid,'dmimg')); } else if(typeof m.vid==='string'&&m.vid){ var bv=document.createElement('div'); bv.className='small'; bv.style.cssText='font-style:italic;opacity:.8'; bv.textContent='🎥 Vídeo no disponible: falló al enviarse. Pídele que lo envíe otra vez.'; el.appendChild(bv); }
       addTm(el,m.ts); if(mine&&+m.ts){ var tmE=el.lastChild, st=(m.ts<=(adPeerRd.rts||0)||m.ts<peerLast)?3:(m.ts<=(adPeerRd.dts||0)?2:1); if(tmE&&tmE.className==='tm'){ var tk=document.createElement('span'); tk.className='tk'+(st===3?' s':''); tk.textContent=st===1?'✓':'✓✓'; tmE.appendChild(tk); } }
       row.appendChild(el);
@@ -1911,7 +1911,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(near||l._ck!==other){ var _op=(l._ck!==other); l._ck=other; l._init=1; var _sb=function(){ l.scrollTop=l.scrollHeight; }; _sb(); if(_op||near){ requestAnimationFrame(_sb); setTimeout(_sb,120); setTimeout(_sb,450); setTimeout(_sb,1000); } } adBtns();
   }
   async function adSendTo(other,text,media){ var pr=pairOf(myId,other), now=Date.now(), doc={text:String(text||'').slice(0,500),from:myId,ts:now}; media=media||{}; if(media.img) doc.img=media.img; if(media.vid) doc.vid=media.vid; if(media.eph) doc.eph=true;
-    await db.collection('adms/'+pr+'/m').add(doc); var last=text?(text.indexOf('📍 https://')===0?'📍 Ubicación':adBody(text).slice(0,80)):(media.eph?'⏳ Mensaje efímero':media.vid?'🎥 Vídeo':'📷 Foto'); await db.doc('adindex/'+pr).set({users:pr.split('_'),last:last,from:myId,ts:now}); }
+    var dref=await db.collection('adms/'+pr+'/m').add(doc); var last=text?(text.indexOf('📍 https://')===0?'📍 Ubicación':adBody(text).slice(0,80)):(media.eph?'⏳ Mensaje efímero':media.vid?'🎥 Vídeo':'📷 Foto'); await db.doc('adindex/'+pr).set({users:pr.split('_'),last:last,from:myId,ts:now}); return Object.assign({_id:dref.id},doc); }
   function adSendConv(){ var i=$('adCIn'), v=i.value.trim(), o=$('adConvBox')._o; if(!v||!o) return; i.value=''; if(adRp.cv){ v=adRp.cv+'\n'+v; adClearRp('cv'); } adSendTo(o,v).catch(function(){ i.value=v; alert('No se pudo enviar. Puede que la persona te haya bloqueado.'); }); }
   $('adCSend').addEventListener('click',adSendConv); $('adCIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); adSendConv(); } });
   (function(){ var q=$('adQuick'); if(q){ ['👋 Hola','¿Qué tal?','😄','¿De dónde eres?','¿Estás cerca?','¿Quedamos?'].forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.addEventListener('click',function(){ var o=$('adConvBox')._o; if(o) adSendTo(o,t).catch(function(){ alert('No se pudo enviar.'); }); }); q.appendChild(b); }); } })();
@@ -3835,7 +3835,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var d=isV?await vidHQ(f,btn,60):await compressImg(f,[1024,800,640,480],185000);
       if(isV&&!(VCRE.test(d)||(typeof d==='string'&&/^data:video\/(webm|mp4);base64,/.test(d)&&d.length>2000))) throw new Error('read');
       if(ctx==='ain'){ var icap=(prompt('Texto para tu instante (opcional, máximo 120 caracteres):','')||'').trim().slice(0,120), idoc={cap:icap,name:animLabel(),uid:myId,ts:Date.now()}; idoc[isV?'vid':'img']=d; if(exp) idoc.eph=true; await db.collection('ainst').add(idoc); showToastText(exp?'💣 Instante efímero publicado':'✅ Instante anónimo publicado'); if(window.__adProfRe) window.__adProfRe(); }
-      else if(ctx==='adm'){ var ao=$('adConvBox')._o; if(!ao) throw 0; if(isV) await adSendTo(ao,'',{vid:d,eph:exp}); else await adSendTo(ao,'',{img:d,eph:exp}); }
+      else if(ctx==='adm'){ var ao=$('adConvBox')._o; if(!ao) throw 0; var sm=isV?await adSendTo(ao,'',{vid:d,eph:exp}):await adSendTo(ao,'',{img:d,eph:exp}); try{ if(sm&&$('adConvBox')._o===ao&&!adConv.some(function(z){ return z._id===sm._id; })){ adConv.push(sm); adDrawConv(ao); var cvE=$('adCv'); setTimeout(function(){ cvE.scrollTop=cvE.scrollHeight; },60); } }catch(e2){} }
       else if(ctx==='ach'){ var aref=db.collection('achat').doc(), anow=Date.now(), amd={uid:myId,ts:anow}; amd[isV?'vid':'img']=d; if(exp) amd.eph=true; await db.collection('achatmedia').doc(aref.id).set(amd); var acap=$('adIn').value.trim().slice(0,500), am={text:acap,name:animLabel(),uid:myId,ts:anow,m:isV?'vid':'img'}; if(exp) am.eph=true; await aref.set(am); $('adIn').value=''; }
       else if(ctx==='dm'){ if(isV) await sendDm('','',d,exp); else await sendDm(d,'',null,exp); }
       else {
