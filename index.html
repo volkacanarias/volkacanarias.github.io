@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b363">
+<meta name="volka-build" content="b364">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1255,6 +1255,11 @@ body.adult #alTh,body.adult #alCo,body.adult .ins.al{--alg:#c6f432}
 #adFeed .ins .imd>.mview{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);width:auto!important;margin:0!important}
 #adFeed .ins .ia.ilk.on svg{fill:#f91880;stroke:#f91880}
 #hmNewW{position:sticky;top:8px;height:0;z-index:7;display:none;justify-content:center;overflow:visible}#hmNewW.on{display:flex}#hmNew{position:absolute;top:0;border:0;border-radius:999px;padding:10px 18px;font-weight:800;font-size:.9rem;background:var(--btn,#c6f432);color:var(--btnfg,#000);box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;animation:insFade .35s ease both}
+body.adult #ptr{--rk1:#ffb4ab;--rk2:#e0303a;--rk3:#620d13;--rks:#ff7a7a}body.adult #ptr.rdy .ptr-r{box-shadow:0 0 0 3px rgba(255,71,87,.28),0 6px 22px rgba(255,71,87,.6)}
+body.adult #adP3 #adHello{font-size:1rem}body.adult #adP3 #adExit{padding:5px 10px!important;font-size:.7rem!important}
+#adP3 .hsec{font-size:.72rem;margin:6px 0 2px}#adP3 .adon{padding:2px 0 6px;min-height:0;gap:8px}#adP3 .adon button{width:50px;font-size:.6rem}#adP3 .adon .av{width:42px;height:42px;font-size:1.35rem;margin-bottom:2px}
+#adP3 #adNext .adth{padding:8px 10px;margin-bottom:10px;border-radius:12px;gap:8px}#adP3 #adNext .adth b{font-size:.88rem}#adP3 #adNext .adth small{font-size:.72rem}
+#adP3 #adNext+.hsec,#adP3 #adUp{display:none}#adP3 #adFeed{margin-top:2px}
 </style>
 </head>
 <body>
@@ -4719,7 +4724,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 ;(function(){ window.__igHelp=function(){ if(document.getElementById('igHelpOv')) return; var o=document.createElement('div'); o.id='igHelpOv'; o.innerHTML='<div class="igh"><h3>📸 Cómo compartir un reel de Instagram en VOLKA</h3><ol><li>Abre <b>Instagram</b> y busca el reel que quieres compartir.</li><li>Toca el icono del <b>avión de papel</b> (Compartir).</li><li>Toca <b>Copiar enlace</b>.</li><li>Vuelve a VOLKA y toca el <b>＋</b>. Elige <b>Reel de Instagram</b>.</li><li>Pega el enlace, escribe un pie si quieres y publica.</li></ol><p>Solo funcionan reels de cuentas públicas.</p><button type="button">Entendido</button></div>'; o.onclick=function(e){ if(e.target===o||e.target.tagName==='BUTTON') o.remove(); }; document.body.appendChild(o); }; })();
 
 ;(function(){
-  var ind=document.createElement('div'); ind.id='ptr'; ind.innerHTML='<div class="ptr-r"><span><svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><defs><radialGradient id="rkg" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#e6ff7a"/><stop offset=".55" stop-color="#9be31f"/><stop offset="1" stop-color="#2f6b0e"/></radialGradient></defs><path d="M9 8l9-4 11 3 7 10-2 12-10 7-12-3-6-11z" fill="url(#rkg)" stroke="#d9ff5a" stroke-width="1.2" stroke-linejoin="round"/><path d="M18 4l-2 12 9 5M16 16L7 25M25 21l5 9" fill="none" stroke="#1f4a08" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="11" r="2" fill="#fff" fill-opacity=".45"/></svg></span></div>'; document.body.appendChild(ind); var rg=ind.firstChild;
+  var ind=document.createElement('div'); ind.id='ptr'; ind.innerHTML='<div class="ptr-r"><span><svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><defs><radialGradient id="rkg" cx=".35" cy=".3" r=".9"><stop offset="0" style="stop-color:var(--rk1,#e6ff7a)"/><stop offset=".55" style="stop-color:var(--rk2,#9be31f)"/><stop offset="1" style="stop-color:var(--rk3,#2f6b0e)"/></radialGradient></defs><path d="M9 8l9-4 11 3 7 10-2 12-10 7-12-3-6-11z" fill="url(#rkg)" style="stroke:var(--rks,#d9ff5a)" stroke-width="1.2" stroke-linejoin="round"/><path d="M18 4l-2 12 9 5M16 16L7 25M25 21l5 9" fill="none" stroke="#1f4a08" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="11" r="2" fill="#fff" fill-opacity=".45"/></svg></span></div>'; document.body.appendChild(ind); var rg=ind.firstChild;
   var busy=false,rdy=false,TH=62;
   function ovOpen(){ return ['sheet','viewer','camOv','stOv','inOv','fOv','albums','gal','ntOv','nbOv','edOv','attOv','adProf','adMenu','tutOv','exMapOv'].some(function(id){ var e=document.getElementById(id); return e&&!e.classList.contains('hidden'); })||!!document.getElementById('alTh')||!!document.getElementById('alCo')||!!document.getElementById('adCr'); }
   function mk(v,active,refresh){
