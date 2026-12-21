@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b443">
+<meta name="volka-build" content="b444">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2290,7 +2290,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adBodyOn(on){ try{ sweepFx(on); }catch(e){} document.body.classList.toggle('adult',!!on); var m=document.querySelector('meta[name=theme-color]'); if(m){ if(on){ m.dataset.o=m.content; m.content='#0b0405'; } else if(m.dataset.o){ m.content=m.dataset.o; } } var n=$('navMe'); if(n){ if(on&&animCur){ animAv(n,animCur.label); } else if(typeof refreshMine==='function'){ n.style.background=''; n.classList.remove('an'); n.removeAttribute('title'); refreshMine(); } } }
   function adEnter(){ adBodyOn(true); adStartThreads(); adStartLC(); adSet(window.__adTab===undefined?3:window.__adTab); adBellUpd(); clearInterval(window.__adOT); window.__adOT=setInterval(function(){ if(adTab===3&&document.body.classList.contains('adult')) adDrawHome(); if(adTab===1) adBanUpd(); },20000); }
   function adLeave(){ adStopAll(); if(adRdU){ try{ adRdU(); }catch(e){} adRdU=null; } clearInterval(window.__adOT); adBodyOn(false); document.body.classList.remove('crs','msgs'); var a=$('adAll'); if(a) a.remove(); }
-  function showView(v){ document.body.classList.remove('mapfull');
+  function showView(v){ if(v==='profile'){ openSheet(myId,null,null,true); return; } document.body.classList.remove('mapfull');
     var _pv=window.__v; if(_pv==='inbox'||v==='inbox') store('volka_inbseen',String(Date.now())); animSwitch(_pv,v); if(_pv&&_pv!==v&&['chat','events','cruising','explore'].indexOf(_pv)>=0) store('volka_vs_'+_pv,seenNow(_pv)); window.__v=v; navUpd(); if(v==='inbox'){ try{ updateBadge(); }catch(e){} } if(['chat','events','cruising','explore'].indexOf(v)>=0){ store('volka_vs_'+v,seenNow(v)); setTimeout(function(){ if(window.navDots) window.navDots(); },50); }
     ['home','chat','explore','map','events','cruising','inbox','dm','profile'].forEach(function(k){ $('v'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==v); });
     document.body.classList.toggle('msgs',v==='chat'||v==='inbox'||v==='dm'); document.body.classList.toggle('exs',v==='explore'||v==='map'); var TT={home:'VOLKA',chat:'La Tribu',explore:'Explorar',events:'Planes',cruising:'Zona +18',inbox:'Mensajes',dm:'Mensajes',profile:'Perfil'}; if($('ttlTx')) $('ttlTx').textContent='VOLKA'; document.querySelector('header').dataset.w=(v==='events'?'e':v==='cruising'?'c':'h'); $('hdEv').classList.toggle('act',v==='events'); $('hdCr').classList.toggle('act',v==='cruising'); $('ttlBtn').classList.toggle('off',v==='events'||v==='cruising'); var hh=document.querySelector('header'); if(hh) hh.style.display=(v==='profile')?'none':'';
@@ -3117,38 +3117,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('createBtn').addEventListener('click',function(){ if(document.body.classList.contains('adult')&&animCur) adCreate(); else openCr(); });
   $('hdEv').addEventListener('click',function(){ showView('events'); }); $('hdCr').addEventListener('click',function(){ if(document.body.classList.contains('adult')&&window.__v==='cruising'){ showView('home'); return; } showView('cruising'); });
   $('ttlBtn').addEventListener('click',function(){ showView('home'); });
-  function renderProfile(){
-    var v=$('vProfile'); if(!v) return; v.textContent='';
-    function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
-    var top=el('div','pfTop'); top.appendChild(el('b','',myName||'Mi perfil'));
-    var bp=el('button','ib sv'); bp.type='button'; bp.setAttribute('aria-label','Crear'); bp.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'; bp.addEventListener('click',openCr);
-    var bm=el('button','ib sv'); bm.type='button'; bm.setAttribute('aria-label','Ajustes'); bm.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'; bm.addEventListener('click',openDrawer);
-    top.appendChild(bp); top.appendChild(bm); v.appendChild(top);
-    var hd=el('div','pfHd'); var hasSt=stories.some(function(x){ return x.uid===myId; });
-    var ring=el('button','pfRing'+(hasSt?' on':'')); ring.type='button'; var av=el('span','av'); fillAv(av,myAvatar,myName); ring.appendChild(av); ring.addEventListener('click',function(){ openSheet(myId,null,null,true); });
-    hd.appendChild(ring);
-    var st=el('div','pfSt'); function stat(n,l){ var d=el('div','pfS'); var a=el('b','',n); d.appendChild(a); d.appendChild(el('span','',l)); st.appendChild(d); return a; }
-    var nI=stat('–','Instantes'); var nF=stat(String(fireRaw.filter(function(x){ return x.to===myId; }).length),'Fuegos'); stat(String(streakN||0),'Racha');
-    hd.appendChild(st); v.appendChild(hd);
-    v.appendChild(el('div','pfNm',(myName||'')+(myAge?' · '+myAge:'')));
-    if(myBio) v.appendChild(el('div','pfBio',myBio));
-    if(myInto&&myInto.length){ var ch=el('div','pfCh'); myInto.forEach(function(c){ ch.appendChild(el('span','',c)); }); v.appendChild(ch); }
-    var bt=el('div','pfBt'); var be=el('button','main','Editar perfil'); be.type='button';
-    be.addEventListener('click',function(){ openSheet(myId,null,null,true); setTimeout(function(){ var bx=$('profEditBox'); if(bx){ bx.classList.remove('hidden'); if(bx.scrollIntoView) bx.scrollIntoView({block:'center'}); } },250); });
-    var bs=el('button','',  'Compartir'); bs.type='button'; bs.addEventListener('click',function(){ var u='https://volkacanarias.com'; if(navigator.share){ navigator.share({title:'VOLKA Canarias',text:'Únete a la tribu en VOLKA',url:u}).catch(function(){}); } else if(navigator.clipboard){ navigator.clipboard.writeText(u); showToastText('🔗 Enlace copiado'); } });
-    bt.appendChild(be); bt.appendChild(bs); v.appendChild(bt);
-    var hl=el('div','pfHl'); function hi(ic,l,f){ var b=el('button',''); b.type='button'; b.appendChild(el('span','hc',ic)); b.appendChild(el('span','',l)); b.addEventListener('click',f); hl.appendChild(b); }
-    hi('🔒','Álbum',function(){ var a=$('albBtn'); if(a){ openSheet(myId,null,null,true); setTimeout(function(){ a.click(); },250); } });
-    hi('📅','Planes',function(){ showView('events'); }); hi('🔥','Zona +18',function(){ showView('cruising'); }); hi('💬','La Tribu',function(){ showView('chat'); }); hi('⚙️','Ajustes',openDrawer);
-    v.appendChild(hl);
-    var tb=el('div','pfTb'); var t1=el('button','on'); t1.type='button'; t1.innerHTML='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>';
-    var t2=el('button',''); t2.type='button'; t2.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
-    tb.appendChild(t1); tb.appendChild(t2); v.appendChild(tb);
-    var gb=el('div','pfG'); v.appendChild(gb);
-    function showG(){ t1.classList.add('on'); t2.classList.remove('on'); gb.textContent=''; if(window.instGridInto) window.instGridInto(gb,myId,true); setTimeout(function(){ var c=inGrid[myId]; if(c) nI.textContent=String(c.arr.length); },900); }
-    function showL(){ t2.classList.add('on'); t1.classList.remove('on'); gb.textContent=''; var p=el('div','pfLk'); p.appendChild(el('div','','Tu álbum privado: solo lo ven quienes tú autorices.')); var b=el('button','main','Abrir mi álbum'); b.type='button'; b.addEventListener('click',function(){ var a=$('albBtn'); openSheet(myId,null,null,true); setTimeout(function(){ if(a) a.click(); },250); }); p.appendChild(b); gb.appendChild(p); }
-    t1.addEventListener('click',showG); t2.addEventListener('click',showL); showG();
-  }
+  function renderProfile(){}
   window.renderProfile=renderProfile;
   function newEvent(cat,pre){
     if(!db||!myId){ alert('Espera un momento y vuelve a intentarlo.'); return; }
@@ -4442,7 +4411,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       ['Apariencia','🎨','Apariencia',function(){ var t=store('volka_theme')||'auto'; return [t==='light'?'Claro':t==='dark'?'Oscuro':'Automática',false]; }]];
     var secs={}; body.querySelectorAll('.dsec').forEach(function(s){ var h=s.querySelector('h3.sec'); if(h) secs[h.textContent.trim()]=s; });
     var menu=document.createElement('div'); menu.id='dMenu'; var rows=[];
-    (function(){ var r=document.createElement('button'); r.type='button'; r.className='dmr'; r.innerHTML='<span class="dmi">👤</span><span class="dmt">Mi perfil<small>Tu foto, tus datos y tus álbumes</small></span><span class="dmc">›</span>'; r.addEventListener('click',function(){ closeDrawer(); showView('profile'); }); menu.appendChild(r); })();
+    (function(){ var r=document.createElement('button'); r.type='button'; r.className='dmr'; r.innerHTML='<span class="dmi">👤</span><span class="dmt">Mi perfil<small>Tu foto, tus datos y tus álbumes</small></span><span class="dmc">›</span>'; r.addEventListener('click',function(){ closeDrawer(); openSheet(myId,null,null,true); }); menu.appendChild(r); })();
     defs.forEach(function(d){ var s=secs[d[0]]; if(!s) return; s.classList.add('dpage'); var r=document.createElement('button'); r.type='button'; r.className='dmr'; r.innerHTML='<span class="dmi"></span><span class="dmt"></span><span class="dmc">›</span><i class="dmd hidden"></i>'; r.querySelector('.dmi').textContent=d[1]; r.querySelector('.dmt').appendChild(document.createTextNode(d[2])); var sm=document.createElement('small'); r.querySelector('.dmt').appendChild(sm); r.addEventListener('click',function(){ openPage(d[0],d[2]); }); menu.appendChild(r); rows.push([r,sm,d[3]]); });
     var first=body.querySelector('.dsec.dpage'); body.insertBefore(menu,first);
     var back=document.createElement('div'); back.id='dBack'; back.innerHTML='<button type="button">‹ Ajustes</button><b></b>'; body.insertBefore(back,body.firstChild);
