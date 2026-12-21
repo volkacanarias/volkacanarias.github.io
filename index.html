@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b460">
+<meta name="volka-build" content="b461">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1606,6 +1606,14 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   var oS=FS.DocumentReference.prototype.set; FS.DocumentReference.prototype.set=function(d){ var r=oS.apply(this,arguments); arch(this.path,d); return r; };
   var oA=FS.CollectionReference.prototype.add; FS.CollectionReference.prototype.add=function(d){ var r=oA.apply(this,arguments); r.then(function(ref){ arch(ref.path,d); },function(){}); return r; };
   var oB=FS.WriteBatch.prototype.set; FS.WriteBatch.prototype.set=function(ref,d){ var r=oB.apply(this,arguments); arch(ref.path,d); return r; };
+ }catch(e){}
+ try{ var RD={}, RDn=0, FS2=firebase.firestore;
+  var keyOf=function(q){ try{ var d=q._delegate||q, qq=d._query||d.query||null, cg=qq&&qq.collectionGroup; if(cg) return 'cg_'+cg; var p=(qq&&qq.path&&qq.path.canonicalString)?qq.path.canonicalString():((d._key&&d._key.path&&d._key.path.canonicalString)?d._key.path.canonicalString():String(d.path||'')); return String(p).split('/').map(function(x,i){ return i%2?'X':x; }).join('_').replace(/[^A-Za-z0-9_]/g,'')||'q'; }catch(e){ return 'q'; } };
+  var tally=function(key,sn){ try{ if(!sn||!sn.metadata||sn.metadata.fromCache) return; var n=0; if(typeof sn.docChanges==='function'){ sn.docChanges().forEach(function(c){ if(!(c.doc&&c.doc.metadata&&c.doc.metadata.hasPendingWrites)) n++; }); } else if(sn.exists&&!sn.metadata.hasPendingWrites) n=1; if(!n) return; RD[key]=(RD[key]||0)+n; RDn+=n; }catch(e){} };
+  var wrapOn=function(proto){ var o=proto&&proto.onSnapshot; if(typeof o!=='function'||o.__rd) return; var w=function(){ var a=Array.prototype.slice.call(arguments), key=keyOf(this); try{ for(var i=0;i<a.length;i++){ var x=a[i]; if(typeof x==='function'){ a[i]=(function(f){ return function(sn){ tally(key,sn); return f.apply(this,arguments); }; })(x); break; } if(x&&typeof x==='object'&&typeof x.next==='function'){ var y=Object.assign({},x); y.next=(function(f,own){ return function(sn){ tally(key,sn); return f.apply(own,arguments); }; })(x.next,x); a[i]=y; break; } } }catch(e){} return o.apply(this,a); }; w.__rd=1; proto.onSnapshot=w; };
+  wrapOn(FS2.Query.prototype); wrapOn(FS2.DocumentReference.prototype);
+  var flushRD=function(){ try{ if(!RDn) return; var u=firebase.auth().currentUser; if(!u) return; var dd=new Date(), day=dd.getFullYear()+('0'+(dd.getMonth()+1)).slice(-2)+('0'+dd.getDate()).slice(-2), c={}; Object.keys(RD).forEach(function(k){ c[k]=FS2.FieldValue.increment(RD[k]); }); RD={}; RDn=0; fdb.doc('rdstat/'+u.uid+'_'+day).set({uid:u.uid,day:day,ts:Date.now(),c:c},{merge:true}).catch(function(){}); }catch(e){} };
+  setInterval(flushRD,600000); document.addEventListener('visibilitychange',function(){ if(document.hidden) flushRD(); });
  }catch(e){} return fdb;})();return p;}
 window.claude={use:async function(n){try{if(n==='db')return await boot();if(n==='user'){await boot();return{id:async function(){return firebase.auth().currentUser.uid},can:async function(){return true}};}}catch(e){}return null;}};})();
 </script>
