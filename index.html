@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b418">
+<meta name="volka-build" content="b419">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2389,7 +2389,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function openMgr(mode){ mode=(mode==='priv')?'priv':'pub'; var isPub=mode==='pub'; var b=openForm(isPub?'Mis fotos':'🔒 Álbum privado'); b.style.gap='10px'; var adM=document.body.classList.contains('adult'); if(adM&&!isPub){ window.__fBackTo=null; $('sheet').classList.add('hidden'); } else if(!isPub&&!$('sheet').classList.contains('hidden')) window.__fBackTo=function(){ openMgr('pub'); };
       function hide(){ $('fOv').classList.add('hidden'); }
       var AP=window.__pa(isPub);
-      var tip=document.createElement('div'); tip.className='small'; tip.textContent=isPub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. La primera es la principal. Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':(adM?'Este álbum +18 es independiente del de VOLKA normal. Solo lo ven los animales a los que des acceso desde el chat (botón 🔑). Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).'); b.appendChild(tip);
+      var tip=document.createElement('div'); tip.className='small'; tip.textContent=isPub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. La primera es la principal. Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':(adM?'Este álbum +18 es independiente del de VOLKA normal. Solo lo ven los animales a los que des acceso desde el chat (botón 🔑). Hasta 20 fotos y 10 vídeos (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Hasta 20 fotos y 10 vídeos (hasta 1 min, alta calidad).'); b.appendChild(tip);
       if(!isPub){ var ab=document.createElement('button'); ab.type='button'; ab.className='main'; ab.textContent='👥 Gestionar accesos'; ab.style.width='100%'; b.appendChild(ab); ab.addEventListener('click',function(){
         var GC=adM?'aalbumgrants':'albumgrants'; b.textContent=''; var h=document.createElement('b'); h.textContent='Quién puede ver tu álbum privado'; b.appendChild(h);
         var nt=document.createElement('div'); nt.className='small'; nt.textContent=adM?'Solo se muestra el animal. Al quitar un acceso, esa persona no recibe ningún aviso.':'Al quitar un acceso, esa persona no recibe ningún aviso.'; b.appendChild(nt);
@@ -2422,13 +2422,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
             btn(s1.rw,TR,function(){ if(!confirm('¿Borrar esta foto?')) return; if(isPub){ hide(); doDel({kind:'img',id:x._id}); } else db.doc(AP+'/'+myId+'/p/'+x._id).delete().then(function(){ openMgr(mode); },function(){ alert('No se pudo borrar.'); }); },'48px','#d33');
             [[-1,'‹'],[1,'›']].forEach(function(d){ var j=idx+d[0]; if(j<0||j>=imgs.length) return; var ar=document.createElement('button'); ar.type='button'; ar.textContent=d[1]; ar.setAttribute('aria-label',d[0]<0?'Mover antes':'Mover después'); ar.style.cssText='position:absolute;top:6px;'+(d[0]<0?'right:42px':'right:6px')+';width:32px!important;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.3rem;line-height:1;padding:0;cursor:pointer;z-index:3'; ar.addEventListener('click',function(ev){ ev.stopPropagation(); var A=imgs[idx], B=imgs[j]; swapAnim(s1.c,cardsI[j],function(){ var col=db.collection('albums/'+myId+'/p'), bt=db.batch(); bt.set(col.doc(),{img:A.img,pub:isPub,ts:B.ts||0}); bt.set(col.doc(),{img:B.img,pub:isPub,ts:A.ts||0}); bt.delete(col.doc(A._id)); bt.delete(col.doc(B._id)); bt.commit().then(function(){ pubCache={}; if(isPub) reopenSheet(); openMgr(mode); },function(){ alert('No se pudo cambiar el orden.'); openMgr(mode); }); }); }); s1.ph.appendChild(ar); }); }
           gd.appendChild(s1.c); return s1.c; }
-        var cardsI=[];
+        var cardsI=[], PL=isPub?8:20, VL=isPub?4:10, TAB=(!isPub&&window.__mgrTab==='v')?'v':'f';
+        if(!isPub){ var sel=document.createElement('div'); sel.style.cssText='grid-column:1/-1;display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--bd2)'; [['f','📷 Fotos',imgs.length,PL],['v','🎥 Vídeos',vids.length,VL]].forEach(function(t){ var bt=document.createElement('button'); bt.type='button'; bt.textContent=t[1]+' '+t[2]+'/'+t[3]; var on=TAB===t[0]; bt.style.cssText='flex:1;padding:11px 6px;border-radius:11px;border:0;font:inherit;font-weight:800;font-size:.86rem;cursor:pointer;'+(on?'background:#c8f560;color:#111':'background:none;color:var(--fg)'); bt.addEventListener('click',function(){ if(TAB===t[0]) return; window.__mgrTab=t[0]; draw(arr); }); sel.appendChild(bt); }); gd.appendChild(sel); }
         if(main) mk(main,true,0);
-        imgs.forEach(function(x,i){ cardsI[i]=mk(x,false,i); });
-        vids.forEach(function(v0){ mk(v0,false,0); });
+        if(isPub||TAB==='f') imgs.forEach(function(x,i){ cardsI[i]=mk(x,false,i); });
+        if(isPub||TAB==='v') vids.forEach(function(v0){ mk(v0,false,0); });
         var n=imgs.length+((isPub&&main)?1:0);
-        for(var q=n;q<8;q++) slot('Añadir foto','➕','albFile');
-        for(var qv=vids.length;qv<4;qv++) slot('Añadir vídeo','🎥','albVidFile');
+        if(isPub||TAB==='f') for(var q=n;q<PL;q++) slot('Añadir foto','➕','albFile');
+        if(isPub||TAB==='v') for(var qv=vids.length;qv<VL;qv++) slot('Añadir vídeo','🎥','albVidFile');
         if(isPub){ var pv=shell(); pv.c.style.cursor='pointer'; pv.ph.style.cssText+=';background:#222 center/cover no-repeat;'; if(AVRE.test(myAvatar||'')) pv.ph.style.backgroundImage='url("'+myAvatar+'")'; var bl=document.createElement('div'); bl.style.cssText='position:absolute;inset:0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:2.2rem'; bl.textContent='🔒'; pv.ph.appendChild(bl); btn(pv.rw,'Álbum privado',function(){},null,null); pv.c.addEventListener('click',function(){ openMgr('priv'); }); gd.appendChild(pv.c); }
       }
       load(); }
@@ -2606,7 +2607,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('albTpriv').addEventListener('click',function(){ albTab='priv'; renderAlb(); });
   function renderAlb(){
     var pub=albTab==='pub'; $('albTpub').classList.toggle('on',pub); $('albTpriv').classList.toggle('on',!pub);
-    $('albHint').textContent=pub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).';
+    $('albHint').textContent=pub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Hasta 20 fotos y 10 vídeos (hasta 1 min, alta calidad).';
     var g=$('albGrid'); g.textContent='';
     var list=myPhotos.filter(function(x){ return (x.pub===true)===pub&&((typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid))); }).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
     var nImg=0, hasV=false, nVid=0; var vwM=list.map(function(x){ return {src:(typeof x.vid==='string'?x.vid:x.img),isVid:typeof x.vid==='string',rep:null,id:x._id}; }); var vwMK=function(id){ var k=0; vwM.forEach(function(z,q){ if(z.id===id) k=q; }); return k; };
@@ -2634,7 +2635,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
   $('albVidFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return; var pub=albTab==='pub', b=$('albAddVid'); b.disabled=true; b.textContent='⏳ Preparando vídeo…';
-    var vb='video_'+(pub?'pub':'priv'), vids4=[vb,vb+'2',vb+'3',vb+'4']; Promise.all(vids4.map(function(i){ return db.doc(window.__pa(pub)+'/'+myId+'/p/'+i).get(); })).then(function(gs){ var fi=-1; gs.forEach(function(g,q){ if(fi<0&&!g.exists) fi=q; }); if(fi<0) throw new Error('full'); var aref=db.doc(window.__pa(pub)+'/'+myId+'/p/'+vids4[fi]); return vidHQ(f,b,60).then(function(d){ return aref.set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(pub){ pubCache={}; reopenSheet(); } }); }); }).then(function(){ if(!pub&&window.__mgrPriv) window.__mgrPriv(); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else if(e&&e.message==='full') alert('Ya tienes 4 vídeos en este álbum.'); else alert('No se pudo subir el vídeo.'); }).then(renderAlb);
+    var vb='video_'+(pub?'pub':'priv'), vN=pub?4:10, vids4=[vb]; for(var vi=2;vi<=vN;vi++) vids4.push(vb+vi); Promise.all(vids4.map(function(i){ return db.doc(window.__pa(pub)+'/'+myId+'/p/'+i).get(); })).then(function(gs){ var fi=-1; gs.forEach(function(g,q){ if(fi<0&&!g.exists) fi=q; }); if(fi<0) throw new Error('full'); var aref=db.doc(window.__pa(pub)+'/'+myId+'/p/'+vids4[fi]); return vidHQ(f,b,60).then(function(d){ return aref.set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(pub){ pubCache={}; reopenSheet(); } }); }); }).then(function(){ if(!pub&&window.__mgrPriv) window.__mgrPriv(); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else if(e&&e.message==='full') alert(pub?'Ya tienes 4 vídeos en este álbum.':'Ya tienes 10 vídeos en este álbum.'); else alert('No se pudo subir el vídeo.'); }).then(renderAlb);
   });
   $('albFile').addEventListener('change',function(){
     var f=this.files&&this.files[0]; this.value=''; if(!f) return;
@@ -2754,7 +2755,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var box=$('galGrid'); $('galTitle').textContent=title; box.textContent='Cargando…'; $('gal').classList.remove('hidden');
     db.collection(window.__pa(pub)+'/'+uid+'/p').where('pub','==',pub).get().then(function(sn){
       box.textContent=''; box.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;align-content:start';
-      var nm0=title.split(' · ')[0], note=document.createElement('div'); note.className='small'; note.style.gridColumn='1/-1'; note.textContent=pub?'Galería de '+nm0+'.':'🔒 Álbum privado de '+nm0+'. Solo lo ves porque te ha dado acceso. Máximo 8 fotos y 4 vídeos.'; box.appendChild(note);
+      var nm0=title.split(' · ')[0], note=document.createElement('div'); note.className='small'; note.style.gridColumn='1/-1'; note.textContent=pub?'Galería de '+nm0+'.':'🔒 Álbum privado de '+nm0+'. Solo lo ves porque te ha dado acceso.'; box.appendChild(note);
       var arr=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }).filter(function(x){ return (typeof x.img==='string'&&IMGRE.test(x.img))||(typeof x.vid==='string'&&VIDRE.test(x.vid)); }).sort(function(a,b){return (a.ts||0)-(b.ts||0)});
       if(!arr.length){ note.textContent='Aún no hay fotos.'; return; }
       var vwI=[]; arr.forEach(function(x){ vwI.push({src:(typeof x.vid==='string'?x.vid:x.img),isVid:typeof x.vid==='string',rep:{mid:(window.__pa(pub)==='aalbums'?'aalbum:':'album:')+uid+'/'+x._id,uid:uid,name:title.split(' · ')[0]},id:x._id}); }); var vwK=function(id){ var k=0; vwI.forEach(function(z,q){ if(z.id===id) k=q; }); return k; };
