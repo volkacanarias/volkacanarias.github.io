@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b421">
+<meta name="volka-build" content="b422">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1375,7 +1375,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <button type="button" id="gBtn" class="main" style="background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:10px;border:0"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>
     <div id="gOk" class="small hidden" style="font-weight:700;color:#6fd36f"></div>
     <div id="orBox" class="small" style="margin:2px 0;opacity:.7">— o con tu email —</div>
-    <input id="nameIn" maxlength="24" placeholder="Tu nombre de usuario (sin espacios)" autocomplete="off">
+    <input id="nameIn" name="vk_apodo" maxlength="24" placeholder="Tu apodo (sin espacios)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly>
     <div id="emBox" style="display:flex;flex-direction:column;gap:8px">
     <input id="emIn" type="email" placeholder="Tu email" autocomplete="off" inputmode="email" readonly>
     <input id="pwIn" type="password" minlength="6" placeholder="Crea una contraseña (mínimo 6)" autocomplete="off" readonly>
@@ -1439,7 +1439,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
       <div class="hidden">
       <div style="display:flex;align-items:center;gap:12px"><button class="av big" id="avMenu" type="button" aria-label="Cambiar foto"></button>
         <div style="display:flex;flex-direction:column;gap:6px;flex:1"><button class="main" id="photoChange" type="button" style="font-size:.8rem;padding:8px 10px">⭐ Seleccionar principal</button><button class="main" id="photoDel" type="button" style="font-size:.8rem;padding:8px 10px">Quitar foto</button></div></div>
-      </div><div class="hidden" id="peHold"><div id="profEditBox" class="hidden pebox"><input id="nameEdit" maxlength="24" placeholder="Tu nombre de usuario (sin espacios)" autocomplete="nickname">
+      </div><div class="hidden" id="peHold"><div id="profEditBox" class="hidden pebox"><input id="nameEdit" name="vk_apodo2" maxlength="24" placeholder="Tu apodo (sin espacios)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly>
       <select id="gEdit" aria-label="Tu género"></select>
       <div class="small">Estoy interesado en:</div>
       <div class="chips" id="intoEdit"></div>
@@ -1844,11 +1844,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(Object.keys(profiles||{}).some(function(id){ var p=profiles[id]; return id!==myId&&p&&typeof p.name==='string'&&hnd(p.name).toLowerCase()===kk; })) return Promise.resolve(true);
     return Promise.resolve(db||(window.claude&&window.claude.use?window.claude.use('db'):null)).then(function(d0){ if(!d0) return false; var pr=d0.collection('profiles');
       return Promise.all([pr.where('lname','==',kk).limit(5).get(),pr.where('name','in',vs).limit(10).get()]).then(function(r){ return r.some(function(sn){ return sn.docs.some(function(d){ return d.id!==myId&&!(profiles[d.id]===undefined&&false); }); }); }); }).catch(function(){ return false; }); }
+  function looksEmail(t){ t=String(t||'').trim(); return /@/.test(t)||/\.(com|es|net|org|eu|info|co|io)$/i.test(t); }
   function nameLive(inp,id){ var st=document.getElementById(id); if(!st){ st=document.createElement('div'); st.id=id; st.style.cssText='font-size:.8rem;font-weight:700;text-align:left;padding:0 6px;min-height:1.1em'; inp.insertAdjacentElement('afterend',st); } var tm=0, seq=0;
-    inp.addEventListener('input',function(){ clearTimeout(tm); var v=hnd(inp.value.trim()), n=++seq; if(!inp.value.trim()||(inp===$('nameEdit')&&v.toLowerCase()===hnd(myName).toLowerCase())){ st.textContent=''; return; } st.style.color='#888'; st.textContent='Comprobando…'; tm=setTimeout(function(){ nameTaken(v).then(function(t){ if(n!==seq) return; st.style.color=t?'#e5303a':'#1f9d4c'; st.textContent=t?'✕ @'+v+' ya está usado':'✓ @'+v+' está disponible'; }); },350); }); }
+    inp.addEventListener('input',function(){ clearTimeout(tm); var v=hnd(inp.value.trim()), n=++seq; if(looksEmail(inp.value)){ st.style.color='#e5303a'; st.textContent='✕ No puede ser un email. Elige un apodo'; return; } if(!inp.value.trim()||(inp===$('nameEdit')&&v.toLowerCase()===hnd(myName).toLowerCase())){ st.textContent=''; return; } st.style.color='#888'; st.textContent='Comprobando…'; tm=setTimeout(function(){ nameTaken(v).then(function(t){ if(n!==seq) return; st.style.color=t?'#e5303a':'#1f9d4c'; st.textContent=t?'✕ @'+v+' ya está usado':'✓ @'+v+' está disponible'; }); },350); }); }
   nameLive($('nameIn'),'nameChk'); nameLive($('nameEdit'),'nameChk2');
   $('saveProf').addEventListener('click',function(e){ var btn=this; if(btn._ok){ btn._ok=false; return; } var nn=hnd($('nameEdit').value.trim()); if(!$('nameEdit').value.trim()||nn.toLowerCase()===hnd(myName).toLowerCase()) return; e.stopImmediatePropagation(); e.preventDefault(); btn.disabled=true; nameTaken(nn).then(function(t){ btn.disabled=false; if(t){ profMsg('Ese nombre de usuario ya está cogido. Prueba con otro.'); return; } btn._ok=true; btn.click(); }); },true);
-  $('nameForm').addEventListener('submit',function(e){ var f=this; if(f._ok){ f._ok=false; return; } var nn=hnd($('nameIn').value.trim()); if(!$('nameIn').value.trim()) return; e.stopImmediatePropagation(); e.preventDefault(); nameTaken(nn).then(function(t){ if(t){ var m=$('lMsg'); if(m){ m.classList.remove('hidden'); m.textContent='Ese nombre de usuario ya está cogido. Prueba con otro.'; } else alert('Ese nombre de usuario ya está cogido.'); return; } f._ok=true; if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit',{cancelable:true})); }); },true);
+  $('nameForm').addEventListener('submit',function(e){ var f=this; if(f._ok){ f._ok=false; return; } var nn=hnd($('nameIn').value.trim()); if(!$('nameIn').value.trim()) return; e.stopImmediatePropagation(); e.preventDefault(); if(looksEmail($('nameIn').value)){ var m0=$('lMsg'); if(m0){ m0.classList.remove('hidden'); m0.style.color='#ff6b6b'; m0.textContent='El nombre no puede ser un email. Elige un apodo (por ejemplo: Jugar2).'; try{ m0.scrollIntoView({block:'center'}); }catch(x){} } else alert('El nombre no puede ser un email. Elige un apodo.'); return; } nameTaken(nn).then(function(t){ if(t){ var m=$('lMsg'); if(m){ m.classList.remove('hidden'); m.textContent='Ese nombre de usuario ya está cogido. Prueba con otro.'; } else alert('Ese nombre de usuario ya está cogido.'); return; } f._ok=true; if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit',{cancelable:true})); }); },true);
 
   var ONL=25*60000;
   function online(v){ return num(v.seen)&&Date.now()-v.seen<ONL; }
@@ -2570,7 +2571,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('ageIn').value=myAge||''; $('bioIn').value=myBio;
   function profMsg(t){ $('profMsg').textContent=t; }
   $('saveProf').addEventListener('click',function(){
-    var nn=hnd($('nameEdit').value.trim()); if(!$('nameEdit').value.trim()){ profMsg('El nombre de usuario no puede estar vacío.'); return; } $('nameEdit').value=nn;
+    var nn=hnd($('nameEdit').value.trim()); if(!$('nameEdit').value.trim()){ profMsg('El nombre de usuario no puede estar vacío.'); return; } if(looksEmail($('nameEdit').value)){ profMsg('El nombre no puede ser un email. Elige un apodo.'); return; } $('nameEdit').value=nn;
     var raw=$('ageIn').value.trim(), a=raw?parseInt(raw,10):null;
     if(raw&&!(a>=18&&a<=99)){ profMsg('La edad debe estar entre 18 y 99.'); return; }
     if(a&&!ageOk){ profMsg('Para poner tu edad marca antes “Tengo 18 años o más”.'); return; }
@@ -4936,7 +4937,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   });
 })();
 
-;(function(){ ['emIn','pwIn'].forEach(function(id){ var e=document.getElementById(id); if(!e) return; function un(){ if(e.hasAttribute('readonly')){ e.removeAttribute('readonly'); } } e.addEventListener('touchstart',un,{passive:true}); e.addEventListener('mousedown',un); e.addEventListener('focus',function(){ if(e.hasAttribute('readonly')){ var v=e; v.blur(); v.removeAttribute('readonly'); setTimeout(function(){ v.focus(); },30); } }); }); })();
+;(function(){ ['emIn','pwIn','nameIn','nameEdit'].forEach(function(id){ var e=document.getElementById(id); if(!e) return; function un(){ if(e.hasAttribute('readonly')){ e.removeAttribute('readonly'); } } e.addEventListener('touchstart',un,{passive:true}); e.addEventListener('mousedown',un); e.addEventListener('focus',function(){ if(e.hasAttribute('readonly')){ var v=e; v.blur(); v.removeAttribute('readonly'); setTimeout(function(){ v.focus(); },30); } }); }); })();
 
 ;(function(){
   var b=document.getElementById('acG'); if(!b) return;
