@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b455">
+<meta name="volka-build" content="b456">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1328,7 +1328,7 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 #eyeBtn{position:fixed;right:14px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:40;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s,bottom .3s;padding:0;cursor:pointer}#eyeBtn.on{opacity:1;transform:none;pointer-events:auto}body.eyeop #eyeBtn{z-index:100002}#eyeBtn:active{transform:scale(.92)}#eyeBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}body.navslim #eyeBtn{bottom:calc(124px + env(safe-area-inset-bottom,0px))}body.eyeup #eyeBtn{bottom:calc(204px + env(safe-area-inset-bottom,0px))}body.eyeup.navslim #eyeBtn{bottom:calc(182px + env(safe-area-inset-bottom,0px))}:root:not([data-theme=dark]) #eyeBtn{color:#111}
 .dtheart{position:absolute;z-index:6;font-size:84px;line-height:1;transform:translate(-50%,-50%) scale(.3);pointer-events:none;animation:dth .8s ease-out forwards;filter:drop-shadow(0 4px 12px #0008)}@keyframes dth{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}60%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 #eyeBtn{-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -6px 12px rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.32)}#eyeBtn svg{stroke-width:2.4;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}:root:not([data-theme=dark]) #eyeBtn{color:#111;border-color:rgba(0,0,0,.14);background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.22))}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #eyeBtn{color:#fff;border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}}:root[data-theme=dark] #eyeBtn{color:#fff;border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}
-@keyframes alsu{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}@keyframes alsd{from{transform:translateY(-60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes alsu{from{transform:translateY(100%)}to{transform:none}}@keyframes alsd{from{transform:translateY(-100%)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -3656,12 +3656,15 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function grow(){ if(o.classList.contains('big')){ inp.style.height=''; return; } inp.style.height='auto'; inp.style.height=Math.min(120,Math.max(46,inp.scrollHeight))+'px'; inp.style.overflowY=inp.scrollHeight>122?'auto':'hidden'; } inp.addEventListener('input',grow);
     xp.addEventListener('click',function(){ var b=o.classList.toggle('big'); xp.innerHTML=b?CI:XI; xp.setAttribute('aria-label',b?'Reducir':'Ampliar'); grow(); try{ inp.focus(); }catch(_){} });
     if(cfg&&cfg.nomedia) pb.style.display='none'; var rpl=document.createElement('div'); rpl.className='alt-rpl'; rpl.style.display='none'; o.appendChild(top); o.appendChild(sc); o.appendChild(pvw); o.appendChild(rpl); o.appendChild(bar); document.body.appendChild(o);
-    if(ANIM) o.style.animation=(ANIM==='up'?'alsu':'alsd')+' .26s cubic-bezier(.2,.8,.2,1) both';
+    if(ANIM) o.style.animation=(ANIM==='up'?'alsu':'alsd')+' .32s cubic-bezier(.2,.8,.2,1) both';
     if(SRC){ (function(){ var t0=null, busy=false;
       function sib(d){ var s=SRC; do{ s=d>0?s.nextElementSibling:s.previousElementSibling; }while(s&&!(s._x&&!s._x.eph&&s._x.k!=='ig')); return s; }
       function pos(){ var all=Array.prototype.filter.call(SRC.parentNode.children,function(c){ return c._x&&!c._x.eph&&c._x.k!=='ig'; }); return (all.indexOf(SRC)+1)+' de '+all.length; }
-      function go(d){ if(busy) return; var n=sib(d); if(!n){ showToastText(d>0?'Es el último instante':'Es el primero',1400); return; } busy=true; o.style.transition='transform .22s ease,opacity .22s ease'; o.style.transform='translateY('+(d>0?'-':'')+'60%)'; o.style.opacity='0';
-        setTimeout(function(){ try{ close(); }catch(_){ o.remove(); } window.__alSrc=n; window.__alAnim=d>0?'up':'down'; var e2=(e&&e===SRC)?n:(e?document.createElement('div'):null); openAlisio(n._x,e2,adult); var ps=0; try{ var all=Array.prototype.filter.call(n.parentNode.children,function(c){ return c._x&&!c._x.eph&&c._x.k!=='ig'; }); ps=all.indexOf(n)+1; showToastText((d>0?'⬆ Siguiente · ':'⬇ Anterior · ')+ps+' de '+all.length,1300); }catch(_){} },230); }
+      function go(d){ if(busy) return; var n=sib(d); if(!n){ showToastText(d>0?'Es el último instante':'Es el primero',1400); return; } busy=true;
+        o.id='alThOld'; window.__alSrc=n; window.__alAnim=d>0?'up':'down'; var e2=(e&&e===SRC)?n:(e?document.createElement('div'):null); openAlisio(n._x,e2,adult);
+        o.style.transition='transform .32s cubic-bezier(.2,.8,.2,1)'; o.style.pointerEvents='none'; requestAnimationFrame(function(){ o.style.transform='translateY('+(d>0?'-100%':'100%')+')'; });
+        setTimeout(function(){ try{ close(); }catch(_){ o.remove(); } },360);
+        try{ var all=Array.prototype.filter.call(n.parentNode.children,function(c){ return c._x&&!c._x.eph&&c._x.k!=='ig'; }); showToastText((d>0?'⬆ Siguiente · ':'⬇ Anterior · ')+(all.indexOf(n)+1)+' de '+all.length,1300); }catch(_){} }
       o.addEventListener('touchstart',function(ev){ t0=null; if(ev.touches.length!==1) return; var tg=ev.target; if(!(tg.closest&&tg.closest('.imd,.alt-img,.alt-rimg,.alp'))||tg.closest('button,a,video')) return; t0={x:ev.touches[0].clientX,y:ev.touches[0].clientY}; },{passive:true});
       o.addEventListener('touchend',function(ev){ if(!t0) return; var t=ev.changedTouches[0], dy=t.clientY-t0.y, dx=t.clientX-t0.x; t0=null; if(Math.abs(dy)>70&&Math.abs(dy)>Math.abs(dx)*1.6) go(dy<0?1:-1); },{passive:true});
       try{ if(!localStorage.getItem('volka_alhint')){ localStorage.setItem('volka_alhint','1'); setTimeout(function(){ showToastText('↕ Desliza hacia arriba o abajo sobre la foto para ver el siguiente',2600); },500); } }catch(_){}
