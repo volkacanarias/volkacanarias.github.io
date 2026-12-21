@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b449">
+<meta name="volka-build" content="b450">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2410,7 +2410,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var AP=window.__pa(isPub);
       var tip=document.createElement('div'); tip.className='small'; tip.textContent=isPub?'Tu galería: estas fotos salen al deslizar sobre tu foto cuando alguien abre tu perfil. La primera es la principal. Máximo 8 fotos y 4 vídeos (hasta 1 min, alta calidad).':(adM?'Este álbum +18 es independiente del de VOLKA normal. Solo lo ven los animales a los que des acceso desde el chat (botón 🔑). Hasta 20 fotos y 10 vídeos (hasta 1 min, alta calidad).':'El álbum privado solo lo ven las personas a las que tú des acceso desde el chat privado (botón 🔑). Hasta 20 fotos y 10 vídeos (hasta 1 min, alta calidad).'); b.appendChild(tip);
       if(!isPub){ var ab=document.createElement('button'); ab.type='button'; ab.className='main'; ab.textContent='👥 Gestionar accesos'; ab.style.width='100%'; b.appendChild(ab); ab.addEventListener('click',function(){
-        var GC=adM?'aalbumgrants':'albumgrants'; b.textContent=''; var h=document.createElement('b'); h.textContent='Quién puede ver tu álbum privado'; b.appendChild(h);
+        var GC=adM?'aalbumgrants':'albumgrants'; window.__fBackTo=function(){ openMgr('priv'); }; b.textContent=''; var h=document.createElement('b'); h.textContent='Quién puede ver tu álbum privado'; b.appendChild(h);
         var nt=document.createElement('div'); nt.className='small'; nt.textContent=adM?'Solo se muestra el animal. Al quitar un acceso, esa persona no recibe ningún aviso.':'Al quitar un acceso, esa persona no recibe ningún aviso.'; b.appendChild(nt);
         var lst=document.createElement('div'); lst.style.cssText='display:flex;flex-direction:column;gap:8px'; b.appendChild(lst); lst.textContent='Cargando…';
         var all=document.createElement('button'); all.type='button'; all.textContent='Quitar acceso a todos'; all.style.cssText='width:100%;padding:11px;border-radius:12px;border:1.5px solid #d33;background:none;color:#d33;font:inherit;font-weight:700;cursor:pointer;display:none'; b.appendChild(all);
