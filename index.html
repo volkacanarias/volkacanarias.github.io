@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b420">
+<meta name="volka-build" content="b421">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4684,6 +4684,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   try{ if(vis&&navigator.geolocation&&navigator.permissions){ navigator.permissions.query({name:'geolocation'}).then(function(st){ if(st.state==='granted') navigator.geolocation.getCurrentPosition(function(p){ loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)}; persistLoc(); saveAvatar(); },function(){},{timeout:10000,maximumAge:300000}); }).catch(function(){}); } }catch(e){}
   var sa=store('volka_avatar'); if(sa&&AVRE.test(sa)){ myAvatar=sa; pendingAvatar=true; }
   refreshMine();
+  var exRfT=0;
+  window.__exRefresh=function(){ if(Date.now()-exRfT<8000) return; exRfT=Date.now();
+    try{ if(vis&&navigator.geolocation) navigator.geolocation.getCurrentPosition(function(p){ if(!p||!p.coords||p.coords.accuracy>1500) return; loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)}; persistLoc(); saveAvatar(); try{ renderNear(); }catch(e){} try{ if(!$('vExplore').classList.contains('hidden')) renderExplore(true); }catch(e){} },function(){},{timeout:9000,maximumAge:0}); }catch(e){}
+    if(db) db.collection('profiles').orderBy('seen','desc').limit(60).get().then(function(sn){ mergeP(sn.docs); try{ upd24(); }catch(e){} try{ if(!$('vExplore').classList.contains('hidden')) renderExplore(true); }catch(e){} },function(){});
+  };
   /* ===== Cuenta con email ===== */
   var acMode='save';
   function acUser(){ try{ return firebase.auth().currentUser; }catch(e){ return null; } }
@@ -4877,6 +4882,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     v.addEventListener('touchend',end,{passive:true}); v.addEventListener('touchcancel',end,{passive:true});
   }
   var h=document.getElementById('vHome'); if(h) mk(h,function(){ return true; },function(){ window.__hiRefresh&&window.__hiRefresh(); });
+  var ex=document.getElementById('vExplore'); if(ex) mk(ex,function(){ return true; },function(){ window.__exRefresh&&window.__exRefresh(); });
   var c=document.getElementById('vCruising'); if(c) mk(c,function(){ var p=document.getElementById('adP3'); return !!p&&!p.classList.contains('hidden'); },function(){ window.__adRefresh&&window.__adRefresh(); });
 })();
 
