@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b419">
+<meta name="volka-build" content="b420">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4435,7 +4435,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function upd24(){ try{ var q=db.collection('profiles').where('seen','>',Date.now()-864e5); if(typeof q.count==='function'){ q.count().get().then(function(r){ on24=r.data().count; if(!$('vHome').classList.contains('hidden')) renderHome(); }).catch(function(){}); } }catch(e){} }
   function subscribeProfiles(){
     var f1=true,f2=true,f3=true;
-    db.doc('profiles/'+myId).onSnapshot(function(d){ var prevP=Object.assign({},profiles); if(d.exists){ var v=d.data(); if(v) profiles[myId]=v; } profilesLoaded=true; f1=false; afterProfiles(prevP,false); },function(){ profilesLoaded=true; });
+    db.doc('profiles/'+myId).onSnapshot(function(d){ var prevP=Object.assign({},profiles); if(d.exists){ var v=d.data(); if(v) profiles[myId]=v; try{ if(v&&typeof v.name==='string'&&v.name&&myName&&v.name!==myName&&!d.metadata.hasPendingWrites&&!d.metadata.fromCache){ myName=v.name; store('volka_name',v.name); if(typeof refreshMine==='function') refreshMine(); } }catch(e){} } profilesLoaded=true; f1=false; afterProfiles(prevP,false); },function(){ profilesLoaded=true; });
     db.collection('profiles').where('seen','>',Date.now()-ONL).onSnapshot(function(sn){ var prevP=Object.assign({},profiles); mergeP(sn.docs); afterProfiles(prevP,!f2); f2=false; },function(){});
     db.collection('profiles').where('joined','>',Date.now()-48*36e5).onSnapshot(function(sn){ var prevP=Object.assign({},profiles); mergeP(sn.docs); afterProfiles(prevP,!f3); f3=false; },function(){});
     exLoadPage(function(){ afterProfiles(Object.assign({},profiles),false); });
