@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b423">
+<meta name="volka-build" content="b424">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2413,7 +2413,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       function btn(rw,t,fn,w,col,sz){ var x=document.createElement('button'); x.type='button'; x.innerHTML=t; x.style.cssText='height:44px;border:0;background:none;color:'+(col||'var(--fg)')+';font:inherit;font-weight:700;font-size:'+(sz||'.75rem')+';line-height:1.1;cursor:pointer;padding:0 4px;'+(w?'width:'+w+';flex:none;border-left:1px solid var(--bd2)':'flex:1'); x.addEventListener('click',function(ev){ fn(ev.currentTarget); }); rw.appendChild(x); return x; }
       function swapAnim(e1,e2,cb){ var r1=e1.getBoundingClientRect(), r2=e2.getBoundingClientRect(); [e1,e2].forEach(function(e){ e.style.transition='transform .45s cubic-bezier(.2,.8,.2,1)'; e.style.position='relative'; e.style.zIndex='2'; }); e1.style.transform='translate('+(r2.left-r1.left)+'px,'+(r2.top-r1.top)+'px)'; e2.style.transform='translate('+(r1.left-r2.left)+'px,'+(r1.top-r2.top)+'px)'; setTimeout(cb,500); }
       var LKBG='url("data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><text x="6" y="28" font-size="22" transform="rotate(-25 20 20)" opacity=".28">🔒</text><text x="38" y="58" font-size="22" transform="rotate(-25 50 50)" opacity=".28">🔒</text></svg>')+'")';
-      function slot(lbl,ic,inp){ var s0=shell(); s0.c.style.border='1px dashed var(--bd2)'; s0.ph.style.cssText+=';background:none;color:var(--fg);opacity:.85;flex-direction:column;gap:4px;border:0'; if(!isPub) s0.ph.style.cssText+=';opacity:1;background:'+LKBG; s0.ph.innerHTML='<span style="font-size:2.2rem;line-height:1">'+ic+'</span>'; btn(s0.rw,lbl,function(){},null,null); s0.c.style.cursor='pointer'; s0.c.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } albTab=isPub?'pub':'priv'; sheetCtx.goLast=true; hide(); $(inp).click(); }); gd.appendChild(s0.c); }
+      function slot(lbl,ic,inp){ var s0=shell(); s0.c.style.border='1px dashed var(--bd2)'; s0.ph.style.cssText+=';background:none;color:var(--fg);opacity:.85;flex-direction:column;gap:4px;border:0'; if(!isPub) s0.ph.style.cssText+=';opacity:1;background:'+LKBG; s0.ph.innerHTML='<span style="font-size:2.2rem;line-height:1">'+ic+'</span>'; btn(s0.rw,lbl,function(){},null,null); s0.c.style.cursor='pointer'; s0.c.addEventListener('click',function(){ if(!ageOk){ alert('Marca antes “Tengo 18 años o más” en el menú ☰.'); return; } if(window.__albUp){ alert('Espera a que termine la subida que está en marcha.'); return; } albTab=isPub?'pub':'priv'; if(isPub){ sheetCtx.goLast=true; hide(); } $(inp).click(); }); gd.appendChild(s0.c); }
       function draw(arr){ gd.textContent=''; var main=null, imgs=[], vids=[];
         arr.forEach(function(x){ if(isPub&&x._id==='main') main=x; else if(typeof x.vid==='string') vids.push(x); else imgs.push(x); });
         if(isPub&&!main&&AVRE.test(myAvatar||'')) main={_id:null,img:myAvatar,avatar:true};
@@ -2638,14 +2638,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     $('albVidFile').click();
   });
   $('albVidFile').addEventListener('change',function(){
-    var f=this.files&&this.files[0]; this.value=''; if(!f) return; var pub=albTab==='pub', b=$('albAddVid'); b.disabled=true; b.textContent='⏳ Preparando vídeo…';
-    var vb='video_'+(pub?'pub':'priv'), vN=pub?4:10, vids4=[vb]; for(var vi=2;vi<=vN;vi++) vids4.push(vb+vi); Promise.all(vids4.map(function(i){ return db.doc(window.__pa(pub)+'/'+myId+'/p/'+i).get(); })).then(function(gs){ var fi=-1; gs.forEach(function(g,q){ if(fi<0&&!g.exists) fi=q; }); if(fi<0) throw new Error('full'); var aref=db.doc(window.__pa(pub)+'/'+myId+'/p/'+vids4[fi]); return vidHQ(f,b,60).then(function(d){ return aref.set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(pub){ pubCache={}; reopenSheet(); } }); }); }).then(function(){ if(!pub&&window.__mgrPriv) window.__mgrPriv(); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else if(e&&e.message==='full') alert(pub?'Ya tienes 4 vídeos en este álbum.':'Ya tienes 10 vídeos en este álbum.'); else alert('No se pudo subir el vídeo.'); }).then(renderAlb);
+    var f=this.files&&this.files[0]; this.value=''; if(!f) return; window.__albUp=1; var pub=albTab==='pub', b=$('albAddVid'); b.disabled=true; b.textContent='⏳ Preparando vídeo…';
+    var vb='video_'+(pub?'pub':'priv'), vN=pub?4:10, vids4=[vb]; for(var vi=2;vi<=vN;vi++) vids4.push(vb+vi); Promise.all(vids4.map(function(i){ return db.doc(window.__pa(pub)+'/'+myId+'/p/'+i).get(); })).then(function(gs){ var fi=-1; gs.forEach(function(g,q){ if(fi<0&&!g.exists) fi=q; }); if(fi<0) throw new Error('full'); var aref=db.doc(window.__pa(pub)+'/'+myId+'/p/'+vids4[fi]); return vidHQ(f,b,60).then(function(d){ return aref.set({vid:d,pub:pub,ts:Date.now()}).then(function(){ if(pub){ pubCache={}; reopenSheet(); } }); }); }).then(function(){ if(!pub&&window.__mgrPriv) window.__mgrPriv(); }).catch(function(e){ if(e&&e.message&&['norec','big','read','play'].indexOf(e.message)>=0) vidErr(e); else if(e&&e.message==='full') alert(pub?'Ya tienes 4 vídeos en este álbum.':'Ya tienes 10 vídeos en este álbum.'); else alert('No se pudo subir el vídeo.'); }).then(function(){ window.__albUp=0; renderAlb(); });
   });
   $('albFile').addEventListener('change',function(){
-    var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+    var f=this.files&&this.files[0]; this.value=''; if(!f) return; window.__albUp=1;
     compressImg(f,[1280,1080,900,720,560],420000,0.66).then(function(d){
       var pb=(albTab==='pub'); return db.collection(window.__pa(pb)+'/'+myId+'/p').add({img:d,pub:pb,ts:Date.now()}).then(function(){ if(pb){ pubCache={}; reopenSheet(); } else if(window.__mgrPriv) window.__mgrPriv(); });
-    }).catch(function(){ alert('No se pudo subir la foto. Prueba con otra imagen.'); });
+    }).catch(function(){ alert('No se pudo subir la foto. Prueba con otra imagen.'); }).then(function(){ window.__albUp=0; });
   });
 
   /* vídeos grandes en trozos (instantes: vchunks, historias: schunks) */
