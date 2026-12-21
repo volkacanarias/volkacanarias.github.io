@@ -58,6 +58,7 @@ if (require.main === module) (async () => {
   const db = admin.firestore(), now = Date.now();
   const cfgRef = db.doc('statshare_cfg/on'), cfg = await cfgRef.get();
   if (!cfg.exists || cfg.data().on !== true || !/^[0-9a-f]{32}$/.test(cfg.data().id || '') || !/^[0-9a-f]{64}$/.test(cfg.data().key || '')) { console.log('Estadisticas compartidas: desactivado.'); return; }
+  if (now - (+cfg.data().last || 0) < 30 * 60000) { console.log('Estadisticas: se actualizaron hace menos de 30 min.'); return; }
   if (process.env.FORCE !== '1' && Math.floor(now / 60000) % 15 >= 5) { console.log('Estadisticas: toca en otro momento (cada 15 min).'); return; }
   const c = cfg.data(), cacheDoc = await db.doc('statshare_cfg/cache').get(), cache = cacheDoc.exists ? (cacheDoc.data() || {}) : {};
   const ks = dayKeys(now), cd = cache.days || {}, firstMissing = ks.find((k) => !(cd[k] && cd[k].fin));
