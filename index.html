@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b431">
+<meta name="volka-build" content="b432">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2686,7 +2686,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var url=URL.createObjectURL(f), v=document.createElement('video'), dur=0, st=0, ln=MX, fin=false, th=null;
     v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.preload='auto'; v.src=url;
     function done(r){ if(fin) return; fin=true; try{ v.pause(); }catch(e){} try{ if(th){ th.pause(); th.removeAttribute('src'); th.load(); } }catch(e){} URL.revokeObjectURL(url); ov.remove(); res(r); }
-    var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:100;background:#0b0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#fff;text-align:center;overflow:auto;box-sizing:border-box';
+    var ov=document.createElement('div'); ov.id='vkTrim'; ov.style.cssText='position:fixed;inset:0;z-index:100;background:#0b0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 34px;color:#fff;text-align:center;overflow:auto;box-sizing:border-box';
     function t(m){ var d=document.createElement('div'); d.textContent=m; return d; }
     function fmt(x){ x=Math.max(0,Math.round(x)); return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2); }
     function fallback(){ done({start:0,len:MX,blob:BL}); }
@@ -2733,7 +2733,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       ov.appendChild(info); ov.appendChild(q);
       var row=document.createElement('div'); row.style.cssText='display:flex;gap:10px;margin-top:6px';
       var ok=document.createElement('button'); ok.type='button'; ok.className='main'; ok.textContent='Usar este trozo'; ok.style.cssText='padding:12px 20px'; ok.addEventListener('click',function(){ done({start:st,len:ln,blob:BL}); });
-      var no=document.createElement('button'); no.type='button'; no.textContent='Cancelar'; no.style.cssText='background:none;border:1.5px solid #fff6;color:#fff;border-radius:999px;padding:12px 18px;font:inherit'; no.addEventListener('click',function(){ done(null); });
+      var no=document.createElement('button'); no.type='button'; no.className='vkTc'; no.textContent='Cancelar'; no.style.cssText='background:none;border:1.5px solid #fff6;color:#fff;border-radius:999px;padding:12px 18px;font:inherit'; no.addEventListener('click',function(){ done(null); });
       row.appendChild(ok); row.appendChild(no); ov.appendChild(row);
       v.addEventListener('timeupdate',function(){ if(drag) return; if(v.currentTime>=st+ln-0.05||v.currentTime<st-0.3){ try{ v.currentTime=st; }catch(e){} } ph.style.left=px(Math.max(st,Math.min(st+ln,v.currentTime)))-1+'px'; });
       v.addEventListener('click',function(){ if(v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); } else v.pause(); });
@@ -4837,7 +4837,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 (function(){
   function vis(id){ var e=document.getElementById(id); if(!e||e.classList.contains('hidden')) return null; var cs=getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden') return null; return e; }
   function clk(sel){ var b=document.querySelector(sel); if(b){ b.click(); return true; } return false; }
-  function closeTop(noHome){
+  function closeTop(noHome){ var vt=document.getElementById('vkTrim'); if(vt){ var cb=vt.querySelector('.vkTc'); if(cb) cb.click(); return true; } if(window.__albUp){ return true; }
     var b=document.activeElement; if(b&&/^(INPUT|TEXTAREA)$/.test(b.tagName)){ try{ b.blur(); }catch(e){} }
     if(vis('viewer')) return clk('#viewerX');
     var xm=document.getElementById('adMenu'); if(xm){ xm.remove(); return true; }
