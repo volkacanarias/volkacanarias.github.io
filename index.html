@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b440">
+<meta name="volka-build" content="b441">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4914,6 +4914,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var iv=setInterval(function(){ var el=Date.now()-t0; if((el>1000&&ready())||el>4500){ clearInterval(iv); go(); } },150);
 })();
 ;(function(){var a=document.getElementById('delShow'),b=document.getElementById('delMe');if(a&&b)a.addEventListener('click',function(){a.style.display='none';b.style.display='';});})();
+
+;(function(){ try{ if(!('IntersectionObserver' in window)) return;
+  var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(!en.isIntersecting||en.intersectionRatio<0.35){ var v=en.target; try{ if(!v.paused) v.pause(); }catch(e){} } }); },{threshold:[0,.35,.6]});
+  function scan(n){ if(!n||n.nodeType!==1) return; var l=n.tagName==='VIDEO'?[n]:n.querySelectorAll?n.querySelectorAll('video'):[]; for(var i=0;i<l.length;i++){ var v=l[i]; if(v.__ioP||!v.closest||!v.closest('.ins')) continue; v.__ioP=1; io.observe(v); } }
+  new MutationObserver(function(ms){ ms.forEach(function(m){ for(var i=0;i<m.addedNodes.length;i++) scan(m.addedNodes[i]); }); }).observe(document.body,{childList:true,subtree:true});
+  scan(document.body);
+}catch(e){} })();
 
 ;(function(){
   var btn=document.createElement('button'); btn.id='upBtn'; btn.type='button'; btn.setAttribute('aria-label','Subir al principio'); btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>'; document.body.appendChild(btn);
