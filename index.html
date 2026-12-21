@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b444">
+<meta name="volka-build" content="b445">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2614,12 +2614,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     });
   }
   $('albBtn').addEventListener('click',function(){
-    closeDrawer(); if(true){ if($('sheet').classList.contains('hidden')||!window.__mgrPriv){ openSheet(myId,null,null,true); setTimeout(function(){ if(window.__mgrPriv) window.__mgrPriv(); },350); } else window.__mgrPriv(); return; } albTab='priv'; $('albums').classList.remove('hidden');
-    if(albUnsub) albUnsub();
-    albUnsub=db.collection('albums/'+myId+'/p').onSnapshot(function(sn){
-      myPhotos=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }); renderAlb();
-    },function(){ $('albGrid').textContent='No se pudieron cargar tus fotos.'; });
-    renderAlb();
+    closeDrawer(); if(true){ if($('sheet').classList.contains('hidden')||!window.__mgrPriv){ openSheet(myId,null,null,true); setTimeout(function(){ if(window.__mgrPriv) window.__mgrPriv(); },350); } else window.__mgrPriv(); return; }
   });
   $('albBack').addEventListener('click',function(){ $('albums').classList.add('hidden'); if(albUnsub){ albUnsub(); albUnsub=null; } });
   $('albTpub').addEventListener('click',function(){ albTab='pub'; renderAlb(); });
@@ -3433,15 +3428,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       add.forEach(function(x){ IF.items.push(x); var el=inItemEl(x); f.appendChild(el); if(inIO) inIO.observe(el); });
       if(!IF.items.length) inEmpty(); else if(add.length&&f.children.length===add.length){ f.scrollTop=0; } },function(){ IF.busy=false; if(g===IF.gen&&!IF.items.length){ var f=$('inFeed'); f.textContent=''; var d=document.createElement('div'); d.className='ins end'; d.textContent='No se pudo cargar el feed.'; f.appendChild(d); } });
   }
-  function openInstantes(opts){
-    if(!ageOk){ alert('Confirma que tienes 18 años o más para ver los instantes.'); return; }
-    var f=$('inFeed'); f.textContent=''; IF.gen++; IF.items=[]; IF.last=null; IF.done=false; IF.busy=false; IF.mode=(opts&&opts.items)?'list':'all';
-    if(inIO) inIO.disconnect();
-    inIO=window.IntersectionObserver?new IntersectionObserver(function(en){ en.forEach(function(r){ if(r.isIntersecting&&r.intersectionRatio>=.6) inActivate(r.target); }); },{root:f,threshold:[.6]}):null;
-    $('inOv').classList.remove('hidden'); store('volka_inlast',String(Date.now())); inNew=0; inBadge(); if(store('volka_inintro')!=='1') $('inIntro').classList.remove('hidden');
-    if(IF.mode==='list'){ opts.items.forEach(function(x){ IF.items.push(x); var el=inItemEl(x); f.appendChild(el); if(inIO) inIO.observe(el); }); var si=Math.max(0,opts.start||0); setTimeout(function(){ f.scrollTop=si*f.clientHeight; if(f.children[si]) inActivate(f.children[si]); },30); }
-    else inMore();
-  }
+  function openInstantes(){}
 
   /* feed de instantes dentro de Inicio */
   var HI={mode:(store('volka_hmode')==='c'?'c':'a'),pool:null,pi:0,items:[],last:null,done:false,busy:false,gen:0,t:0}, hIO=null, hPre=null;
