@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b441">
+<meta name="volka-build" content="b442">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4245,8 +4245,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   (function(){ var ov=null,cl=null,orig=null,d0=0,m0=null,sc=1;
     function dist(t){ return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY); }
     function mid(t){ return [(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2]; }
-    function ok(t){ return t&&t.tagName==='IMG'&&!t.closest('#viewer,#ptr')&&!t.classList.contains('ithb')&&!t.style.filter&&!t.closest('.adbl,.alt-bw')&&t.getBoundingClientRect().width>60&&(t.closest('.ins .imd,.alt-img,.alt-rimg,.alp,#alTh,.dmimg')); }
-    document.addEventListener('touchstart',function(e){ if(ov||e.touches.length!==2) return; var t=e.target; if(!ok(t)) return; orig=t; var r=t.getBoundingClientRect(); var cs=getComputedStyle(t);
+    function ok(t){ if(!t||t.tagName!=='IMG'||t.closest('#viewer,#ptr,.leaflet-container,.av,button,#stTh')||t.classList.contains('ithb')||t.style.filter||t.closest('.adbl,.alt-bw')) return false; var r=t.getBoundingClientRect(); if(t.closest('.ins .imd,.alt-img,.alt-rimg,.alp,#alTh,.dmimg,#stImgW')) return r.width>60; return r.width>=140&&r.height>=100; }
+    document.addEventListener('touchstart',function(e){ if(ov||e.touches.length!==2) return; var t=e.target; if(t&&t.closest&&t.closest('#stImgW')){ var si=document.getElementById('stImg'); if(si&&si.offsetWidth>0&&getComputedStyle(si).display!=='none') t=si; } if(!ok(t)) return; orig=t; var r=t.getBoundingClientRect(); var cs=getComputedStyle(t);
       ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:100020;background:rgba(0,0,0,0);pointer-events:none;overflow:hidden'; cl=t.cloneNode(false); cl.removeAttribute('class'); cl.style.cssText='position:absolute;margin:0;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;object-fit:'+cs.objectFit+';border-radius:'+cs.borderRadius+';max-width:none;max-height:none;animation:none;transition:none;will-change:transform'; ov.appendChild(cl); document.body.appendChild(ov); t.style.visibility='hidden';
       d0=dist(e.touches); m0=mid(e.touches); sc=1; cl.style.transformOrigin=(m0[0]-r.left)+'px '+(m0[1]-r.top)+'px'; },{passive:true,capture:true});
     document.addEventListener('touchmove',function(e){ if(!ov) return; if(e.touches.length<2) return; if(e.cancelable) e.preventDefault(); sc=Math.max(1,Math.min(5,dist(e.touches)/d0)); var m=mid(e.touches); cl.style.transform='translate('+(m[0]-m0[0])+'px,'+(m[1]-m0[1])+'px) scale('+sc+')'; ov.style.background='rgba(0,0,0,'+Math.min(.75,(sc-1)*.7)+')'; },{passive:false,capture:true});
