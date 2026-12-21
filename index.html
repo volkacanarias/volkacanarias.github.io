@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b456">
+<meta name="volka-build" content="b457">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3630,7 +3630,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 
   function igParse(u){ var m=String(u||'').trim().match(/^https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(reels?|p|tv)\/([A-Za-z0-9_-]{5,20})/i); if(!m) return ''; var k=m[1].toLowerCase(); if(k==='reels') k='reel'; return k+'/'+m[2]; }
   function igThumb(){ var c=document.createElement('canvas'); c.width=360; c.height=640; var g=c.getContext('2d'), gr=g.createLinearGradient(0,0,360,640); gr.addColorStop(0,'#f09433'); gr.addColorStop(.35,'#dc2743'); gr.addColorStop(.7,'#bc1888'); gr.addColorStop(1,'#4c1d95'); g.fillStyle=gr; g.fillRect(0,0,360,640); g.fillStyle='#fff'; g.textAlign='center'; g.font='700 120px sans-serif'; g.fillText('▶',180,300); g.font='800 34px sans-serif'; g.fillText('Reel de Instagram',180,380); return c.toDataURL('image/jpeg',0.6); }
-  function openAlisio(x,e,adult,cfg){ var toC=!!window.__altC; window.__altC=0; var SRC=cfg?null:(window.__alSrc||(e&&e._x?e:null)); window.__alSrc=null; var ANIM=window.__alAnim||''; window.__alAnim='';
+  function openAlisio(x,e,adult,cfg){ var toC=!!window.__altC; window.__altC=0; var SRC=null; /* b457: deslizar entre tarjetas desactivado temporalmente; para reactivar: cfg?null:(window.__alSrc||(e&&e._x?e:null)) */ window.__alSrc=null; var ANIM=window.__alAnim||''; window.__alAnim='';
     if(document.getElementById('alTh')) return; var AD=!!adult, COL=AD?{inst:'ainst',com:'ainstcom',lk:'ainstlikes'}:{inst:'instantes',com:'instcomments',lk:'instlikes'}, KEY=cfg?cfg.key:'inst'; if(cfg) COL={inst:null,com:cfg.com,lk:null};
     var o=document.createElement('div'); o.id='alTh'; var mine=x.uid===myId, isAl=AD?true:x.k==='al';
     function labOf(uid,name){ return animLb(name,uid); }
