@@ -52,7 +52,7 @@ jobs:
             }
             console.log('Avisos de prueba enviados:', ok);
           }
-          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adinst','adinst']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
+          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adchat','adchat'],['adinst','adinst']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
           function goOf(tag, from) { tag = String(tag || ''); if (tag.startsWith('dm-')) return 'dm:' + from; if (tag.startsWith('fire-')) return 'prof:' + from; if (tag.startsWith('sl-') || tag.startsWith('sc-')) return 'mystory'; if (tag.startsWith('story')) return 'home'; if (tag === 'inst') return 'inst'; if (tag === 'chat' || tag.startsWith('men-')) return 'tribu'; if (tag.startsWith('vk-')) return 'vk'; if (tag.startsWith('sp-') || tag.startsWith('evc-')) return 'cruising'; if (tag.startsWith('ev-')) return 'events'; if (tag === 'adinst' || tag.startsWith('ail-') || tag.startsWith('aic-')) return 'ad:feed'; if (tag.startsWith('adm-')) return 'ad:dm'; return ''; }
           function add(uid, title, body, tag, from, go) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '', go: go || goOf(tag, from) }); }
           (async () => {
@@ -139,6 +139,14 @@ jobs:
                 for (const t of tokSnap.docs) { const u = t.id; if (!((t.data().np || {})._ad === true)) continue;
                   const o = aiNew.filter(x => x.uid !== u); if (!o.length) continue;
                   add(u, o.length === 1 ? '🔞 Nuevo instante +18' : '🔞 ' + o.length + ' instantes +18 nuevos', 'Míralos en la zona +18', 'adinst'); }
+              } }
+            { const acNew = (await since('achat')).docs.map(d => d.data()).filter(x => x.uid && x.text);
+              if (acNew.length) {
+                await loadToks();
+                for (const t of tokSnap.docs) { const u = t.id; if (!((t.data().np || {})._ad === true)) continue;
+                  const o = acNew.filter(x => x.uid !== u); if (!o.length) continue;
+                  const who = [...new Set(o.map(m => String(m.name || 'Animal').slice(0, 24)))]; const last = o[o.length - 1];
+                  add(u, '🕶️ Chat +18', o.length === 1 ? who[0] + ': ' + String(last.text || '').slice(0, 80) : o.length + ' mensajes nuevos de ' + who.slice(0, 2).join(', ') + (who.length > 2 ? ' y ' + (who.length - 2) + ' más' : ''), 'adchat', '', 'ad:chat'); }
               } }
             // publicar el uid de soporte (para que la app pueda abrir el chat de ayuda al instante)
             try { const mail0 = (require('fs').readFileSync('firestore.rules', 'utf8').match(/token\.email == '([^']+)'/) || [])[1]; const au0 = await admin.auth().getUserByEmail(mail0); const sp = db.doc('meta/support'); const cs = await sp.get(); if (!cs.exists || cs.data().uid !== au0.uid) await sp.set({ uid: au0.uid }); } catch (e) { console.log('meta/support', e.code || e.message); }
