@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b461">
+<meta name="volka-build" content="b462">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1747,6 +1747,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(ageOk&&num(myAge)&&myAge>=18&&myAge<=99) d.age=myAge; if(myBio) d.bio=myBio;
     if(myGender) d.gender=myGender; if(myInto.length) d.into=myInto; 
     if(loc){d.lat=loc.lat;d.lon=loc.lon;} if(island) d.island=island; if(store('volka_mapoff')==='1') d.nomap=true; if(myName) d.lname=hnd(myName).toLowerCase();
+    /* TEMPORAL (a petición de Lionel): ubicación de ADMINVOLKA congelada. Para reactivarla, cambia FREEZE_ADMIN_LOC a false. */
+    var FREEZE_ADMIN_LOC=true; try{ var fz=profiles[myId]; if(FREEZE_ADMIN_LOC&&/^adminvolka$/i.test(String(myName||''))&&fz&&num(fz.lat)&&num(fz.lon)){ d.lat=fz.lat; d.lon=fz.lon; if(fz.island) d.island=fz.island; } }catch(e){}
     var mp0=profiles[myId]||{}; if(num(mp0.joined)) d.joined=mp0.joined; else if(regFlag||(profilesLoaded&&!profiles[myId])) d.joined=Date.now();
     var rf=(typeof mp0.ref==='string'&&mp0.ref)?mp0.ref:store('volka_ref'); if(rf&&rf!==myId&&/^[A-Za-z0-9_-]{6,40}$/.test(rf)) d.ref=rf;
     try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; avatarCleared=false; }catch(e){}
