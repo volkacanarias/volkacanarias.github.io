@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b463">
+<meta name="volka-build" content="b464">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1740,7 +1740,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function pav(id){ if(id==='volka') return VOLKA_AV; var v=profiles[id]; if(!v) needP(id); return v&&typeof v.avatar==='string'?v.avatar:''; }
   var saving=false, avatarCleared=false, profilesLoaded=false, regFlag=false;
   /* TEMPORAL (a petición de Lionel): ubicación de ADMINVOLKA congelada. Para reactivarla, cambia FREEZE_ADMIN_LOC a false. */
-  var FREEZE_ADMIN_LOC=true;
+  var FREEZE_ADMIN_LOC=false;
   function frozenLoc(){ try{ var fz=profiles[myId]; if(FREEZE_ADMIN_LOC&&/^adminvolka$/i.test(String(myName||''))&&fz&&num(fz.lat)&&num(fz.lon)) return fz; }catch(e){} return null; }
   async function saveAvatar(){
     if(!db||!myId||!canWrite||!myName||saving||erased||!ageOk||store('volka_v2')!=='1') return;
