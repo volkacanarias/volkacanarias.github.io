@@ -474,6 +474,9 @@ service cloud.firestore {
         && (!('img' in request.resource.data.ch) || (request.resource.data.ch.img is string && request.resource.data.ch.img.size() < 200000 && request.resource.data.ch.img.matches('data:image/jpeg;base64,.*')));
       allow read, delete: if admin();
     }
+    match /calllog/{id} {
+      allow read: if admin();
+    }
     match /calls/{id} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin());
       allow create: if signedIn() && !banned()

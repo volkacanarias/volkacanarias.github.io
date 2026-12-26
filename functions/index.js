@@ -1,4 +1,4 @@
-const { onDocumentCreated, onDocumentWritten } = require('firebase-functions/v2/firestore');
+const { onDocumentCreated, onDocumentWritten, onDocumentUpdated } = require('firebase-functions/v2/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
 admin.initializeApp();
@@ -93,3 +93,16 @@ async function instantDm(ev, ad) {
 }
 exports.dmInstant = onDocumentWritten({ document: 'dmindex/{pair}', region: 'europe-west1' }, (ev) => instantDm(ev, false));
 exports.adInstant = onDocumentWritten({ document: 'adindex/{pair}', region: 'europe-west1' }, (ev) => instantDm(ev, true));
+
+// Historial de llamadas para el panel (solo datos, nunca el contenido)
+exports.llamadaLog = onDocumentUpdated({ document: 'calls/{id}', region: 'europe-west1' }, async (ev) => {
+  const b = ev.data.before.data(), a = ev.data.after.data();
+  if (!a || !b || b.st === a.st) return;
+  const ref = admin.firestore().doc('calllog/' + ev.params.id);
+  const base = { from: a.from, to: a.to, kind: a.kind, ad: !!a.ad, ts: a.ts };
+  if (a.st === 'accepted') { await ref.set({ ...base, st: 'accepted', acc: Date.now() }, { merge: true }); return; }
+  if (['ended', 'missed', 'declined'].includes(a.st)) {
+    const s = await ref.get(); const acc = s.exists ? s.data().acc : null; const end = Date.now();
+    await ref.set({ ...base, st: a.st, end, dur: acc ? Math.round((end - acc) / 1000) : 0 }, { merge: true });
+  }
+});
