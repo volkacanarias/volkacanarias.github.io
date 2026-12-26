@@ -467,7 +467,7 @@ service cloud.firestore {
         && (!('desc' in request.resource.data.ch) || (request.resource.data.ch.desc is string && request.resource.data.ch.desc.size() <= 600))
         && (!('tips' in request.resource.data.ch) || (request.resource.data.ch.tips is string && request.resource.data.ch.tips.size() <= 400))
         && (!('island' in request.resource.data.ch) || (request.resource.data.ch.island is string && request.resource.data.ch.island.size() <= 20))
-        && (!('slots' in request.resource.data.ch) || (request.resource.data.ch.slots is list && request.resource.data.ch.slots.size() <= 4))
+        && (!('slots' in request.resource.data.ch) || (request.resource.data.ch.slots is list && request.resource.data.ch.slots.size() <= 5))
         && (!('lat' in request.resource.data.ch) || (request.resource.data.ch.lat is number && request.resource.data.ch.lat >= 26 && request.resource.data.ch.lat <= 30 && request.resource.data.ch.lon is number && request.resource.data.ch.lon >= -19 && request.resource.data.ch.lon <= -12))
         && (!('img' in request.resource.data.ch) || (request.resource.data.ch.img is string && request.resource.data.ch.img.size() < 200000 && request.resource.data.ch.img.matches('data:image/jpeg;base64,.*')));
       allow read, delete: if admin();
@@ -499,7 +499,7 @@ service cloud.firestore {
         && request.resource.data.zone is string && request.resource.data.zone.size() <= 120
         && request.resource.data.desc is string && request.resource.data.desc.size() <= 600
         && request.resource.data.tips is string && request.resource.data.tips.size() <= 400
-        && (!('slots' in request.resource.data) || (request.resource.data.slots is list && request.resource.data.slots.size() <= 4))
+        && (!('slots' in request.resource.data) || (request.resource.data.slots is list && request.resource.data.slots.size() <= 5))
         && request.resource.data.ts is number);
       allow update: if admin();
       allow delete: if admin() || (signedIn() && resource.data.get('uid','') == request.auth.uid);
