@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b477">
+<meta name="volka-build" content="b478">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1377,6 +1377,10 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 .sdtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sdt{border:1.5px solid var(--bd2);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-height:78px}.sdt b{font-size:1.7rem;line-height:1}.sdt span{font-size:.78rem;opacity:.85;font-weight:600}.sdt em{font-size:.72rem;opacity:.55;font-style:normal;margin-top:4px}.sdt.g.has{border-color:#2ecc71;background:rgba(46,204,113,.12)}.sdt.g.has b{color:#2ecc71}.sdt.o.has{border-color:#ff9800;background:rgba(255,152,0,.12)}.sdt.o.has b{color:#ff9800}
 .sdtav{display:flex;margin-top:6px}.sdtav .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;margin-right:-6px;border:2px solid #1a0f12}.sdtav .more{font-size:.7rem;margin-left:10px;align-self:center;opacity:.8}.sdnudge{grid-column:1/-1;font-size:.8rem;opacity:.8;text-align:center}
 .crinfo .sdpa .spbt{margin:0;padding:12px 8px}.crinfo .crin{font-size:1.05rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.sdnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sdnav .navb{margin:0;padding:17px 10px;font-size:1.02rem;font-weight:800;border-radius:18px;border:0;background:#1f6feb;color:#fff;box-shadow:0 4px 14px rgba(31,111,235,.35)}.sdnav .navb.g2{background:#2e9e5b;box-shadow:0 4px 14px rgba(46,158,91,.35)}
+.sdqh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.sdqh .sdh{margin:0}.sdnew{border:0;border-radius:999px;background:#c53333;color:#fff;font:inherit;font-weight:700;font-size:.82rem;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.sdcmw{background:rgba(255,255,255,.04);border:1.5px solid var(--bd2);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}.sdcr{display:flex;gap:10px;align-items:flex-start}.sdcr .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:1rem;flex:none}.sdcb{flex:1;min-width:0}.sdcb b{font-size:.85rem}.sdcb p{margin:2px 0 0;font-size:.92rem;line-height:1.4;word-break:break-word}.sdcall{border:1.5px solid var(--bd2);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:.88rem;padding:11px;border-radius:999px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3267,23 +3271,26 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       function person(p,txt){ var r=mk('div','sdpp'); var av=mk('span','av'); animAv(av,animLb(p.anim,p.uid)); r.appendChild(av); var m=mk('div','sdpm'); m.appendChild(mk('b','',animOf(animLb(p.anim,p.uid)).label+(p.uid===myId?' (tú)':''))); m.appendChild(mk('span','',txt)); r.appendChild(m); if(p.uid===myId){ var cx=mk('button','sdpx','✕'); cx.type='button'; cx.setAttribute('aria-label','Quitar'); cx.addEventListener('click',function(){ presClear(p); }); r.appendChild(cx); } return r; }
       if(here.length){ pb.appendChild(mk('div','sdh','🟢 Ahora aquí')); here.forEach(function(p){ var mn=Math.max(1,Math.round((Date.now()-p.at)/60000)); pb.appendChild(person(p,'desde hace '+(mn<60?mn+' min':Math.floor(mn/60)+' h'))); }); }
       if(plans.length){ pb.appendChild(mk('div','sdh','🟠 Van a ir')); plans.forEach(function(p){ var d0=new Date(p.at); pb.appendChild(person(p,dayWord(d0.getFullYear()+'-'+('0'+(d0.getMonth()+1)).slice(-2)+'-'+('0'+d0.getDate()).slice(-2)).toLowerCase()+' a las '+hhmm(p.at))); }); } }
-    b.appendChild(pb); drawPres(); presFns[pkey]=drawPres; b.appendChild(slotRow(x));
+    b.appendChild(pb); drawPres(); presFns[pkey]=drawPres; b.appendChild(slotRow(x)); var NAVSLOT=mk('div'); b.appendChild(NAVSLOT);
     if(x.desc){ b.appendChild(mk('div','sdcard',String(x.desc).slice(0,600))); }
     if(x.tips){ b.appendChild(mk('div','sdcard tip','💡 '+String(x.tips).slice(0,400))); }
     if(x.ap) b.appendChild(mk('div','small','La ubicación es aproximada (la zona general). Al llegar, guíate por la descripción.'));
-    var ac=mk('div','sdact'); var bq=mk('button','spbt p big','🔥 Crear una quedada aquí'); bq.type='button'; bq.addEventListener('click',function(){ newEvent('cruising',{place:String(x.name||''),island:x.island||''}); }); ac.appendChild(bq);
-    var d2=dirBtn(x,'spbt'); d2.textContent='🧭 Cómo llegar'; ac.appendChild(d2);
-    var a=mk('a','spbt'); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='🗺️ Google Maps'; a.href=hp?('https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon):('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' '+String(x.island||''))); ac.appendChild(a);
-    b.appendChild(ac);
+    var ac=mk('div','sdnav'); var d2=dirBtn(x,'spbt navb'); d2.textContent='🧭 Cómo llegar'; ac.appendChild(d2);
+    var a=mk('a','spbt navb g2'); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='🗺️ Google Maps'; a.href=hp?('https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lon):('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(x.name||'')+' '+String(x.island||''))); ac.appendChild(a);
+    NAVSLOT.replaceWith(ac);
     // próximas quedadas
-    b.appendChild(mk('div','sdh','🔥 Próximas quedadas aquí'));
+    var qh=mk('div','sdqh'); qh.appendChild(mk('div','sdh','🔥 Próximas quedadas aquí')); var bq=mk('button','sdnew','➕ Crear quedada'); bq.type='button'; bq.addEventListener('click',function(){ newEvent('cruising',{place:String(x.name||''),island:x.island||''}); }); qh.appendChild(bq); b.appendChild(qh);
     var evs=spotEvents(x).slice(0,6);
     if(!evs.length){ b.appendChild(mk('div','small','Todavía no hay quedadas en este lugar. ¡Crea la primera!')); }
     evs.forEach(function(o){ var e=o.e, r=mk('button','sdev'); r.type='button'; var dt=mk('div','sdd'); dt.appendChild(mk('b','',dayWord(e.date))); dt.appendChild(mk('span','',e.time||'')); r.appendChild(dt); var mid=mk('div','sdm'); mid.appendChild(mk('b','',String(e.title||'').slice(0,60))); mid.appendChild(mk('span','',o.n?('✅ '+o.n+(o.n===1?' va':' van')):'Sé el primero en apuntarte')); r.appendChild(mid); r.appendChild(mk('div','sdgo','›')); r.addEventListener('click',function(){ var f=openForm(String(e.title||'Quedada').slice(0,80)); var bk=mk('button','spbt','← Volver a la ficha'); bk.type='button'; bk.addEventListener('click',function(){ spotDetail(x); }); f.appendChild(bk); f.appendChild(evCard(e)); }); b.appendChild(r); });
     // comentarios
-    var key=spKey(x), cb=mk('button','sdcm'); cb.type='button';
-    function drawCm(){ var l=(evComm||[]).filter(function(c){ return c.ev===key&&!myBlocks[c.uid]; }).sort(function(p,q){ return (q.ts||0)-(p.ts||0); }); cb.textContent=''; cb.appendChild(mk('b','','💬 Comentarios ('+l.length+')')); cb.appendChild(mk('span','',l.length?String(l[0].text||'📷').slice(0,90):'Cuenta cómo está el sitio, si hay gente, el aparcamiento…')); }
-    drawCm(); cmFns[key]=drawCm; cb.addEventListener('click',function(){ openAlisio({_id:key,uid:'',name:''},null,true,{key:'ev',com:'eventcomments',title:'Comentarios',head:String(x.name||'').slice(0,60),rep:'evc:',max:300}); }); b.appendChild(cb);
+    var key=spKey(x), cmw=mk('div','sdcmw'); b.appendChild(mk('div','sdh','💬 Comentarios')); b.appendChild(cmw);
+    function openCm(){ openAlisio({_id:key,uid:'',name:''},null,true,{key:'ev',com:'eventcomments',title:'Comentarios',head:String(x.name||'').slice(0,60),rep:'evc:',max:300}); }
+    function drawCm(){ if(!cmw.isConnected) return; var l=(evComm||[]).filter(function(c){ return c.ev===key&&!myBlocks[c.uid]; }).sort(function(p,q){ return (q.ts||0)-(p.ts||0); }); cmw.textContent='';
+      if(!l.length){ cmw.appendChild(mk('div','small','Aún no hay comentarios. Cuenta cómo está el sitio, si hay gente, el aparcamiento…')); }
+      l.slice(0,3).forEach(function(c){ var r=mk('div','sdcr'); var av=mk('span','av'); animAv(av,animLb(c.name,c.uid)); r.appendChild(av); var m=mk('div','sdcb'); m.appendChild(mk('b','',animOf(animLb(c.name,c.uid)).label)); m.appendChild(mk('p','',String(c.text||'📷').slice(0,200))); r.appendChild(m); cmw.appendChild(r); });
+      var more=mk('button','sdcall',l.length>3?'Ver los '+l.length+' comentarios y escribir':'✍️ Escribir un comentario'); more.type='button'; more.addEventListener('click',openCm); cmw.appendChild(more); }
+    drawCm(); cmFns[key]=drawCm;
     var ft=mk('div','sdft'); var sg1=mk('button','','✏️ Sugerir cambio'); sg1.type='button'; sg1.addEventListener('click',function(){ suggestSpot(x); }); ft.appendChild(sg1);
     if(x._id&&x.uid===myId){ var db1=mk('button','','🗑 Borrar mi zona'); db1.type='button'; db1.addEventListener('click',function(){ if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().then(function(){ $('fOv').classList.add('hidden'); },function(){ alert('No se pudo borrar.'); }); }); ft.appendChild(db1); }
     else if(x._id&&x.uid){ var fb=mk('button','','⚑ Denunciar'); fb.type='button'; fb.addEventListener('click',function(){ reportItem('spot:'+x._id,{title:x.name,desc:x.desc,name:x.by,uid:x.uid},'esta zona'); }); ft.appendChild(fb); }
