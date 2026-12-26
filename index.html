@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b491">
+<meta name="volka-build" content="b492">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1411,7 +1411,7 @@ body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 
 #sheetIn .pgrail>.mapb,#sheetIn .pgrail>.fvb,#sheetIn .pgrail>.fb,#sheetIn .pgrail>.pgrb{position:relative!important;inset:auto!important;bottom:auto!important;right:auto!important;width:44px!important;min-width:0;height:44px!important;border-radius:50%!important;border:1.5px solid rgba(255,255,255,.75)!important;background:rgba(0,0,0,.55)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;font-size:1rem}
 #sheetIn .pgrail>.mapb svg,#sheetIn .pgrail>.fvb svg,#sheetIn .pgrail>.fb .ic{width:22px!important;height:22px!important;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#sheetIn .pgrail>.fvb.on{color:#ffc933!important;border-color:#ffc933!important}#sheetIn .pgrail>.fb.on{background:#ff5a00!important;border-color:#ff5a00!important}
+#sheetIn .pgrail>.fvb.on{color:#ffc933!important;border-color:#ffc933!important}#sheetIn .pgrail>.fb.on{background:#ff5a00!important;border-color:#fff!important;box-shadow:0 0 14px #ff5a00}#sheetIn .pgrail>.fb.on .ic{fill:#fff}
 #sheetIn .pgrail>.fb .fbn{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:999px;background:#ff5a00;color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}#sheetIn .pgrail>.fb .fbn:empty{display:none}
 #sheetIn .fb .fi .ic{width:1.1em;height:1.1em}
 </style>
@@ -2637,7 +2637,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       function rb(inner,lb,fn){ var b=document.createElement('button'); b.type='button'; b.className='pgrb'; b.setAttribute('aria-label',lb); b.title=lb; if(inner.charAt(0)==='<') b.innerHTML=inner; else b.textContent=inner; b.addEventListener('click',function(e){ e.stopPropagation(); fn.call(b); }); rail.appendChild(b); return b; }
       var SV='<svg viewBox="0 0 24 24" aria-hidden="true">';
       rb(SV+'<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>','Mensaje',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
-      rb(SV+'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.500V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.9-6-2.300l-3.600-3.600a2 2 0 0 1 2.800-2.800L7 15"/></svg>','Saludar',function(){ greetUser(uid,this); });
+      rb(SV+'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.500V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.9-6-2.300l-3.600-3.600a2 2 0 0 1 2.800-2.800L7 15"/></svg>','Saludar',function(){ greetUser(uid); });
       var menu=document.createElement('div'); menu.className='pgmenu hidden';
       function mi(inner,t,fn){ var b=document.createElement('button'); b.type='button'; b.innerHTML=inner; b.appendChild(document.createTextNode(' '+t)); b.addEventListener('click',function(e){ e.stopPropagation(); menu.classList.add('hidden'); fn(); }); menu.appendChild(b); }
       mi(SV+'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); });
@@ -3688,10 +3688,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function greetUser(uid,btn){
     if(!ageOk){ alert('Confirma que tienes 18 años o más para saludar.'); return; }
     var g={}; try{ g=JSON.parse(store('volka_greeted')||'{}'); }catch(e){}
-    if(g[uid]){ showToastText('Ya saludaste a '+nameOf(uid)); return; }
-    var opts=['¡Hola '+nameOf(uid)+'! 👋 Te he visto por Explorar, ¿qué tal?','¡Buenas, '+nameOf(uid)+'! 😄 ¿Qué tal el día?','Hola '+nameOf(uid)+' 👋 Encantado/a de coincidir por aquí.'], text=opts[Math.floor(Math.random()*opts.length)], pair=pairOf(myId,uid), now=Date.now();
-    if(btn) btn.disabled=true;
-    db.collection('dms/'+pair+'/m').add({text:text,from:myId,ts:now}).then(function(){ return db.doc('dmindex/'+pair).set({users:pair.split('_'),last:text.slice(0,80),from:myId,ts:now}); }).then(function(){ g[uid]=now; store('volka_greeted',JSON.stringify(g)); if(btn){ btn.classList.add('ok'); btn.textContent='✓'; } showToastText('👋 Saludo enviado a '+nameOf(uid)); },function(){ if(btn) btn.disabled=false; alert('No se pudo saludar. Puede que te haya bloqueado.'); });
+    var nmx=nameOf(uid);
+    function send(text,after){ var pair=pairOf(myId,uid), now=Date.now(); if(btn) btn.disabled=true;
+      db.collection('dms/'+pair+'/m').add({text:text,from:myId,ts:now}).then(function(){ return db.doc('dmindex/'+pair).set({users:pair.split('_'),last:text.slice(0,80),from:myId,ts:now}); }).then(function(){ g[uid]=now; store('volka_greeted',JSON.stringify(g)); if(btn){ btn.classList.add('ok'); btn.textContent='✓'; } showToastText('👋 Saludo enviado a '+nmx); if(after) after(); },function(){ if(btn) btn.disabled=false; alert('No se pudo saludar. Puede que te haya bloqueado.'); }); }
+    if(g[uid]){
+      var OP=['Hola '+nmx+' 👋 ¿Qué tal todo?','¡Buenas, '+nmx+'! 😄 ¿Qué cuentas?','Hey '+nmx+', ¿te apetece charlar un rato?','¿Qué tal el día, '+nmx+'?','Hola otra vez '+nmx+' 👋 Por si no viste mi saludo','¿Estás por la zona, '+nmx+'? 🙂'];
+      var f=openForm('Saludar de nuevo a '+nmx), l=document.createElement('div'); l.style.cssText='display:flex;flex-direction:column;gap:8px;width:100%';
+      OP.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='spbt'; b.textContent=t; b.addEventListener('click',function(){ var o=$('fOv'); if(o) o.classList.add('hidden'); send(t); }); l.appendChild(b); });
+      f.appendChild(l); return; }
+    var opts=['¡Hola '+nmx+'! 👋 Te he visto por Explorar, ¿qué tal?','¡Buenas, '+nmx+'! 😄 ¿Qué tal el día?','Hola '+nmx+' 👋 Encantado/a de coincidir por aquí.'];
+    send(opts[Math.floor(Math.random()*opts.length)]);
   }
   function chBanUpd(){ var el=$('chOn'); if(!el) return; var now=Date.now(), n=Object.keys(profiles).filter(function(id){ var v=profiles[id]; return id!==myId&&v&&num(v.seen)&&now-v.seen<ONL&&!myBlocks[id]; }).length; el.textContent=n?('🟢 '+n+(n===1?' persona en línea ahora':' personas en línea ahora')):'🟢 La tribu está tranquila ahora mismo'; }
   setInterval(chBanUpd,30000);
