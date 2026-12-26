@@ -233,6 +233,7 @@ jobs:
               for (const d of act) { const x = d.data(); if (x.kind !== 'plan' || x.mb || x.remFor === x.at || x.at > now + 10 * 60000 || x.at < now - 3 * 60000) continue; add(x.uid, '🗓️ Tu plan en ' + String(x.sname).slice(0, 40) + ' empieza ya', 'Toca para confirmar si ya has llegado.', 'sprn-' + d.id + '-' + x.at, '', 'spot:' + x.spot); await d.ref.update({ remFor: x.at }); }
               const oldP = await db.collection('spotpres').where('until', '<', now - 6 * 3600000).limit(200).get(); for (const d of oldP.docs) await d.ref.delete();
               try { const oldC = await db.collection('calls').where('ts', '<', now - 3600000).limit(100).get(); for (const d of oldC.docs) await db.recursiveDelete(d.ref); } catch (e) { console.log('calls cleanup', e.code || e.message); }
+              try { const oldU = await db.collection('turnuse').where('ts', '<', now - 3 * 86400000).limit(200).get(); for (const d of oldU.docs) await d.ref.delete(); } catch (e) { console.log('turnuse cleanup', e.code || e.message); }
             } catch (e) { console.log('Presencia zonas', e.code || e.message); }
             // historias nuevas (un aviso agrupado por persona que sube)
             const stAll = (await since('stories')).docs.map(d => ({ id: d.id, ...d.data() }));

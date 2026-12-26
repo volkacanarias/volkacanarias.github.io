@@ -36,7 +36,15 @@ exports.turn = onRequest({ region: 'europe-west1', cors: true }, async (req, res
   try {
     const h = String(req.headers.authorization || '');
     if (!h.startsWith('Bearer ')) { res.status(401).json({ error: 'auth' }); return; }
-    await admin.auth().verifyIdToken(h.slice(7));
+    const dec = await admin.auth().verifyIdToken(h.slice(7));
+    // límite por persona y día (protege la cuota del servidor de apoyo)
+    const dayKey = dec.uid + '_' + new Date().toISOString().slice(0, 10);
+    const ref = admin.firestore().doc('turnuse/' + dayKey);
+    const over = await admin.firestore().runTransaction(async (t) => {
+      const s = await t.get(ref); const n = s.exists ? (s.data().n || 0) : 0;
+      if (n >= 40) return true; t.set(ref, { n: n + 1, ts: Date.now() }); return false;
+    });
+    if (over) { res.status(429).json({ error: 'limite' }); return; }
     const id = process.env.CF_TURN_KEY_ID, tok = process.env.CF_TURN_TOKEN;
     if (!id || !tok) { res.status(503).json({ error: 'sin configurar' }); return; }
     const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + id + '/credentials/generate-ice-servers', {
