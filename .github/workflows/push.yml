@@ -194,7 +194,7 @@ jobs:
               }
             }
             // planes y quedadas de cruising nuevos (para todos)
-            const evNew = (await since('events')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title && x.uid && !x.auto);
+            const evNew = (await since('events')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.title && x.uid && !x.auto && !x.pl);
             if (evNew.length) {
               await loadToks();
               for (const u of allUids) for (const e of evNew) {

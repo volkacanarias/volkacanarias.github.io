@@ -269,7 +269,8 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if signedIn() && !banned() && hasProfile(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['uid','name','cap','ts','img','vid','eph','tx'])
+        && request.resource.data.keys().hasOnly(['uid','name','cap','ts','img','vid','eph','tx','ev'])
+        && (!('ev' in request.resource.data) || (request.resource.data.ev is string && request.resource.data.ev.size() <= 40))
         && request.resource.data.uid == request.auth.uid
         && okName(request.resource.data.name)
         && ('tx' in request.resource.data ? (request.resource.data.tx is string && request.resource.data.tx.size() >= 1 && request.resource.data.tx.size() <= 280 && !('vid' in request.resource.data)) : (('img' in request.resource.data) != ('vid' in request.resource.data)))
@@ -476,7 +477,8 @@ service cloud.firestore {
     match /spotpres/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && !banned() && visible(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['kind','spot','sname','island','uid','anim','at','until','ts','q','remFor'])
+        && request.resource.data.keys().hasOnly(['kind','spot','sname','island','uid','anim','at','until','ts','q','remFor','ev'])
+        && (!('ev' in request.resource.data) || (request.resource.data.ev is string && request.resource.data.ev.size() <= 40))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.kind in ['here','plan']
         && (request.resource.data.kind == 'here' ? id == 'h_' + request.auth.uid : id == 'p_' + request.auth.uid + '_' + string(request.resource.data.at))
@@ -561,7 +563,8 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if admin() || (signedIn() && !banned()
-        && request.resource.data.keys().hasOnly(['title','date','time','place','island','desc','ts','img','cat','uid','name'])
+        && request.resource.data.keys().hasOnly(['title','date','time','place','island','desc','ts','img','cat','uid','name','pl'])
+        && (!('pl' in request.resource.data) || request.resource.data.pl is bool)
         && request.resource.data.uid == request.auth.uid
         && okName(request.resource.data.name)
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
