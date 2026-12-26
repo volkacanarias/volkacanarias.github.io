@@ -485,7 +485,7 @@ service cloud.firestore {
         && request.resource.data.island is string && request.resource.data.island.size() <= 20
         && okName(request.resource.data.anim)
         && request.resource.data.at is number && request.resource.data.until is number && request.resource.data.ts is number
-        && request.resource.data.until > request.resource.data.at && request.resource.data.until <= request.resource.data.at + 4 * 3600000
+        && request.resource.data.until > request.resource.data.at && request.resource.data.until <= request.resource.data.at + 12 * 3600000
         && request.resource.data.at <= request.time.toMillis() + 8 * 86400000
         && request.resource.data.q is bool;
       allow update: if signedIn() && !banned() && resource.data.uid == request.auth.uid
