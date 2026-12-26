@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b494">
+<meta name="volka-build" content="b495">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1425,6 +1425,7 @@ body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 #callOv .cb .no{background:#e5484d;border-color:#e5484d}#callOv .cb .yes{background:#2ecc71;border-color:#2ecc71}#callOv .cb .on{background:#fff;color:#111}
 #dmPills .pill{flex:1 1 0;min-width:0}
 #dmAlb.on{background:var(--btn);color:var(--btnfg)}
+#callOv.vlive .ci{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:16px;align-items:flex-start;text-align:left;gap:2px;padding:0}#callOv.vlive .ci .av{display:none}#callOv.vlive .cn{font-size:1.15rem}#callOv.vlive .cs{font-size:.85rem}
 </style>
 </head>
 <body>
@@ -4535,7 +4536,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function ringStop(){ if(ringT){ clearInterval(ringT); ringT=null; } try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){} }
   function callOv(){ var o=$('callOv'); if(o) return o; o=document.createElement('div'); o.id='callOv'; o.className='hidden'; o.innerHTML='<video class="cr off" id="cRem" autoplay playsinline></video><video class="cl off" id="cLoc" autoplay playsinline muted></video><div class="ci"><div class="av" id="cAv"></div><div class="cn" id="cNm"></div><div class="cs" id="cSt"></div></div><div class="cb" id="cBt"></div>'; document.body.appendChild(o); return o; }
   function cBtn(cls,ic,lb,fn,rot){ var b=document.createElement('button'); b.type='button'; b.className=cls||''; b.setAttribute('aria-label',lb); b.innerHTML=cIc(ic,rot); b.addEventListener('click',fn); $('cBt').appendChild(b); return b; }
-  function callUI(mode){ var o=callOv(); o.classList.remove('hidden'); var C=CALL; $('cNm').textContent=C.name; fillAv($('cAv'),pav(C.peer),C.name); var bt=$('cBt'); bt.textContent='';
+  function callUI(mode){ var o=callOv(); o.classList.remove('hidden'); var C=CALL; o.classList.toggle('vlive',mode==='live'&&C.kind==='video'); $('cNm').textContent=C.name; fillAv($('cAv'),pav(C.peer),C.name); var bt=$('cBt'); bt.textContent='';
     if(mode==='in'){ $('cSt').textContent=C.kind==='video'?'Videollamada entrante…':'Llamada entrante…'; cBtn('no','ph','Rechazar',function(){ callDecline(); },true); cBtn('yes','ph','Aceptar',function(){ callAccept(); }); }
     else if(mode==='out'){ $('cSt').textContent='Llamando…'; cBtn('no','ph','Colgar',function(){ callHang(); },true); }
     else { $('cSt').textContent='00:00'; var mt=cBtn('', 'mic','Silenciar',function(){ var t=C.local&&C.local.getAudioTracks()[0]; if(!t) return; t.enabled=!t.enabled; mt.classList.toggle('on',!t.enabled); mt.innerHTML=cIc(t.enabled?'mic':'micoff'); });
@@ -4558,7 +4559,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function callEnd(upd){ var C=CALL; if(!C) return; CALL=null; ringStop(); try{ if(C.to) clearTimeout(C.to); if(C.tm) clearInterval(C.tm); if(C.dc) clearTimeout(C.dc); }catch(e){}
     try{ if(upd&&C.id) db.doc('calls/'+C.id).update({st:'ended'}).catch(function(){}); }catch(e){}
     try{ if(C.u1) C.u1(); if(C.u2) C.u2(); }catch(e){} try{ if(C.pc) C.pc.close(); }catch(e){} try{ if(C.local) C.local.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
-    var o=$('callOv'); if(o){ o.classList.add('hidden'); var r=$('cRem'), l=$('cLoc'); if(r){ r.srcObject=null; r.classList.add('off'); } if(l){ l.srcObject=null; l.classList.add('off'); } }
+    var o=$('callOv'); if(o){ o.classList.add('hidden'); o.classList.remove('vlive'); var r=$('cRem'), l=$('cLoc'); if(r){ r.srcObject=null; r.classList.add('off'); } if(l){ l.srcObject=null; l.classList.add('off'); } }
     if(C.out&&C.id){ var id=C.id; setTimeout(function(){ db.collection('calls/'+id+'/ice').get().then(function(sn){ return Promise.all(sn.docs.map(function(d){ return d.ref.delete(); })); }).then(function(){ return db.doc('calls/'+id).delete(); }).catch(function(){}); },6000); } }
   function callWatch(){ var C=CALL; C.u1=db.doc('calls/'+C.id).onSnapshot(function(d){ if(CALL!==C) return; if(!d.exists){ if(C.t0||C.out) { callEnd(false); } else { callEnd(false); } return; } var x=d.data()||{};
       if(x.st==='accepted'&&x.answer&&C.out&&C.pc&&!(C.pc.remoteDescription&&C.pc.remoteDescription.type)){ C.pc.setRemoteDescription(x.answer).then(callFlush).catch(function(){ showToastText('No se ha podido conectar la llamada',3500); callEnd(true); }); }
