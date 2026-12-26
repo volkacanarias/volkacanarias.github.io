@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b488">
+<meta name="volka-build" content="b489">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1402,6 +1402,12 @@ body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 .crmk.emo .ic{width:54%;height:54%;stroke:#fff;stroke-width:1.9}.crslot .ic{width:1.05em;height:1.05em;vertical-align:-.18em}.crslot.icp{padding:8px 12px}.crslot.icp .ic{width:1.5em;height:1.5em;vertical-align:middle}
 .sdlive .dt{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:#9aa0a8;margin-right:8px;vertical-align:0}.sdlive.now .dt{background:#2ecc71}.sdlive.soon .dt{background:#ff9800}
 .aud .ap .ic{width:18px;height:18px}.sdh .ic{width:1.1em;height:1.1em}
+
+#sheetIn .pgrail{position:absolute;right:14px;bottom:140px;z-index:5;display:flex;flex-direction:column-reverse;gap:9px;align-items:flex-end;line-height:1}#sheetIn .mapb~.pgrail{bottom:188px}
+#sheetIn .pgrb{width:44px!important;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:1.3rem;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+#sheetIn .pgrb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#sheetIn .pgrb.ok{color:#c8f560;border-color:#c8f560}#sheetIn .pgrb:disabled{opacity:.7}
+#sheetIn .pgmenu{position:absolute;right:54px;bottom:0;display:flex;flex-direction:column;gap:8px}#sheetIn .pgmenu.hidden{display:none}
+#sheetIn .pgmenu button{display:flex;align-items:center;gap:8px;white-space:nowrap;width:auto!important;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:inherit;font-weight:600;font-size:.85rem;padding:0 16px;height:42px;cursor:pointer}#sheetIn .pgmenu button svg{width:18px;height:18px;stroke:#ff6b6b;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -2619,12 +2625,22 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function thBub(inner,label,fn,bgImg){ var t=document.createElement('button'); t.type='button'; t.className='pgth st'+(self?' me':''); t.setAttribute('aria-label',label); if(bgImg) t.style.backgroundImage='url("'+bgImg+'")'; if(inner) t.innerHTML=inner; t.addEventListener('click',fn); pw.appendChild(t); return t; }
     if(!self&&myStories.length){ var last=myStories[myStories.length-1], bg=IMGRE.test(last.img||'')?last.img:(AVRE.test(src)?src:''); var tb=thBub(bg?'':nm.charAt(0).toUpperCase(),self?'Tu historia':'Su historia',function(){ closeSheet(); openStories(uid); },bg); }
     else if(false){ thBub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>','Añadir historia',function(){ closeSheet(); newStory(); }); }
-    if(!self) bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>','Mensaje',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
-    if(!self) bub('👋','Saludar',function(){ greetUser(uid,this); });
     var blocked=!!myBlocks[uid];
-    if(!self){ bub('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); },'dng sm');
-    bub('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>','Denunciar',function(){ if(!confirm('¿Denunciar este perfil a la moderación?')) return;
-      db.collection('reports').add({mid:'perfil',text:'Perfil denunciado: '+nm,name:nm,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');closeSheet();},function(){alert('No se pudo enviar la denuncia.');}); },'dng sm'); }
+    if(!self){
+      var rail=document.createElement('div'); rail.className='pgrail';
+      function rb(inner,lb,fn){ var b=document.createElement('button'); b.type='button'; b.className='pgrb'; b.setAttribute('aria-label',lb); b.title=lb; if(inner.charAt(0)==='<') b.innerHTML=inner; else b.textContent=inner; b.addEventListener('click',function(e){ e.stopPropagation(); fn.call(b); }); rail.appendChild(b); return b; }
+      var SV='<svg viewBox="0 0 24 24" aria-hidden="true">';
+      rb(SV+'<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>','Mensaje',function(){ if(!ageOk){ alert('Confirma que tienes 18 años o más en la pestaña Explorar.'); return; } openDm(uid); });
+      rb('👋','Saludar',function(){ greetUser(uid,this); });
+      var menu=document.createElement('div'); menu.className='pgmenu hidden';
+      function mi(inner,t,fn){ var b=document.createElement('button'); b.type='button'; b.innerHTML=inner; b.appendChild(document.createTextNode(' '+t)); b.addEventListener('click',function(e){ e.stopPropagation(); menu.classList.add('hidden'); fn(); }); menu.appendChild(b); }
+      mi(SV+'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',blocked?'Desbloquear':'Bloquear',function(){ var ref=db.doc('blocks/'+myId+'_'+uid); (blocked?ref.delete():ref.set({by:myId,blocked:uid})).then(closeSheet,function(){alert('No se pudo completar.');}); });
+      mi(SV+'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>','Denunciar',function(){ if(!confirm('¿Denunciar este perfil a la moderación?')) return;
+        db.collection('reports').add({mid:'perfil',text:'Perfil denunciado: '+nm,name:nm,uid:String(uid),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');closeSheet();},function(){alert('No se pudo enviar la denuncia.');}); });
+      var mo=rb(SV+'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>','Más opciones',function(){ menu.classList.toggle('hidden'); });
+      mo.classList.add('dng'); rail.appendChild(menu); pw.appendChild(rail);
+      pw.addEventListener('click',function(){ menu.classList.add('hidden'); });
+    }
     if(self){ var bx2=$('profEditBox'); if(bx2) inn.appendChild(bx2); }
     if(window.instGridInto) window.instGridInto(inn,uid,self);
     ['pfpl'].forEach(function(c){ var e0=inn.querySelector('.'+c); if(e0) inn.appendChild(e0); });
