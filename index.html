@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b490">
+<meta name="volka-build" content="b491">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -2075,7 +2075,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var nx=$('adNext'); nx.textContent=''; var td=todayStr(), ev=homePick(events.filter(function(e){ return e.cat==='cruising'&&e.date>=td; }))[0];
     var w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='+'; pb.setAttribute('aria-label','Crear quedada'); pb.addEventListener('click',function(){ newEvent('cruising'); }); w.appendChild(pb);
     var r=document.createElement('button'); r.type='button'; r.className='hp'; var d=document.createElement('div'); var nb=document.createElement('b'); nb.textContent=ev?'🔥 Próxima quedada · '+ev.title:'🔥 Quedadas de cruising'; var sm=document.createElement('div'); sm.className='s'; sm.textContent=ev?((ev.date===td?'Hoy':fmtDay(ev.date))+(ev.time?' · '+ev.time:'')+(ev.place?' · '+ev.place:'')+rsTag(ev)):'Todavía no hay ninguna. ¡Crea la primera con el +!'; d.appendChild(nb); d.appendChild(sm); r.appendChild(d);
-    r.addEventListener('click',function(){ if(!ev){ newEvent('cruising'); return; } var K=CAL.cr, p=ev.date.split('-'); K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; renderCal(K); adSet(4); }); w.appendChild(r); nx.appendChild(w);
+    r.addEventListener('click',function(){ if(!ev){ newEvent('cruising'); return; } goEvent(ev._id,true,0,true); }); w.appendChild(r); nx.appendChild(w);
   }
 
   function adInstEl(x,mine,lab){
@@ -4155,7 +4155,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     all.forEach(function(o){ if(typeof o.t==='string'&&o.t.indexOf('«↩')>=0){ var t2=o.t.replace(/«↩[^«]*«[^»]*»\s*/,'«'); if(t2.indexOf('«↩')>=0) t2=t2.replace(/«↩.*$/,'«…»'); o.t=t2; } });
     return all.filter(function(o){ return ok(o.uid)&&String(o.uid).indexOf('anon:')!==0&&!/:cruising$/.test(String(o.ref||'')); }).slice(0,60);
   }
-  function goEvent(id,noView,tries){ tries=tries||0; var ev=events.filter(function(z){ return z._id===id; })[0]; if(!ev){ if(!events.length&&tries<10){ setTimeout(function(){ goEvent(id,noView,tries+1); },500); return; } try{ closeNt(); }catch(e){} showToastText('Este plan ya no existe',3500); return; } try{ closeNt(); }catch(e){} var cr=ev.cat==='cruising', K=cr?CAL.cr:CAL.ev; if(!noView) showView(cr?'cruising':'events'); var p=String(ev.date||'').split('-'); if(p.length===3){ K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; K.isl=''; K.init=1; } renderCal(K); setTimeout(function(){ flashEl(document.querySelector('.evc[data-ev="'+id+'"]')); },300); }
+  function goEvent(id,noView,tries,card){ tries=tries||0; var ev=events.filter(function(z){ return z._id===id; })[0]; if(!ev){ if(!events.length&&tries<10){ setTimeout(function(){ goEvent(id,noView,tries+1,card); },500); return; } try{ closeNt(); }catch(e){} showToastText('Este plan ya no existe',3500); return; } try{ closeNt(); }catch(e){} var cr=ev.cat==='cruising', K=cr?CAL.cr:CAL.ev; if(!noView) showView(cr?'cruising':'events'); var p=String(ev.date||'').split('-'); if(p.length===3){ K.y=+p[0]; K.m=+p[1]-1; K.sel=ev.date; K.isl=''; K.init=1; } renderCal(K); setTimeout(function(){ flashEl(document.querySelector('.evc[data-ev="'+id+'"]')); },300); if(!noView||card){ try{ var ff=openForm(String(ev.title||'Quedada').slice(0,80)); ff.appendChild(evCard(ev)); }catch(e){} } }
   function flashEl(el){ if(!el) return; try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} el.classList.remove('ntfl'); void el.offsetWidth; el.classList.add('ntfl'); setTimeout(function(){ el.classList.remove('ntfl'); },2800); }
   window.__flashEl=flashEl;
   function ntOpen(x){
@@ -4313,7 +4313,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function prow(label,e,cat){ var w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='+'; pb.setAttribute('aria-label','Añadir'); pb.addEventListener('click',function(){ newEvent(cat); }); w.appendChild(pb);
       var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=e?label+' · '+e.title:label; d.appendChild(h); var s2=document.createElement('div'); s2.className='s';
       s2.textContent=e?((e.date===td?'Hoy':fmtDay(e.date))+(e.time?' · '+e.time:'')+(e.place?' · '+e.place:(e.island?' · '+e.island:''))+rsTag(e)):'Todavía no hay ninguno. ¡Crea el primero con el +!'; d.appendChild(s2); b.appendChild(d);
-      b.addEventListener('click',function(){ if(!e){ newEvent(cat); return; } var K=cat==='cruising'?CAL.cr:CAL.ev, p=e.date.split('-'); K.y=+p[0]; K.m=+p[1]-1; K.sel=e.date; showView(cat==='cruising'?'cruising':'events'); }); w.appendChild(b); box.appendChild(w); }
+      b.addEventListener('click',function(){ if(!e){ newEvent(cat); return; } goEvent(e._id); }); w.appendChild(b); box.appendChild(w); }
     function nextOf(cat){ var l=events.filter(function(e){ return (cat==='cruising'?e.cat==='cruising':e.cat!=='cruising')&&e.date>=td; }); return homePick(l)[0]; }
     prow('📅 Próximo plan',nextOf(''),'');
     if(ageOk) prow('🔥 Próxima quedada cruising',nextOf('cruising'),'cruising');
@@ -4382,7 +4382,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   window.__goTo=goTo;
   try{ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',function(e){ var d=e.data; if(d&&d.type==='go') goTo(d.go); }); }catch(e){}
   try{ var gq=new URLSearchParams(location.search).get('go'); if(gq){ history.replaceState(null,'',location.pathname); setTimeout(function(){ goTo(gq); },2500); } }catch(e){}
-  function tagGo(tag,o){ tag=String(tag||''); o=o||{}; if(tag.indexOf('dm-')===0) return 'dm:'+tag.slice(3); if(tag.indexOf('fire-')===0&&o.uid) return 'prof:'+o.uid; if(tag.indexOf('sl-')===0||tag.indexOf('sc-')===0) return 'mystory'; if(tag.indexOf('evc-')===0) return 'cruising'; if(tag.indexOf('ev-')===0) return 'events'; return ''; }
+  function tagGo(tag,o){ tag=String(tag||''); o=o||{}; if(tag.indexOf('dm-')===0) return 'dm:'+tag.slice(3); if(tag.indexOf('fire-')===0&&o.uid) return 'prof:'+o.uid; if(tag.indexOf('sl-')===0||tag.indexOf('sc-')===0) return 'mystory'; if(tag.indexOf('evc-')===0) return 'ev:'+tag.slice(4); if(tag.indexOf('ev-')===0) return 'ev:'+tag.slice(3); return ''; }
   function sysNotify(title,body,tag,icon,go){
     if(!navigator.serviceWorker) return Promise.reject(new Error('sin serviceWorker'));
     return navigator.serviceWorker.getRegistration().then(function(r){ if(!r) throw new Error('sw.js no está registrado'); var o={body:body,tag:tag,renotify:true,badge:'icon-192.png',data:{go:String(go||'').slice(0,100)}}; o.icon=(icon&&AVRE.test(icon))?icon:'icon-192.png'; return r.showNotification(title,o); });
