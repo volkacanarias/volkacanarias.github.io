@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b483">
+<meta name="volka-build" content="b484">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1395,6 +1395,7 @@ body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 
 .sdseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.06);border-radius:999px;padding:4px}.sdseg button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:.82rem;padding:11px 6px;border-radius:999px;cursor:pointer}.sdseg button.on{background:#c53333;color:#fff}
 .sdtiles.t3{grid-template-columns:repeat(3,1fr)}.sdtiles.t3 .sdt{padding:9px 8px;min-height:74px}.sdt.q.has{border-color:#b388ff;background:rgba(179,136,255,.12)}.sdt.q.has b{color:#b388ff}
+.crmk.lv-p24{border:3px dashed #ff9800!important}
 </style>
 </head>
 <body>
@@ -3233,6 +3234,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     ps.forEach(function(p){ if(p.kind==='here'){ r.st='now'; r.n++; } });
     if(r.st!=='now'){ ps.forEach(function(p){ if(p.kind==='plan'&&!p.mb&&p.at-now<=LIVE_MS&&now<p.at+3600000){ if(r.st!=='soon'||p.at<r.at) r.at=p.at; r.st='soon'; r.n++; } }); }
     spotEvents(x).forEach(function(o){ if(!o.timed||o.n<1) return; if(o.st<=now&&now<o.st+LIVE_MS){ if(r.st!=='now'){ r={st:'now',n:0,at:o.st}; } r.n+=o.n; } else if(o.st>now&&o.st-now<=LIVE_MS&&r.st!=='now'){ if(r.st!=='soon'||o.st<r.at) r.at=o.st; r.st='soon'; r.n+=o.n; } });
+    if(!r.st){ var lim=now+86400000; ps.forEach(function(p){ if(p.kind==='plan'&&!p.mb&&p.at>now&&p.at<=lim) r.p24=true; }); spotEvents(x).forEach(function(o){ if(o.timed&&o.n>0&&o.st>now&&o.st<=lim) r.p24=true; }); }
     return r; }
   function hhmm(t){ var d=new Date(t); function z(n){ return (n<10?'0':'')+n; } return z(d.getHours())+':'+z(d.getMinutes()); }
   function liveTxt(lv){ if(lv.st==='now') return '🟢 '+lv.n+(lv.n===1?' persona aquí ahora':' personas aquí ahora'); if(lv.st==='soon') return '🟠 Pronto habrá gente · a las '+hhmm(lv.at)+' · '+lv.n+(lv.n===1?' persona':' personas'); return '⚪ Ahora mismo no hay nadie'; }
@@ -3530,7 +3532,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(mode==='map'&&items.length){
       var wrap=el('div','crmw'); var mp=el('div','crmap'); wrap.appendChild(mp); var fs=el('button','crsat crfs','⛶'); fs.type='button'; fs.setAttribute('aria-label','Pantalla completa'); wrap.appendChild(fs); box.appendChild(wrap);
       var info=el('div','crinfo hidden'); wrap.appendChild(info);
-      var lg=el('div','crleg'); ['🟢 Hay gente ahora','🟠 Pronto habrá gente','🔵 Tú'].forEach(function(t){ lg.appendChild(el('span','',t)); }); box.appendChild(lg); var nt=el('div','small','Se marca «gente» cuando hay una quedada en ese lugar con personas apuntadas. Las ubicaciones son aproximadas: guíate también por la descripción.'); box.appendChild(nt);
+      var lg=el('div','crleg'); ['🟢 Hay gente ahora','🟠 Pronto habrá gente','🟠┄ Planean ir hoy (24 h)','🔵 Tú'].forEach(function(t){ lg.appendChild(el('span','',t)); }); box.appendChild(lg); var nt=el('div','small','Se marca «gente» cuando hay una quedada en ese lugar con personas apuntadas. Las ubicaciones son aproximadas: guíate también por la descripción.'); box.appendChild(nt);
       var infoX=null; presFns.__info=function(){ if(infoX&&info.isConnected&&!info.classList.contains('hidden')) showInfo(infoX); };
       function showInfo(x){ infoX=x; info.textContent=''; info.classList.remove('hidden'); var cx=el('button','crx','✕'); cx.type='button'; cx.setAttribute('aria-label','Cerrar'); cx.addEventListener('click',function(){ info.classList.add('hidden'); infoX=null; }); info.appendChild(cx);
         info.appendChild(el('b','crin',String(x.name||'').slice(0,80))); if(x.zone) info.appendChild(el('div','small','📍 '+String(x.zone).slice(0,60)));
@@ -3545,11 +3547,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         function msz(){ var z=map.getZoom(); mp.style.setProperty('--ms',(z<=8?40:z<=10?48:z<=12?58:68)+'px'); }
         items.forEach(function(x){ if(!hasPt(x)) return; var col='#8a8f98'; var h=document.createElement('div'); h.className='crmk'; h.style.borderColor=col;
           if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.alt=''; im.src=x.img; h.appendChild(im); } else { h.classList.add('emo'); h.style.background='#5b6068'; h.textContent=spIcon(x); }
-          var lv0=liveOf(x); if(lv0.st){ h.classList.add('lv-'+lv0.st); h.style.borderColor=''; } var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker([x.lat,x.lon],{icon:ic,riseOnHover:true}).addTo(map); pts.push([x.lat,x.lon]); MKS.push({x:x,mk:mk,h:h,col:col});
+          var lv0=liveOf(x); if(lv0.st){ h.classList.add('lv-'+lv0.st); h.style.borderColor=''; } else if(lv0.p24){ h.classList.add('lv-p24'); h.style.borderColor=''; } var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker([x.lat,x.lon],{icon:ic,riseOnHover:true}).addTo(map); pts.push([x.lat,x.lon]); MKS.push({x:x,mk:mk,h:h,col:col});
           mk.on('click',function(){ showInfo(x); }); if(foc===x||(foc&&foc.name===x.name)) fc=x; });
         map.on('zoomend',msz); msz();
         if(loc&&okPt(loc.lat,loc.lon)){ L.circle([loc.lat,loc.lon],{radius:60,color:'#2f7df6',weight:1,fillColor:'#2f7df6',fillOpacity:.2,interactive:false}).addTo(map); L.circleMarker([loc.lat,loc.lon],{radius:8,color:'#fff',weight:3,fillColor:'#2f7df6',fillOpacity:1,interactive:false}).addTo(map); }
-        window.__crPaint=function(){ if(!mp.isConnected){ window.__crPaint=null; return; } MKS.forEach(function(o){ var lv=liveOf(o.x), h2=o.h.cloneNode(true); h2.className='crmk'+(o.h.classList.contains('emo')?' emo':'')+(lv.st?' lv-'+lv.st:''); h2.style.borderColor=lv.st?'':o.col; o.mk.setIcon(L.divIcon({html:h2.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]})); }); };
+        window.__crPaint=function(){ if(!mp.isConnected){ window.__crPaint=null; return; } MKS.forEach(function(o){ var lv=liveOf(o.x), h2=o.h.cloneNode(true); h2.className='crmk'+(o.h.classList.contains('emo')?' emo':'')+(lv.st?' lv-'+lv.st:(lv.p24?' lv-p24':'')); h2.style.borderColor=(lv.st||lv.p24)?'':o.col; o.mk.setIcon(L.divIcon({html:h2.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]})); }); };
         map.setView(ISL_C[cur]||[28.3,-15.9],9); var fitted=false, userMoved=false; mp.addEventListener('touchstart',function(){ userMoved=true; },{passive:true}); mp.addEventListener('mousedown',function(){ userMoved=true; }); function doFit(){ if(userMoved) return; var sz=map.getSize(); if(!sz.x||!sz.y){ map.invalidateSize(); sz=map.getSize(); if(!sz.x||!sz.y) return; } map.invalidateSize(); if(fc){ map.setView([fc.lat,fc.lon],14); showInfo(fc); } else { var IB={'Fuerteventura':[[28.04,-14.55],[28.76,-13.82]],'Lanzarote':[[28.84,-13.95],[29.27,-13.35]],'Gran Canaria':[[27.72,-15.85],[28.18,-15.33]],'Tenerife':[[27.98,-16.95],[28.60,-16.10]],'La Gomera':[[28.02,-17.35],[28.23,-17.08]],'La Palma':[[28.43,-18.01],[28.87,-17.71]],'El Hierro':[[27.62,-18.17],[27.86,-17.87]],'La Graciosa':[[29.18,-13.58],[29.30,-13.45]]}; map.fitBounds(IB[cur]||[[27.6,-18.2],[29.3,-13.3]],{padding:[8,8]}); } fitted=true; } window.__crFit=doFit; doFit(); [150,500,1200,2500].forEach(function(t){ setTimeout(function(){ try{ doFit(); }catch(e){} },t); });
         map.on('click',function(){ info.classList.add('hidden'); });
         fs.addEventListener('click',function(){ var on=wrap.classList.toggle('full'); document.body.classList.toggle('mapfull',on); fs.textContent=on?'✕':'⛶'; setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} },150); });
