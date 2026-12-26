@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b464">
+<meta name="volka-build" content="b465">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1329,6 +1329,10 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 .dtheart{position:absolute;z-index:6;font-size:84px;line-height:1;transform:translate(-50%,-50%) scale(.3);pointer-events:none;animation:dth .8s ease-out forwards;filter:drop-shadow(0 4px 12px #0008)}@keyframes dth{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}60%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 #eyeBtn{-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -6px 12px rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.32)}#eyeBtn svg{stroke-width:2.4;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}:root:not([data-theme=dark]) #eyeBtn{color:#111;border-color:rgba(0,0,0,.14);background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.22))}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #eyeBtn{color:#fff;border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}}:root[data-theme=dark] #eyeBtn{color:#fff;border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}
 @keyframes alsu{from{transform:translateY(100%)}to{transform:none}}@keyframes alsd{from{transform:translateY(-100%)}to{transform:none}}
+.thfw{width:100%;min-width:0;flex:none;position:sticky;top:-10px;z-index:6;background:var(--bg);padding:10px 0 2px;margin:-10px 0 6px;box-shadow:0 8px 10px -8px rgba(0,0,0,.35)}.thfw .exf2{margin-bottom:4px}.thfw:empty{display:none}#adP2:has(#adConvBox:not(.hidden)) #adFilt{display:none}#adFilt.thfw{top:0;margin:0 0 6px;padding:0 0 2px}
+.cw .fv{position:absolute;top:42px;left:5px;z-index:2;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}.cw .fv.on{color:#ffc933}
+.favib{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bd2);background:var(--btn);color:var(--btnfg);font-size:1.15rem;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}.favib.on{color:#ffc933;border-color:#ffc933}
+#sheetIn .fvb{position:absolute;bottom:44px;right:84px;width:38px;height:38px;border-radius:999px;border:1.5px solid var(--bd2);background:var(--bg);color:var(--fg);font-size:1.2rem;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}#sheetIn .fvb.on{color:#ffc933;border-color:#ffc933}
 </style>
 </head>
 <body>
@@ -1503,7 +1507,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <button class="sendc" id="send" type="button" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
   </div>
   </div>
-  <div id="vExplore" class="view hidden"><div class="exfw"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg></button></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
+  <div id="vExplore" class="view hidden"><div class="exfw"><div class="exf"><div class="exg"><span class="exl2">ORDENAR</span><div class="tabs2" id="exSort"><button type="button" data-s="dist">📍 Cerca</button><button type="button" data-s="fire">🔥 Popular</button></div></div><div class="exg"><span class="exl2">MOSTRAR</span><div class="tabs2" id="exOn"><button type="button" data-o="0">👥 Todos</button><button type="button" data-o="1">🟢 En línea</button></div></div></div><div class="exf2"><button type="button" id="exPh" class="exph">📷 Solo con foto</button><button type="button" id="exFv" class="exph">⭐ Favoritos</button><div class="chips" id="exFilter"></div><button type="button" id="exClr" class="exclr" aria-label="Borrar todos los filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg></button></div></div><div id="exNote" class="small" style="margin-bottom:8px"></div><div id="grid"></div></div>
   <div id="vMap" class="view hidden"><div class="exmt"><label class="exsw"><span class="swt">Mostrarme en el mapa</span><span class="sw"><input type="checkbox" id="exMeChk" aria-label="Mostrarme en el mapa"><i></i></span></label><button type="button" id="exInfo" class="exinfo" aria-label="Información sobre el mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 19.6a1 1 0 0 0 .9 1.5h17a1 1 0 0 0 .9-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.15" fill="currentColor"/></svg><i id="exInfoDot"></i></button><div class="small exlg"><span class="lgd" style="background:#2ecc40"></span>en línea<span class="lgd" style="background:#e5484d"></span>desconectado<span class="lgd" style="background:#8a8a8a"></span>hace tiempo · <span id="exMapN"></span></div></div><div id="exMapEl"></div><div class="exapx">📍 Ubicaciones aproximadas por seguridad (radio de ~1 km).</div></div>
   <div id="vEvents" class="view hidden">
     <div class="note2"><b>PLANES</b><br>Aquí puedes consultar y crear las quedadas y planes de LA TRIBU: el punto de encuentro donde reunificarnos.</div>
@@ -1525,18 +1529,18 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
       <h3 class="sec" id="cevTitle" style="margin-top:14px"></h3><div id="cevList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
       </div>
       <div id="adP1" class="hidden"><div class="adban"><span id="adOn"></span><button type="button" id="adHi">👋 Saludar</button></div><div id="adCh"></div><div class="adbar"><button class="ib sv" id="adAtt" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><input id="adIn" maxlength="500" placeholder="Escribe como tu animal…" autocomplete="off"><button class="sendc" id="adSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div>
-      <div id="adP2" class="hidden"><div id="adThreads"></div><div id="adConvBox" class="hidden"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><button class="ib" id="adBack" type="button" aria-label="Volver" style="width:34px;height:34px">←</button><div class="av" id="adCAv" style="width:34px;height:34px;border:0"></div><b id="adCNm" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button class="pill sm" id="adGive" type="button"><span class="av sm" id="adGiveAv"></span><span class="tx"><div class="l1">MI ÁLBUM</div><div class="l2" id="adGiveTx"></div></span></button><button class="pill sm" id="adSee" type="button"><span class="av sm" id="adSeeAv"></span><span class="tx"><div class="l1">SU ÁLBUM</div><div class="l2" id="adSeeTx"></div></span></button></div><div id="adCv"></div><div id="adQuick" class="adq"></div><div class="adbar"><button class="ib sv" id="adCAtt" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><button class="ib sv" id="adCLoc" type="button" aria-label="Enviar ubicación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.2 7-11.8a7 7 0 1 0-14 0c0 5.6 7 11.8 7 11.8z"/><circle cx="12" cy="9.5" r="2.6"/></svg></button><input id="adCIn" maxlength="500" placeholder="Mensaje anónimo…" autocomplete="off"><button class="sendc" id="adCSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div></div>
+      <div id="adP2" class="hidden"><div id="adFilt" class="thfw"></div><div id="adThreads"></div><div id="adConvBox" class="hidden"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><button class="ib" id="adBack" type="button" aria-label="Volver" style="width:34px;height:34px">←</button><div class="av" id="adCAv" style="width:34px;height:34px;border:0"></div><b id="adCNm" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button class="favib" id="adFav" type="button" aria-label="Favorito">☆</button><button class="pill sm" id="adGive" type="button"><span class="av sm" id="adGiveAv"></span><span class="tx"><div class="l1">MI ÁLBUM</div><div class="l2" id="adGiveTx"></div></span></button><button class="pill sm" id="adSee" type="button"><span class="av sm" id="adSeeAv"></span><span class="tx"><div class="l1">SU ÁLBUM</div><div class="l2" id="adSeeTx"></div></span></button></div><div id="adCv"></div><div id="adQuick" class="adq"></div><div class="adbar"><button class="ib sv" id="adCAtt" type="button" aria-label="Adjuntar foto o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button><button class="ib sv" id="adCLoc" type="button" aria-label="Enviar ubicación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.2 7-11.8a7 7 0 1 0-14 0c0 5.6 7 11.8 7 11.8z"/><circle cx="12" cy="9.5" r="2.6"/></svg></button><input id="adCIn" maxlength="500" placeholder="Mensaje anónimo…" autocomplete="off"><button class="sendc" id="adCSend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div></div></div>
       <div id="adP3" class="hidden"><div id="adHead" class="hmf"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px"><b style="font-size:1.05rem" id="adHello"></b><button type="button" id="adExit" class="main" style="font-size:.75rem;padding:7px 12px;background:transparent;color:var(--ink);border:1.5px solid var(--bd2)">← Salir a VOLKA</button></div><div class="hsec" style="display:flex;justify-content:space-between;align-items:center"><span>ANIMALES ACTIVOS · 4 H</span><button type="button" id="adAllBtn" style="background:none;border:0;color:#ff4757;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer">Ver todos ›</button></div><div class="adon" id="adOnl"></div>
         <div class="hsec">HOY EN LA ZONA</div><div id="adNext"></div></div>
         <div class="hsec hidden" style="margin-top:12px">INSTANTES</div><button class="main" id="adUp" type="button" style="width:100%;margin:6px 0 10px">➕ Subir un instante anónimo</button><input type="file" id="adFile" accept="image/*" class="hidden"><div id="adFeed"></div></div>
     </div>
   </div>
-<div id="vInbox" class="view hidden"><div id="inNote" class="small" style="margin-bottom:8px"></div><div id="threads"></div></div>
+<div id="vInbox" class="view hidden"><div id="inFilt" class="thfw"></div><div id="inNote" class="small" style="margin-bottom:8px"></div><div id="threads"></div></div>
   <div id="vDm" class="view hidden" style="padding:0">
     <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line)">
       <button class="ib" id="dmBack" type="button" aria-label="Volver" style="width:34px;height:34px">←</button>
       <button id="dmWho" type="button" aria-label="Ver perfil" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left"><div class="av" id="dmAv"></div><div style="min-width:0;flex:1"><div id="dmName" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div id="dmSeen" style="font-size:.7rem;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div></button>
-      <button class="pill sm" id="dmGive" type="button"><span class="av sm" id="dmGiveAv"></span><span class="tx"><div class="l1">TU ÁLBUM</div><div class="l2" id="dmGiveTx"></div></span></button>
+      <button class="favib" id="dmFav" type="button" aria-label="Favorito">☆</button><button class="pill sm" id="dmGive" type="button"><span class="av sm" id="dmGiveAv"></span><span class="tx"><div class="l1">TU ÁLBUM</div><div class="l2" id="dmGiveTx"></div></span></button>
       <button class="pill sm" id="dmSeePriv" type="button"><span class="av sm" id="dmSeeAv"></span><span class="tx"><div class="l1">SU ÁLBUM</div><div class="l2" id="dmSeeTx"></div></span></button>
     </div>
     <div id="dmList" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
@@ -1888,8 +1892,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function candidates(){
     var out=[], now=Date.now();
     Object.keys(profiles).forEach(function(id){
-      var v=profiles[id]; if(id===myId||!v||myBlocks[id]) return; var _gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); if(_gs&&Date.now()-_gs>7*864e5) return;
+      var v=profiles[id]; if(id===myId||!v||myBlocks[id]) return; var _gs=num(v.seen)?v.seen:(num(v.joined)?v.joined:0); if(_gs&&Date.now()-_gs>7*864e5&&!(exFavOnly&&isFav(id,'n'))) return;
       if(exFilter&&exFilter.length&&exFilter.indexOf(v.gender)<0) return;
+      if(exFavOnly&&!isFav(id,'n')) return;
       var _on=online(v); if(exOnly&&!_on&&!(num(v.seen)&&now-v.seen<72e5)) return;
       if(exPhoto&&String(v.avatar||'').length<100) return;
       var d=null,label='';
@@ -2129,13 +2134,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(adPair===p) adShowThreads(); else adDrawThreads(); }
   function adDrawThreads(){
     var l=$('adThreads'); l.textContent=''; var arr=adTh.filter(function(t){ return !adBlk(adOther(t)); });
-    if(!arr.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Aún no tienes mensajes privados. Toca el animal de alguien en el Chat o en Instantes para escribirle.'; l.appendChild(e); return; }
+    if(!arr.length){ $('adFilt').textContent=''; var e=document.createElement('div'); e.className='small'; e.textContent='Aún no tienes mensajes privados. Toca el animal de alguien en el Chat o en Instantes para escribirle.'; l.appendChild(e); return; }
+    thBar($('adFilt'),adF,adDrawThreads);
+    if(adF.u||adF.o||adF.f){ var _n=Date.now(); arr=arr.filter(function(t){ var o=adOther(t), pv=profiles[o]; return (!adF.u||adUnread(t))&&(!adF.o||(pv&&num(pv.seen)&&_n-pv.seen<AD_ONL))&&(!adF.f||isFav(o,'a')); }); }
+    if(!arr.length){ var e1=document.createElement('div'); e1.className='small'; e1.textContent='Ningún chat coincide con estos filtros.'; l.appendChild(e1); return; }
     arr.forEach(function(t){ var o=adOther(t), lab=adLabelOf(o), b=document.createElement('button'); b.type='button'; b.className='adth'+(adUnread(t)?' nw':''); b.appendChild(mkAv('av',lab)); var d=document.createElement('div'); var nb=document.createElement('b'); nb.textContent=adNm(lab); var sm=document.createElement('small'); sm.textContent=(t.from===myId?'Tú: ':'')+String(t.last||''); d.appendChild(nb); d.appendChild(sm); b.appendChild(d); if(adUnread(t)){ var ud=document.createElement('i'); ud.className='udot'; ud.setAttribute('aria-label','Mensaje nuevo'); b.appendChild(ud); } b.addEventListener('click',function(){ adOpenConv(o); }); var wr=document.createElement('div'); wr.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px'; b.style.marginBottom='0'; b.style.flex='1'; b.style.minWidth='0'; var dl=document.createElement('button'); dl.type='button'; dl.className='ib sv'; dl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg>'; dl.setAttribute('aria-label','Borrar conversación'); dl.addEventListener('click',function(){ adDelConv(pairOf(myId,o)); }); wr.appendChild(b); wr.appendChild(dl); l.appendChild(wr); });
   }
   var adPeerRd={}, adRdU=null, adRdSent={};
+  $('adFav').addEventListener('click',function(){ var o=$('adConvBox')._o; if(!o) return; var on=favToggle(o,'a'); favPaint($('adFav'),on); showToastText(on?'⭐ Añadido a favoritos':'Quitado de favoritos',1800); });
   function adOpenConv(other){ try{ adClearRp("cv"); }catch(e){}
     if(adTab!==2) adSet(2); adStartThreads(); adPair=pairOf(myId,other); var lab=adLabelOf(other); adStop('cv'); if(adRdU){ try{ adRdU(); }catch(e){} adRdU=null; } adPeerRd={};
-    $('adThreads').classList.add('hidden'); $('adConvBox').classList.remove('hidden'); animAv($('adCAv'),lab); $('adCNm').textContent=adNm(lab);
+    $('adThreads').classList.add('hidden'); $('adConvBox').classList.remove('hidden'); animAv($('adCAv'),lab); $('adCNm').textContent=adNm(lab); favPaint($('adFav'),isFav(other,'a'));
     $('adBack').onclick=function(){ adShowThreads(); }; $('adCAv').onclick=function(){ adProfile(other,lab,null); }; $('adCv').textContent='Cargando…'; $('adConvBox')._o=other; var pr=adPair; store(adSeenKey+pr,String(Date.now())); adDot(); adBtns();
     try{ adRdU=db.doc('adread/'+pr+'/u/'+other).onSnapshot(function(d){ if(adPair!==pr) return; adPeerRd=d.exists?(d.data()||{}):{}; adDrawConv(other); },function(){}); }catch(e){}
     adU.cv=db.collection('adms/'+pr+'/m').orderBy('ts','desc').limit(100).onSnapshot(function(sn){ adConv=sn.docs.map(function(d){ var x=d.data()||{}; x._id=d.id; return x; }); store(adSeenKey+pr,String(Date.now())); var mx=0; adConv.forEach(function(x){ if(x.from!==myId&&+x.ts>mx) mx=+x.ts; }); if(mx>(adRdSent[pr]||0)){ adRdSent[pr]=mx; db.doc('adread/'+pr+'/u/'+myId).set({rts:mx,dts:mx},{merge:true}).catch(function(){}); } adDrawConv(other); },function(){ $('adCv').textContent='No se pudo cargar.'; });
@@ -2318,20 +2327,21 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(exFilter===null) exFilter=[];
     mkChips($('exFilter'),exFilter,function(){ exFilter=getChips($('exFilter')); store('volka_exf',JSON.stringify(exFilter)); renderExplore(true); });
   }
-  $('exClr').addEventListener('click',function(){ exPhoto=false; store('volka_exph','0'); $('exPh').classList.remove('on'); exFilter=[]; store('volka_exf','[]'); exOnly=false; store('volka_exon','0'); renderExFilter(); renderExplore(); showToastText('Filtros borrados'); });
+  $('exClr').addEventListener('click',function(){ exPhoto=false; store('volka_exph','0'); $('exPh').classList.remove('on'); exFavOnly=false; store('volka_exfav','0'); $('exFv').classList.remove('on'); exFilter=[]; store('volka_exf','[]'); exOnly=false; store('volka_exon','0'); renderExFilter(); renderExplore(); showToastText('Filtros borrados'); });
   document.querySelectorAll('#exSort button').forEach(function(b){ b.addEventListener('click',function(){ exSort=b.dataset.s; store('volka_exsort',exSort); renderExplore(true); }); });
   var exNav=null, exKeep=false, exDir='';
   function renderExplore(keep){
     document.querySelectorAll('#exSort button').forEach(function(b){ b.classList.toggle('on',b.dataset.s===exSort); });
-    document.querySelectorAll('#exOn button').forEach(function(b){ b.classList.toggle('on',(b.dataset.o==='1')===exOnly); });
+    document.querySelectorAll('#exOn button').forEach(function(b){ b.classList.toggle('on',(b.dataset.o==='1')===exOnly); }); $('exFv').classList.toggle('on',exFavOnly);
     if(keep!==true) renderExFilter();
     if(!store('volka_mapnote')&&ageOk){ store('volka_mapnote','1'); setTimeout(function(){ showToastText('🗺️ Nuevo: el mapa de Explorar. Apareces de forma aproximada (~1 km). Puedes ocultarte en la pestaña Mapa.',9000); },1200); }
     var g=$('grid'), n=$('exNote'); g.textContent=''; n.textContent=''; document.querySelectorAll('#vExplore .exrec').forEach(function(z){ z.remove(); });
     if(!adultGate(n)) return;
     if(exOnly&&!window.__exRec){ window.__exRec=1; exLoadPage(function(){ if(!$('vExplore').classList.contains('hidden')) renderExplore(true); }); }
     var c=candidates();
-    var allL=exDone||exOnly;
-    if(!c.length){ if(!allL){ n.textContent='Buscando perfiles…'; exLoadPage(function(){ renderExplore(true); }); return; } n.textContent=exOnly?'Ahora mismo no hay nadie en línea con este filtro.':'Todavía no hay perfiles que mostrar con este filtro.'; return; }
+    if(exFavOnly&&db&&!window.__favFetch){ var _mf=Object.keys(favGet('n')).filter(function(u){ return !profiles[u]; }); if(_mf.length){ window.__favFetch=1; Promise.all(_mf.slice(0,60).map(function(u){ return db.doc('profiles/'+u).get().then(function(d){ if(d.exists) profiles[u]=d.data(); }).catch(function(){}); })).then(function(){ window.__favFetch=0; if(!$('vExplore').classList.contains('hidden')) renderExplore(true); }); } }
+    var allL=exDone||exOnly||exFavOnly;
+    if(!c.length){ if(!allL){ n.textContent='Buscando perfiles…'; exLoadPage(function(){ renderExplore(true); }); return; } n.textContent=exFavOnly?'Aún no tienes favoritos con este filtro. Toca la ★ de un perfil para añadirlo.':exOnly?'Ahora mismo no hay nadie en línea con este filtro.':'Todavía no hay perfiles que mostrar con este filtro.'; return; }
     if(keep!==true) exShown=60;
     var _nn=exOnly?c.filter(function(u){return !u.rec}).length:c.length; n.textContent=_nn+(allL?'':'+')+(_nn===1?' perfil':' perfiles')+(exOnly&&_nn<c.length?' en línea':'');
     var _dv=false;
@@ -2345,7 +2355,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       cap.appendChild(document.createTextNode(nameOf(u.id)+(num(u.v.age)?', '+u.v.age:'')));
       var sm=document.createElement('div'); sm.textContent=u.label; sm.style.opacity='.85'; cap.appendChild(sm);
       b.appendChild(cap); if(fireCnt[u.id]){ var fc=document.createElement('div'); fc.className='fcnt'; fc.textContent='🔥 '+fireCnt[u.id]; b.appendChild(fc); } b.addEventListener('click',function(){ var cl=c.slice(0,exShown); exNav={ids:cl.map(function(z){return {id:z.id,label:z.label};}),i:cl.indexOf(u)}; exKeep=true; openSheet(u.id,u.label); });
-      var cwp=document.createElement('div'); cwp.className='cw'; cwp.appendChild(b); var gb=document.createElement('button'); gb.type='button'; gb.className='gr'; gb.setAttribute('aria-label','Saludar'); var gdn={}; try{ gdn=JSON.parse(store('volka_greeted')||'{}'); }catch(e){} if(gdn[u.id]){ gb.className='gr ok'; gb.textContent='✓'; } else gb.textContent='👋'; gb.addEventListener('click',function(ev){ ev.stopPropagation(); greetUser(u.id,gb); }); cwp.appendChild(gb); g.appendChild(cwp);
+      var cwp=document.createElement('div'); cwp.className='cw'; cwp.appendChild(b); var gb=document.createElement('button'); gb.type='button'; gb.className='gr'; gb.setAttribute('aria-label','Saludar'); var gdn={}; try{ gdn=JSON.parse(store('volka_greeted')||'{}'); }catch(e){} if(gdn[u.id]){ gb.className='gr ok'; gb.textContent='✓'; } else gb.textContent='👋'; gb.addEventListener('click',function(ev){ ev.stopPropagation(); greetUser(u.id,gb); }); cwp.appendChild(gb); var fvb=document.createElement('button'); fvb.type='button'; fvb.className='fv'; favPaint(fvb,isFav(u.id,'n')); fvb.addEventListener('click',function(ev){ ev.stopPropagation(); var on=favToggle(u.id,'n'); favPaint(fvb,on); showToastText(on?'⭐ Añadido a favoritos':'Quitado de favoritos',1800); if(exFavOnly) renderExplore(true); }); cwp.appendChild(fvb); g.appendChild(cwp);
     });
     if(c.length>exShown||!allL){ var mb=document.createElement('button'); mb.type='button'; mb.className='main'; mb.style.cssText='grid-column:1/-1;margin:10px auto';
       function more(){ if(c.length>exShown){ exShown+=60; renderExplore(true); } else exLoadPage(function(){ if(!$('vExplore').classList.contains('hidden')) renderExplore(true); }); }
@@ -2353,6 +2363,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(window.IntersectionObserver){ var io=new IntersectionObserver(function(en){ if(en[0]&&en[0].isIntersecting){ io.disconnect(); if(mb.parentNode&&!$('vExplore').classList.contains('hidden')) more(); } },{rootMargin:'400px'}); io.observe(mb); } }
   }
   var exShown=60, exOnly=store('volka_exon')==='1', exPhoto=store('volka_exph')==='1';
+  $('exFv').classList.toggle('on',exFavOnly); $('exFv').addEventListener('click',function(){ exFavOnly=!exFavOnly; store('volka_exfav',exFavOnly?'1':'0'); $('exFv').classList.toggle('on',exFavOnly); renderExplore(true); });
   $('exPh').classList.toggle('on',exPhoto); $('exPh').addEventListener('click',function(){ exPhoto=!exPhoto; store('volka_exph',exPhoto?'1':'0'); $('exPh').classList.toggle('on',exPhoto); renderExplore(true); });
   document.querySelectorAll('#exOn button').forEach(function(b){ b.addEventListener('click',function(){ exOnly=b.dataset.o==='1'; store('volka_exon',exOnly?'1':'0'); renderExplore(true); }); });
 
@@ -2509,7 +2520,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     }).catch(function(){});
     updDel();
     var fb=document.createElement('button'); fb.type='button'; fb.className='fb'; sheetFire=function(){ var n=fireCnt[uid]||0, on=!self&&!!myFires[uid]; fb.className='fb'+(on?' on':''); fb.textContent=''; var i=document.createElement('span'); i.className='fi'; i.textContent='🔥'; var c=document.createElement('span'); c.textContent=n; fb.appendChild(i); fb.appendChild(c); fb.setAttribute('aria-label',self?'Fuegos recibidos':(on?'Quitar fuego':'Dar fuego')); fb.disabled=false; };
-    sheetFire(); fb.addEventListener('click',function(){ if(!self){ toggleFire(uid); return; } var b=openForm('🔥 Quién te ha dado fuego'), ids=(fireBy[myId]||[]).filter(function(u,k,a){ return a.indexOf(u)===k&&u!==myId; }); if(!ids.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Aún nadie te ha dado fuego.'; b.appendChild(e); return; } var l=document.createElement('div'); l.style.cssText='display:flex;flex-direction:column;gap:6px;width:100%'; b.appendChild(l); ids.forEach(function(u){ l.appendChild(personRow(u,'',function(){ $('fOv').classList.add('hidden'); closeSheet(); }).row); }); }); pw.appendChild(fb); inn.appendChild(pw);
+    sheetFire(); fb.addEventListener('click',function(){ if(!self){ toggleFire(uid); return; } var b=openForm('🔥 Quién te ha dado fuego'), ids=(fireBy[myId]||[]).filter(function(u,k,a){ return a.indexOf(u)===k&&u!==myId; }); if(!ids.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Aún nadie te ha dado fuego.'; b.appendChild(e); return; } var l=document.createElement('div'); l.style.cssText='display:flex;flex-direction:column;gap:6px;width:100%'; b.appendChild(l); ids.forEach(function(u){ l.appendChild(personRow(u,'',function(){ $('fOv').classList.add('hidden'); closeSheet(); }).row); }); }); pw.appendChild(fb); if(!self){ var fvs=document.createElement('button'); fvs.type='button'; fvs.className='fvb'; favPaint(fvs,isFav(uid,'n')); fvs.addEventListener('click',function(){ var on=favToggle(uid,'n'); favPaint(fvs,on); showToastText(on?'⭐ Añadido a favoritos':'Quitado de favoritos',1800); }); pw.appendChild(fvs); } inn.appendChild(pw);
     if(self&&label==null) label='Así te ven los demás'+'';
     if(!self&&!label){ try{ if(loc&&num(v.lat)&&num(v.lon)) label=band(km(loc,{lat:v.lat,lon:v.lon})); else if(typeof v.island==='string'&&v.island) label=v.island; }catch(e){} }
     var h=document.createElement('div'); h.className='pgn'; h.textContent=nm+(num(v.age)?', '+v.age:''); pw.appendChild(h);
@@ -2557,9 +2568,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function updateBadge(){ var ibs=+store('volka_inbseen')||0, inb=window.__v==='inbox'; if(inb){ ibs=Date.now(); store('volka_inbseen',String(ibs)); } var n=inb?0:threads.filter(function(t){ return isUnread(t)&&t.ts>ibs; }).length, b=$('badge'); window.__nrmDm=n; document.title=(n?'('+n+') ':'')+'VOLKA Canarias'; b.textContent=n; b.classList.toggle('hidden',!n); var b2=$('badge2'); if(b2){ b2.textContent=n; b2.classList.toggle('hidden',!n); } }
   function renderInbox(){
     var box=$('threads'), n=$('inNote'); box.textContent=''; n.textContent='';
-    if(!adultGate(n)) return;
+    if(!adultGate(n)){ $('inFilt').textContent=''; return; }
     var ts=threads.filter(function(t){return !myBlocks[otherOf(t.id)]&&(t.ts||0)>clearedAt(t.id);}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-    if(!ts.length){ n.textContent='Aún no tienes mensajes privados. Abre un perfil en Explorar para escribir.'; n.style.marginTop='10px'; box.parentNode.appendChild(n); return; }
+    if(!ts.length){ $('inFilt').textContent=''; n.textContent='Aún no tienes mensajes privados. Abre un perfil en Explorar para escribir.'; n.style.marginTop='10px'; box.parentNode.appendChild(n); return; }
+    thBar($('inFilt'),inF,renderInbox);
+    if(inF.u||inF.o||inF.f) ts=ts.filter(function(t){ var o=otherOf(t.id); return (!inF.u||isUnread(t))&&(!inF.o||(profiles[o]&&online(profiles[o])))&&(!inF.f||isFav(o,'n')); });
+    if(!ts.length){ var e0=document.createElement('div'); e0.className='small'; e0.style.marginTop='10px'; e0.textContent='Ningún chat coincide con estos filtros.'; box.appendChild(e0); return; }
     ts.forEach(function(t){
       var o=otherOf(t.id), b=document.createElement('button'); b.type='button'; b.className='thread'+(isUnread(t)?' un':'');
       var av=document.createElement('div'); av.className='av'; fillAv(av,pav(o),nameOf(o));
@@ -2573,6 +2587,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   var SOCRE=/^[A-Za-z0-9._]{1,30}$/;
   var fiInit=false, slInit=false, scInit=false, rsInit=false, ecInit=false, dayDone=false;
+  var favS={n:null,a:null}, inF={u:false,o:false,f:false}, adF={u:false,o:false,f:false}, exFavOnly=store('volka_exfav')==='1';
+  function favKey(k){ return k==='a'?'volka_adfavs':'volka_favs'; }
+  function favGet(k){ k=k==='a'?'a':'n'; if(!favS[k]){ var o={}; try{ var a=JSON.parse(store(favKey(k))||'[]'); if(Array.isArray(a)) a.forEach(function(u){ if(typeof u==='string') o[u]=1; }); }catch(e){} favS[k]=o; } return favS[k]; }
+  function isFav(u,k){ return !!(u&&favGet(k)[u]); }
+  function favToggle(u,k){ var o=favGet(k); if(o[u]) delete o[u]; else o[u]=1; store(favKey(k==='a'?'a':'n'),JSON.stringify(Object.keys(o))); return !!o[u]; }
+  function favPaint(b,on){ if(!b) return; b.classList.toggle('on',!!on); b.textContent=on?'★':'☆'; b.setAttribute('aria-label',on?'Quitar de favoritos':'Añadir a favoritos'); }
+  function thBar(host,st,redraw){
+    host.textContent=''; var row=document.createElement('div'); row.className='exf2';
+    [['u','📩 No leídos'],['o','🟢 En línea'],['f','⭐ Favoritos']].forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='exph'+(st[x[0]]?' on':''); b.textContent=x[1]; b.addEventListener('click',function(){ st[x[0]]=!st[x[0]]; redraw(); }); row.appendChild(b); });
+    var c=document.createElement('button'); c.type='button'; c.className='exclr'; c.setAttribute('aria-label','Borrar todos los filtros'); c.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 3.5h4M6.2 7l.9 13h9.8l.9-13M10 11v6M14 11v6"/></svg>'; c.addEventListener('click',function(){ st.u=false; st.o=false; st.f=false; redraw(); showToastText('Filtros borrados'); }); row.appendChild(c); host.appendChild(row);
+  }
   var fireBy={}; var exSort=(store('volka_exsort')==='fire')?'fire':'dist', fires={}, fireCnt={}, myFires={};
   var GEN=['Hombre','Mujer','Hombre trans','Mujer trans','No binario','Género fluido','Agénero','Queer','Intersex','Otro'], SOCK=[];
   var myGender='', myInto=[], mySoc={}, exFilter=[];
@@ -4128,10 +4153,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function seenTxt(v){ if(!v||!num(v.seen)) return ''; if(online(v)) return '🟢 En línea'; var k=dayKey(v.seen), n=Date.now(); return 'Últ. vez '+(k===dayKey(n)?'hoy':k===dayKey(n-864e5)?'ayer':dayLabel(v.seen))+' a las '+hm(v.seen); }
   function dmSeenUpd(){ var e=$('dmSeen'); if(!e||!dmUid) return; e.textContent=seenTxt(profiles[dmUid]); }
   var dmUid=null; setInterval(function(){ if(dmUid) dmSeenUpd(); },30000);
+  $('dmFav').addEventListener('click',function(){ if(!dmUid) return; var on=favToggle(dmUid,'n'); favPaint($('dmFav'),on); showToastText(on?'⭐ Añadido a favoritos':'Quitado de favoritos',1800); });
   function openDm(uid){
     dmUid=uid; dmSeenUpd(); if(db&&!profiles[uid]) try{ db.doc('profiles/'+uid).get().then(function(d){ if(d.exists){ profiles[uid]=d.data(); if(dmUid===uid) dmSeenUpd(); } }).catch(function(){}); }catch(e){}
     closeSheet(); curPair=pairOf(myId,uid); dmSeen={}; dmInit=false;
-    $('dmName').textContent='@'+uhnd(uid); fillAv($('dmAv'),pav(uid),nameOf(uid));
+    $('dmName').textContent='@'+uhnd(uid); fillAv($('dmAv'),pav(uid),nameOf(uid)); favPaint($('dmFav'),isFav(uid,'n'));
     showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge(); updateDmBtns(); stick.dm=true;
     if(dmUnsub) dmUnsub(); if(dmRdUnsub) dmRdUnsub(); peerRd={}; var pr0=curPair;
     try{ dmRdUnsub=db.doc('dmread/'+curPair+'/u/'+uid).onSnapshot(function(d){ if(curPair!==pr0) return; peerRd=d.exists?(d.data()||{}):{}; if(!$('vDm').classList.contains('hidden')) renderDm(); },function(){}); }catch(e){}
