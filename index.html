@@ -4389,7 +4389,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(k==='prof'){ openSheet(v,'',nameOf(v)); return; }
     if(k==='tribu'){ showView('chat'); return; }
     if(k==='events'){ showView('events'); return; }
-    if(k==='cruising'){ showView('cruising'); return; }
+    if(k==='cruising'){ showView('cruising'); return; } if(k==='call'){ return; }
     if(k==='ev'){ goEvent(v.split(':')[0]); return; }
     if(k==='spot'){ showView('cruising'); setTimeout(function(){ var l=allSpots().filter(function(z){ return spKey(z)===v; })[0]; if(l&&ageOk===true) spotDetail(l); },600); return; }
     if(k==='ad'){ showView('cruising'); if(ageOk!==true) return; setTimeout(function(){ try{ adSet(v==='dm'?2:v==='chat'?1:3); }catch(e){} },350); return; }
@@ -4576,7 +4576,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     .catch(function(){ if(CALL===C){ db.doc('calls/'+C.id).update({st:'declined'}).catch(function(){}); callEnd(false); } }); }
   function callDecline(){ var C=CALL; if(!C) return; db.doc('calls/'+C.id).update({st:'declined'}).catch(function(){}); callEnd(false); }
   function callHang(){ callEnd(true); }
-  function callsListen(){ if(callsOn||!db||!myId) return; callsOn=true; try{ db.collection('calls').where('to','==',myId).where('st','==','ring').onSnapshot(function(sn){ sn.docChanges().forEach(function(ch){ if(ch.type!=='added') return; var x=ch.doc.data()||{}; if(!(+x.ts>Date.now()-40000)) return; callIncoming(ch.doc); }); },function(){ callsOn=false; }); }catch(e){ callsOn=false; } }
+  function callsListen(){ if(callsOn||!db||!myId) return; callsOn=true; try{ db.collection('calls').where('to','==',myId).where('st','==','ring').onSnapshot(function(sn){ sn.docChanges().forEach(function(ch){ if(ch.type!=='added') return; var x=ch.doc.data()||{}; if(!(+x.ts>Date.now()-55000)) return; callIncoming(ch.doc); }); },function(){ callsOn=false; }); }catch(e){ callsOn=false; } }
   document.addEventListener('click',function(ev){ var ab=ev.target&&ev.target.closest?ev.target.closest('#dmAlb'):null; if(ab){ var pl=$('dmPills'), op=pl.style.display==='none'; pl.style.display=op?'flex':'none'; ab.classList.toggle('on',op); ab.setAttribute('aria-expanded',op?'true':'false'); return; }
   var t=ev.target&&ev.target.closest?ev.target.closest('#dmCall,#dmVid2'):null; if(!t||!dmUid) return; callStart(dmUid,t.id==='dmCall'?'audio':'video'); });
   function openDm(uid){
