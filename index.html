@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b476">
+<meta name="volka-build" content="b477">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1372,6 +1372,11 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 .crfs.crsat{width:42px;height:42px;padding:0;border-radius:12px;border:0;background:rgba(255,255,255,.95);color:#111;font-size:1.3rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);position:absolute;right:10px;top:10px;z-index:700}.crmw.full .crfs{top:calc(10px + env(safe-area-inset-top,0px))}
 .sdpres{display:flex;flex-direction:column;gap:8px}.sdpa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sdpa .spbt{margin:0;padding:13px 10px;font-size:.9rem}.sdpa .spbt.on{background:rgba(46,204,113,.18);border-color:#2ecc71;color:#2ecc71}
 .sdpp{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid var(--bd2);border-radius:14px;padding:8px 12px}.sdpp .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;flex:none}.sdpm{flex:1;display:flex;flex-direction:column;min-width:0}.sdpm b{font-size:.92rem}.sdpm span{font-size:.78rem;opacity:.8}.sdpx{border:0;background:rgba(255,255,255,.1);color:inherit;width:30px;height:30px;border-radius:50%;cursor:pointer}
+
+.sdsoc{background:rgba(255,255,255,.04);border:1.5px solid var(--bd2);border-radius:20px;padding:14px;gap:10px}.sdsh{font-weight:800;font-size:1.02rem}
+.sdtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sdt{border:1.5px solid var(--bd2);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-height:78px}.sdt b{font-size:1.7rem;line-height:1}.sdt span{font-size:.78rem;opacity:.85;font-weight:600}.sdt em{font-size:.72rem;opacity:.55;font-style:normal;margin-top:4px}.sdt.g.has{border-color:#2ecc71;background:rgba(46,204,113,.12)}.sdt.g.has b{color:#2ecc71}.sdt.o.has{border-color:#ff9800;background:rgba(255,152,0,.12)}.sdt.o.has b{color:#ff9800}
+.sdtav{display:flex;margin-top:6px}.sdtav .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;margin-right:-6px;border:2px solid #1a0f12}.sdtav .more{font-size:.7rem;margin-left:10px;align-self:center;opacity:.8}.sdnudge{grid-column:1/-1;font-size:.8rem;opacity:.8;text-align:center}
+.crinfo .sdpa .spbt{margin:0;padding:12px 8px}.crinfo .crin{font-size:1.05rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -3135,6 +3140,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function slotLbl(k){ var q=SLOTS.filter(function(z){ return z[0]===k; })[0]; return q?q[1]:k; }
   function slotRow(x){ var w=document.createElement('div'); w.className='crslots'; var l=document.createElement('span'); l.className='crsl'; l.textContent='Se suele ir:'; w.appendChild(l); slotsOf(x).forEach(function(k){ var c=document.createElement('span'); c.className='crslot'; c.textContent=slotLbl(k); w.appendChild(c); }); return w; }
   function slotPicker(cur){ var sel={}; (cur||[]).forEach(function(k){ sel[k]=1; }); var w=document.createElement('div'); w.className='crpick'; SLOTS.forEach(function(q){ var b=document.createElement('button'); b.type='button'; b.className='crslot pk'+(sel[q[0]]?' on':''); b.textContent=q[1]+' · '+q[2]; b.addEventListener('click',function(){ if(sel[q[0]]) delete sel[q[0]]; else sel[q[0]]=1; b.classList.toggle('on',!!sel[q[0]]); }); w.appendChild(b); }); return {el:w,get:function(){ return SLOTS.map(function(q){ return q[0]; }).filter(function(k){ return sel[k]; }); }}; }
+  var SP_ICONS=['📍','🏖️','🌊','🌳','🏞️','⛰️','🚗','🅿️','🚌','🏢','🏕️','🌙','🔥','🌋'];
+  function spIcon(x){ if(x.icon&&SP_ICONS.indexOf(x.icon)>=0) return x.icon; var t=(String(x.name||'')+' '+String(x.zone||'')).toLowerCase(); if(/apartadero|parking|aparcamiento/.test(t)) return '🚗'; if(/estaci|guaguas/.test(t)) return '🚌'; if(/parque|jard/.test(t)) return '🌳'; if(/playa|dunas|caleta|cala\b|costa|salinas|charco|punta|bah[ií]a|faro|concha|confital|laja|sotavento|tejita|cristianos/.test(t)) return '🏖️'; return '📍'; }
+  function iconPicker(cur){ var sel=cur||''; var w=document.createElement('div'); w.className='crpick'; SP_ICONS.forEach(function(e){ var b=document.createElement('button'); b.type='button'; b.className='crslot pk'+(sel===e?' on':''); b.style.fontSize='1.2rem'; b.textContent=e; b.addEventListener('click',function(){ sel=(sel===e?'':e); Array.prototype.forEach.call(w.children,function(c){ c.classList.toggle('on',c.textContent===sel); }); }); w.appendChild(b); }); return {el:w,get:function(){ return sel; }}; }
   function dirBtn(x,cls){ var a=document.createElement('a'); a.className=cls||'spbt'; a.href=dirUrl(x); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Cómo llegar'; a.addEventListener('click',function(e){ e.stopPropagation(); }); return a; }
   var ISL_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20c1.2-3.4 3.6-5 7-5s5.8 1.6 7 5"/><path d="M12 15V8"/><path d="M12 8c-2-2.2-4.5-2.4-6.5-1.2M12 8c2-2.2 4.5-2.4 6.5-1.2M12 8c-1-3-3.200-4.200-5.500-4M12 8c1-3 3.200-4.200 5.500-4"/></svg>';
   function suggestSpot(x){
@@ -3144,7 +3152,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var is=fEl('select'); ISLANDS.forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n; is.appendChild(o); }); is.value=(ISLANDS.indexOf(x.island)>=0?x.island:'Fuerteventura');
     var z=fEl('input','Zona o municipio',60), n=fEl('input','Nombre del lugar',80), d=fEl('textarea','Descripción',600), t=fEl('textarea','Consejos y avisos (acceso, seguridad…)',400); d.rows=5; t.rows=3;
     z.value=String(x.zone||'').slice(0,60); n.value=String(x.name||'').slice(0,80); d.value=String(x.desc||'').slice(0,600); t.value=String(x.tips||'').slice(0,400);
-    var sp=slotPicker(slotsOf(x));
+    var sp=slotPicker(slotsOf(x)), ik=iconPicker(x.icon||'');
     var pin=(typeof x.lat==='number'&&typeof x.lon==='number'&&okPt(x.lat,x.lon))?{lat:x.lat,lon:x.lon}:null, pin0=pin, pst=fEl('div'); pst.className='small';
     function setPin(p){ pin=p; pst.textContent=p?('✅ Punto marcado: '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)):'📍 Sin punto exacto: se buscará por el nombre.'; } setPin(pin);
     var bm=fEl('button'); bm.type='button'; bm.className='main'; bm.textContent='📍 Cambiar el punto en el mapa'; bm.addEventListener('click',function(){ pickOnMap(is.value,pin,setPin); });
@@ -3155,16 +3163,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var nt=document.createElement('div'); nt.className='small'; nt.textContent='Solo lugares públicos y fotos del paisaje o la zona, nunca de personas, casas ni matrículas.'; b.appendChild(nt);
     var go=document.createElement('button'); go.type='button'; go.className='main'; go.textContent='Enviar sugerencia';
     function lab(t0){ var e=document.createElement('div'); e.className='small'; e.style.fontWeight='700'; e.textContent=t0; return e; }
-    [lab('Isla'),is,lab('Zona'),z,lab('Nombre'),n,lab('Descripción'),d,lab('Consejos y avisos'),t,lab('¿Cuándo se suele ir?'),sp.el,lab('Ubicación'),pst,bm,lk,lab('Foto (opcional, para cambiar la actual)'),fi,pv,go].forEach(function(e){ b.appendChild(e); });
+    [lab('Isla'),is,lab('Zona'),z,lab('Nombre'),n,lab('Descripción'),d,lab('Consejos y avisos'),t,lab('¿Cuándo se suele ir?'),sp.el,lab('Icono en el mapa'),ik.el,lab('Ubicación'),pst,bm,lk,lab('Foto (opcional, para cambiar la actual)'),fi,pv,go].forEach(function(e){ b.appendChild(e); });
     go.addEventListener('click',function(){
       if(!n.value.trim()||!d.value.trim()||!z.value.trim()){ alert('Faltan la zona, el nombre o la descripción.'); return; }
       var cur={island:is.value,zone:z.value.trim().slice(0,60),name:n.value.trim().slice(0,80),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),slots:sp.get()}, ch={};
       var old={island:(ISLANDS.indexOf(x.island)>=0?x.island:'Fuerteventura'),zone:String(x.zone||''),name:String(x.name||''),desc:String(x.desc||''),tips:String(x.tips||''),slots:slotsOf(x)};
       Object.keys(cur).forEach(function(k){ if(k==='slots'){ if(cur.slots.join(',')!==old.slots.join(',')) ch.slots=cur.slots; } else if(cur[k]!==old[k]) ch[k]=cur[k]; });
+      if(ik.get()!==(x.icon||'')&&ik.get()) ch.icon=ik.get();
       if(pin&&(!pin0||pin.lat!==pin0.lat||pin.lon!==pin0.lon)){ ch.lat=pin.lat; ch.lon=pin.lon; }
       if(photo) ch.img=photo;
       if(!Object.keys(ch).length){ alert('No has cambiado nada de la ficha.'); return; }
-      if(!x._id) ch=Object.assign({},cur,pin?{lat:pin.lat,lon:pin.lon}:{},photo?{img:photo}:{});
+      if(!x._id) ch=Object.assign({},cur,ik.get()?{icon:ik.get()}:{},pin?{lat:pin.lat,lon:pin.lon}:{},photo?{img:photo}:{});
       go.disabled=true;
       db.collection('spotedits').add({spot:String(x._id||''),sname:String(x.name||'').slice(0,80),uid:myId,name:String(myName||'').slice(0,24),ts:Date.now(),ch:ch}).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Sugerencia enviada. La revisará la moderación.',3500); },function(){ go.disabled=false; alert('No se pudo enviar. Inténtalo de nuevo.'); });
     });
@@ -3230,6 +3239,16 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   setInterval(function(){ try{ var h=myHere(); if(!h||presAsked[h.until]) return; var rem=h.until-Date.now(); if(rem>600000||rem<=0) return; presAsked[h.until]=1; var ov=document.createElement('div'); ov.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:100002;background:#2a1418;color:#fff;border:1.5px solid #c53333;border-radius:18px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px';
     var t=document.createElement('b'); t.textContent='⏳ ¿Sigues en «'+h.sname+'»?'; var d=document.createElement('div'); d.className='small'; d.textContent='Tu aviso «estoy aquí» caduca en unos minutos.'; var r=document.createElement('div'); r.style.cssText='display:flex;gap:8px'; var y=document.createElement('button'); y.type='button'; y.className='spbt p'; y.textContent='Sigo aquí (+1 h)'; var n=document.createElement('button'); n.type='button'; n.className='spbt'; n.textContent='Ya me fui'; n.style.color='#fff';
     y.addEventListener('click',function(){ h.until=Date.now()+3600000; db.doc('spotpres/'+h._id).update({until:h.until}).catch(function(){}); ov.remove(); presRefresh(); }); n.addEventListener('click',function(){ presClear(h); ov.remove(); }); r.appendChild(y); r.appendChild(n); [t,d,r].forEach(function(e){ ov.appendChild(e); }); document.body.appendChild(ov); setTimeout(function(){ try{ ov.remove(); }catch(e){} },9*60000); }catch(e){} },20000);
+  function presBtns(x){ var mh=myHere(), pkey=spKey(x), ab=document.createElement('div'); ab.className='sdpa'; var b1;
+    if(mh&&mh.spot===pkey){ b1=document.createElement('button'); b1.className='spbt on'; b1.textContent='✅ Estás aquí · hasta las '+hhmm(mh.until); b1.type='button'; b1.addEventListener('click',function(){ if(confirm('¿Ya te has ido de aquí?')) presClear(mh); }); }
+    else { b1=document.createElement('button'); b1.className='spbt p'; b1.textContent='📍 Estoy aquí ahora'; b1.type='button'; b1.addEventListener('click',function(){ presHere(x); }); }
+    var b2=document.createElement('button'); b2.className='spbt'; b2.textContent='🗓️ Voy a ir…'; b2.type='button'; b2.addEventListener('click',function(){ presPlan(x); }); ab.appendChild(b1); ab.appendChild(b2); return ab; }
+  function presTiles(x){ var here=presAt(x).filter(function(p){ return p.kind==='here'; }), plans=presAt(x).filter(function(p){ return p.kind==='plan'&&p.at+3600000>Date.now(); }).sort(function(p,q){ return p.at-q.at; });
+    var w=document.createElement('div'); w.className='sdtiles';
+    function tile(cls,n,lbl,ps,sub){ var t=document.createElement('div'); t.className='sdt '+cls+(n?' has':''); var a=document.createElement('b'); a.textContent=n; var l=document.createElement('span'); l.textContent=lbl; t.appendChild(a); t.appendChild(l); var av=document.createElement('div'); av.className='sdtav'; ps.slice(0,5).forEach(function(p){ var e=document.createElement('span'); e.className='av'; animAv(e,animLb(p.anim,p.uid)); av.appendChild(e); }); if(ps.length>5){ var m=document.createElement('span'); m.className='more'; m.textContent='+'+(ps.length-5); av.appendChild(m); } if(!n){ var q=document.createElement('em'); q.textContent=sub; t.appendChild(q); } else t.appendChild(av); return t; }
+    w.appendChild(tile('g',here.length,'aquí ahora',here,'Nadie aún')); w.appendChild(tile('o',plans.length,'van a ir',plans,'Nadie aún'));
+    if(!here.length&&!plans.length){ var nd=document.createElement('div'); nd.className='sdnudge'; nd.textContent='Sé el primero: avisa y se lo notificamos a la gente de '+(x.island||'tu isla')+'.'; w.appendChild(nd); }
+    return w; }
   function spotDetail(x){
     var b=openForm(String(x.name||'').slice(0,80)); b.style.gap='12px';
     function mk(t,c,txt){ var e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e; }
@@ -3241,20 +3260,14 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var cap=mk('div','sdcap'); if(x.zone||x.island) cap.textContent='📍 '+String(x.zone||'').slice(0,60)+(x.zone&&x.island?' · ':'')+String(x.island||''); hero.appendChild(cap);
     if(x._id){ var pp=mk('button','sdcam',hasImg?'📷 Proponer otra':'📷 Proponer foto'); pp.type='button'; pp.addEventListener('click',function(){ proposePhoto('spot',x._id,x._id,x.name); }); hero.appendChild(pp); }
     b.appendChild(hero);
-    var lvc=liveChip(x); b.appendChild(lvc);
-    b.appendChild(slotRow(x));
-    var pb=mk('div','sdpres'); b.appendChild(pb); var pkey=spKey(x);
-    function drawPres(){ if(!pb.isConnected) return; pb.textContent=''; var nl=liveChip(x); lvc.className=nl.className; lvc.textContent=nl.textContent; var mh=myHere(), here=presAt(x).filter(function(p){ return p.kind==='here'; }), plans=presAt(x).filter(function(p){ return p.kind==='plan'&&p.at+3600000>Date.now(); }).sort(function(p,q){ return p.at-q.at; });
-      var ab=mk('div','sdpa'); var b1;
-      if(mh&&mh.spot===pkey){ b1=mk('button','spbt on','✅ Estoy aquí · hasta las '+hhmm(mh.until)); b1.type='button'; b1.addEventListener('click',function(){ if(confirm('¿Ya te has ido de aquí?')) presClear(mh); }); }
-      else { b1=mk('button','spbt p','📍 Estoy aquí ahora'); b1.type='button'; b1.addEventListener('click',function(){ presHere(x); }); }
-      var b2=mk('button','spbt','🗓️ Voy a ir…'); b2.type='button'; b2.addEventListener('click',function(){ presPlan(x); }); ab.appendChild(b1); ab.appendChild(b2); pb.appendChild(ab);
+    var lvc=liveChip(x); lvc.style.display='none'; b.appendChild(lvc);
+    var pb=mk('div','sdpres sdsoc'); var pkey=spKey(x);
+    function drawPres(){ if(!pb.isConnected) return; pb.textContent=''; var nl=liveChip(x); lvc.className=nl.className; lvc.textContent=nl.textContent; var here=presAt(x).filter(function(p){ return p.kind==='here'; }), plans=presAt(x).filter(function(p){ return p.kind==='plan'&&p.at+3600000>Date.now(); }).sort(function(p,q){ return p.at-q.at; });
+      pb.appendChild(mk('div','sdsh','👥 ¿Quién está y quién va?')); pb.appendChild(presTiles(x)); pb.appendChild(presBtns(x));
       function person(p,txt){ var r=mk('div','sdpp'); var av=mk('span','av'); animAv(av,animLb(p.anim,p.uid)); r.appendChild(av); var m=mk('div','sdpm'); m.appendChild(mk('b','',animOf(animLb(p.anim,p.uid)).label+(p.uid===myId?' (tú)':''))); m.appendChild(mk('span','',txt)); r.appendChild(m); if(p.uid===myId){ var cx=mk('button','sdpx','✕'); cx.type='button'; cx.setAttribute('aria-label','Quitar'); cx.addEventListener('click',function(){ presClear(p); }); r.appendChild(cx); } return r; }
-      pb.appendChild(mk('div','sdh','🟢 Ahora aquí ('+here.length+')'));
-      if(!here.length) pb.appendChild(mk('div','small','Nadie ha avisado que esté aquí ahora.')); here.forEach(function(p){ var mn=Math.max(1,Math.round((Date.now()-p.at)/60000)); pb.appendChild(person(p,'desde hace '+(mn<60?mn+' min':Math.floor(mn/60)+' h'))); });
-      pb.appendChild(mk('div','sdh','🟠 Van a ir ('+plans.length+')'));
-      if(!plans.length) pb.appendChild(mk('div','small','Nadie ha planificado venir todavía.')); plans.forEach(function(p){ pb.appendChild(person(p,dayWord(new Date(p.at).getFullYear()+'-'+('0'+(new Date(p.at).getMonth()+1)).slice(-2)+'-'+('0'+new Date(p.at).getDate()).slice(-2)).toLowerCase()+' a las '+hhmm(p.at))); }); }
-    drawPres(); presFns[pkey]=drawPres;
+      if(here.length){ pb.appendChild(mk('div','sdh','🟢 Ahora aquí')); here.forEach(function(p){ var mn=Math.max(1,Math.round((Date.now()-p.at)/60000)); pb.appendChild(person(p,'desde hace '+(mn<60?mn+' min':Math.floor(mn/60)+' h'))); }); }
+      if(plans.length){ pb.appendChild(mk('div','sdh','🟠 Van a ir')); plans.forEach(function(p){ var d0=new Date(p.at); pb.appendChild(person(p,dayWord(d0.getFullYear()+'-'+('0'+(d0.getMonth()+1)).slice(-2)+'-'+('0'+d0.getDate()).slice(-2)).toLowerCase()+' a las '+hhmm(p.at))); }); } }
+    b.appendChild(pb); drawPres(); presFns[pkey]=drawPres; b.appendChild(slotRow(x));
     if(x.desc){ b.appendChild(mk('div','sdcard',String(x.desc).slice(0,600))); }
     if(x.tips){ b.appendChild(mk('div','sdcard tip','💡 '+String(x.tips).slice(0,400))); }
     if(x.ap) b.appendChild(mk('div','small','La ubicación es aproximada (la zona general). Al llegar, guíate por la descripción.'));
@@ -3361,11 +3374,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function setPin(p){ pin=p; pst.textContent=p?('✅ Punto marcado: '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)):'📍 Sin punto exacto: se buscará por el nombre.'; }
     var bm=fEl('button'); bm.type='button'; bm.className='main'; bm.textContent='📍 Marcar el punto en el mapa'; bm.addEventListener('click',function(){ pickOnMap(is.value,pin,setPin); });
     var lk=fEl('input','…o pega aquí un enlace de Google Maps o las coordenadas',300); lk.addEventListener('input',function(){ var v=lk.value.trim(); if(!v) return; var p=parsePt(v); if(p){ setPin(p); } else if(/goo\.gl|maps\.app/.test(v)){ pst.textContent='⚠️ Ese enlace corto no se puede leer. Ábrelo, copia el enlace largo o usa el botón del mapa.'; } });
-    var spk=slotPicker([]); var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Añadir zona';
+    var spk=slotPicker([]), ipk=iconPicker(''); var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Añadir zona';
     go.addEventListener('click',function(){ if(!n.value.trim()||!d.value.trim()||!z.value.trim()){ alert('Falta la zona, el nombre o la descripción.'); return; } go.disabled=true;
-      db.collection('spots').add(Object.assign({island:is.value,name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,60),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),img:photo,uid:myId,by:myName,ts:Date.now()},spk.get().length?{slots:spk.get()}:{},pin?{lat:pin.lat,lon:pin.lon}:{})).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
+      db.collection('spots').add(Object.assign({island:is.value,name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,60),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),img:photo,uid:myId,by:myName,ts:Date.now()},spk.get().length?{slots:spk.get()}:{},ipk.get()?{icon:ipk.get()}:{},pin?{lat:pin.lat,lon:pin.lon}:{})).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
     var l1=fEl('div'); l1.className='small'; l1.textContent='Isla:'; var l2=fEl('div'); l2.className='small'; l2.textContent='Foto de la zona (opcional):';
-    var l3=fEl('div'); l3.className='small'; l3.textContent='¿Cuándo se suele ir? (marca las franjas)'; [l1,is,z,n,d,t,l3,spk.el,bm,lk,pst,l2,fi,pv,note,go].forEach(function(e){ b.appendChild(e); });
+    var l3=fEl('div'); l3.className='small'; l3.textContent='¿Cuándo se suele ir? (marca las franjas)'; var l4=fEl('div'); l4.className='small'; l4.textContent='Icono del lugar en el mapa:'; [l1,is,z,n,d,t,l3,spk.el,l4,ipk.el,bm,lk,pst,l2,fi,pv,note,go].forEach(function(e){ b.appendChild(e); });
   }
   $('newPlan').addEventListener('click',function(){ newEvent(''); }); $('newMeet').addEventListener('click',function(){ newEvent('cruising'); }); $('newSpot').addEventListener('click',newSpot);
   function reportItem(mid,x,what){ if(!confirm('¿Denunciar '+what+' a la moderación?')) return; db.collection('reports').add({mid:mid,text:String((x.title||x.name||'')+' — '+(x.desc||'')).slice(0,500),name:String(x.name||x.by||'').slice(0,24),uid:String(x.uid||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); }
@@ -3373,7 +3386,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var ok=ageOk===true; $('crGate').classList.toggle('hidden',ok); $('crBody').classList.toggle('hidden',!ok);
     if(!ok){ $('crGate').textContent='Esta sección es solo para mayores de 18 años. Confirma tu edad en la pestaña Explorar (casilla “Tengo 18 años o más”) para verla.'; return; }
     var r0=$('crRules'); r0.textContent=''; r0.className='crtt'; var tb=document.createElement('b'); tb.textContent='Zonas cruising'; var ib=document.createElement('button'); ib.type='button'; ib.className='crinf'; ib.textContent='i'; ib.setAttribute('aria-label','Información y normas'); r0.appendChild(tb);
-    var sf=document.createElement('select'); sf.setAttribute('aria-label','Franja horaria'); sf.className='crsf'; var o0=document.createElement('option'); o0.value=''; o0.textContent='🕒 Cualquier hora'; sf.appendChild(o0); SLOTS.forEach(function(q){ var o=document.createElement('option'); o.value=q[0]; o.textContent=q[1]; if(q[0]===(window.__crSlot||'')) o.selected=true; sf.appendChild(o); }); sf.addEventListener('change',function(){ window.__crSlot=sf.value; renderCruising(); }); r0.appendChild(sf);
+    var sf=document.createElement('select'); sf.setAttribute('aria-label','Franja horaria'); sf.className='crsf'; var o0=document.createElement('option'); o0.value=''; o0.textContent='🕒 Cualquier hora'; sf.appendChild(o0); SLOTS.forEach(function(q){ var o=document.createElement('option'); o.value=q[0]; o.textContent=q[1]+' · '+q[2]; if(q[0]===(window.__crSlot||'')) o.selected=true; sf.appendChild(o); }); sf.addEventListener('change',function(){ window.__crSlot=sf.value; renderCruising(); }); r0.appendChild(sf);
     var ab0=document.createElement('button'); ab0.type='button'; ab0.className='crzn'; ab0.textContent='➕ Zona'; ab0.addEventListener('click',function(){ $('newSpot').click(); }); r0.appendChild(ab0);
     r0.appendChild(ib);
     ib.addEventListener('click',function(){ var f=openForm('Zonas cruising'); f.style.gap='10px'; var p0=document.createElement('div'); p0.innerHTML='Información orientativa sobre zonas de encuentro de Canarias. <b>Respeto, discreción y consentimiento</b>, siempre.'; f.appendChild(p0); var h=document.createElement('div'); h.style.fontWeight='700'; h.textContent='Antes de ir, ten en cuenta'; f.appendChild(h);
@@ -3400,17 +3413,20 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var wrap=el('div','crmw'); var mp=el('div','crmap'); wrap.appendChild(mp); var fs=el('button','crsat crfs','⛶'); fs.type='button'; fs.setAttribute('aria-label','Pantalla completa'); wrap.appendChild(fs); box.appendChild(wrap);
       var info=el('div','crinfo hidden'); wrap.appendChild(info);
       var lg=el('div','crleg'); ['🟢 Hay gente ahora','🟠 Pronto habrá gente','🔵 Tú'].forEach(function(t){ lg.appendChild(el('span','',t)); }); box.appendChild(lg); var nt=el('div','small','Se marca «gente» cuando hay una quedada en ese lugar con personas apuntadas. Las ubicaciones son aproximadas: guíate también por la descripción.'); box.appendChild(nt);
-      function showInfo(x){ info.textContent=''; info.classList.remove('hidden'); var cx=el('button','crx','✕'); cx.type='button'; cx.setAttribute('aria-label','Cerrar'); cx.addEventListener('click',function(){ info.classList.add('hidden'); }); info.appendChild(cx); info.appendChild(el('b','',String(x.name||'').slice(0,80))); if(x.zone) info.appendChild(el('div','small','📍 '+String(x.zone).slice(0,60))); info.appendChild(liveChip(x)); info.appendChild(slotRow(x)); var r=el('div','spbr'); var b1=el('button','spbt p','Ver ficha'); b1.type='button'; b1.addEventListener('click',function(){ spotDetail(x); }); r.appendChild(b1); r.appendChild(dirBtn(x)); info.appendChild(r); }
+      var infoX=null; presFns.__info=function(){ if(infoX&&info.isConnected&&!info.classList.contains('hidden')) showInfo(infoX); };
+      function showInfo(x){ infoX=x; info.textContent=''; info.classList.remove('hidden'); var cx=el('button','crx','✕'); cx.type='button'; cx.setAttribute('aria-label','Cerrar'); cx.addEventListener('click',function(){ info.classList.add('hidden'); infoX=null; }); info.appendChild(cx);
+        info.appendChild(el('b','crin',String(x.name||'').slice(0,80))); if(x.zone) info.appendChild(el('div','small','📍 '+String(x.zone).slice(0,60)));
+        info.appendChild(presTiles(x)); info.appendChild(presBtns(x));
+        var r=el('div','spbr'); var b1=el('button','spbt','Ver ficha completa'); b1.type='button'; b1.addEventListener('click',function(){ spotDetail(x); }); r.appendChild(b1); r.appendChild(dirBtn(x)); info.appendChild(r); }
       loadLeaf(function(){
         if(!mp.isConnected) return;
         var map=L.map(mp,{zoomControl:true}); window.__crMapObj=map;
         var esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri'});
         esri.addTo(map);
         var pts=[], fc=null, MKS=[];
-        var EMO={'Playa / costa':'🏖️','Estación':'🚌','Parque':'🌳','Instalación':'🏢','Zona':'📍'};
         function msz(){ var z=map.getZoom(); mp.style.setProperty('--ms',(z<=8?40:z<=10?48:z<=12?58:68)+'px'); }
-        items.forEach(function(x){ if(!hasPt(x)) return; var kd=kindOf(x)[0], col=KC[kd]||'#888'; var h=document.createElement('div'); h.className='crmk'; h.style.borderColor=col;
-          if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.alt=''; im.src=x.img; h.appendChild(im); } else { h.classList.add('emo'); h.style.background=col; h.textContent=EMO[kd]||'📍'; }
+        items.forEach(function(x){ if(!hasPt(x)) return; var col='#8a8f98'; var h=document.createElement('div'); h.className='crmk'; h.style.borderColor=col;
+          if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.alt=''; im.src=x.img; h.appendChild(im); } else { h.classList.add('emo'); h.style.background='#5b6068'; h.textContent=spIcon(x); }
           var lv0=liveOf(x); if(lv0.st){ h.classList.add('lv-'+lv0.st); h.style.borderColor=''; } var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker([x.lat,x.lon],{icon:ic,riseOnHover:true}).addTo(map); pts.push([x.lat,x.lon]); MKS.push({x:x,mk:mk,h:h,col:col});
           mk.on('click',function(){ showInfo(x); }); if(foc===x||(foc&&foc.name===x.name)) fc=x; });
         map.on('zoomend',msz); msz();
