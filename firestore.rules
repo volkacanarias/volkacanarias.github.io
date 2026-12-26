@@ -67,9 +67,9 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if signedIn() && !banned()
-        && request.resource.data.keys().hasOnly(['text','name','uid','ts','m','exp','eph'])
+        && request.resource.data.keys().hasOnly(['text','name','uid','ts','m','exp','eph','dur'])
         && request.resource.data.uid == request.auth.uid
-        && (!('m' in request.resource.data) || request.resource.data.m in ['img','vid'])
+        && (!('m' in request.resource.data) || request.resource.data.m in ['img','vid','aud']) && (!('dur' in request.resource.data) || (request.resource.data.dur is number && request.resource.data.dur <= 65))
         && (!('exp' in request.resource.data) || request.resource.data.exp is number)
         && request.resource.data.text is string && request.resource.data.text.size() <= 500
         && (request.resource.data.text.size() > 0 || ('m' in request.resource.data))
@@ -82,9 +82,11 @@ service cloud.firestore {
     match /chatmedia/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && !banned()
-        && request.resource.data.keys().hasOnly(['uid','img','vid','ts','exp','eph'])
+        && request.resource.data.keys().hasOnly(['uid','img','vid','aud','dur','ts','exp','eph'])
         && request.resource.data.uid == request.auth.uid
-        && (('img' in request.resource.data) != ('vid' in request.resource.data))
+        && ((('img' in request.resource.data) ? 1 : 0) + (('vid' in request.resource.data) ? 1 : 0) + (('aud' in request.resource.data) ? 1 : 0)) == 1
+        && (!('aud' in request.resource.data) || (request.resource.data.aud is string && request.resource.data.aud.size() < 450000 && request.resource.data.aud.matches('data:audio/(webm|mp4|ogg)(;codecs=[A-Za-z0-9.,]+)?;base64,.*')))
+        && (!('dur' in request.resource.data) || (request.resource.data.dur is number && request.resource.data.dur <= 65))
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
         && (!('vid' in request.resource.data) || (request.resource.data.vid is string && ((request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')) || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
         && (!('exp' in request.resource.data) || request.resource.data.exp is number)
@@ -187,9 +189,9 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if signedIn() && !banned() && hasProfile(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['text','name','uid','ts','m','eph'])
+        && request.resource.data.keys().hasOnly(['text','name','uid','ts','m','eph','dur'])
         && request.resource.data.uid == request.auth.uid
-        && (!('m' in request.resource.data) || request.resource.data.m in ['img','vid'])
+        && (!('m' in request.resource.data) || request.resource.data.m in ['img','vid','aud']) && (!('dur' in request.resource.data) || (request.resource.data.dur is number && request.resource.data.dur <= 65))
         && request.resource.data.text is string && request.resource.data.text.size() <= 500
         && (request.resource.data.text.size() > 0 || ('m' in request.resource.data))
         && okName(request.resource.data.name)
@@ -220,9 +222,11 @@ service cloud.firestore {
     match /achatmedia/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && !banned()
-        && request.resource.data.keys().hasOnly(['uid','img','vid','ts','exp','eph'])
+        && request.resource.data.keys().hasOnly(['uid','img','vid','aud','dur','ts','exp','eph'])
         && request.resource.data.uid == request.auth.uid
-        && (('img' in request.resource.data) != ('vid' in request.resource.data))
+        && ((('img' in request.resource.data) ? 1 : 0) + (('vid' in request.resource.data) ? 1 : 0) + (('aud' in request.resource.data) ? 1 : 0)) == 1
+        && (!('aud' in request.resource.data) || (request.resource.data.aud is string && request.resource.data.aud.size() < 450000 && request.resource.data.aud.matches('data:audio/(webm|mp4|ogg)(;codecs=[A-Za-z0-9.,]+)?;base64,.*')))
+        && (!('dur' in request.resource.data) || (request.resource.data.dur is number && request.resource.data.dur <= 65))
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && request.resource.data.img.matches('data:image/jpeg;base64,.*')))
         && (!('vid' in request.resource.data) || (request.resource.data.vid is string && ((request.resource.data.vid.size() < 900000 && request.resource.data.vid.matches('data:video/(webm|mp4);base64,.*')) || request.resource.data.vid.matches('vc:[A-Za-z0-9]{12,24}'))))
         && request.resource.data.ts is number
