@@ -477,7 +477,9 @@ service cloud.firestore {
     match /spotpres/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && !banned() && visible(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['kind','spot','sname','island','uid','anim','at','until','ts','q','remFor','ev'])
+        && request.resource.data.keys().hasOnly(['kind','spot','sname','island','uid','anim','at','until','ts','q','remFor','ev','mb','sl'])
+        && (!('mb' in request.resource.data) || request.resource.data.mb is bool)
+        && (!('sl' in request.resource.data) || (request.resource.data.sl is string && request.resource.data.sl.size() <= 12))
         && (!('ev' in request.resource.data) || (request.resource.data.ev is string && request.resource.data.ev.size() <= 40))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.kind in ['here','plan']
