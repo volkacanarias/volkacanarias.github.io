@@ -20,7 +20,8 @@ jobs:
         run: |
           echo "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          if [ -n "$CFK" ] && [ -n "$CFT" ]; then printf 'CF_TURN_KEY_ID=%s\nCF_TURN_TOKEN=%s\n' "$CFK" "$CFT" > functions/.env; fi
+          AM=$(grep -o "token.email == '[^']*'" firestore.rules | head -1 | cut -d"'" -f2); [ -n "$AM" ] && printf 'ADMIN_EMAIL=%s\n' "$AM" > functions/.env
+          if [ -n "$CFK" ] && [ -n "$CFT" ]; then printf 'CF_TURN_KEY_ID=%s\nCF_TURN_TOKEN=%s\n' "$CFK" "$CFT" >> functions/.env; fi
           (cd functions && npm install --no-audit --no-fund)
           npx -y firebase-tools@latest deploy --only functions --project volka-canarias --non-interactive --force 2>&1 | tail -40
           rm -f "$RUNNER_TEMP/sa.json" functions/.env

@@ -106,3 +106,40 @@ exports.llamadaLog = onDocumentUpdated({ document: 'calls/{id}', region: 'europe
     await ref.set({ ...base, st: a.st, end, dur: acc ? Math.round((end - acc) / 1000) : 0 }, { merge: true });
   }
 });
+
+// ===== Avisos al administrador (denuncias, sugerencias, fotos y vídeos nuevos) =====
+let ADMIN_UID = null;
+async function adminUid() {
+  if (ADMIN_UID) return ADMIN_UID;
+  const mail = process.env.ADMIN_EMAIL; if (!mail) return null;
+  try { ADMIN_UID = (await admin.auth().getUserByEmail(mail)).uid; } catch (e) { console.log('admin uid', e.code || e.message); }
+  return ADMIN_UID;
+}
+async function avisoAdmin(title, body, tag, go, exceptUid) {
+  const uid = await adminUid(); if (!uid || (exceptUid && exceptUid === uid)) return;
+  const t = await admin.firestore().doc('pushtokens/' + uid).get(); if (!t.exists) return;
+  const tok = (t.data() || {}).token; if (!tok) return;
+  try { await admin.messaging().send({ token: tok, data: { title, body, tag, go }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } }); }
+  catch (e) { console.log('aviso admin', e.code || e.message); }
+}
+const RG = 'europe-west1';
+exports.adminDenuncia = onDocumentCreated({ document: 'reports/{id}', region: RG }, async (ev) => {
+  const x = ev.data.data() || {};
+  await avisoAdmin('🚩 Nueva denuncia', String(x.text || 'Hay una denuncia por revisar').slice(0, 100), 'adm-rep-' + ev.params.id, 'admin:reports', x.by);
+});
+exports.adminLugar = onDocumentCreated({ document: 'spotedits/{id}', region: RG }, async (ev) => {
+  const x = ev.data.data() || {};
+  await avisoAdmin('✏️ Cambio de lugar sugerido', String(x.sname || 'Un lugar de cruising').slice(0, 80), 'adm-sp-' + ev.params.id, 'admin:spotedits', x.uid);
+});
+exports.adminFotoProp = onDocumentCreated({ document: 'photoprops/{id}', region: RG }, async (ev) => {
+  const x = ev.data.data() || {};
+  await avisoAdmin('📷 Foto propuesta', 'Hay una foto nueva para revisar', 'adm-ph-' + ev.params.id, 'admin:photoprops', x.uid);
+});
+exports.adminMedia = onDocumentCreated({ document: 'mediaidx/{id}', region: RG }, async (ev) => {
+  const x = ev.data.data() || {};
+  if (x.eph) { /* los efímeros también se avisan */ }
+  const co = String(x.p || '').split('/')[0];
+  const ORI = { dms: 'privado', adms: 'privado +18', chatmedia: 'chat público', achatmedia: 'chat anónimo', instmedia: 'instante', ainst: 'instante +18', stories: 'historia', albums: 'álbum', aalbums: 'álbum +18' };
+  const vid = x.kind === 'vid' || x.kind === 'video';
+  await avisoAdmin((vid ? '🎥 Vídeo nuevo' : '🖼️ Foto nueva') + ' · ' + (ORI[co] || 'app'), 'Toca para revisarlo en el panel', 'adm-md-' + ev.params.id, 'admin:media', x.uid || x.by);
+});
