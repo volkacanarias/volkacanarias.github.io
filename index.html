@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b480">
+<meta name="volka-build" content="b481">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1390,6 +1390,8 @@ html,body{overscroll-behavior-x:none}.view,#adFeed,#adP3{overscroll-behavior-x:n
 body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 
 .evatt{margin-top:10px;border:1.5px solid var(--bd2);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.04)}.evh{font-weight:700;font-size:.9rem}.evr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.evb{border:1.5px solid var(--bd2);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:.82rem;padding:9px 4px;border-radius:999px;cursor:pointer}.evb.on{background:#c53333;border-color:#c53333;color:#fff}.evl{align-self:flex-start;border:0;background:none;color:inherit;font:inherit;font-size:.82rem;text-decoration:underline;opacity:.8;cursor:pointer;padding:2px}
+
+.nzpin{display:flex;align-items:center;gap:12px;border:1.5px solid var(--bd2);border-radius:18px;padding:8px;background:rgba(255,255,255,.04)}.nzpin img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}.nzpm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.nzpm span{font-size:.75rem;opacity:.7}.nzpin button{border:1.5px solid var(--bd2);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:.8rem;padding:8px 12px;border-radius:999px;cursor:pointer}.nzl{font-weight:700;font-size:.85rem;margin-top:2px}
 </style>
 </head>
 <body>
@@ -3169,14 +3171,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var pin=(typeof x.lat==='number'&&typeof x.lon==='number'&&okPt(x.lat,x.lon))?{lat:x.lat,lon:x.lon}:null, pin0=pin, pst=fEl('div'); pst.className='small';
     function setPin(p){ pin=p; pst.textContent=p?('✅ Punto marcado: '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)):'📍 Sin punto exacto: se buscará por el nombre.'; } setPin(pin);
     var bm=fEl('button'); bm.type='button'; bm.className='main'; bm.textContent='📍 Cambiar el punto en el mapa'; bm.addEventListener('click',function(){ pickOnMap(is.value,pin,setPin); });
-    var lk=fEl('input','…o pega aquí un enlace de Google Maps o las coordenadas',300); lk.addEventListener('input',function(){ var v=lk.value.trim(); if(!v) return; var p=parsePt(v); if(p) setPin(p); });
     var fi=fEl('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:12px;display:none';
     if(typeof x.img==='string'&&IMGRE.test(x.img)){ var cp=document.createElement('img'); cp.src=x.img; cp.alt=''; cp.style.cssText='max-width:100%;max-height:160px;object-fit:cover;border-radius:12px'; b.appendChild(cp); }
     fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!f) return; compressFile(f,150000).then(function(o){ photo=o; pv.src=o; pv.style.display='block'; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
     var nt=document.createElement('div'); nt.className='small'; nt.textContent='Solo lugares públicos y fotos del paisaje o la zona, nunca de personas, casas ni matrículas.'; b.appendChild(nt);
     var go=document.createElement('button'); go.type='button'; go.className='main'; go.textContent='Enviar sugerencia';
     function lab(t0){ var e=document.createElement('div'); e.className='small'; e.style.fontWeight='700'; e.textContent=t0; return e; }
-    [lab('Isla'),is,lab('Zona'),z,lab('Nombre'),n,lab('Descripción'),d,lab('Consejos y avisos'),t,lab('¿Cuándo se suele ir?'),sp.el,lab('Icono en el mapa'),ik.el,lab('Ubicación'),pst,bm,lk,lab('Foto (opcional, para cambiar la actual)'),fi,pv,go].forEach(function(e){ b.appendChild(e); });
+    [lab('Isla'),is,lab('Zona'),z,lab('Nombre'),n,lab('Descripción'),d,lab('Consejos y avisos'),t,lab('¿Cuándo se suele ir?'),sp.el,lab('Icono en el mapa'),ik.el,lab('Ubicación'),pst,bm,lab('Foto (opcional, para cambiar la actual)'),fi,pv,go].forEach(function(e){ b.appendChild(e); });
     go.addEventListener('click',function(){
       if(!n.value.trim()||!d.value.trim()||!z.value.trim()){ alert('Faltan la zona, el nombre o la descripción.'); return; }
       var cur={island:is.value,zone:z.value.trim().slice(0,60),name:n.value.trim().slice(0,80),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),slots:sp.get()}, ch={};
@@ -3409,23 +3410,61 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       bOk.addEventListener('click',function(){ if(!pt){ alert('Toca el mapa para marcar el punto.'); return; } if(!okPt(pt.lat,pt.lon)){ alert('Ese punto está fuera de Canarias.'); return; } var r=pt; close(); done(r); });
     },function(){ top.textContent='No se pudo cargar el mapa. Revisa tu conexión.'; });
   }
+  function spotMapStep(st,done){
+    var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:90;background:#10131a;display:flex;flex-direction:column;color:#fff';
+    var top=document.createElement('div'); top.style.cssText='padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:5';
+    var h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:1.05rem'; h.textContent='📍 ¿Dónde está el lugar?'; top.appendChild(h);
+    var row=document.createElement('div'); row.style.cssText='display:flex;gap:8px'; var q=document.createElement('input'); q.type='search'; q.placeholder='Busca por nombre (ej. Playa de Sotavento)'; q.maxLength=80; q.style.cssText='flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:14px;border:1.5px solid #3a3f4b;background:#1b1f27;color:#fff'; var qb=document.createElement('button'); qb.type='button'; qb.textContent='🔍'; qb.style.cssText='flex:none;width:48px;border:0;border-radius:14px;background:#c53333;color:#fff;font-size:1.1rem;cursor:pointer'; row.appendChild(q); row.appendChild(qb); top.appendChild(row);
+    var res=document.createElement('div'); res.style.cssText='display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto'; top.appendChild(res);
+    var hint=document.createElement('div'); hint.style.cssText='font-size:.8rem;opacity:.75'; hint.textContent='Busca el sitio o toca el mapa para poner la chincheta. Puedes arrastrarla para afinar.'; top.appendChild(hint);
+    var mp=document.createElement('div'); mp.style.cssText='flex:1;position:relative;z-index:0;min-height:200px';
+    var bar=document.createElement('div'); bar.style.cssText='padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;background:#16181d'; function mkb(t,p){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.style.cssText='flex:1;padding:14px 10px;border-radius:14px;border:0;font:inherit;font-weight:700;'+(p?'background:#c8f23a;color:#111':'background:#2c313b;color:#fff'); return b; }
+    var bG=mkb('📡 Mi ubicación'), bN=mkb('Siguiente →',true), bC=mkb('Cancelar'); bN.style.opacity='.45'; bar.appendChild(bC); bar.appendChild(bG); bar.appendChild(bN);
+    ov.appendChild(top); ov.appendChild(mp); ov.appendChild(bar); document.body.appendChild(ov);
+    var map=null, mk1=null, pt=st.pin?{lat:st.pin.lat,lon:st.pin.lon,name:st.name||'',zone:st.zone||''}:null;
+    function close(){ try{ if(map) map.remove(); }catch(e){} ov.remove(); }
+    bC.addEventListener('click',close);
+    loadLeaf(function(){
+      var c=pt?[pt.lat,pt.lon]:(ISL_C[homeIsl()]||[28.3,-15.9]); map=L.map(mp,{zoomControl:true}).setView(c,pt?17:(homeIsl()?9:7));
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'}).addTo(map);
+      setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} },250);
+      var ic=L.divIcon({html:'<div style="font-size:40px;line-height:40px;transform:translate(-50%,-100%)">📍</div>',className:'',iconSize:[0,0]});
+      function put(ll,meta){ pt={lat:+ll.lat.toFixed(5),lon:+ll.lng.toFixed(5),name:(meta&&meta.name)||(pt&&pt.name)||'',zone:(meta&&meta.zone)||(pt&&pt.zone)||''}; if(mk1) mk1.setLatLng(ll); else { mk1=L.marker(ll,{icon:ic,draggable:true}).addTo(map); mk1.on('dragend',function(){ var p=mk1.getLatLng(); pt.lat=+p.lat.toFixed(5); pt.lon=+p.lng.toFixed(5); }); } bN.style.opacity='1'; hint.textContent='✅ Chincheta puesta. Arrástrala para afinar y pulsa «Siguiente».'; }
+      if(pt) put(L.latLng(pt.lat,pt.lon),null);
+      map.on('click',function(e){ put(e.latlng,null); });
+      bG.addEventListener('click',function(){ if(!navigator.geolocation){ alert('Tu navegador no permite obtener la ubicación.'); return; } navigator.geolocation.getCurrentPosition(function(p){ var ll=L.latLng(p.coords.latitude,p.coords.longitude); put(ll,null); map.setView(ll,18); },function(){ alert('No se pudo obtener tu ubicación. Toca el mapa para marcar el punto.'); },{enableHighAccuracy:true,timeout:15000}); });
+      function search(){ var t=q.value.trim(); if(t.length<3){ return; } res.textContent=''; var w=document.createElement('div'); w.style.cssText='font-size:.85rem;opacity:.8'; w.textContent='Buscando…'; res.appendChild(w);
+        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&addressdetails=1&accept-language=es&viewbox=-18.4,29.5,-13.1,27.5&bounded=1&q='+encodeURIComponent(t)).then(function(r){ return r.json(); }).then(function(a){ res.textContent=''; a=(a||[]).filter(function(z){ return okPt(+z.lat,+z.lon); }); if(!a.length){ var n=document.createElement('div'); n.style.cssText='font-size:.85rem;opacity:.8'; n.textContent='No encontrado. Toca el mapa para poner la chincheta tú mismo.'; res.appendChild(n); return; }
+          a.forEach(function(z){ var ad=z.address||{}, nm=String(z.name||(z.display_name||'').split(',')[0]||'').slice(0,80), zn=String(ad.suburb||ad.neighbourhood||ad.village||ad.town||ad.city||ad.municipality||ad.hamlet||'').slice(0,60); var b=document.createElement('button'); b.type='button'; b.style.cssText='text-align:left;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid #3a3f4b;background:#1b1f27;color:#fff;cursor:pointer'; var b1=document.createElement('b'); b1.textContent=nm||'Lugar'; var b2=document.createElement('div'); b2.style.cssText='font-size:.75rem;opacity:.7'; b2.textContent=String(z.display_name||'').slice(0,90); b.appendChild(b1); b.appendChild(b2);
+            b.addEventListener('click',function(){ res.textContent=''; var ll=L.latLng(+z.lat,+z.lon); put(ll,{name:nm,zone:zn}); map.setView(ll,17); }); res.appendChild(b); }); }).catch(function(){ res.textContent=''; var n=document.createElement('div'); n.style.cssText='font-size:.85rem;opacity:.8'; n.textContent='No se pudo buscar ahora. Toca el mapa para poner la chincheta.'; res.appendChild(n); }); }
+      qb.addEventListener('click',search); q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); search(); } });
+      bN.addEventListener('click',function(){ if(!pt){ alert('Busca el lugar o toca el mapa para poner la chincheta.'); return; } if(!okPt(pt.lat,pt.lon)){ alert('Ese punto está fuera de Canarias.'); return; } var r=pt; close(); done(r); });
+    },function(){ hint.textContent='No se pudo cargar el mapa. Revisa tu conexión.'; });
+  }
+  function nearIsl(p){ var bd=1e9, bi='Fuerteventura'; ISLANDS.forEach(function(n){ var c=ISL_C[n]; if(!c) return; var d=km({lat:p.lat,lon:p.lon},{lat:c[0],lon:c[1]}); if(d<bd){ bd=d; bi=n; } }); return bi; }
   function newSpot(){
     if(!(ageOk&&vis)){ alert('Para añadir zonas de cruising confirma que tienes 18 años y activa “Aparecer en explorar y permitir los mensajes privados” en el menú ☰.'); return; }
-    var b=openForm('Nueva zona de cruising');
-    var is=fEl('select'); ISLANDS.forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n; is.appendChild(o); });
-    var z=fEl('input','Zona o municipio (ej. Corralejo, Jandía…)',60), n=fEl('input','Nombre del lugar',80), d=fEl('textarea','Descripción: cómo es el sitio, ambiente…',600); d.rows=4; var t=fEl('textarea','Consejos y avisos (acceso, seguridad…)',400); t.rows=3;
-    var fi=fEl('input'); fi.type='file'; fi.accept='image/*'; var photo='', pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:12px;display:none';
-    fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; photo=''; pv.style.display='none'; if(!f) return; compressFile(f,150000).then(function(o){ photo=o; pv.src=o; pv.style.display='block'; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
-    var note=fEl('div'); note.className='small'; note.textContent='Solo lugares públicos, fotos del paisaje o la zona. No subas fotos de personas, de casas ni de matrículas. No se admiten zonas con menores ni propiedad privada. La moderación puede borrar lo que incumpla las normas.';
-    var pin=null, pst=fEl('div'); pst.className='small'; pst.textContent='📍 Sin punto exacto: se buscará por el nombre.';
-    function setPin(p){ pin=p; pst.textContent=p?('✅ Punto marcado: '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)):'📍 Sin punto exacto: se buscará por el nombre.'; }
-    var bm=fEl('button'); bm.type='button'; bm.className='main'; bm.textContent='📍 Marcar el punto en el mapa'; bm.addEventListener('click',function(){ pickOnMap(is.value,pin,setPin); });
-    var lk=fEl('input','…o pega aquí un enlace de Google Maps o las coordenadas',300); lk.addEventListener('input',function(){ var v=lk.value.trim(); if(!v) return; var p=parsePt(v); if(p){ setPin(p); } else if(/goo\.gl|maps\.app/.test(v)){ pst.textContent='⚠️ Ese enlace corto no se puede leer. Ábrelo, copia el enlace largo o usa el botón del mapa.'; } });
-    var spk=slotPicker([]), ipk=iconPicker(''); var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Añadir zona';
-    go.addEventListener('click',function(){ if(!n.value.trim()||!d.value.trim()||!z.value.trim()){ alert('Falta la zona, el nombre o la descripción.'); return; } go.disabled=true;
-      db.collection('spots').add(Object.assign({island:is.value,name:n.value.trim().slice(0,80),zone:z.value.trim().slice(0,60),desc:d.value.trim().slice(0,600),tips:t.value.trim().slice(0,400),img:photo,uid:myId,by:myName,ts:Date.now()},spk.get().length?{slots:spk.get()}:{},ipk.get()?{icon:ipk.get()}:{},pin?{lat:pin.lat,lon:pin.lon}:{})).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
-    var l1=fEl('div'); l1.className='small'; l1.textContent='Isla:'; var l2=fEl('div'); l2.className='small'; l2.textContent='Foto de la zona (opcional):';
-    var l3=fEl('div'); l3.className='small'; l3.textContent='¿Cuándo se suele ir? (marca las franjas)'; var l4=fEl('div'); l4.className='small'; l4.textContent='Icono del lugar en el mapa:'; [l1,is,z,n,d,t,l3,spk.el,l4,ipk.el,bm,lk,pst,l2,fi,pv,note,go].forEach(function(e){ b.appendChild(e); });
+    var st={pin:null,name:'',zone:'',desc:'',tips:'',slots:[],icon:'',photo:'',island:''};
+    function stepMap(){ spotMapStep(st,function(r){ st.pin={lat:r.lat,lon:r.lon}; if(r.name&&!st.name) st.name=r.name; if(r.zone&&!st.zone) st.zone=r.zone; st.island=nearIsl(r.pin||r); stepForm(); }); }
+    function stepForm(){
+      var b=openForm('Nueva zona de cruising'); b.style.gap='12px';
+      var pv0=document.createElement('div'); pv0.className='nzpin'; var pim=document.createElement('img'); pim.alt=''; pim.src=spTile(st.pin,16); pv0.appendChild(pim); var pm=document.createElement('div'); pm.className='nzpm'; var pb1=document.createElement('b'); pb1.textContent='📍 Punto marcado'; var pb2=document.createElement('span'); pb2.textContent=st.pin.lat.toFixed(4)+', '+st.pin.lon.toFixed(4)+' · '+st.island; pm.appendChild(pb1); pm.appendChild(pb2); pv0.appendChild(pm); var chg=document.createElement('button'); chg.type='button'; chg.textContent='Cambiar'; pv0.appendChild(chg); b.appendChild(pv0);
+      function lab(t){ var e=document.createElement('div'); e.className='nzl'; e.textContent=t; return e; }
+      var n=fEl('input','Nombre del lugar',80), z=fEl('input','Zona o municipio',60), d=fEl('textarea','Cómo es el sitio, ambiente, acceso…',600), t=fEl('textarea','Consejos y avisos (seguridad, aparcamiento…)',400); d.rows=4; t.rows=2;
+      n.value=st.name; z.value=st.zone; d.value=st.desc; t.value=st.tips;
+      var is=fEl('select'); ISLANDS.forEach(function(nm){ var o=document.createElement('option'); o.value=nm; o.textContent=nm; is.appendChild(o); }); is.value=st.island||'Fuerteventura';
+      var spk=slotPicker(st.slots), ipk=iconPicker(st.icon);
+      var fi=fEl('input'); fi.type='file'; fi.accept='image/*'; fi.style.display='none'; var pv=document.createElement('img'); pv.style.cssText='max-width:100%;border-radius:14px;display:'+(st.photo?'block':'none'); if(st.photo) pv.src=st.photo; var fb=document.createElement('button'); fb.type='button'; fb.className='spbt'; fb.textContent=st.photo?'📷 Cambiar foto':'📷 Añadir foto (opcional)'; fb.addEventListener('click',function(){ fi.click(); });
+      fi.addEventListener('change',function(){ var f=fi.files&&fi.files[0]; if(!f) return; compressFile(f,150000).then(function(o){ st.photo=o; pv.src=o; pv.style.display='block'; fb.textContent='📷 Cambiar foto'; },function(){ alert('No se pudo usar esa imagen.'); fi.value=''; }); });
+      var note=document.createElement('div'); note.className='small'; note.textContent='Solo lugares públicos y fotos del paisaje o la zona: nunca personas, casas ni matrículas. No se admiten zonas con menores ni propiedad privada.';
+      var go=fEl('button'); go.type='button'; go.className='main'; go.textContent='Añadir zona';
+      function save(){ st.name=n.value; st.zone=z.value; st.desc=d.value; st.tips=t.value; st.slots=spk.get(); st.icon=ipk.get(); st.island=is.value; }
+      chg.addEventListener('click',function(){ save(); $('fOv').classList.add('hidden'); stepMap(); });
+      go.addEventListener('click',function(){ save(); if(!st.name.trim()||!st.desc.trim()||!st.zone.trim()){ alert('Faltan el nombre, la zona o la descripción.'); return; } go.disabled=true;
+        db.collection('spots').add(Object.assign({island:st.island,name:st.name.trim().slice(0,80),zone:st.zone.trim().slice(0,60),desc:st.desc.trim().slice(0,600),tips:st.tips.trim().slice(0,400),img:st.photo,uid:myId,by:myName,ts:Date.now(),lat:st.pin.lat,lon:st.pin.lon},st.slots.length?{slots:st.slots}:{},st.icon?{icon:st.icon}:{})).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Zona añadida'); },function(){ go.disabled=false; alert('No se pudo añadir la zona.'); }); });
+      [lab('Nombre'),n,lab('Zona o municipio'),z,lab('Isla'),is,lab('Descripción'),d,lab('Consejos (opcional)'),t,lab('¿Cuándo se suele ir?'),spk.el,lab('Icono en el mapa'),ipk.el,lab('Foto'),fb,fi,pv,note,go].forEach(function(e){ b.appendChild(e); });
+    }
+    stepMap();
   }
   $('newPlan').addEventListener('click',function(){ newEvent(''); }); $('newMeet').addEventListener('click',function(){ newEvent('cruising'); }); $('newSpot').addEventListener('click',newSpot);
   function reportItem(mid,x,what){ if(!confirm('¿Denunciar '+what+' a la moderación?')) return; db.collection('reports').add({mid:mid,text:String((x.title||x.name||'')+' — '+(x.desc||'')).slice(0,500),name:String(x.name||x.by||'').slice(0,24),uid:String(x.uid||''),by:String(myId),ts:Date.now()}).then(function(){alert('Gracias, hemos recibido tu denuncia.');},function(){alert('No se pudo enviar la denuncia.');}); }
