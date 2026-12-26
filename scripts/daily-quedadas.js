@@ -5,6 +5,8 @@ admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.F
 const db = admin.firestore();
 const ISLANDS = ['Fuerteventura', 'Lanzarote', 'Gran Canaria', 'Tenerife', 'La Gomera', 'La Palma', 'El Hierro', 'La Graciosa'];
 const AHEAD = 9;
+// Hora de cada quedada: en la playa a las 11:00, el apartadero junto a los hoteles Elba a las 22:30, el resto a las 20:00.
+const timeFor = (name) => /apartadero/i.test(name) && /elba/i.test(name) ? '22:30' : /playa|beach|dunas/i.test(name) ? '11:00' : '20:00';
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
 const dayStr = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Canary', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 (async () => {
@@ -29,7 +31,7 @@ const dayStr = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Ca
       try {
         await ref.create({
           title: ('Quedada VOLKA · ' + sp.name).slice(0, 80),
-          date, time: '20:00', place: String(sp.name).slice(0, 120), island: isl,
+          date, time: timeFor(String(sp.name)), place: String(sp.name).slice(0, 120), island: isl,
           desc: ('Quedada diaria organizada por VOLKA en ' + (sp.zone || isl) + '. Respeto, discreción y consentimiento, siempre. Marca desde aquí si vas o te lo estás pensando.').slice(0, 500),
           img: '', cat: 'cruising', uid: 'volka', name: 'VOLKA', auto: true, ts: now
         });

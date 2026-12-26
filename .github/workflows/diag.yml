@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install firebase-admin@12 --no-audit --no-fund
-      - run: node scripts/diag-sp.js
+      - run: node scripts/diag-q.js
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           APPLY: "1"
