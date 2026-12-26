@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b487">
+<meta name="volka-build" content="b488">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -990,12 +990,12 @@ body.nonav #vChat #list{padding-bottom:84px!important}
 #vDm{position:relative}
 #vDm>div:last-of-type{position:absolute!important;left:0;right:0;bottom:0;border-top:0!important;background:transparent!important;z-index:4;pointer-events:none}
 #vDm>div:last-of-type>*{pointer-events:auto}
-#dmQuick{position:absolute;left:0;right:0;bottom:66px;z-index:4;background:transparent!important;padding-bottom:4px}
+#dmQuick{position:absolute;left:0;right:0;bottom:50px;z-index:4;background:transparent!important;padding-bottom:4px}
 #dmList{padding-bottom:124px!important}
 #adP1:not(.hidden),#adConvBox:not(.hidden){position:relative}
 #adP1 .adbar,#adConvBox .adbar{position:absolute!important;left:0;right:0;bottom:0;margin:0!important;padding:10px 2px!important;background:transparent!important;z-index:4;pointer-events:none}
 #adP1 .adbar>*,#adConvBox .adbar>*{pointer-events:auto}
-#adConvBox #adQuick{position:absolute;left:0;right:0;bottom:66px;z-index:4;background:transparent!important;padding:0 0 4px}
+#adConvBox #adQuick{position:absolute;left:0;right:0;bottom:50px;z-index:4;background:transparent!important;padding:0 0 4px}
 #adCv{padding-bottom:124px!important}
 #adCh{padding-bottom:156px!important}
 #vCruising:has(#adP1:not(.hidden)){padding-bottom:0!important}
@@ -1635,7 +1635,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
       <div id="edTools"><button type="button" class="edT" id="edBtnTxt" aria-label="Texto">Aa</button><button type="button" class="edT" id="edBtnEmo" aria-label="Emojis">😀</button><button type="button" class="edT" id="edBtnLoc" aria-label="Lugar">📍</button><button type="button" class="edT" id="edBtnTime" aria-label="Hora">🕒</button><button type="button" class="edT" id="edBtnDraw" aria-label="Dibujar">✏️</button><button type="button" class="edT" id="edFiltBtn" aria-label="Filtro">🎨</button></div></div>
     <div id="edStageW"><div id="edStage"><img id="edMedia" alt=""><canvas id="edDraw"></canvas><div id="edItems"></div><div id="edFl"></div></div></div>
     <div id="edDrawBar" class="hidden"><div id="edDrawCols"></div><button type="button" id="edUndo" class="edT">↩️</button></div>
-    <div id="edTrash">🗑️</div>
+    <div id="edTrash"></div>
     <div id="edPanel" class="hidden"></div>
     <div id="edBot"><div id="edDest"><button type="button" id="edBInst">📸 Instante</button><button type="button" id="edBStory">⭕ Historia</button></div><div id="edAnon" style="display:none;text-align:center;font-weight:700;margin-bottom:8px">🔞 Instante anónimo</div><button type="button" class="main" id="edNext">Siguiente ➜</button></div>
   </div>
@@ -2157,7 +2157,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(m.text||!m.m){ var t=document.createElement('div'); adQ(t,m.text); el.appendChild(t); } el._rt=adBody(m.text); el._rw=animOf(lab).label;
       if(m.m==='aud'&&m._id) el.appendChild(audBubble('ga'+m._id,null,m.dur,function(){ return db.doc('achatmedia/'+m._id).get().then(function(d){ var x=d.exists?d.data():null; return x&&AUDRE.test(String(x.aud||''))?x.aud:null; }); })); else if(m.m&&m._id) el.appendChild(adMedia(m,mine));
       addTm(el,m.ts);
-      if(mine){ var x=document.createElement('button'); x.type='button'; x.textContent='🗑'; x.style.cssText='background:none;border:0;color:inherit;opacity:.6;font-size:.8rem;cursor:pointer;margin-left:6px'; x.addEventListener('click',function(){ if(confirm('¿Borrar tu mensaje?')){ db.doc('achat/'+m._id).delete().catch(function(){}); if(m.m) db.doc('achatmedia/'+m._id).delete().catch(function(){}); } }); el.lastChild.appendChild(x); }
+      if(mine){ var x=document.createElement('button'); x.type='button'; x.innerHTML=(window.volkaIco?window.volkaIco('trash'):'🗑'); x.style.cssText='background:none;border:0;color:inherit;opacity:.6;font-size:.8rem;cursor:pointer;margin-left:6px'; x.addEventListener('click',function(){ if(confirm('¿Borrar tu mensaje?')){ db.doc('achat/'+m._id).delete().catch(function(){}); if(m.m) db.doc('achatmedia/'+m._id).delete().catch(function(){}); } }); el.lastChild.appendChild(x); }
       r.appendChild(el);
       if(!mine){ var f=document.createElement('button'); f.type='button'; f.className='flag'; f.textContent='⚑'; f.setAttribute('aria-label','Denunciar mensaje'); f.addEventListener('click',function(){ adMenu(m.uid,lab,{mid:'ach:'+m._id,text:m.text}); }); r.appendChild(f); }
       l.appendChild(r); });
@@ -2373,7 +2373,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!cms.length){ var e=document.createElement('div'); e.className='small'; e.style.padding='14px 4px'; e.textContent='Sé el primero en comentar.'; l.appendChild(e); return; }
     var target=null;
     cms.forEach(function(z){ var zl=animLb(z.name,z.uid), it=document.createElement('div'); it.className='ci'+((hl&&hl===z._id)?' adhl':''); var za=document.createElement('button'); za.type='button'; za.className='av'; animAv(za,zl); var cbd=document.createElement('div'); cbd.className='cb'; var zn=document.createElement('b'); zn.textContent=animOf(zl).label; var zt=document.createElement('div'); zt.textContent=String(z.text||'').slice(0,300); cbd.appendChild(zn); cbd.appendChild(zt); it.appendChild(za); it.appendChild(cbd);
-      var zx=document.createElement('button'); zx.type='button'; zx.style.cssText='background:none;border:0;color:var(--mu);cursor:pointer'; if(z.uid===myId){ zx.textContent='🗑'; zx.addEventListener('click',function(){ if(confirm('¿Borrar tu comentario?')) db.doc('ainstcom/'+z._id).delete().catch(function(){}); }); } else { zx.textContent='⋯'; var f2=function(){ adMenu(z.uid,zl,{mid:'ainc:'+z._id,text:z.text}); }; zx.addEventListener('click',f2); za.addEventListener('click',f2); } it.appendChild(zx); l.appendChild(it); if(hl&&hl===z._id) target=it; });
+      var zx=document.createElement('button'); zx.type='button'; zx.style.cssText='background:none;border:0;color:var(--mu);cursor:pointer'; if(z.uid===myId){ zx.innerHTML=(window.volkaIco?window.volkaIco('trash'):'🗑'); zx.addEventListener('click',function(){ if(confirm('¿Borrar tu comentario?')) db.doc('ainstcom/'+z._id).delete().catch(function(){}); }); } else { zx.textContent='⋯'; var f2=function(){ adMenu(z.uid,zl,{mid:'ainc:'+z._id,text:z.text}); }; zx.addEventListener('click',f2); za.addEventListener('click',f2); } it.appendChild(zx); l.appendChild(it); if(hl&&hl===z._id) target=it; });
     if(target){ setTimeout(function(){ try{ target.scrollIntoView({block:'center'}); }catch(e){} },30); adCm.hl=null; }
     else if(atEnd||hl==='_end'||adCm.first!==inst){ l.scrollTop=l.scrollHeight; adCm.first=inst; if(hl==='_end') adCm.hl=null; }
   }
@@ -3067,7 +3067,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     drawCm(); cmFns[e._id]=drawCm;
     if(e.name){ var ow=document.createElement('div'); ow.className='own'; ow.textContent=e.auto?'Quedada organizada por VOLKA':'Creado por '+(e.cat==='cruising'?(e.uid===myId?'ti · ':'')+animOf(animLb(e.name,e.uid)).label:(e.uid===myId?'ti':String(e.name).slice(0,24))); c.appendChild(ow); }
     if(e.uid&&e._id){ var rw=document.createElement('div'); rw.className='rowb'; var xb2=document.createElement('button'); xb2.type='button';
-      if(e.uid===myId){ xb2.textContent='🗑 Borrar mi plan'; xb2.addEventListener('click',function(){ if(confirm('¿Borrar este plan?')) db.doc('events/'+e._id).delete().catch(function(){alert('No se pudo borrar.');}); }); }
+      if(e.uid===myId){ window.volkaLbl(xb2,'trash','Borrar mi plan'); xb2.addEventListener('click',function(){ if(confirm('¿Borrar este plan?')) db.doc('events/'+e._id).delete().catch(function(){alert('No se pudo borrar.');}); }); }
       else { xb2.textContent='⚑ Denunciar'; xb2.addEventListener('click',function(){ reportItem('ev:'+e._id,{title:e.title,desc:e.desc,name:e.name,uid:e.uid},'este plan'); }); }
       rw.appendChild(xb2); c.appendChild(rw); }
     var cb=document.createElement('button'); cb.type='button'; cb.className='main'; cb.style.cssText='margin-top:10px;font-size:.82rem;padding:9px 14px;width:100%'; cb.textContent='📅 Guardar en mi calendario + aviso'; cb.addEventListener('click',function(){ addToCalendar(e); }); c.appendChild(cb);
@@ -3201,18 +3201,17 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     img:'<rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M4 18l5-5 4 4 3-3 4.500 4"/>',
     heart:'<path d="M12 20s-7.500-4.700-7.500-10A4.300 4.300 0 0 1 12 7.200 4.300 4.300 0 0 1 19.500 10c0 5.300-7.500 10-7.500 10z"/>'};
   function ico(n,sz){ var p=ICP[n]; if(!p) return ''; return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"'+(sz?' style="width:'+sz+'px;height:'+sz+'px"':'')+'>'+p+'</svg>'; }
-  window.volkaIco=ico;
+  window.volkaIco=ico; window.volkaLbl=lbl; try{ var et=document.getElementById('edTrash'); if(et) et.innerHTML=ico('trash'); }catch(e){}
   function lbl(el,n,t){ el.textContent=''; el.insertAdjacentHTML('afterbegin',ico(n)); el.appendChild(document.createTextNode(t?' '+t:'')); return el; }
   function sdhd(n,t){ var d=document.createElement('div'); d.className='sdh'; return lbl(d,n,t); }
-  var SLOTS=[['mañana','Mañana','6–14 h','sunrise'],['tarde','Tarde','14–20 h','sun'],['noche','Noche','20–24 h','moon'],['medianoche','Medianoche','0–2 h','moonstar'],['madrugada','Madrugada','2–6 h','stars']];
-  function slotIc(k){ var q=SLOTS.filter(function(z){ return z[0]===k; })[0]; return q?q[3]:'moon'; }
+  var SLOTS=[['mañana','🌅 Mañana','6–14 h'],['tarde','☀️ Tarde','14–20 h'],['noche','🌙 Noche','20–24 h'],['medianoche','🌌 Medianoche','0–2 h'],['madrugada','🦉 Madrugada','2–6 h']];
   function slotsOf(x){ if(Array.isArray(x.slots)&&x.slots.length){ var o=x.slots.filter(function(k){ return SLOTS.some(function(q){ return q[0]===k; }); }); if(o.length) return o; } var t=(String(x.name||'')+' '+String(x.zone||'')).toLowerCase(); if(/apartadero/.test(t)&&/elba/.test(t)) return ['noche','medianoche']; if(/playa|beach|dunas/.test(t)) return ['mañana','tarde']; return ['tarde','noche']; }
   function slotLbl(k){ var q=SLOTS.filter(function(z){ return z[0]===k; })[0]; return q?q[1]:k; }
-  function slotRow(x){ var w=document.createElement('div'); w.className='crslots'; var l=document.createElement('span'); l.className='crsl'; l.textContent='Se suele ir:'; w.appendChild(l); slotsOf(x).forEach(function(k){ var c=document.createElement('span'); c.className='crslot'; lbl(c,slotIc(k),slotLbl(k)); w.appendChild(c); }); return w; }
-  function slotPicker(cur){ var sel={}; (cur||[]).forEach(function(k){ sel[k]=1; }); var w=document.createElement('div'); w.className='crpick'; SLOTS.forEach(function(q){ var b=document.createElement('button'); b.type='button'; b.className='crslot pk'+(sel[q[0]]?' on':''); lbl(b,q[3],q[1]+' · '+q[2]); b.addEventListener('click',function(){ if(sel[q[0]]) delete sel[q[0]]; else sel[q[0]]=1; b.classList.toggle('on',!!sel[q[0]]); }); w.appendChild(b); }); return {el:w,get:function(){ return SLOTS.map(function(q){ return q[0]; }).filter(function(k){ return sel[k]; }); }}; }
-  var SP_ICONS=['pin','playa','ola','arbol','monte','coche','parking','bus','edif','tienda','luna','fuego','volcan'], SPI={pin:'pin',playa:'beach',ola:'wave',arbol:'tree',monte:'mount',coche:'car',parking:'park',bus:'bus',edif:'build',tienda:'tent',luna:'moon',fuego:'fire',volcan:'volc'}, SP_OLD={'📍':'pin','🏖️':'playa','🌊':'ola','🌳':'arbol','🏞️':'monte','⛰️':'monte','🚗':'coche','🅿️':'parking','🚌':'bus','🏢':'edif','🏕️':'tienda','🌙':'luna','🔥':'fuego','🌋':'volcan'};
-  function spIcon(x){ var k=x.icon; if(k&&SP_OLD[k]) k=SP_OLD[k]; if(k&&SPI[k]) return k; var t=(String(x.name||'')+' '+String(x.zone||'')).toLowerCase(); if(/apartadero|parking|aparcamiento/.test(t)) return 'coche'; if(/estaci|guaguas/.test(t)) return 'bus'; if(/parque|jard/.test(t)) return 'arbol'; if(/playa|dunas|caleta|cala\b|costa|salinas|charco|punta|bah[ií]a|faro|concha|confital|laja|sotavento|tejita|cristianos/.test(t)) return 'playa'; return 'pin'; }
-  function iconPicker(cur){ var sel=(cur&&SP_OLD[cur])?SP_OLD[cur]:(cur||''); var w=document.createElement('div'); w.className='crpick'; SP_ICONS.forEach(function(e){ var b=document.createElement('button'); b.type='button'; b.className='crslot pk icp'+(sel===e?' on':''); b.setAttribute('data-k',e); b.innerHTML=ico(SPI[e]); b.addEventListener('click',function(){ sel=(sel===e?'':e); Array.prototype.forEach.call(w.children,function(c){ c.classList.toggle('on',c.getAttribute('data-k')===sel); }); }); w.appendChild(b); }); return {el:w,get:function(){ return sel; }}; }
+  function slotRow(x){ var w=document.createElement('div'); w.className='crslots'; var l=document.createElement('span'); l.className='crsl'; l.textContent='Se suele ir:'; w.appendChild(l); slotsOf(x).forEach(function(k){ var c=document.createElement('span'); c.className='crslot'; c.textContent=slotLbl(k); w.appendChild(c); }); return w; }
+  function slotPicker(cur){ var sel={}; (cur||[]).forEach(function(k){ sel[k]=1; }); var w=document.createElement('div'); w.className='crpick'; SLOTS.forEach(function(q){ var b=document.createElement('button'); b.type='button'; b.className='crslot pk'+(sel[q[0]]?' on':''); b.textContent=q[1]+' · '+q[2]; b.addEventListener('click',function(){ if(sel[q[0]]) delete sel[q[0]]; else sel[q[0]]=1; b.classList.toggle('on',!!sel[q[0]]); }); w.appendChild(b); }); return {el:w,get:function(){ return SLOTS.map(function(q){ return q[0]; }).filter(function(k){ return sel[k]; }); }}; }
+  var SP_ICONS=['📍','🏖️','🌊','🌳','🏞️','⛰️','🚗','🅿️','🚌','🏢','🏕️','🌙','🔥','🌋'];
+  function spIcon(x){ if(x.icon&&SP_ICONS.indexOf(x.icon)>=0) return x.icon; var t=(String(x.name||'')+' '+String(x.zone||'')).toLowerCase(); if(/apartadero|parking|aparcamiento/.test(t)) return '🚗'; if(/estaci|guaguas/.test(t)) return '🚌'; if(/parque|jard/.test(t)) return '🌳'; if(/playa|dunas|caleta|cala\b|costa|salinas|charco|punta|bah[ií]a|faro|concha|confital|laja|sotavento|tejita|cristianos/.test(t)) return '🏖️'; return '📍'; }
+  function iconPicker(cur){ var sel=cur||''; var w=document.createElement('div'); w.className='crpick'; SP_ICONS.forEach(function(e){ var b=document.createElement('button'); b.type='button'; b.className='crslot pk'+(sel===e?' on':''); b.style.fontSize='1.2rem'; b.textContent=e; b.addEventListener('click',function(){ sel=(sel===e?'':e); Array.prototype.forEach.call(w.children,function(c){ c.classList.toggle('on',c.textContent===sel); }); }); w.appendChild(b); }); return {el:w,get:function(){ return sel; }}; }
   function dirBtn(x,cls){ var a=document.createElement('a'); a.className=cls||'spbt'; a.href=dirUrl(x); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Cómo llegar'; a.addEventListener('click',function(e){ e.stopPropagation(); }); return a; }
   var ISL_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20c1.2-3.4 3.6-5 7-5s5.8 1.6 7 5"/><path d="M12 15V8"/><path d="M12 8c-2-2.2-4.5-2.4-6.5-1.2M12 8c2-2.2 4.5-2.4 6.5-1.2M12 8c-1-3-3.200-4.200-5.500-4M12 8c1-3 3.200-4.200 5.500-4"/></svg>';
   function suggestSpot(x){
@@ -3312,7 +3311,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var sk=fEl('button'); sk.type='button'; sk.className='spbt'; sk.textContent='Apuntarme sin hora'; sk.addEventListener('click',function(){ $('fOv').classList.add('hidden'); setRsvp(id,'yes'); done(); share('plan',{at:start,until:start+2*3600000}); });
       [lab('Hora de llegada'),tm,nt,go,sk].forEach(function(x){ b.appendChild(x); }); return; }
     if(st==='maybe'){ var b2=openForm('¿En qué franja podrías ir?'); b2.style.gap='10px'; b2.appendChild(Object.assign(document.createElement('div'),{className:'sdcard',textContent:'🔥 '+dayWord(e.date)+(e.time?' · '+e.time:'')+' · '+String(e.place||'')}));
-      var sel=''; var w=document.createElement('div'); w.className='crpick'; SLOTS.forEach(function(q){ var bt=document.createElement('button'); bt.type='button'; bt.className='crslot pk'; lbl(bt,q[3],q[1]+' · '+q[2]); bt.addEventListener('click',function(){ sel=(sel===q[0]?'':q[0]); Array.prototype.forEach.call(w.children,function(c,k){ c.classList.toggle('on',SLOTS[k][0]===sel); }); }); w.appendChild(bt); });
+      var sel=''; var w=document.createElement('div'); w.className='crpick'; SLOTS.forEach(function(q){ var bt=document.createElement('button'); bt.type='button'; bt.className='crslot pk'; bt.textContent=q[1]+' · '+q[2]; bt.addEventListener('click',function(){ sel=(sel===q[0]?'':q[0]); Array.prototype.forEach.call(w.children,function(c,k){ c.classList.toggle('on',SLOTS[k][0]===sel); }); }); w.appendChild(bt); });
       var go2=fEl('button'); go2.type='button'; go2.className='main'; go2.textContent='🤔 Quizás'; go2.addEventListener('click',function(){ $('fOv').classList.add('hidden'); setRsvp(id,'maybe'); var at=start>Date.now()?start:Date.now(); evPlanSave(e,at,at+3*3600000,sel?{mb:true,sl:sel}:{mb:true}); done(); share('maybe',{at:at,until:at+3*3600000,sl:sel}); });
       [lab('Marca la franja en la que podrías estar'),w,go2].forEach(function(x){ b2.appendChild(x); }); return; }
     setRsvp(id,st,false); evPlansDel(id); done(); }
@@ -3337,7 +3336,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(base&&!seen){ var o2=document.createElement('option'); o2.value=base; o2.textContent=dayWord(base); ds1.insertBefore(o2,ds1.firstChild); } if(base) ds1.value=base;
     var tm=fEl('input'); tm.type='time'; var tm2=fEl('input'); tm2.type='time';
     if(ed&&!ed.mb){ tm.value=hmOf(ed.at); tm2.value=hmOf(ed.until); } else { var nx=new Date(Date.now()+3600000); tm.value=('0'+nx.getHours()).slice(-2)+':00'; var n2=new Date(Date.now()+3*3600000); tm2.value=('0'+n2.getHours()).slice(-2)+':00'; }
-    var sel=(ed&&ed.sl)||''; var sw=document.createElement('div'); sw.className='crpick'; SLOTS.forEach(function(q){ var bt=document.createElement('button'); bt.type='button'; bt.className='crslot pk'+(sel===q[0]?' on':''); lbl(bt,q[3],q[1]+' · '+q[2]); bt.addEventListener('click',function(){ sel=q[0]; Array.prototype.forEach.call(sw.children,function(c,k){ c.classList.toggle('on',SLOTS[k][0]===sel); }); }); sw.appendChild(bt); });
+    var sel=(ed&&ed.sl)||''; var sw=document.createElement('div'); sw.className='crpick'; SLOTS.forEach(function(q){ var bt=document.createElement('button'); bt.type='button'; bt.className='crslot pk'+(sel===q[0]?' on':''); bt.textContent=q[1]+' · '+q[2]; bt.addEventListener('click',function(){ sel=q[0]; Array.prototype.forEach.call(sw.children,function(c,k){ c.classList.toggle('on',SLOTS[k][0]===sel); }); }); sw.appendChild(bt); });
     var yesBox=document.createElement('div'); yesBox.style.cssText='display:flex;flex-direction:column;gap:10px'; [lab('Hora a la que llegas'),tm,lab('Hora a la que te vas (aprox.)'),tm2].forEach(function(e){ yesBox.appendChild(e); });
     var mbBox=document.createElement('div'); mbBox.style.cssText='display:flex;flex-direction:column;gap:10px'; mbBox.appendChild(lab('¿En qué franja podrías estar?')); mbBox.appendChild(sw);
     function setMode(m){ mode=m; sb1.className=m==='yes'?'on':''; sb2.className=m==='maybe'?'on':''; yesBox.style.display=m==='yes'?'flex':'none'; mbBox.style.display=m==='maybe'?'flex':'none'; go.textContent=ed?'Guardar cambios':(m==='yes'?'Confirmar que voy':'Avisar que lo estoy pensando'); }
@@ -3352,7 +3351,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(ed) planEvClean(ed); var pre=ed&&ed._id?db.doc('spotpres/'+ed._id).delete().catch(function(){}):Promise.resolve(); if(ed&&ed._id) PRES=PRES.filter(function(z){ return z._id!==ed._id; });
       pre.then(function(){ return extra?Promise.resolve(''):presEvent(x,at,until).catch(function(){ return ''; }); }).then(function(evId){ if(evId) o.d.ev=evId; presSave(ref,o,ed?null:function(){ presAskPost(x,extra?'maybe':'plan',o.d,evId); }); }); setTimeout(function(){ spotDetail(x); },400); });
     [nt,go].forEach(function(e){ e._l=1; }); [lab('Día'),ds1,yesBox,mbBox,nt,go].forEach(function(e){ b.appendChild(e); });
-    if(ed){ var del=fEl('button'); del.type='button'; del.className='spbt'; del.textContent='🗑 Ya no voy a ir'; del.addEventListener('click',function(){ if(confirm('¿Quitar este plan?')){ presClear(ed); $('fOv').classList.add('hidden'); setTimeout(function(){ spotDetail(x); },300); } }); b.appendChild(del); }
+    if(ed){ var del=fEl('button'); del.type='button'; del.className='spbt'; window.volkaLbl(del,'trash','Ya no voy a ir'); del.addEventListener('click',function(){ if(confirm('¿Quitar este plan?')){ presClear(ed); $('fOv').classList.add('hidden'); setTimeout(function(){ spotDetail(x); },300); } }); b.appendChild(del); }
     setMode(mode); }
   function presOv(title,desc,btns){ var ov=document.createElement('div'); ov.className='presov'; var t=document.createElement('b'); t.textContent=title; var d=document.createElement('div'); d.className='small'; d.textContent=desc; var r=document.createElement('div'); r.style.cssText='display:flex;gap:8px;flex-wrap:wrap'; btns.forEach(function(bt){ var e=document.createElement('button'); e.type='button'; e.className='spbt'+(bt.p?' p':''); e.textContent=bt.t; e.style.flex='1 1 auto'; e.addEventListener('click',function(){ ov.remove(); try{ bt.f(); }catch(x){} }); r.appendChild(e); }); [t,d,r].forEach(function(e){ ov.appendChild(e); }); document.body.appendChild(ov); setTimeout(function(){ try{ ov.remove(); }catch(e){} },9*60000); return ov; }
   var planAsked={};
@@ -3598,7 +3597,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         var pts=[], fc=null, MKS=[];
         function msz(){ var z=map.getZoom(); mp.style.setProperty('--ms',(z<=8?40:z<=10?48:z<=12?58:68)+'px'); }
         items.forEach(function(x){ if(!hasPt(x)) return; var col='#8a8f98'; var h=document.createElement('div'); h.className='crmk'; h.style.borderColor=col;
-          if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.alt=''; im.src=x.img; h.appendChild(im); } else { h.classList.add('emo'); h.style.background='#5b6068'; h.innerHTML=ico(SPI[spIcon(x)]||'pin'); }
+          if(typeof x.img==='string'&&IMGRE.test(x.img)){ var im=document.createElement('img'); im.alt=''; im.src=x.img; h.appendChild(im); } else { h.classList.add('emo'); h.style.background='#5b6068'; h.textContent=spIcon(x); }
           var lv0=liveOf(x); if(lv0.st){ h.classList.add('lv-'+lv0.st); h.style.borderColor=''; } else if(lv0.p24){ h.classList.add('lv-p24'); h.style.borderColor=''; } if(lv0.mb) h.classList.add('lv-mb'); var ic=L.divIcon({html:h.outerHTML,className:'',iconSize:[0,0],iconAnchor:[0,0]}); var mk=L.marker([x.lat,x.lon],{icon:ic,riseOnHover:true}).addTo(map); pts.push([x.lat,x.lon]); MKS.push({x:x,mk:mk,h:h,col:col});
           mk.on('click',function(){ showInfo(x); }); if(foc===x||(foc&&foc.name===x.name)) fc=x; });
         map.on('zoomend',msz); msz();
@@ -3627,7 +3626,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
           var lk=el('div','cclk'); if(hasPt(x)){ var b2=el('button','','🗺️ Ver en mapa'); b2.type='button'; b2.addEventListener('click',function(e){ e.stopPropagation(); openOnMap(x); }); lk.appendChild(b2); } lk.appendChild(dirBtn(x,'')); var b3=el('button','','✏️ Sugerir cambio'); b3.type='button'; b3.addEventListener('click',function(e){ e.stopPropagation(); suggestSpot(x); }); lk.appendChild(b3); bd.appendChild(lk);
           if(x._id){ if(x.by) bd.appendChild(el('div','own','Añadido por '+String(x.by).slice(0,24)));
             var rb=el('div','rowb');
-            if(x.uid===myId){ var db1=el('button','','🗑 Borrar mi zona'); db1.type='button'; db1.addEventListener('click',function(e){ e.stopPropagation(); if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
+            if(x.uid===myId){ var db1=el('button',''); window.volkaLbl(db1,'trash','Borrar mi zona'); db1.type='button'; db1.addEventListener('click',function(e){ e.stopPropagation(); if(confirm('¿Borrar esta zona?')) db.doc('spots/'+x._id).delete().catch(function(){alert('No se pudo borrar.');}); }); rb.appendChild(db1); }
             else if(x.uid){ var fb=el('button','','⚑ Denunciar'); fb.type='button'; fb.addEventListener('click',function(e){ e.stopPropagation(); reportItem('spot:'+x._id,{title:x.name,desc:x.desc,name:x.by,uid:x.uid},'esta zona'); }); rb.appendChild(fb); }
             if(rb.childNodes.length) bd.appendChild(rb); }
           c.appendChild(bd); c.addEventListener('click',function(){ spotDetail(x); }); box.appendChild(c); });
@@ -3944,7 +3943,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       var cm=icCur.e.querySelector('.icm .in2'); cm.textContent=arr.length;
       if(!arr.length){ var z=document.createElement('div'); z.className='small'; z.style.color='#bbb'; z.textContent='Sé el primero en comentar.'; l.appendChild(z); return; }
       arr.forEach(function(c){ var it=document.createElement('div'); it.className='ci'; var av=document.createElement('div'); av.className='av sm'; fillAv(av,c.uid===myId?(myAvatar||pav(c.uid)):pav(c.uid),String(c.name||'Anónimo')); var bd=document.createElement('div'); bd.className='cb'; var n=document.createElement('div'); n.className='cn'; n.textContent=c.uid===myId?'Tú':'@'+uhnd(c.uid,c.name); var t=document.createElement('div'); t.className='ct'; t.textContent=String(c.text||'').slice(0,200); mz(t); bd.appendChild(n); bd.appendChild(t); addRp(bd,c,function(){ return $('icIn'); });
-        var xb=document.createElement('button'); xb.type='button'; xb.className='cx'; if(c.uid===myId||x.uid===myId&&false){ xb.textContent='🗑'; xb.addEventListener('click',function(){ db.doc('instcomments/'+c._id).delete().then(drawIc,function(){}); }); } else { xb.textContent='⚑'; xb.addEventListener('click',function(){ reportItem('icom:'+c._id,{title:'',desc:c.text,name:c.name,uid:c.uid},'este comentario'); }); }
+        var xb=document.createElement('button'); xb.type='button'; xb.className='cx'; if(c.uid===myId||x.uid===myId&&false){ xb.innerHTML=(window.volkaIco?window.volkaIco('trash'):'🗑'); xb.addEventListener('click',function(){ db.doc('instcomments/'+c._id).delete().then(drawIc,function(){}); }); } else { xb.textContent='⚑'; xb.addEventListener('click',function(){ reportItem('icom:'+c._id,{title:'',desc:c.text,name:c.name,uid:c.uid},'este comentario'); }); }
         it.appendChild(av); it.appendChild(bd); it.appendChild(xb); l.appendChild(it); }); l.scrollTop=l.scrollHeight; },function(){ l.textContent='No se pudieron cargar los comentarios.'; });
   }
   function sendIc(){ var v=$('icIn').value.trim(); if(!icCur||!v) return; var x=icCur.x, b=$('icSend'); b.disabled=true;
@@ -4208,7 +4207,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var x=curStory(); if(!x) return; var n=Object.keys(stLikes[x._id]||{}).length, on=!!(stLikes[x._id]||{})[myId], cc=stCom.filter(function(c){return c.story===x._id&&!myBlocks[c.uid];}).length;
     var lb=$('stLike'); lb.className='stb'+(on?' on':''); lb.textContent='🔥 '+n; $('stCm').textContent='💬 '+cc;
     var sw=$('stWho'); if(x.uid===myId){ sw.style.display=''; var vn=stViewN[x._id]; sw.textContent='👁 '+(vn===undefined?'…':vn); if(vn===undefined&&!stViewBusy[x._id]){ stViewBusy[x._id]=1; cnt(db.collection('storyviews').where('story','==',x._id)).then(function(c){ stViewN[x._id]=c; var cx=curStory(); if(cx&&cx._id===x._id) updStoryBtns(); },function(){ stViewN[x._id]=0; }); } } else sw.style.display='none';
-    var db2=$('stDel'); if(x.uid===myId){ db2.textContent='🗑'; } else db2.textContent='⚑';
+    var db2=$('stDel'); if(x.uid===myId){ db2.innerHTML=(window.volkaIco?window.volkaIco('trash'):'🗑'); } else db2.textContent='⚑';
     if(stCmOpen) drawStCm();
   }
   function drawStCm(){
@@ -4233,7 +4232,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!list.length){ var e=document.createElement('div'); e.className='small'; e.textContent='Sé el primero en comentar.'; l.appendChild(e); }
     list.forEach(function(c){ var it=document.createElement('div'); it.className='ci'; var av=document.createElement('div'); av.className='av sm'; fillAv(av,c.uid===myId?(myAvatar||pav(c.uid)):pav(c.uid),c.uid===myId?myName:String(c.name||'Anónimo')); var bd=document.createElement('div'); bd.className='cb'; var n=document.createElement('div'); n.className='cn'; n.textContent=c.uid===myId?'Tú':'@'+uhnd(c.uid,c.name); var t=document.createElement('div'); t.className='ct'; t.textContent=String(c.text||'').slice(0,200); mz(t); bd.appendChild(n); bd.appendChild(t); addRp(bd,c,function(){ return $('stCmIn'); });
       var xb=document.createElement('button'); xb.type='button'; xb.className='cx';
-      if(c.uid===myId){ xb.textContent='🗑'; xb.addEventListener('click',function(){ if(confirm('¿Borrar tu comentario?')) db.doc('storycomments/'+c._id).delete().catch(function(){}); }); }
+      if(c.uid===myId){ xb.innerHTML=(window.volkaIco?window.volkaIco('trash'):'🗑'); xb.addEventListener('click',function(){ if(confirm('¿Borrar tu comentario?')) db.doc('storycomments/'+c._id).delete().catch(function(){}); }); }
       else { xb.textContent='⚑'; xb.addEventListener('click',function(){ reportItem('scom:'+c._id,{title:'',desc:c.text,name:c.name,uid:c.uid},'este comentario'); }); }
       it.appendChild(av); it.appendChild(bd); it.appendChild(xb); l.appendChild(it); });
     l.scrollTop=l.scrollHeight;
