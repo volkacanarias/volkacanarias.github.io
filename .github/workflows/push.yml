@@ -222,14 +222,15 @@ jobs:
                 for (const t of tokSnap.docs) { const u = t.id; if (!((t.data().np || {})._ad === true)) continue;
                   for (const p of pr) { if (p.uid === u || !p.island || islOf[u] !== p.island) continue;
                     const an = String(p.anim || '🎭 Anónimo').slice(0, 24);
-                    if (p.kind === 'plan') add(u, '🗓 ' + an + ' irá a ' + String(p.sname).slice(0, 40), fmtP(p.at) + ' · ' + p.island, 'spp-' + p.id, '', 'spot:' + p.spot);
+                    if (p.kind === 'plan' && p.mb) add(u, '🤔 ' + an + ' quizá irá a ' + String(p.sname).slice(0, 40), fmtP(p.at).split(',')[0] + (p.sl ? ' · ' + p.sl : '') + ' · ' + p.island, 'spp-' + p.id, '', 'spot:' + p.spot);
+                    else if (p.kind === 'plan') add(u, '🗓 ' + an + ' irá a ' + String(p.sname).slice(0, 40), fmtP(p.at) + ' · ' + p.island, 'spp-' + p.id, '', 'spot:' + p.spot);
                     else add(u, '📍 ' + an + ' está en ' + String(p.sname).slice(0, 40), 'Ahora mismo · ' + p.island, 'spp-' + p.id, '', 'spot:' + p.spot); } }
               }
               // aviso al dueño: «¿sigues ahí?» unos 10 minutos antes de caducar
               const soon = (await db.collection('spotpres').where('until', '>', now).where('until', '<=', now + 11 * 60000).get()).docs;
               for (const d of soon) { const x = d.data(); if (x.kind !== 'here' || x.remFor === x.until) continue; add(x.uid, '⏳ ¿Sigues en ' + String(x.sname).slice(0, 40) + '?', 'Tu aviso «estoy aquí» caduca en unos minutos. Toca para renovarlo.', 'sprn-' + d.id + '-' + x.until, '', 'spot:' + x.spot); await d.ref.update({ remFor: x.until }); }
               const act = (await db.collection('spotpres').where('until', '>', now).get()).docs;
-              for (const d of act) { const x = d.data(); if (x.kind !== 'plan' || x.remFor === x.at || x.at > now + 10 * 60000 || x.at < now - 3 * 60000) continue; add(x.uid, '🗓️ Tu plan en ' + String(x.sname).slice(0, 40) + ' empieza ya', 'Toca para confirmar si ya has llegado.', 'sprn-' + d.id + '-' + x.at, '', 'spot:' + x.spot); await d.ref.update({ remFor: x.at }); }
+              for (const d of act) { const x = d.data(); if (x.kind !== 'plan' || x.mb || x.remFor === x.at || x.at > now + 10 * 60000 || x.at < now - 3 * 60000) continue; add(x.uid, '🗓️ Tu plan en ' + String(x.sname).slice(0, 40) + ' empieza ya', 'Toca para confirmar si ya has llegado.', 'sprn-' + d.id + '-' + x.at, '', 'spot:' + x.spot); await d.ref.update({ remFor: x.at }); }
               const oldP = await db.collection('spotpres').where('until', '<', now - 6 * 3600000).limit(200).get(); for (const d of oldP.docs) await d.ref.delete();
             } catch (e) { console.log('Presencia zonas', e.code || e.message); }
             // historias nuevas (un aviso agrupado por persona que sube)
