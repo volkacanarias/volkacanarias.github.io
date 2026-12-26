@@ -472,6 +472,26 @@ service cloud.firestore {
         && (!('img' in request.resource.data.ch) || (request.resource.data.ch.img is string && request.resource.data.ch.img.size() < 200000 && request.resource.data.ch.img.matches('data:image/jpeg;base64,.*')));
       allow read, delete: if admin();
     }
+    match /spotpres/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !banned() && visible(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['kind','spot','sname','island','uid','anim','at','until','ts','q','remFor'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['here','plan']
+        && (request.resource.data.kind == 'here' ? id == 'h_' + request.auth.uid : id == 'p_' + request.auth.uid + '_' + string(request.resource.data.at))
+        && request.resource.data.spot is string && request.resource.data.spot.size() > 0 && request.resource.data.spot.size() <= 40
+        && request.resource.data.sname is string && request.resource.data.sname.size() <= 80
+        && request.resource.data.island is string && request.resource.data.island.size() <= 20
+        && okName(request.resource.data.anim)
+        && request.resource.data.at is number && request.resource.data.until is number && request.resource.data.ts is number
+        && request.resource.data.until > request.resource.data.at && request.resource.data.until <= request.resource.data.at + 4 * 3600000
+        && request.resource.data.at <= request.time.toMillis() + 8 * 86400000
+        && request.resource.data.q is bool;
+      allow update: if signedIn() && !banned() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['until'])
+        && request.resource.data.until is number && request.resource.data.until <= request.time.toMillis() + 3700000 && request.resource.data.until > resource.data.until;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
     match /photoprops/{id} {
       allow create: if signedIn() && !banned()
         && request.resource.data.keys().hasOnly(['kind','tid','key','tname','img','uid','name','ts'])

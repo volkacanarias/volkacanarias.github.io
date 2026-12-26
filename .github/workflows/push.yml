@@ -52,7 +52,7 @@ jobs:
             }
             console.log('Avisos de prueba enviados:', ok);
           }
-          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adchat','adchat'],['adinst','adinst']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
+          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['spp-','cruisepres'],['sprn-','cruisepres'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adchat','adchat'],['adinst','adinst']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
           function goOf(tag, from) { tag = String(tag || ''); if (tag.startsWith('dm-')) return 'dm:' + from; if (tag.startsWith('fire-')) return 'prof:' + from; if (tag.startsWith('sl-') || tag.startsWith('sc-')) return 'mystory'; if (tag.startsWith('story')) return 'home'; if (tag === 'inst') return 'inst'; if (tag === 'chat' || tag.startsWith('men-')) return 'tribu'; if (tag.startsWith('vk-')) return 'vk'; if (tag.startsWith('sp-') || tag.startsWith('evc-')) return 'cruising'; if (tag.startsWith('ev-')) return 'events'; if (tag === 'adinst' || tag.startsWith('ail-') || tag.startsWith('aic-')) return 'ad:feed'; if (tag.startsWith('adm-')) return 'ad:dm'; return ''; }
           function add(uid, title, body, tag, from, go) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '', go: go || goOf(tag, from) }); }
           (async () => {
@@ -212,6 +212,24 @@ jobs:
                 add(u, '📍 Nueva zona de cruising', String(p.name).slice(0, 60) + (p.zone ? ' · ' + String(p.zone).slice(0, 40) : ''), 'sp-' + p.id);
               }
             }
+            // presencia en zonas cruising: «estoy aquí» / «voy a ir» (solo +18 activado, misma isla, alias anónimo)
+            try {
+              const fmtP = (ms) => new Intl.DateTimeFormat('es-ES', { timeZone: 'Atlantic/Canary', weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+              const pr = (await since('spotpres')).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.uid && x.spot && x.sname && !x.q && x.until > now);
+              if (pr.length) {
+                await loadToks();
+                const islOf = {}; for (const pf of (await db.collection('profiles').get()).docs) islOf[pf.id] = pf.data().island || '';
+                for (const t of tokSnap.docs) { const u = t.id; if (!((t.data().np || {})._ad === true)) continue;
+                  for (const p of pr) { if (p.uid === u || !p.island || islOf[u] !== p.island) continue;
+                    const an = String(p.anim || '🎭 Anónimo').slice(0, 24);
+                    if (p.kind === 'plan') add(u, '🗓 ' + an + ' irá a ' + String(p.sname).slice(0, 40), fmtP(p.at) + ' · ' + p.island, 'spp-' + p.id, '', 'spot:' + p.spot);
+                    else add(u, '📍 ' + an + ' está en ' + String(p.sname).slice(0, 40), 'Ahora mismo · ' + p.island, 'spp-' + p.id, '', 'spot:' + p.spot); } }
+              }
+              // aviso al dueño: «¿sigues ahí?» unos 10 minutos antes de caducar
+              const soon = (await db.collection('spotpres').where('until', '>', now).where('until', '<=', now + 11 * 60000).get()).docs;
+              for (const d of soon) { const x = d.data(); if (x.kind !== 'here' || x.remFor === x.until) continue; add(x.uid, '⏳ ¿Sigues en ' + String(x.sname).slice(0, 40) + '?', 'Tu aviso «estoy aquí» caduca en unos minutos. Toca para renovarlo.', 'sprn-' + d.id + '-' + x.until, '', 'spot:' + x.spot); await d.ref.update({ remFor: x.until }); }
+              const oldP = await db.collection('spotpres').where('until', '<', now - 6 * 3600000).limit(200).get(); for (const d of oldP.docs) await d.ref.delete();
+            } catch (e) { console.log('Presencia zonas', e.code || e.message); }
             // historias nuevas (un aviso agrupado por persona que sube)
             const stAll = (await since('stories')).docs.map(d => ({ id: d.id, ...d.data() }));
             const stV = stAll.filter(x => x.uid === 'volka');
