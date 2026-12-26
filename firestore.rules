@@ -452,6 +452,26 @@ service cloud.firestore {
         && request.resource.data.ts is number;
       allow delete: if admin() || (signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid));
     }
+    match /spotedits/{id} {
+      allow create: if signedIn() && !banned()
+        && request.resource.data.keys().hasOnly(['spot','sname','uid','name','ts','ch'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.spot is string && request.resource.data.spot.size() <= 40
+        && request.resource.data.sname is string && request.resource.data.sname.size() <= 80
+        && okName(request.resource.data.name)
+        && request.resource.data.ts is number
+        && request.resource.data.ch is map
+        && request.resource.data.ch.keys().hasOnly(['name','zone','desc','tips','island','slots','lat','lon','img'])
+        && (!('name' in request.resource.data.ch) || (request.resource.data.ch.name is string && request.resource.data.ch.name.size() > 0 && request.resource.data.ch.name.size() <= 80))
+        && (!('zone' in request.resource.data.ch) || (request.resource.data.ch.zone is string && request.resource.data.ch.zone.size() <= 120))
+        && (!('desc' in request.resource.data.ch) || (request.resource.data.ch.desc is string && request.resource.data.ch.desc.size() <= 600))
+        && (!('tips' in request.resource.data.ch) || (request.resource.data.ch.tips is string && request.resource.data.ch.tips.size() <= 400))
+        && (!('island' in request.resource.data.ch) || (request.resource.data.ch.island is string && request.resource.data.ch.island.size() <= 20))
+        && (!('slots' in request.resource.data.ch) || (request.resource.data.ch.slots is list && request.resource.data.ch.slots.size() <= 4))
+        && (!('lat' in request.resource.data.ch) || (request.resource.data.ch.lat is number && request.resource.data.ch.lat >= 26 && request.resource.data.ch.lat <= 30 && request.resource.data.ch.lon is number && request.resource.data.ch.lon >= -19 && request.resource.data.ch.lon <= -12))
+        && (!('img' in request.resource.data.ch) || (request.resource.data.ch.img is string && request.resource.data.ch.img.size() < 200000 && request.resource.data.ch.img.matches('data:image/jpeg;base64,.*')));
+      allow read, delete: if admin();
+    }
     match /photoprops/{id} {
       allow create: if signedIn() && !banned()
         && request.resource.data.keys().hasOnly(['kind','tid','key','tname','img','uid','name','ts'])
@@ -469,7 +489,7 @@ service cloud.firestore {
       allow create, update: if admin();
       allow read: if signedIn();
       allow create: if admin() || (signedIn() && !banned() && visible(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['name','zone','desc','tips','ts','uid','by','island','img','lat','lon'])
+        && request.resource.data.keys().hasOnly(['name','zone','desc','tips','ts','uid','by','island','img','lat','lon','slots'])
         && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lat >= 26 && request.resource.data.lat <= 30 && request.resource.data.lon is number && request.resource.data.lon >= -19 && request.resource.data.lon <= -12))
         && (!('island' in request.resource.data) || (request.resource.data.island is string && request.resource.data.island.size() <= 20))
         && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() < 200000 && (request.resource.data.img == '' || request.resource.data.img.matches('data:image/jpeg;base64,.*'))))
@@ -479,6 +499,7 @@ service cloud.firestore {
         && request.resource.data.zone is string && request.resource.data.zone.size() <= 120
         && request.resource.data.desc is string && request.resource.data.desc.size() <= 600
         && request.resource.data.tips is string && request.resource.data.tips.size() <= 400
+        && (!('slots' in request.resource.data) || (request.resource.data.slots is list && request.resource.data.slots.size() <= 4))
         && request.resource.data.ts is number);
       allow update: if admin();
       allow delete: if admin() || (signedIn() && resource.data.get('uid','') == request.auth.uid);
