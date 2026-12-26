@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b484">
+<meta name="volka-build" content="b485">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -3241,12 +3241,12 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function liveChip(x){ var lv=liveOf(x), d=document.createElement('div'); d.className='sdlive '+(lv.st||'off'); d.textContent=liveTxt(lv); return d; }
   function spTile(x,z){ var n=Math.pow(2,z), xf=(x.lon+180)/360*n, lr=x.lat*Math.PI/180, yf=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n; return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+Math.floor(yf)+'/'+Math.floor(xf); }
   function dayWord(d){ var t=todayStr(); if(d===t) return 'HOY'; var m=new Date(); m.setDate(m.getDate()+1); var y=m.getFullYear()+'-'+('0'+(m.getMonth()+1)).slice(-2)+'-'+('0'+m.getDate()).slice(-2); if(d===y) return 'MAÑANA'; var p=d.split('-'); return ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'][new Date(+p[0],+p[1]-1,+p[2]).getDay()]+' '+(+p[2]); }
-  function presEvent(x,at,until){ var nm=String(x.name||'').trim().toLowerCase(), day=ymdOf(at), ex=(events||[]).filter(function(e){ return e.cat==='cruising'&&String(e.place||'').trim().toLowerCase()===nm&&e.date===day&&e.time&&Math.abs(evStart(e)-at)<=3600000; })[0];
-    if(ex){ setRsvp(ex._id,'yes'); return Promise.resolve(ex._id); }
+  function presEvent(x,at,until,rst){ var nm=String(x.name||'').trim().toLowerCase(), day=ymdOf(at), ex=(events||[]).filter(function(e){ return e.cat==='cruising'&&String(e.place||'').trim().toLowerCase()===nm&&e.date===day&&e.time&&Math.abs(evStart(e)-at)<=3600000; })[0];
+    if(ex){ setRsvp(ex._id,rst||'yes'); return Promise.resolve(ex._id); }
     var d={title:('Quedada · '+String(x.name||'')).slice(0,80),date:day,time:hmOf(at),place:String(x.name||'').slice(0,120),island:ISLANDS.indexOf(x.island)>=0?x.island:'',desc:'Creada automáticamente al avisar de que alguien irá. Apúntate si te animas.',img:'',cat:'cruising',uid:myId,name:animLabel(),ts:Date.now(),pl:true};
-    return db.collection('events').add(d).then(function(r){ d._id=r.id; try{ events.push(d); }catch(e){} setRsvp(r.id,'yes'); return r.id; }); }
+    return db.collection('events').add(d).then(function(r){ d._id=r.id; try{ events.push(d); }catch(e){} setRsvp(r.id,rst||'yes'); return r.id; }); }
   function presAskPost(x,kind,d,evId){ presOv('📸 ¿Publicarlo como instante anónimo?','Aparecerá en la zona +18 con tu animal para que la gente diga si va, dé me gusta y comente.',[
-    {t:'Sí, publicar',p:true,f:function(){ var tx=(kind==='here'?'📍 Estoy en '+x.name+' ahora mismo':kind==='maybe'?'🤔 Quizás iré a '+x.name+' · '+dayWord(ymdOf(d.at)).toLowerCase()+(d.sl?' · '+slotLbl(d.sl).replace(/^\S+\s+/,'').toLowerCase():''):'🗓️ Iré a '+x.name+' · '+dayWord(ymdOf(d.at)).toLowerCase()+' '+hhmm(d.at)+' → '+hhmm(d.until)); var doc={uid:myId,name:animLabel(),cap:'',ts:Date.now(),tx:tx.slice(0,280)}; if(evId) doc.ev=evId; db.collection('ainst').add(doc).then(function(){ showToastText('✅ Publicado como instante anónimo'); },function(){ alert('No se pudo publicar.'); }); }},
+    {t:'Sí, publicar',p:true,f:function(){ var tx=(kind==='here'?'📍 Estoy en '+x.name+' ahora mismo':kind==='maybe'?'🤔 Quizás iré a '+x.name+' · '+dayWord(ymdOf(d.at)).toLowerCase()+(d.sl?' · '+slotLbl(d.sl).replace(/^\S+\s+/,'').toLowerCase():''):'🗓️ Iré a '+x.name+' · '+dayWord(ymdOf(d.at)).toLowerCase()+' '+hhmm(d.at)+' → '+hhmm(d.until)); function pub(id){ var doc={uid:myId,name:animLabel(),cap:'',ts:Date.now(),tx:tx.slice(0,280)}; if(id) doc.ev=id; db.collection('ainst').add(doc).then(function(){ showToastText('✅ Publicado como instante anónimo'); },function(){ alert('No se pudo publicar.'); }); } if(!evId&&kind==='maybe'){ presEvent(x,d.at,d.until,'maybe').then(pub,function(){ pub(''); }); } else pub(evId); }},
     {t:'No, gracias',f:function(){}}]); }
   function evPlansDel(id){ presAct().filter(function(p){ return p.uid===myId&&p.kind==='plan'&&p.ev===id; }).forEach(function(p){ PRES=PRES.filter(function(z){ return z._id!==p._id; }); db.doc('spotpres/'+p._id).delete().catch(function(){}); }); presRefresh(); }
   function evPlanSave(e,at,until,extra){ var xx={name:String(e.place||''),island:e.island||''}; evPlansDel(e._id); var o=presBase(xx,'plan',at,until,true); o.d.ev=e._id; Object.keys(extra||{}).forEach(function(k){ o.d[k]=extra[k]; }); db.doc('spotpres/p_'+myId+'_'+at).set(o.d).catch(function(){}); return o; }
