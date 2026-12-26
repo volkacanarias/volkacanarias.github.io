@@ -75,6 +75,7 @@ jobs:
             // mensajes privados
             for (const d of (await since('dmindex')).docs) {
               const x = d.data(); const to = (x.users || []).find(u => u !== x.from);
+              if (x.pushed && x.pushed === x.ts) continue;
               if (to && x.from) add(to, '💬 ' + await nm(x.from), 'Te ha escrito en privado', 'dm-' + x.from, x.from);
             }
             // fuegos
@@ -131,6 +132,7 @@ jobs:
             }
             for (const d of (await since('adindex')).docs) {
               const x = d.data(); const to = (x.users || []).find(u => u !== x.from);
+              if (x.pushed && x.pushed === x.ts) continue;
               if (to && x.from) add(to, '🕶️ Privado +18', 'Te han escrito en anónimo', 'adm-' + d.id + '-' + String(x.ts || ''), '', 'ad:dm');
             }
             { const aiNew = (await since('ainst')).docs.map(d => d.data()).filter(x => x.uid);

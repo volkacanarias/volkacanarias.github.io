@@ -1,4 +1,4 @@
-const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { onDocumentCreated, onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
 admin.initializeApp();
@@ -56,3 +56,40 @@ exports.turn = onRequest({ region: 'europe-west1', cors: true }, async (req, res
     res.json({ iceServers: ice });
   } catch (e) { res.status(401).json({ error: 'auth' }); }
 });
+
+// Avisos de mensajes privados al instante (el cartero cada 5 min queda de respaldo)
+async function instantDm(ev, ad) {
+  const a = ev.data && ev.data.after && ev.data.after.data();
+  if (!a || typeof a.from !== 'string' || !Array.isArray(a.users)) return;
+  if (a.pushed && a.pushed === a.ts) return;
+  if (!(Number(a.ts) > Date.now() - 120000)) return;
+  const b = ev.data.before && ev.data.before.data();
+  if (b && b.ts === a.ts && b.from === a.from) return;
+  const to = a.users.find((u) => u !== a.from);
+  if (!to) return;
+  const db = admin.firestore();
+  const bl = await db.doc('blocks/' + to + '_' + a.from).get();
+  if (bl.exists) return;
+  const t = await db.doc('pushtokens/' + to).get();
+  if (!t.exists) return;
+  const d = t.data() || {};
+  if (!d.token) return;
+  const np = d.np || {};
+  if (ad ? np.addm === false : np.dm === false) return;
+  let data;
+  if (ad) data = { title: '🕶️ Privado +18', body: 'Te han escrito en anónimo', tag: 'adm-' + ev.params.pair + '-' + String(a.ts), go: 'ad:dm' };
+  else {
+    const p = await db.doc('profiles/' + a.from).get();
+    const name = p.exists ? String((p.data() || {}).name || 'Alguien').slice(0, 24) : 'Alguien';
+    data = { title: '💬 ' + name, body: 'Te ha escrito en privado', tag: 'dm-' + a.from, av: String(a.from).slice(0, 40), go: 'dm:' + a.from };
+  }
+  try {
+    await admin.messaging().send({ token: d.token, data, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+    await ev.data.after.ref.update({ pushed: a.ts });
+  } catch (e) {
+    if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete();
+    console.log('dm push', e.code || e.message);
+  }
+}
+exports.dmInstant = onDocumentWritten({ document: 'dmindex/{pair}', region: 'europe-west1' }, (ev) => instantDm(ev, false));
+exports.adInstant = onDocumentWritten({ document: 'adindex/{pair}', region: 'europe-west1' }, (ev) => instantDm(ev, true));
