@@ -15,9 +15,12 @@ jobs:
       - name: Deploy functions
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CFK: ${{ secrets.CF_TURN_KEY_ID }}
+          CFT: ${{ secrets.CF_TURN_TOKEN }}
         run: |
           echo "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          if [ -n "$CFK" ] && [ -n "$CFT" ]; then printf 'CF_TURN_KEY_ID=%s\nCF_TURN_TOKEN=%s\n' "$CFK" "$CFT" > functions/.env; fi
           (cd functions && npm install --no-audit --no-fund)
           npx -y firebase-tools@13 deploy --only functions --project volka-canarias --non-interactive --force 2>&1 | tail -40
-          rm -f "$RUNNER_TEMP/sa.json"
+          rm -f "$RUNNER_TEMP/sa.json" functions/.env

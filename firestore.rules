@@ -477,7 +477,9 @@ service cloud.firestore {
     match /calls/{id} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin());
       allow create: if signedIn() && !banned()
-        && request.resource.data.keys().hasOnly(['from','to','kind','st','ts','offer'])
+        && request.resource.data.keys().hasOnly(['from','to','kind','st','ts','offer','ad','anim'])
+        && (!('ad' in request.resource.data) || request.resource.data.ad is bool)
+        && (!('anim' in request.resource.data) || (request.resource.data.anim is string && request.resource.data.anim.size() <= 40))
         && request.resource.data.from == request.auth.uid
         && request.resource.data.to is string && request.resource.data.to != request.auth.uid && request.resource.data.to.size() <= 128
         && request.resource.data.kind in ['audio','video']

@@ -1,4 +1,5 @@
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { onRequest } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
 admin.initializeApp();
 
@@ -28,4 +29,22 @@ exports.llamada = onDocumentCreated({ document: 'calls/{id}', region: 'europe-we
     if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete();
     console.log('llamada push', e.code || e.message);
   }
+});
+
+// Credenciales temporales del servidor de apoyo (TURN) de Cloudflare
+exports.turn = onRequest({ region: 'europe-west1', cors: true }, async (req, res) => {
+  try {
+    const h = String(req.headers.authorization || '');
+    if (!h.startsWith('Bearer ')) { res.status(401).json({ error: 'auth' }); return; }
+    await admin.auth().verifyIdToken(h.slice(7));
+    const id = process.env.CF_TURN_KEY_ID, tok = process.env.CF_TURN_TOKEN;
+    if (!id || !tok) { res.status(503).json({ error: 'sin configurar' }); return; }
+    const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + id + '/credentials/generate-ice-servers', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: 7200 })
+    });
+    if (!r.ok) { res.status(502).json({ error: 'proveedor' }); return; }
+    const j = await r.json();
+    const ice = Array.isArray(j.iceServers) ? j.iceServers : (j.iceServers ? [j.iceServers] : []);
+    res.json({ iceServers: ice });
+  } catch (e) { res.status(401).json({ error: 'auth' }); }
 });
