@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b509">
+<meta name="volka-build" content="b510">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5589,7 +5589,12 @@ var SND={
  send:function(){ tone(520,0,.11,'sine',.16,980); tone(1040,.06,.1,'triangle',.05); },
  recv:function(){ tone(880,0,.16,'triangle',.15); tone(660,.11,.22,'triangle',.13); },
  notif:function(){ tone(1319,0,.45,'sine',.14); tone(1976,0,.35,'sine',.05); tone(1568,.14,.5,'sine',.11); },
- refresh:function(){ whoosh(0,.22,.12); tone(760,.2,.09,'sine',.1,1140); }
+ refresh:function(){ whoosh(0,.22,.12); tone(760,.2,.09,'sine',.1,1140); },
+ start:function(){ var c=ctx, m=c.createGain(), d=c.createDelay(), fb=c.createGain(), wet=c.createGain(); m.gain.value=.9; d.delayTime.value=.23; fb.gain.value=.34; wet.gain.value=.42; m.connect(c.destination); m.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(c.destination);
+  function n(f,t0,dur,g,type,att){ var o=c.createOscillator(), v=c.createGain(), t=c.currentTime+t0; o.type=type||'sine'; o.frequency.value=f; v.gain.setValueAtTime(.0001,t); v.gain.exponentialRampToValueAtTime(g,t+(att||.02)); v.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(v); v.connect(m); o.start(t); o.stop(t+dur+.05); }
+  n(110,0,2.4,.07,'sine',.6); n(164.8,0,2.4,.05,'sine',.7); n(220,.1,2.2,.04,'sine',.7);
+  [[659.3,.4],[880,.58],[1108.7,.76],[1318.5,.94]].forEach(function(x){ n(x[0],x[1],.9,.085,'triangle'); });
+  [[440,1.2],[554.4,1.2],[659.3,1.2],[987.8,1.24]].forEach(function(x){ n(x[0],x[1],2.1,.055,'sine',.05); }); }
 };
 window.volkaSnd=function(k){ try{ if(!on()||document.hidden||!ac()||!SND[k]) return; var n=Date.now(); if(last[k]&&n-last[k]<350) return; if(k==='notif'&&last.recv&&n-last.recv<900) return; last[k]=n; SND[k](); }catch(e){} };
 var cnt=new WeakMap(), BADGE='.nd,#bellN,#adBellN,#badge,#badge2,#inBadge';
@@ -5609,6 +5614,12 @@ try{ new MutationObserver(scan).observe(document.body,{childList:true,subtree:tr
 function lab(){ var b=document.getElementById('sndBtn'); if(b) b.textContent=on()?'🔊 Sonidos: activados':'🔇 Sonidos: desactivados'; }
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#sndBtn'); if(!b) return; try{ localStorage.setItem('volka_snd',on()?'0':'1'); }catch(x){} lab(); ac(); if(on()) window.volkaSnd('notif'); });
 lab(); setTimeout(lab,1500);
+(function(){ var sp=document.getElementById('volSplash'); if(!sp) return; var played=false;
+ function alive(){ var e=document.getElementById('volSplash'); return e&&!e.classList.contains('out')&&Date.now()-T0<5500; }
+ function play(){ if(played||!alive()) return; var c=ac(); if(!c||c.state!=='running') return; played=true; window.volkaSnd('start'); }
+ try{ var c0=ac(); if(c0){ if(c0.state==='running') play(); else c0.resume().then(play).catch(function(){}); } }catch(e){}
+ ['pointerdown','touchstart','keydown'].forEach(function(ev){ document.addEventListener(ev,function(){ setTimeout(play,30); },{passive:true}); });
+})();
 })();</script>
 </body>
 </html>
