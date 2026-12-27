@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b498">
+<meta name="volka-build" content="b499">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1426,9 +1426,18 @@ body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 #dmPills .pill{flex:1 1 0;min-width:0}
 #dmAlb.on{background:var(--btn);color:var(--btnfg)}
 #callOv.vlive .ci{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:16px;align-items:flex-start;text-align:left;gap:2px;padding:0}#callOv.vlive .ci .av{display:none}#callOv.vlive .cn{font-size:1.15rem}#callOv.vlive .cs{font-size:.85rem}
+img,video,canvas,svg image{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
+<script>(function(){
+function bad(t){ return t&&t.closest&&t.closest('img,video,canvas,audio'); }
+['contextmenu','dragstart'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(bad(e.target)) e.preventDefault(); },true); });
+function fix(v){ try{ v.setAttribute('controlsList','nodownload noremoteplayback'); v.setAttribute('disablePictureInPicture',''); v.setAttribute('disableRemotePlayback',''); v.removeAttribute('download'); }catch(e){} }
+function scan(r){ try{ (r.querySelectorAll?r.querySelectorAll('video,audio'):[]).forEach(fix); if(r.tagName==='VIDEO'||r.tagName==='AUDIO') fix(r); }catch(e){} }
+scan(document);
+new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1) scan(n); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+})();</script>
 <script>(function(){var o=Date.now.bind(Date),off=0;Date.now=function(){return o()+off;};function sync(){try{var t0=o();fetch('/?_t='+t0,{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('date');if(!d)return;var t1=o(),sv=new Date(d).getTime();if(!sv)return;var e=sv+500-((t0+t1)/2);if(Math.abs(e)>2000&&Math.abs(e)<86400000)off=e;else if(Math.abs(e)<=2000)off=0;}).catch(function(){});}catch(e){}}sync();setInterval(sync,1800000);})();</script>
 <script>window.VBR=(function(){var u=navigator.userAgent||'';if(navigator.brave)return'Brave';if(/Edg\//.test(u))return'Edge';if(/SamsungBrowser/.test(u))return'Samsung Internet';if(/OPR\/|Opera/.test(u))return'Opera';if(/Firefox|FxiOS/.test(u))return'Firefox';if(/CriOS|Chrome/.test(u))return'Chrome';if(/Safari/.test(u))return'Safari';return'tu navegador'})();
 window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones → '+b+' → Notificaciones → Permitir.';
