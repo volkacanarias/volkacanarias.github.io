@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b505">
+<meta name="volka-build" content="b506">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1430,10 +1430,13 @@ body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 #dmAlb.on{background:var(--btn);color:var(--btnfg)}
 #callOv.vlive .ci{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:16px;align-items:flex-start;text-align:left;gap:2px;padding:0}#callOv.vlive .ci .av{display:none}#callOv.vlive .cn{font-size:1.15rem}#callOv.vlive .cs{font-size:.85rem}
 img,video,canvas,svg image{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
-/* avisos numéricos unificados: mismo color, tamaño, borde y sin pulso */
-.nd,#badge,#badge2,#inBadge,#bellN,#adBellN{background:#ff2d55!important;color:#fff!important;font-size:.6rem!important;font-weight:800!important;font-style:normal!important;line-height:1!important;min-width:16px!important;height:16px!important;padding:0 4px!important;border:2px solid var(--bg)!important;box-sizing:content-box!important;border-radius:999px!important;animation:none!important;display:inline-flex;align-items:center;justify-content:center}
+/* avisos: punto rojo simple, sin número ni borde */
+.nd,#badge,#badge2,#inBadge,#bellN,#adBellN{background:#ff3b30!important;color:transparent!important;font-size:0!important;line-height:0!important;width:10px!important;min-width:10px!important;height:10px!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:50%!important;animation:none!important;overflow:hidden;display:inline-block}
 .nd.hidden,#badge.hidden,#badge2.hidden,#inBadge.hidden,#bellN.hidden,#adBellN.hidden{display:none!important}
-#vsw .nd{border-color:transparent!important}
+header .nd,header .hdq .nd{top:4px!important;right:4px!important;left:auto!important}
+#bellN{top:6px!important;right:7px!important}
+#tabs .nd,#tabs #badge,#tabs #inBadge,#nvSplit .nd,#nvSplit #badge2,#nvCr .nd,#nvCr #badge2{top:6px!important;left:calc(50% + 9px)!important}
+body.navslim #tabs .nd{top:4px!important}
 </style>
 </head>
 <body>
