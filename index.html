@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b500">
+<meta name="volka-build" content="b501">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -232,6 +232,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 .card{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--btn);color:var(--btnfg);border:0;padding:0;cursor:pointer;font:inherit}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .card .ini{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:2.4rem;font-weight:600}
+.card .ini svg{width:70%;height:70%;fill:currentColor;opacity:.42;filter:blur(3.5px);margin-top:10%}
 .card .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:.72rem;text-align:left;font-weight:600}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc40;margin-right:4px}
 #sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
@@ -2452,7 +2453,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(exOnly&&u.rec&&!_dv){ _dv=true; var dl=document.createElement('div'); dl.className='exrec'; dl.textContent='Se desconectaron hace poco'; g.appendChild(dl); }
       var b=document.createElement('button'); b.type='button'; b.className='card'; var src=pav(u.id);
       if(AVRE.test(src)){ var im=document.createElement('img'); im.alt=''; im.src=src; b.appendChild(im); }
-      else { var d=document.createElement('div'); d.className='ini'; d.textContent=nameOf(u.id).charAt(0).toUpperCase(); b.appendChild(d); }
+      else { var d=document.createElement('div'); d.className='ini'; d.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M14 96C16 68 32 60 50 60C68 60 84 68 86 96Z"/></svg>'; b.appendChild(d); }
       var cap=document.createElement('div'); cap.className='cap';
       if(online(u.v)){ var dot=document.createElement('span'); dot.className='dot'; cap.appendChild(dot); }
       cap.appendChild(document.createTextNode(nameOf(u.id)+(num(u.v.age)?', '+u.v.age:'')));
