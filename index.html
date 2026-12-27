@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b514">
+<meta name="volka-build" content="b515">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1994,7 +1994,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     l.addEventListener('touchstart',function(e){ var m=e.target.closest&&e.target.closest('.row .msg'); st=(m&&e.touches.length===1)?{m:m,x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
     l.addEventListener('touchmove',function(e){ if(!st) return; var dx=e.touches[0].clientX-st.x, dy=Math.abs(e.touches[0].clientY-st.y); if(dx>8&&dx>dy) st.m.style.transform='translateX('+Math.min(dx,70)+'px)'; },{passive:true});
     l.addEventListener('touchend',function(e){ if(!st) return; var m=st.m, dx=e.changedTouches[0].clientX-st.x, dy=Math.abs(e.changedTouches[0].clientY-st.y); m.style.transition='transform .18s'; m.style.transform=''; setTimeout(function(){ m.style.transition=''; },200); st=null;
-      if(dx>60&&dy<40){ var bi=bubInfo(m); if(!bi||!bi.text) return; var isMe=!!m.closest('.row.me'); var who=isMe?('@'+uhnd(myId,myName)):(bi.who||('@'+nameOf(otherOf(curPair)))); setRp(k,who,bi.text); } },{passive:true}); }
+      if(dx>34&&dy<45){ var bi=bubInfo(m); if(!bi||!bi.text) return; var isMe=!!m.closest('.row.me'); var who=isMe?('@'+uhnd(myId,myName)):(bi.who||('@'+nameOf(otherOf(curPair)))); setRp(k,who,bi.text); } },{passive:true}); }
   swipeReply('list','c'); swipeReply('dmList','d');
   function addRp(bd,c,getInp){ if(c.uid===myId) return; var b=document.createElement('button'); b.type='button'; b.className='crp'; b.textContent='Responder'; b.addEventListener('click',function(){ var inp=getInp(); if(!inp) return; inp.value='@'+uhnd(c.uid,c.name)+' '; inp.focus(); try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){} }); bd.appendChild(b); }
   var menPop=null;
@@ -2273,7 +2273,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function adSwipeReply(listId,k){ var l=$(listId), st=null; if(!l) return;
     l.addEventListener('touchstart',function(e){ var m=e.target.closest&&e.target.closest('.msg'); var r=m&&m.closest('.adrw,.row'); st=(m&&r&&m._rt&&e.touches.length===1)?{m:m,x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
     l.addEventListener('touchmove',function(e){ if(!st) return; var dx=e.touches[0].clientX-st.x, dy=Math.abs(e.touches[0].clientY-st.y); if(dx>8&&dx>dy) st.m.style.transform='translateX('+Math.min(dx,70)+'px)'; },{passive:true});
-    l.addEventListener('touchend',function(e){ if(!st) return; var m=st.m, dx=e.changedTouches[0].clientX-st.x, dy=Math.abs(e.changedTouches[0].clientY-st.y); m.style.transition='transform .18s'; m.style.transform=''; setTimeout(function(){ m.style.transition=''; },200); st=null; if(dx>60&&dy<40&&m._rt) adSetRp(k,m._rw||'animal',m._rt); },{passive:true}); }
+    l.addEventListener('touchend',function(e){ if(!st) return; var m=st.m, dx=e.changedTouches[0].clientX-st.x, dy=Math.abs(e.changedTouches[0].clientY-st.y); m.style.transition='transform .18s'; m.style.transform=''; setTimeout(function(){ m.style.transition=''; },200); st=null; if(dx>34&&dy<45&&m._rt) adSetRp(k,m._rw||'animal',m._rt); },{passive:true}); }
   adSwipeReply('adCh','ch'); adSwipeReply('adCv','cv');
   function adSendChat(){ var i=$('adIn'), v=i.value.trim(); if(!v||!db) return; if(ageOk!==true){ alert('Confirma que tienes 18 años o más.'); return; } i.value=''; if(adRp.ch){ v=adRp.ch+'\n'+v; adClearRp('ch'); }
     db.collection('achat').add({text:v.slice(0,500),name:animLabel(),uid:myId,ts:Date.now()}).catch(function(){ i.value=v; alert('No se pudo enviar.'); }); }
