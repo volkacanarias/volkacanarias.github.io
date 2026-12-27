@@ -3,7 +3,7 @@ admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.SA)
 (async()=>{const db=admin.firestore();
  const sn=await db.collection('spots').get(); const J=[],M=[]; sn.forEach(d=>{const v=d.data()||{}; if(/calma|jand/i.test((v.zone||'')+' '+(v.name||'')+' '+(v.area||''))) console.log('LISTA',d.id,'|',v.name,'|',v.zone,'|',v.island,'|',Object.keys(v).join(','));});
  sn.forEach(d=>{const v=d.data()||{}; const n=v.name||'';
-  if(/jand/i.test(n)&&/costa calma/i.test(v.zone||'')) J.push({id:d.id,v}); if(/trasera/i.test(n)&&/mirador/i.test(n)) M.push({id:d.id,v});});
+  if(/sotavento/i.test(n)&&/costa calma/i.test(v.zone||'')) J.push({id:d.id,v}); if(/trasera/i.test(n)&&/mirador/i.test(n)) M.push({id:d.id,v});});
  console.log('candidatos Jandia:',J.map(x=>x.id+' | '+x.v.name+' | '+x.v.zone+' | '+x.v.island));
  if(J.length!==1||M.length!==1){console.log('ABORTO: no hay coincidencia unica',J.length,M.length);return;}
  const j=J[0],m=M[0].v;
