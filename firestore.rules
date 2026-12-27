@@ -719,6 +719,20 @@ service cloud.firestore {
         && request.resource.data.t is string && request.resource.data.t.size() <= 500
         && request.resource.data.ts is number && request.resource.data.exp is number;
     }
+    match /gamescores/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && id == request.auth.uid && !banned()
+        && request.resource.data.keys().hasOnly(['uid','score','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.score is int && request.resource.data.score >= 1 && request.resource.data.score <= 300
+        && request.resource.data.ts is number;
+      allow update: if signedIn() && id == request.auth.uid && !banned()
+        && request.resource.data.keys().hasOnly(['uid','score','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.score is int && request.resource.data.score > resource.data.score && request.resource.data.score <= 300
+        && request.resource.data.ts is number;
+      allow delete: if admin();
+    }
     match /mediaidx/{id} {
       allow read, delete: if admin();
       allow create: if signedIn() && !banned()
