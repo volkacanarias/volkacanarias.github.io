@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b508">
+<meta name="volka-build" content="b509">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1545,7 +1545,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
         <p class="small hidden" id="notifMsg"></p>
         <div id="npBox"><div class="small" style="margin-top:4px">Elige qué avisos quieres recibir:</div><div id="npList"></div></div>
         <button class="main" id="notifHelp" type="button" style="display:none">🆘 No me funcionan · necesito ayuda<small>Avisamos al equipo de VOLKA con los datos de tu móvil</small></button>
-        <div class="dgrid"><button class="main" id="notifTest" type="button">🔔 Probar aviso</button><button class="main" id="notifFix" type="button">🔧 Reparar avisos</button></div></section>
+        <div class="dgrid"><button class="main" id="notifTest" type="button">🔔 Probar aviso</button><button class="main" id="notifFix" type="button">🔧 Reparar avisos</button></div><button class="main" id="sndBtn" type="button" style="margin-top:8px">🔊 Sonidos: activados</button></section>
       <section class="dsec"><h3 class="sec">Tu cuenta</h3>
         <button id="acBtn" type="button" class="main">🔐 Mi cuenta</button><p class="small" id="acSt"></p><button id="acPwBtn" type="button" class="main hidden" style="margin-top:8px">🔑 Cambiar contraseña</button><button id="acOut" type="button" class="main hidden" style="margin-top:8px">↪️ Cerrar sesión</button>
         <button type="button" id="delShow" style="display:block;margin:18px auto 0;background:none;border:0;color:inherit;opacity:.35;font:inherit;font-size:11px;text-decoration:underline;padding:6px">Darme de baja</button><button class="main dng" id="delMe" type="button" style="margin-top:6px;display:none">🗑 Borrar cuenta</button></section>
@@ -5578,5 +5578,37 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   location.replace(location.pathname);
 }); })();
 </script>
+<script>(function(){
+var ctx=null, T0=Date.now(), last={};
+function on(){ try{ return localStorage.getItem('volka_snd')!=='0'; }catch(e){ return true; } }
+function ac(){ try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }catch(e){} return ctx; }
+['pointerdown','keydown','touchstart'].forEach(function(ev){ document.addEventListener(ev,function(){ ac(); },{passive:true,once:false}); });
+function tone(f,t0,d,type,g,f2){ var c=ctx, o=c.createOscillator(), v=c.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,c.currentTime+t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+t0+d); v.gain.setValueAtTime(0.0001,c.currentTime+t0); v.gain.exponentialRampToValueAtTime(g,c.currentTime+t0+0.012); v.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+d); o.connect(v); v.connect(c.destination); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+d+0.05); }
+function whoosh(t0,d,g){ var c=ctx, n=Math.floor(c.sampleRate*d), b=c.createBuffer(1,n,c.sampleRate), x=b.getChannelData(0); for(var i=0;i<n;i++) x[i]=Math.random()*2-1; var s=c.createBufferSource(); s.buffer=b; var f=c.createBiquadFilter(); f.type='bandpass'; f.Q.value=2.2; f.frequency.setValueAtTime(400,c.currentTime+t0); f.frequency.exponentialRampToValueAtTime(3200,c.currentTime+t0+d); var v=c.createGain(); v.gain.setValueAtTime(0.0001,c.currentTime+t0); v.gain.exponentialRampToValueAtTime(g,c.currentTime+t0+d*0.4); v.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+d); s.connect(f); f.connect(v); v.connect(c.destination); s.start(c.currentTime+t0); }
+var SND={
+ send:function(){ tone(520,0,.11,'sine',.16,980); tone(1040,.06,.1,'triangle',.05); },
+ recv:function(){ tone(880,0,.16,'triangle',.15); tone(660,.11,.22,'triangle',.13); },
+ notif:function(){ tone(1319,0,.45,'sine',.14); tone(1976,0,.35,'sine',.05); tone(1568,.14,.5,'sine',.11); },
+ refresh:function(){ whoosh(0,.22,.12); tone(760,.2,.09,'sine',.1,1140); }
+};
+window.volkaSnd=function(k){ try{ if(!on()||document.hidden||!ac()||!SND[k]) return; var n=Date.now(); if(last[k]&&n-last[k]<350) return; if(k==='notif'&&last.recv&&n-last.recv<900) return; last[k]=n; SND[k](); }catch(e){} };
+var cnt=new WeakMap(), BADGE='.nd,#bellN,#adBellN,#badge,#badge2,#inBadge';
+function scan(muts){
+ if(Date.now()-T0<6000) { muts.forEach(function(m){ if(m.type==='childList') m.addedNodes.forEach(function(n){ if(n.nodeType===1){ var q=(n.matches&&n.matches('.msg'))?[n]:(n.querySelectorAll?[].slice.call(n.querySelectorAll('.msg')):[]); q.forEach(function(x){ var c=x.closest('[id]'); if(c) cnt.set(c,c.querySelectorAll('.msg').length); }); } }); }); return; }
+ var touched=new Set();
+ muts.forEach(function(m){
+  if(m.type==='attributes'){ var t=m.target; if(!t.matches) return;
+   if(t.id==='ptr'){ if(t.classList.contains('spin')&&String(m.oldValue||'').indexOf('spin')<0) window.volkaSnd('refresh'); return; }
+   if(t.matches(BADGE)&&!t.classList.contains('hidden')&&String(m.oldValue||'').split(' ').indexOf('hidden')>=0&&t.offsetParent!==null) window.volkaSnd('notif');
+   return; }
+  m.addedNodes.forEach(function(n){ if(n.nodeType!==1) return; var q=(n.matches&&n.matches('.msg'))?[n]:(n.querySelectorAll?[].slice.call(n.querySelectorAll('.msg')):[]); q.forEach(function(x){ var c=x.closest('[id]'); if(c) touched.add(c); }); });
+ });
+ touched.forEach(function(c){ var all=c.querySelectorAll('.msg'), now=all.length, prev=cnt.get(c)||0; cnt.set(c,now); if(prev>0&&now>prev&&now-prev<=2){ var lm=all[all.length-1]; window.volkaSnd(lm&&lm.classList.contains('me')?'send':'recv'); } });
+}
+try{ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true}); }catch(e){}
+function lab(){ var b=document.getElementById('sndBtn'); if(b) b.textContent=on()?'🔊 Sonidos: activados':'🔇 Sonidos: desactivados'; }
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#sndBtn'); if(!b) return; try{ localStorage.setItem('volka_snd',on()?'0':'1'); }catch(x){} lab(); ac(); if(on()) window.volkaSnd('notif'); });
+lab(); setTimeout(lab,1500);
+})();</script>
 </body>
 </html>
