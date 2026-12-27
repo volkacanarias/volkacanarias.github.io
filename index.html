@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b503">
+<meta name="volka-build" content="b504">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -232,7 +232,7 @@ h3.sec{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em}
 .card{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--btn);color:var(--btnfg);border:0;padding:0;cursor:pointer;font:inherit}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .card .ini{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:2.4rem;font-weight:600}
-.pk.me0 .pa{outline:3px dashed currentColor;outline-offset:-8px;animation:me0p 1.6s ease-in-out infinite}.pk .pa svg.mee{width:46%;height:46%;filter:none;opacity:.9;margin:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.pk.me0 .pd{font-weight:800;color:var(--at)}@keyframes me0p{50%{transform:scale(1.05)}}
+.pk.me0 .pa{position:relative}.pk .pa .meb{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(16,19,10,.82);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}.pk .pa .meb svg{width:24px;height:24px;margin:0;opacity:1;filter:none;fill:none;stroke:#C8F23A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pk.me0 .pd{font-weight:700;color:var(--at)}
 .pk .pa svg{width:70%;height:70%;fill:currentColor;opacity:.42;filter:blur(3.5px);margin-top:10%}
 .card .ini svg{width:70%;height:70%;fill:currentColor;opacity:.42;filter:blur(3.5px);margin-top:10%}
 .card .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:.72rem;text-align:left;font-weight:600}
@@ -4310,9 +4310,9 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(!homePicks.length){ nt.textContent='Ahora mismo no hay nadie más en línea. ¡Vuelve en un rato!'; nt.classList.remove('hidden'); }
     var row=document.createElement('div'); row.className='hrow';
     (function(){ var hasP=!!(myAvatar&&AVRE.test(myAvatar)); var wp=document.createElement('div'); wp.className='cw pkw'; var b=document.createElement('button'); b.type='button'; b.className='pk'+(hasP?'':' me0'); var pa=document.createElement('div'); pa.className='pa';
-      if(hasP){ var im=document.createElement('img'); im.alt=''; im.src=myAvatar; pa.appendChild(im); } else pa.innerHTML='<svg class="mee" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+      if(hasP){ var im=document.createElement('img'); im.alt=''; im.src=myAvatar; pa.appendChild(im); } else pa.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M14 96C16 68 32 60 50 60C68 60 84 68 86 96Z"/></svg><span class="meb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M12 10v6M9 13h6"/></svg></span>';
       b.appendChild(pa); var n=document.createElement('div'); n.className='pn'; var dt=document.createElement('span'); dt.className='dot'; n.appendChild(dt); n.appendChild(document.createTextNode('Tú')); b.appendChild(n);
-      var d=document.createElement('div'); d.className='pd'; d.textContent=hasP?'Tu perfil':'¡Añade tu foto!'; b.appendChild(d);
+      var d=document.createElement('div'); d.className='pd'; d.textContent=hasP?'Tu perfil':'Añade tu foto'; b.appendChild(d);
       b.addEventListener('click',function(){ if(hasP) openSheet(myId,null,null,true); else pickFile(); }); wp.appendChild(b); row.appendChild(wp); })();
     homePicks.forEach(function(id,i){ var v=profiles[id], wp=document.createElement('div'); wp.className='cw pkw'; var b=document.createElement('button'); b.type='button'; b.className='pk'; b.style.animationDelay=(i*.04)+'s'; var pa=document.createElement('div'); pa.className='pa'; var src=pav(id); if(AVRE.test(src)){ var im=document.createElement('img'); im.alt=''; im.src=src; pa.appendChild(im); } else pa.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M14 96C16 68 32 60 50 60C68 60 84 68 86 96Z"/></svg>'; b.appendChild(pa);
       var n=document.createElement('div'); n.className='pn'; var dt=document.createElement('span'); dt.className='dot'; n.appendChild(dt); n.appendChild(document.createTextNode(nameOf(id)+(num(v.age)?', '+v.age:''))); b.appendChild(n);
