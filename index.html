@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b507">
+<meta name="volka-build" content="b508">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4569,6 +4569,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     else { $('cSt').textContent='00:00'; var mt=cBtn('', 'mic','Silenciar',function(){ var t=C.local&&C.local.getAudioTracks()[0]; if(!t) return; t.enabled=!t.enabled; mt.classList.toggle('on',!t.enabled); mt.innerHTML=cIc(t.enabled?'mic':'micoff'); });
       if(C.kind==='video'){ var vt=cBtn('', 'cam','Cámara',function(){ var t=C.local&&C.local.getVideoTracks()[0]; if(!t) return; t.enabled=!t.enabled; vt.classList.toggle('on',!t.enabled); vt.innerHTML=cIc(t.enabled?'cam':'camoff'); }); }
       cBtn('', 'flag','Denunciar',function(){ callReport(); }); cBtn('no','ph','Colgar',function(){ callHang(); },true); }
+    try{ var sn={}; [].slice.call(bt.children).forEach(function(x){ var k=x.getAttribute('aria-label'); if(sn[k]) x.remove(); else sn[k]=1; }); }catch(e){}
   }
   function callReport(){ var C=CALL; if(!C||!C.id) return; if(!confirm('¿Denunciar a esta persona por esta llamada? Se avisará a la moderación (no se graba nada).')) return;
     var sec=C.t0?Math.round((Date.now()-C.t0)/1000):0; db.collection('reports').add({mid:'perfil',text:'Llamada denunciada ('+(C.kind==='video'?'videollamada':'llamada')+(C.ad?' +18':'')+', '+sec+' s) · id '+C.id,name:String(C.name||'').slice(0,60),uid:String(C.peer),by:String(myId),ts:Date.now()}).then(function(){ showToastText('Denuncia enviada. Gracias.',3500); },function(){ alert('No se pudo enviar la denuncia.'); }); }
