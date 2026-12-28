@@ -488,7 +488,8 @@ service cloud.firestore {
     match /lives/{lid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !banned() && visible(request.auth.uid) && lid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','name','ad','ts','hb','guest'])
+        && request.resource.data.keys().hasOnly(['uid','name','ad','ts','hb','guest','n'])
+        && (!('n' in request.resource.data) || request.resource.data.n is number)
         && (!('guest' in request.resource.data) || (request.resource.data.guest is string && request.resource.data.guest.size() <= 128))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
@@ -518,7 +519,7 @@ service cloud.firestore {
           && request.resource.data.from == request.auth.uid && request.resource.data.c is string && request.resource.data.c.size() < 3000;
       }
       match /viewers/{vid} {
-        allow read: if signedIn();
+        allow read: if signedIn() && (vid == request.auth.uid || lid == request.auth.uid || admin());
         allow create, update: if signedIn() && !banned() && vid == request.auth.uid
           && request.resource.data.keys().hasOnly(['uid','ts','hb','on']) && request.resource.data.uid == request.auth.uid;
         allow delete: if signedIn() && (vid == request.auth.uid || lid == request.auth.uid || admin());

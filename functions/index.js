@@ -143,3 +143,30 @@ exports.adminMedia = onDocumentCreated({ document: 'mediaidx/{id}', region: RG }
   const vid = x.kind === 'vid' || x.kind === 'video';
   await avisoAdmin((vid ? '🎥 Vídeo nuevo' : '🖼️ Foto nueva') + ' · ' + (ORI[co] || 'app'), 'Toca para revisarlo en el panel', 'adm-md-' + ev.params.id, 'admin:media', x.uid || x.by);
 });
+
+// Aviso a todos cuando alguien empieza un directo (solo directos normales, nunca +18)
+exports.liveAviso = onDocumentCreated({ document: 'lives/{id}', region: 'europe-west1' }, async (ev) => {
+  const x = ev.data && ev.data.data();
+  if (!x || x.ad === true || typeof x.uid !== 'string') return;
+  if (!(Number(x.hb) > Date.now() - 60000)) return;
+  const db = admin.firestore();
+  const lr = db.doc('livepush/' + x.uid);
+  const l = await lr.get();
+  if (l.exists && Number((l.data() || {}).ts) > Date.now() - 15 * 60000) return;
+  await lr.set({ ts: Date.now() });
+  const name = String(x.name || 'Alguien').slice(0, 24);
+  const snap = await db.collection('pushtokens').get();
+  const cand = snap.docs.filter((d) => d.id !== x.uid && d.data() && d.data().token && !(d.data().np && d.data().np.live === false));
+  if (!cand.length) return;
+  const refs = cand.map((d) => db.doc('blocks/' + d.id + '_' + x.uid));
+  const bl = await db.getAll(...refs);
+  const ok = cand.filter((d, i) => !bl[i].exists);
+  for (let i = 0; i < ok.length; i += 400) {
+    const part = ok.slice(i, i + 400);
+    const msgs = part.map((d) => ({ token: d.data().token, data: { title: '🔴 ' + name + ' está en directo', body: 'Toca para verlo ahora', tag: 'live-' + x.uid, go: 'live:' + x.uid, av: String(x.uid).slice(0, 40) }, webpush: { headers: { Urgency: 'high', TTL: '300' } } }));
+    try {
+      const r = await admin.messaging().sendEach(msgs);
+      await Promise.all(r.responses.map((rs, j) => (!rs.success && rs.error && (rs.error.code === 'messaging/registration-token-not-registered' || rs.error.code === 'messaging/invalid-registration-token')) ? part[j].ref.delete() : null));
+    } catch (e) { console.log('live push', e.code || e.message); }
+  }
+});
