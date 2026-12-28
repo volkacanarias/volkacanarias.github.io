@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b516">
+<meta name="volka-build" content="b517">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1455,6 +1455,12 @@ body.navslim #tabs .nd{top:4px!important}
 .rxw .rxn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .rxem{font-size:1.4rem}
 .rxq{font:inherit;font-size:.78rem;font-weight:700;border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;cursor:pointer}
+
+#callOv,#callOv *{touch-action:none;-webkit-user-select:none;user-select:none}
+#callOv .cl.rear{transform:none}
+#callOv .coff{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0d0a}#callOv .coff.show{display:flex}#callOv .coff .av{width:110px;height:110px;font-size:3rem}#callOv .coff .ct{font-weight:700;font-size:1.05rem;padding:0 28px;text-align:center}
+#callOv .clo{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:96px;height:128px;border-radius:16px;background:rgba(20,22,18,.92);border:2px solid rgba(255,255,255,.35);z-index:3;display:none;align-items:center;justify-content:center;text-align:center;font-size:.72rem;font-weight:700;line-height:1.3;padding:6px}#callOv .clo.show{display:flex}
+#callOv.vlive .cb{gap:12px}#callOv.vlive .cb button{width:58px;height:58px}
 </style>
 </head>
 <body>
@@ -4613,28 +4619,39 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function callCfg(need){ var p=(TURNC&&Date.now()-TURNC.t<3600000)?Promise.resolve(TURNC):firebase.auth().currentUser.getIdToken().then(function(tok){ return fetch(TURN_URL,{headers:{Authorization:'Bearer '+tok}}); }).then(function(r){ if(!r.ok) throw new Error('turn'); return r.json(); }).then(function(j){ if(!j||!Array.isArray(j.iceServers)||!j.iceServers.length) throw new Error('turn'); TURNC={t:Date.now(),ice:j.iceServers}; return TURNC; });
     return p.then(function(t){ return need?{iceServers:t.ice,iceTransportPolicy:'relay'}:{iceServers:t.ice.concat(STUN)}; },function(){ if(need) throw new Error('noturn'); return {iceServers:STUN}; }); }
   var CSV='<svg viewBox="0 0 24 24" aria-hidden="true">';
-  var CI={ph:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.5c.9.300 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/>',
+  var CI={flip:'<path d="M20 8a8.500 8.500 0 0 0-15-2.500M4 3v4h4M4 16a8.500 8.500 0 0 0 15 2.500M20 21v-4h-4"/>',ph:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.5c.9.300 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/>',
     mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/>',
     cam:'<path d="M22 8l-6 4.500L22 17z"/><rect x="2" y="6" width="14" height="12" rx="2.500"/>', camoff:'<path d="M22 8l-6 4.500L22 17z"/><rect x="2" y="6" width="14" height="12" rx="2.500"/><path d="M3 3l18 18"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'};
   function cIc(n,rot){ return CSV+(rot?'<g transform="rotate(135 12 12)">'+CI[n]+'</g>':CI[n])+'</svg>'; }
   function ringStart(){ ringStop(); function beep(){ try{ if(!ringCtx) ringCtx=new (window.AudioContext||window.webkitAudioContext)(); var c=ringCtx; if(c.state==='suspended') c.resume(); [0,.45].forEach(function(d){ var o=c.createOscillator(), g=c.createGain(); o.frequency.value=d?480:440; g.gain.value=.12; o.connect(g); g.connect(c.destination); o.start(c.currentTime+d); o.stop(c.currentTime+d+.35); }); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate([400,200,400]); }catch(e){} } beep(); ringT=setInterval(beep,2400); }
   function ringStop(){ if(ringT){ clearInterval(ringT); ringT=null; } try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){} }
-  function callOv(){ var o=$('callOv'); if(o) return o; o=document.createElement('div'); o.id='callOv'; o.className='hidden'; o.innerHTML='<video class="cr off" id="cRem" autoplay playsinline></video><video class="cl off" id="cLoc" autoplay playsinline muted></video><div class="ci"><div class="av" id="cAv"></div><div class="cn" id="cNm"></div><div class="cs" id="cSt"></div></div><div class="cb" id="cBt"></div>'; document.body.appendChild(o); return o; }
+  function callOv(){ var o=$('callOv'); if(o) return o; o=document.createElement('div'); o.id='callOv'; o.className='hidden'; o.innerHTML='<video class="cr off" id="cRem" autoplay playsinline></video><div class="coff" id="cOff"></div><video class="cl off" id="cLoc" autoplay playsinline muted></video><div class="clo" id="cLocOff">📷 Tu cámara<br>está apagada</div><div class="ci"><div class="av" id="cAv"></div><div class="cn" id="cNm"></div><div class="cs" id="cSt"></div></div><div class="cb" id="cBt"></div>'; o.addEventListener('touchmove',function(e){ if(e.touches.length>1) e.preventDefault(); },{passive:false}); ['gesturestart','gesturechange','dblclick'].forEach(function(n){ o.addEventListener(n,function(e){ e.preventDefault(); }); }); document.body.appendChild(o); return o; }
   function cBtn(cls,ic,lb,fn,rot){ var b=document.createElement('button'); b.type='button'; b.className=cls||''; b.setAttribute('aria-label',lb); b.innerHTML=cIc(ic,rot); b.addEventListener('click',fn); $('cBt').appendChild(b); return b; }
   function callUI(mode){ var o=callOv(); o.classList.remove('hidden'); var C=CALL; o.classList.toggle('vlive',mode==='live'&&C.kind==='video'); $('cNm').textContent=C.name; var av0=$('cAv'); if(C.ad){ animAv(av0,C.name); } else { av0.classList.remove('an'); av0.style.background=''; av0.title=''; fillAv(av0,pav(C.peer),C.name); } var bt=$('cBt'); bt.textContent='';
     if(mode==='in'){ $('cSt').textContent=C.kind==='video'?'Videollamada entrante…':'Llamada entrante…'; cBtn('no','ph','Rechazar',function(){ callDecline(); },true); cBtn('yes','ph','Aceptar',function(){ callAccept(); }); }
     else if(mode==='out'){ $('cSt').textContent='Llamando…'; cBtn('no','ph','Colgar',function(){ callHang(); },true); }
     else { $('cSt').textContent='00:00'; var mt=cBtn('', 'mic','Silenciar',function(){ var t=C.local&&C.local.getAudioTracks()[0]; if(!t) return; t.enabled=!t.enabled; mt.classList.toggle('on',!t.enabled); mt.innerHTML=cIc(t.enabled?'mic':'micoff'); });
-      if(C.kind==='video'){ var vt=cBtn('', 'cam','Cámara',function(){ var t=C.local&&C.local.getVideoTracks()[0]; if(!t) return; t.enabled=!t.enabled; vt.classList.toggle('on',!t.enabled); vt.innerHTML=cIc(t.enabled?'cam':'camoff'); }); }
+      if(C.kind==='video'){ var vt=cBtn('', 'cam','Cámara',function(){ var t=C.local&&C.local.getVideoTracks()[0]; if(!t) return; t.enabled=!t.enabled; vt.classList.toggle('on',!t.enabled); vt.innerHTML=cIc(t.enabled?'cam':'camoff'); var lo=$('cLocOff'); if(lo) lo.classList.toggle('show',!t.enabled); camSend(); }); cBtn('', 'flip','Girar cámara',function(){ camFlip(); }); }
       cBtn('', 'flag','Denunciar',function(){ callReport(); }); cBtn('no','ph','Colgar',function(){ callHang(); },true); }
     try{ var sn={}; [].slice.call(bt.children).forEach(function(x){ var k=x.getAttribute('aria-label'); if(sn[k]) x.remove(); else sn[k]=1; }); }catch(e){}
   }
+  function camSend(){ var C=CALL; if(!C||!C.ch||C.ch.readyState!=='open') return; var t=C.local&&C.local.getVideoTracks()[0]; try{ C.ch.send(JSON.stringify({cam:!!(t&&t.enabled)})); }catch(e){} }
+  function peerCam(on){ var C=CALL; if(!C) return; var el=$('cOff'); if(!el) return; el.textContent=''; if(on){ el.classList.remove('show'); return; } var av=document.createElement('div'); av.className='av'; if(C.ad) animAv(av,C.name); else fillAv(av,pav(C.peer),C.name); var tx=document.createElement('div'); tx.className='ct'; tx.textContent='📷 '+C.name+' ha desactivado la cámara'; el.appendChild(av); el.appendChild(tx); el.classList.add('show'); }
+  function camFlip(){ var C=CALL; if(!C||C.kind!=='video'||C.flipping||!C.local) return; C.flipping=1; var prev=C.face||'user', face=prev==='user'?'environment':'user', old=C.local.getVideoTracks()[0], was=old?old.enabled:true;
+    function gum(f){ return navigator.mediaDevices.getUserMedia({video:{facingMode:f,width:{ideal:640},height:{ideal:480}},audio:false}); }
+    if(old) old.stop();
+    gum(face).then(function(ns){ return {ns:ns,f:face}; },function(){ return gum(prev).then(function(ns){ return {ns:ns,f:prev,fail:1}; }); })
+    .then(function(r){ var nt=r.ns.getVideoTracks()[0]; nt.enabled=was; var snd=C.pc&&C.pc.getSenders().filter(function(x){ return x.track&&x.track.kind==='video'; })[0]; var p=snd?snd.replaceTrack(nt):Promise.resolve(); return p.then(function(){ if(old) C.local.removeTrack(old); C.local.addTrack(nt); C.face=r.f; var l=$('cLoc'); if(l){ l.srcObject=C.local; l.classList.toggle('rear',r.f==='environment'); try{ l.play(); }catch(e){} } if(r.fail) showToastText('Este móvil no permite girar la cámara',3000); }); })
+    .catch(function(){ showToastText('No se ha podido girar la cámara',3000); }).then(function(){ if(CALL===C) C.flipping=0; }); }
   function callReport(){ var C=CALL; if(!C||!C.id) return; if(!confirm('¿Denunciar a esta persona por esta llamada? Se avisará a la moderación (no se graba nada).')) return;
     var sec=C.t0?Math.round((Date.now()-C.t0)/1000):0; db.collection('reports').add({mid:'perfil',text:'Llamada denunciada ('+(C.kind==='video'?'videollamada':'llamada')+(C.ad?' +18':'')+', '+sec+' s) · id '+C.id,name:String(C.name||'').slice(0,60),uid:String(C.peer),by:String(myId),ts:Date.now()}).then(function(){ showToastText('Denuncia enviada. Gracias.',3500); },function(){ alert('No se pudo enviar la denuncia.'); }); }
   function callMedia(kind){ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){ alert('Tu navegador no permite llamadas.'); return Promise.reject(); }
     return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:kind==='video'?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false}).catch(function(e){ alert('No se ha podido usar '+(kind==='video'?'la cámara o el micrófono':'el micrófono')+'. Revisa el permiso del navegador para volkacanarias.com.'); throw e; }); }
   function callPc(cfg){ var C=CALL, pc=new RTCPeerConnection(cfg); C.pc=pc; C.rq=[]; C.buf=[];
     C.local.getTracks().forEach(function(t){ pc.addTrack(t,C.local); });
+    function chHook(ch){ C.ch=ch; ch.onopen=function(){ camSend(); }; ch.onmessage=function(e){ try{ var m=JSON.parse(e.data); if(m&&typeof m.cam==='boolean') peerCam(m.cam); }catch(_){} }; }
+    if(C.out&&C.kind==='video'){ try{ chHook(pc.createDataChannel('st')); }catch(e){} }
+    pc.ondatachannel=function(e){ chHook(e.channel); };
     pc.ontrack=function(e){ var rm=$('cRem'); if(!rm.srcObject) rm.srcObject=e.streams[0]||new MediaStream([e.track]); if(C.kind==='video'){ rm.classList.remove('off'); } rm.play&&rm.play().catch(function(){}); };
     pc.onicecandidate=function(e){ if(!e.candidate) return; var c=JSON.stringify(e.candidate); if(C.id) callIceSend(c); else C.buf.push(c); };
     pc.onconnectionstatechange=function(){ var st=pc.connectionState; if(!CALL||CALL!==C) return; if(st==='connected'){ if(!C.t0){ C.t0=Date.now(); callUI('live'); if(C.kind==='video'){ $('cLoc').srcObject=C.local; $('cLoc').classList.remove('off'); } ringStop(); C.tm=setInterval(function(){ var s=Math.floor((Date.now()-C.t0)/1000), m=Math.floor(s/60); var el=$('cSt'); if(el) el.textContent=('0'+m).slice(-2)+':'+('0'+(s%60)).slice(-2); },1000); } if(C.dc){ clearTimeout(C.dc); C.dc=null; } }
@@ -4647,7 +4664,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function callEnd(upd){ var C=CALL; if(!C) return; CALL=null; ringStop(); try{ if(C.to) clearTimeout(C.to); if(C.tm) clearInterval(C.tm); if(C.dc) clearTimeout(C.dc); }catch(e){}
     try{ if(upd&&C.id) db.doc('calls/'+C.id).update({st:'ended'}).catch(function(){}); }catch(e){}
     try{ if(C.u1) C.u1(); if(C.u2) C.u2(); }catch(e){} try{ if(C.pc) C.pc.close(); }catch(e){} try{ if(C.local) C.local.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
-    var o=$('callOv'); if(o){ o.classList.add('hidden'); o.classList.remove('vlive'); var r=$('cRem'), l=$('cLoc'); if(r){ r.srcObject=null; r.classList.add('off'); } if(l){ l.srcObject=null; l.classList.add('off'); } }
+    var o=$('callOv'); if(o){ o.classList.add('hidden'); o.classList.remove('vlive'); var r=$('cRem'), l=$('cLoc'); if(r){ r.srcObject=null; r.classList.add('off'); } if(l){ l.srcObject=null; l.classList.add('off'); l.classList.remove('rear'); } var co=$('cOff'), lo2=$('cLocOff'); if(co){ co.classList.remove('show'); co.textContent=''; } if(lo2) lo2.classList.remove('show'); }
+    try{ if(C.ch) C.ch.close(); }catch(e){}
     if(C.out&&C.id){ var id=C.id; setTimeout(function(){ db.collection('calls/'+id+'/ice').get().then(function(sn){ return Promise.all(sn.docs.map(function(d){ return d.ref.delete(); })); }).then(function(){ return db.doc('calls/'+id).delete(); }).catch(function(){}); },6000); } }
   function callWatch(){ var C=CALL; C.u1=db.doc('calls/'+C.id).onSnapshot(function(d){ if(CALL!==C) return; if(!d.exists){ if(C.t0||C.out) { callEnd(false); } else { callEnd(false); } return; } var x=d.data()||{};
       if(x.st==='accepted'&&x.answer&&C.out&&C.pc&&!(C.pc.remoteDescription&&C.pc.remoteDescription.type)){ C.pc.setRemoteDescription(x.answer).then(callFlush).catch(function(){ showToastText('No se ha podido conectar la llamada',3500); callEnd(true); }); }
