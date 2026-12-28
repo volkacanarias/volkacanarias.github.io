@@ -488,24 +488,33 @@ service cloud.firestore {
     match /lives/{lid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !banned() && visible(request.auth.uid) && lid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','name','ad','ts','hb'])
+        && request.resource.data.keys().hasOnly(['uid','name','ad','ts','hb','guest'])
+        && (!('guest' in request.resource.data) || (request.resource.data.guest is string && request.resource.data.guest.size() <= 128))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.ad is bool && request.resource.data.hb is number && request.resource.data.ts is number;
       allow delete: if signedIn() && (lid == request.auth.uid || admin());
       match /sig/{sid} {
         allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.pub == request.auth.uid || admin());
-        allow create: if signedIn() && !banned() && sid == request.auth.uid + '_' + lid
+        allow create: if signedIn() && !banned() && sid == request.auth.uid + '_' + request.resource.data.pub
           && request.resource.data.keys().hasOnly(['from','pub','offer','ts'])
-          && request.resource.data.from == request.auth.uid && request.resource.data.pub == lid
+          && request.resource.data.from == request.auth.uid
+          && (request.resource.data.pub == lid || request.resource.data.pub == get(/databases/$(database)/documents/lives/$(lid)).data.get('guest',''))
           && request.resource.data.offer.sdp is string && request.resource.data.offer.sdp.size() < 30000;
         allow update: if signedIn() && ((resource.data.from == request.auth.uid && request.resource.data.keys().hasOnly(['from','pub','offer','ts']))
-          || (lid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer','err'])));
-        allow delete: if signedIn() && (resource.data.from == request.auth.uid || lid == request.auth.uid || admin());
+          || (resource.data.pub == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer','err'])));
+        allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.pub == request.auth.uid || lid == request.auth.uid || admin());
+      }
+      match /req/{rid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && !banned() && visible(request.auth.uid) && rid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid','name','ts']) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+        allow delete: if signedIn() && (rid == request.auth.uid || lid == request.auth.uid || admin());
       }
       match /ice/{iid} {
         allow read, delete: if signedIn() && resource.data.to == request.auth.uid;
-        allow create: if signedIn() && !banned() && request.resource.data.keys().hasOnly(['from','to','c','ts'])
+        allow create: if signedIn() && !banned() && request.resource.data.keys().hasOnly(['from','to','k','c','ts'])
           && request.resource.data.from == request.auth.uid && request.resource.data.c is string && request.resource.data.c.size() < 3000;
       }
       match /viewers/{vid} {
