@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b528">
+<meta name="volka-build" content="b529">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5893,7 +5893,7 @@ function flip(){ var s=S; if(!s||!s.stream||s.fl) return; s.fl=1; var want=s.fac
     s.face=want; if(s.local){ s.local.v.srcObject=s.stream; s.local.v.style.transform=want==='user'?'scaleX(-1)':'none'; } s.fl=0; },function(){ s.fl=0; toast('No se pudo girar la cámara'); }); }
 function media(){ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}}); }
 function localPane(slot){ var s=S; var pn=addPane(slot,'Tú'); pn.v.muted=true; pn.v.srcObject=s.stream; pn.v.style.transform='scaleX(-1)'; pn.v.play&&pn.v.play().catch(function(){}); s.local=pn; var fb=el('button','lvpb'); fb.type='button'; fb.setAttribute('aria-label','Girar cámara'); fb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a8 8 0 0 1 13.5-3L20 7.5"/><path d="M20 3v4.5h-4.5"/><path d="M20 16a8 8 0 0 1-13.5 3L4 16.5"/><path d="M4 21v-4.5h4.5"/></svg>'; fb.style.cssText='top:'+(slot===0?'66px':'10px')+';right:auto;left:10px;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center'; fb.addEventListener('click',flip); pn.p.appendChild(fb); return pn; }
-function newS(id,ad,role){ return {id:id,ad:!!ad,role:role,pubPeers:{},subs:{},pendP:{},pendS:{},u:[],face:'user',reqs:[],vl:[]}; }
+function newS(id,ad,role){ return {t0:Date.now(),id:id,ad:!!ad,role:role,pubPeers:{},subs:{},pendP:{},pendS:{},u:[],face:'user',reqs:[],vl:[]}; }
 /* ---------- invitado ---------- */
 function becomeGuest(){ var s=S; if(!s||s.role!=='viewer'||s.gb) return; s.gb=1;
   if(!confirm('El anfitrión te acepta en su directo. ¿Aparecer en pantalla con tu cámara y micrófono?')){ DB().doc('lives/'+s.id+'/req/'+me()).delete().catch(function(){}); s.gb=0; return; }
@@ -5904,7 +5904,7 @@ function dropGuest(){ var s=S; if(!s||s.role!=='guest') return; stopPub(); rmPan
 function common(){ var s=S, db=DB(), id=s.id; chatUI();
   s.u.push(iceListen());
   s.u.push(db.collection('lives/'+id+'/viewers').onSnapshot(function(sn){ var now=Date.now(), n=0; sn.docs.forEach(function(d){ var x=d.data()||{}; if(x.on&&now-(x.hb||0)<45000&&x.uid!==id) n++; }); s.total=sn.size; s.vl=sn.docs.map(function(d){ return d.data()||{}; }); if($('lvEy')) $('lvEy').textContent='👁 '+n; if(s.role==='host'&&n!==s.nw){ s.nw=n; db.doc('lives/'+id).update({n:n}).catch(function(){}); } },function(){}));
-  s.u.push(db.doc('lives/'+id).onSnapshot(function(d){ if(S!==s) return; if(!d.exists){ if(s.role!=='host'){ endMsg('El directo ha terminado.'); } return; } var x=d.data()||{}; s.last=Date.now(); var g=typeof x.guest==='string'?x.guest:''; s.guest=g;
+  s.u.push(db.doc('lives/'+id).onSnapshot(function(d){ if(S!==s) return; if(!d.exists){ if(s.role!=='host'){ endMsg('El directo ha terminado.'); } else if(Date.now()-s.t0>6000){ liveCleanup(); alert('La moderación ha cortado tu directo.'); } return; } var x=d.data()||{}; s.last=Date.now(); var g=typeof x.guest==='string'?x.guest:''; s.guest=g;
     if(s.role==='host'){ if(g){ if(!s.subs[g]) subscribe(g,1); } else { Object.keys(s.subs).forEach(closeSub); } reqBadge(); }
     else { if(g===me()){ if(s.role==='viewer') becomeGuest(); } else { if(s.role==='guest') dropGuest(); if(g){ if(!s.subs[g]) subscribe(g,1); } Object.keys(s.subs).forEach(function(k){ if(k!==id&&k!==g) closeSub(k); }); } }
   },function(){})); }
