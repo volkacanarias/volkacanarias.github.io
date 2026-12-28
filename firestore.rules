@@ -519,7 +519,7 @@ service cloud.firestore {
           && request.resource.data.from == request.auth.uid && request.resource.data.c is string && request.resource.data.c.size() < 3000;
       }
       match /viewers/{vid} {
-        allow read: if signedIn() && (vid == request.auth.uid || lid == request.auth.uid || admin());
+        allow read: if signedIn();
         allow create, update: if signedIn() && !banned() && vid == request.auth.uid
           && request.resource.data.keys().hasOnly(['uid','ts','hb','on']) && request.resource.data.uid == request.auth.uid;
         allow delete: if signedIn() && (vid == request.auth.uid || lid == request.auth.uid || admin());
