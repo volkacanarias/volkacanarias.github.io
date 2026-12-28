@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b522">
+<meta name="volka-build" content="b523">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5939,7 +5939,7 @@ function listen(){ if(band) return; var db=DB(); if(!db||!me()) return; band=tru
   setInterval(function(){ try{ if(window.__vkRS&&!S) window.__vkRS(); }catch(e){} },30000); }
 window.volkaLiveBand=function(bar){ listen(); if(!bar) return; var now=Date.now(); var act=LV.filter(function(x){ return x.uid!==me()&&typeof x.hb==='number'&&now-x.hb<STALE&&!V().blocked(x.uid,false); });
   var first=bar.firstChild;
-  var st=document.createElement('button'); st.type='button'; st.className='sbb'; st.innerHTML='<div class="ring add"><span>🔴</span></div><div class="nm">Directo</div>'; st.addEventListener('click',function(){ liveStart(false); });
+  var st=document.createElement('button'); st.type='button'; st.className='sbb'; st.innerHTML='<div class="ring add"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="M15.5 10.5l5-3v9l-5-3"/><circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></div><div class="nm">Directo</div>'; st.addEventListener('click',function(){ liveStart(false); });
   var ab=null; [].slice.call(bar.children).forEach(function(c){ if(!ab&&c.querySelector&&c.querySelector('.ring.add')) ab=c; }); if(ab&&ab.nextSibling) bar.insertBefore(st,ab.nextSibling); else bar.appendChild(st);
   act.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='sbb'; var r=document.createElement('div'); r.className='ring lv'; var a=document.createElement('div'); a.className='av'; V().fillAv(a,V().pav(x.uid),V().nameOf(x.uid)); r.appendChild(a); b.appendChild(r); var lb=document.createElement('span'); lb.className='lvb'; lb.textContent='EN VIVO'; b.appendChild(lb); var n=document.createElement('div'); n.className='nm'; n.textContent=V().nameOf(x.uid); b.appendChild(n); b.addEventListener('click',function(){ liveWatch(x._id,{name:V().nameOf(x.uid),ad:false}); }); bar.insertBefore(b,first); }); };
 window.volkaLive={start:liveStart,watch:liveWatch,state:function(){ return !!S; }};
