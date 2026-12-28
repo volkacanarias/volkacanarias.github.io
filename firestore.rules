@@ -485,6 +485,45 @@ service cloud.firestore {
     match /calllog/{id} {
       allow read: if admin();
     }
+    match /lives/{lid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && !banned() && visible(request.auth.uid) && lid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','ad','ts','hb'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.ad is bool && request.resource.data.hb is number && request.resource.data.ts is number;
+      allow delete: if signedIn() && (lid == request.auth.uid || admin());
+      match /sig/{sid} {
+        allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.pub == request.auth.uid || admin());
+        allow create: if signedIn() && !banned() && sid == request.auth.uid + '_' + lid
+          && request.resource.data.keys().hasOnly(['from','pub','offer','ts'])
+          && request.resource.data.from == request.auth.uid && request.resource.data.pub == lid
+          && request.resource.data.offer.sdp is string && request.resource.data.offer.sdp.size() < 30000;
+        allow update: if signedIn() && ((resource.data.from == request.auth.uid && request.resource.data.keys().hasOnly(['from','pub','offer','ts']))
+          || (lid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer','err'])));
+        allow delete: if signedIn() && (resource.data.from == request.auth.uid || lid == request.auth.uid || admin());
+      }
+      match /ice/{iid} {
+        allow read, delete: if signedIn() && resource.data.to == request.auth.uid;
+        allow create: if signedIn() && !banned() && request.resource.data.keys().hasOnly(['from','to','c','ts'])
+          && request.resource.data.from == request.auth.uid && request.resource.data.c is string && request.resource.data.c.size() < 3000;
+      }
+      match /viewers/{vid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && !banned() && vid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid','ts','hb','on']) && request.resource.data.uid == request.auth.uid;
+        allow delete: if signedIn() && (vid == request.auth.uid || lid == request.auth.uid || admin());
+      }
+      match /chat/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !banned() && visible(request.auth.uid)
+          && request.resource.data.keys().hasOnly(['uid','name','text','ts'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.text is string && request.resource.data.text.size() <= 200;
+        allow delete: if signedIn() && (lid == request.auth.uid || admin());
+      }
+    }
     match /calls/{id} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin());
       allow create: if signedIn() && !banned()
