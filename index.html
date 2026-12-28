@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b529">
+<meta name="volka-build" content="b530">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1426,7 +1426,7 @@ body:has(#fOv:not(.hidden)) #adProf{z-index:90}
 #callOv .cb{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:22px;z-index:3}
 #callOv .cb button{width:64px;height:64px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}#callOv .cb button svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #callOv .cb .no{background:#e5484d;border-color:#e5484d}#callOv .cb .yes{background:#2ecc71;border-color:#2ecc71}#callOv .cb .on{background:#fff;color:#111}
-#dmPills .pill{flex:1 1 0;min-width:0}
+#dmPills .pill{flex:1 1 0;min-width:0}#adPills{width:100%}#adPills .pill{flex:1 1 0;min-width:0;padding:5px 8px}#adConvBox #adAlb{padding:0!important}#adConvBox #adAlb svg,#dmAlb svg{width:22px;height:22px}
 #dmAlb.on{background:var(--btn);color:var(--btnfg)}
 #callOv.vlive .ci{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:16px;align-items:flex-start;text-align:left;gap:2px;padding:0}#callOv.vlive .ci .av{display:none}#callOv.vlive .cn{font-size:1.15rem}#callOv.vlive .cs{font-size:.85rem}
 img,video,canvas,svg image{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
@@ -4678,7 +4678,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function callStart(uid,kind,ad){ if(!db||!myId||CALL) return; if(!ageOk){ alert('Confirma que tienes 18 años o más para llamar.'); return; } if(myBlocks[uid]){ showToastText('Has bloqueado a esta persona',3000); return; }
     var C=CALL={peer:uid,name:ad?adLabelOf(uid):nameOf(uid),kind:kind,out:true,ad:!!ad}; callUI('out');
     Promise.all([callMedia(kind),callCfg(!!ad)]).then(function(r){ var st=r[0], cfg=r[1]; if(CALL!==C){ st.getTracks().forEach(function(t){ t.stop(); }); return; } C.local=st; var pc=callPc(cfg); return pc.createOffer().then(function(of){ return pc.setLocalDescription(of); }).then(function(){ var ref=db.collection('calls').doc(); var doc={from:myId,to:uid,kind:kind,st:'ring',ts:Date.now(),offer:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}}; if(ad){ doc.ad=true; doc.anim=adLabelOf(myId); } return ref.set(doc).then(function(){ C.id=ref.id; C.buf.splice(0).forEach(callIceSend); callWatch(); callIceListen(); ringStart(); C.to=setTimeout(function(){ if(CALL===C&&!C.t0){ db.doc('calls/'+C.id).update({st:'missed'}).catch(function(){}); if(!ad){ try{ var pr=pairOf(myId,uid), now=Date.now(), tx=(kind==='video'?'📹 Videollamada perdida':'📞 Llamada perdida'); db.collection('dms/'+pr+'/m').add({text:tx,from:myId,ts:now}).then(function(){ return db.doc('dmindex/'+pr).set({users:pr.split('_'),last:tx,from:myId,ts:now}); }).catch(function(){}); }catch(e){} } showToastText(C.name+' no ha contestado',3500); callEnd(false); } },45000); }); }); })
-    .catch(function(e){ if(CALL===C){ if(e&&e.message==='noturn') alert('Las llamadas del +18 usan un servidor seguro que oculta tu conexión, y aún no está disponible. Inténtalo más tarde.'); else if(e) showToastText('No se ha podido iniciar la llamada',3500); callEnd(false); } }); }
+    .catch(function(e){ if(CALL===C){ if(e&&(e.message==='noturn'||e.message==='turn')) alert('Las llamadas del +18 usan un servidor seguro que oculta tu conexión, y aún no está disponible. Inténtalo más tarde.'); else if(e) showToastText('No se ha podido iniciar la llamada',3500); callEnd(false); } }); }
   function callIncoming(d){ var x=d.data()||{}; if(CALL){ db.doc('calls/'+d.id).update({st:'declined'}).catch(function(){}); return; } if(myBlocks[x.from]) return;
     if(x.ad&&ageOk!==true) return; var C=CALL={peer:x.from,name:x.ad?animLb(x.anim,x.from):nameOf(x.from),kind:x.kind==='video'?'video':'audio',id:d.id,offer:x.offer,out:false,ad:!!x.ad}; callUI('in'); ringStart(); callWatch(); C.to=setTimeout(function(){ if(CALL===C&&!C.t0){ callEnd(false); } },45000); }
   function callAccept(){ var C=CALL; if(!C||C.out) return; ringStop(); if(C.to){ clearTimeout(C.to); C.to=null; } $('cSt').textContent='Conectando…'; $('cBt').textContent='';
@@ -5917,7 +5917,7 @@ function liveStart(ad){ var v=V(), db=DB(); if(S||!db||!me()) return; if(!v.ageO
   if(!confirm(ad?'¿Empezar un directo en el +18?\n\nTu cámara puede mostrar quién eres. Tu nombre saldrá como tu animal, pero la imagen la ve todo el mundo.\nHasta '+MAXV+' personas pueden verte y chatear. No se graba nada.':'¿Empezar un directo?\n\nHasta '+MAXV+' personas podrán verte y chatear contigo. Otra persona puede pedir unirse y aparecer a pantalla dividida. No se graba nada.')) return;
   var s=S=newS(me(),ad,'host');
   Promise.all([media(),v.callCfg(!!ad)]).then(function(r){ if(S!==s){ r[0].getTracks().forEach(function(t){ t.stop(); }); return; } s.stream=r[0]; s.cfg=r[1]; var now=Date.now(); return db.doc('lives/'+s.id).set({uid:s.id,name:whoIs(me(),!!ad).slice(0,40),ad:!!ad,ts:now,hb:now}); })
-  .then(function(){ if(S!==s) return; hostUI(); },function(e){ var m=(e&&e.message==='turn'&&ad)?'Los directos del +18 usan un servidor seguro que oculta tu conexión, y aún no está disponible. Inténtalo más tarde.':'No se ha podido iniciar el directo. Revisa los permisos de cámara y micrófono.'; liveCleanup(); alert(m); }); }
+  .then(function(){ if(S!==s) return; hostUI(); },function(e){ var m=(e&&e.message==='noturn'&&ad)?'Los directos del +18 usan un servidor seguro que oculta tu conexión, y aún no está disponible. Inténtalo más tarde.':'No se ha podido iniciar el directo. Revisa los permisos de cámara y micrófono.'; liveCleanup(); alert(m); }); }
 function hostUI(){ var s=S, db=DB(), id=s.id; mkOv(); $('lvNm').textContent='Tu directo'+(s.ad?' · +18':''); localPane(0); $('lvX').addEventListener('click',function(){ if(confirm('¿Terminar el directo?')) liveEnd(); }); $('lvRq').addEventListener('click',reqList);
   s.hb=setInterval(function(){ db.doc('lives/'+id).update({hb:Date.now()}).catch(function(){}); },20000);
   startPub(); common();
