@@ -212,3 +212,27 @@ exports.adminusers = onRequest({ region: 'europe-west1', cors: true }, async (re
     res.json({ users: out });
   } catch (e) { res.status(401).json({ error: 'auth' }); }
 });
+
+
+// Al entrar con una cuenta existente desde un móvil con sesión anónima: traspasa/une el perfil anónimo con el de la cuenta
+exports.adoptprofile = onRequest({ region: 'europe-west1', cors: true, timeoutSeconds: 180, memory: '512MiB' }, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (req.method !== 'POST') { res.status(405).json({ error: 'metodo' }); return; }
+    const h = String(req.headers.authorization || '');
+    const oldTok = String((req.body && req.body.old) || '');
+    if (!h.startsWith('Bearer ') || !oldTok) { res.status(400).json({ error: 'faltan datos' }); return; }
+    const nu = await admin.auth().verifyIdToken(h.slice(7));
+    const ou = await admin.auth().verifyIdToken(oldTok);
+    const anon = (t) => t.firebase && t.firebase.sign_in_provider === 'anonymous';
+    if (anon(nu) || !anon(ou) || nu.uid === ou.uid) { res.status(403).json({ error: 'no' }); return; }
+    const db = admin.firestore();
+    const o = await db.doc('profiles/' + ou.uid).get();
+    if (!o.exists) { res.json({ ok: true, act: 'none' }); return; }
+    const n = await db.doc('profiles/' + nu.uid).get();
+    const { mergeProfiles } = require('./merge.js');
+    const st = await mergeProfiles(db, nu.uid, ou.uid, { takeOld: !n.exists });
+    console.log('adoptprofile', n.exists ? 'unido' : 'traspasado', JSON.stringify(st));
+    res.json({ ok: true, act: n.exists ? 'merged' : 'moved' });
+  } catch (e) { console.error('adoptprofile', e && e.message); res.status(500).json({ error: 'fallo' }); }
+});

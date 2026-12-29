@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b556">
+<meta name="volka-build" content="b557">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5456,7 +5456,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
         await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,pw));
         msg.textContent='✅ ¡Cuenta guardada!'; setTimeout(function(){ $('acOv').classList.add('hidden'); acRefresh(); },900);
       } else {
-        var cred=await A.signInWithEmailAndPassword(em,pw), uid=cred.user.uid, db0=firebase.firestore();
+        var ot=await window.__oldTok(A); var cred=await A.signInWithEmailAndPassword(em,pw); await window.__adopt(A,ot); var uid=cred.user.uid, db0=firebase.firestore();
         try{ var d=await db0.doc('profiles/'+uid).get(); if(d.exists){ var v=d.data(); store('volka_name',String(v.name||'').slice(0,24)); store('volka_v2','1'); store('volka_visok','1'); store('volka_loc',JSON.stringify({loc:(typeof v.lat==='number'&&typeof v.lon==='number')?{lat:v.lat,lon:v.lon}:null,island:typeof v.island==='string'?v.island:'',vis:true,age:true})); } }catch(e){}
         if(typeof d!=='undefined'&&d&&!d.exists){ msg.textContent='Esa cuenta ya no tiene perfil (se borró). Para volver, entra con «Entrar a LA TRIBU» y crea uno nuevo con Google o con otro email.'; go.disabled=false; return; }
         msg.textContent='✅ Entrando…'; setTimeout(function(){ location.reload(); },600); return;
@@ -5719,14 +5719,19 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
 ;(function(){ ['emIn','pwIn','nameIn','nameEdit'].forEach(function(id){ var e=document.getElementById(id); if(!e) return; function un(){ if(e.hasAttribute('readonly')){ e.removeAttribute('readonly'); } } e.addEventListener('touchstart',un,{passive:true}); e.addEventListener('mousedown',un); e.addEventListener('focus',function(){ if(e.hasAttribute('readonly')){ var v=e; v.blur(); v.removeAttribute('readonly'); setTimeout(function(){ v.focus(); },30); } }); }); })();
 
 ;(function(){
+  window.__oldTok=async function(A){ try{ var u=A.currentUser; if(u&&!u.email&&(u.providerData||[]).length===0) return await u.getIdToken(); }catch(e){} return ''; };
+  window.__adopt=async function(A,ot){ if(!ot) return; try{ var u=A.currentUser; if(!u||!u.email) return; var t=await u.getIdToken(true); await fetch('https://europe-west1-volka-canarias.cloudfunctions.net/adoptprofile',{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({old:ot})}); }catch(e){} };
+})();
+
+;(function(){
   var b=document.getElementById('acG'); if(!b) return;
   function msg(t,ok){ var m=document.getElementById('acMsg'); if(m){ m.textContent=t; m.style.color=ok?'#6fd36f':''; } }
-  function enter(cr){ var uid=cr.user.uid; return firebase.firestore().doc('profiles/'+uid).get().catch(function(){ return null; }).then(function(d){ try{ if(d&&d.exists){ var v=d.data(); localStorage.setItem('volka_name',String(v.name||'').slice(0,24)); localStorage.setItem('volka_v2','1'); localStorage.setItem('volka_visok','1'); localStorage.setItem('volka_loc',JSON.stringify({loc:(typeof v.lat==='number'&&typeof v.lon==='number')?{lat:v.lat,lon:v.lon}:null,island:typeof v.island==='string'?v.island:'',vis:true,age:true})); } }catch(x){}
+  function enter(cr){ var uid=cr.user.uid; return window.__adopt(firebase.auth(),window.__ot).then(function(){ return firebase.firestore().doc('profiles/'+uid).get(); }).catch(function(){ return null; }).then(function(d){ try{ if(d&&d.exists){ var v=d.data(); localStorage.setItem('volka_name',String(v.name||'').slice(0,24)); localStorage.setItem('volka_v2','1'); localStorage.setItem('volka_visok','1'); localStorage.setItem('volka_loc',JSON.stringify({loc:(typeof v.lat==='number'&&typeof v.lon==='number')?{lat:v.lat,lon:v.lon}:null,island:typeof v.island==='string'?v.island:'',vis:true,age:true})); } }catch(x){}
     if(d&&!d.exists){ msg('Esta cuenta de Google ya no tiene perfil (se borró). Te llevo a crear uno nuevo con ella.',true); setTimeout(function(){ try{ document.getElementById('acOv').classList.add('hidden'); var bs=[].slice.call(document.querySelectorAll('#intro [data-go]')), bt=bs.filter(function(x){ return /Entrar a LA TRIBU/i.test(x.textContent); })[0]||bs[0]; if(bt) bt.click(); setTimeout(function(){ var g=document.getElementById('gBtn'); if(g) g.click(); },350); }catch(x){ location.reload(); } },1400); return; }
     msg('✅ Entrando…',true); setTimeout(function(){ location.reload(); },700); }); }
   b.addEventListener('click',function(){
     b.disabled=true; msg('');
-    window.claude.use('db').then(function(){
+    window.claude.use('db').then(function(){ return window.__oldTok(firebase.auth()); }).then(function(ot){ window.__ot=ot;
       var A=firebase.auth(), p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'}); var u=A.currentUser, save=(b.dataset.m==='save');
       if(save&&u&&!u.email){ return u.linkWithPopup(p).then(function(){ msg('✅ ¡Cuenta guardada!',true); setTimeout(function(){ location.reload(); },900); },function(e){ if(e&&e.credential&&(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use')) return A.signInWithCredential(e.credential).then(enter); throw e; }); }
       return A.signInWithPopup(p).then(enter);
