@@ -1,5 +1,6 @@
 const { onDocumentCreated, onDocumentWritten, onDocumentUpdated } = require('firebase-functions/v2/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const admin = require('firebase-admin');
 admin.initializeApp();
 
@@ -169,5 +170,24 @@ exports.liveAviso = onDocumentCreated({ document: 'lives/{id}', region: 'europe-
       const r = await admin.messaging().sendEach(msgs);
       await Promise.all(r.responses.map((rs, j) => (!rs.success && rs.error && (rs.error.code === 'messaging/registration-token-not-registered' || rs.error.code === 'messaging/invalid-registration-token')) ? part[j].ref.delete() : null));
     } catch (e) { console.log('live push', e.code || e.message); }
+  }
+});
+
+// Aviso: se acerca la franja de un "quizás" -> pedir confirmación (sin nombrar la zona en la notificación)
+exports.planAviso = onSchedule({ schedule: 'every 5 minutes', region: 'europe-west1', timeZone: 'Atlantic/Canary' }, async () => {
+  const db = admin.firestore();
+  const now = Date.now();
+  const s = await db.collection('spotpres').where('mb', '==', true).get();
+  for (const d of s.docs) {
+    const p = d.data() || {};
+    if (p.kind !== 'plan' || p.cfpush || typeof p.uid !== 'string') continue;
+    if (!(Number(p.until) > now) || !(Number(p.at) - now <= 45 * 60000)) continue;
+    const t = await db.doc('pushtokens/' + p.uid).get();
+    const x = t.exists ? (t.data() || {}) : {};
+    await d.ref.update({ cfpush: true }).catch(() => {});
+    if (!x.token || (x.np && (x.np._ad === false || x.np.plan === false))) continue;
+    try {
+      await admin.messaging().send({ token: x.token, data: { title: '🤔 ¿Vas finalmente?', body: 'Tu «quizás» está a punto de empezar. Toca para confirmar.', tag: 'cf-' + d.id, go: 'cf' }, webpush: { headers: { Urgency: 'high', TTL: '1800' } } });
+    } catch (e) { console.log('plan push', e.code || e.message); if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete().catch(() => {}); }
   }
 });
