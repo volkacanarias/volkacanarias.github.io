@@ -56,6 +56,19 @@ if (require.main === module) (async () => {
   const admin = require('firebase-admin');
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   const db = admin.firestore(), now = Date.now();
+  // Historial diario de salud (siempre, aunque no se comparta el enlace): como mucho cada 3 h
+  try {
+    const hd0 = await db.doc('statshare_cfg/hist').get(), h0 = hd0.exists ? (hd0.data() || {}) : {}, days0 = h0.days || {}, tk0 = dayKey(now);
+    if (!(days0[tk0] && now - (+h0.upd || 0) < 3 * 3600000)) {
+      const pr0 = (await db.collection('profiles').get()).docs.map((d) => { const x = d.data() || {}; return { id: d.id, name: x.name || '', joined: +x.joined || 0, seen: +x.seen || 0, island: x.island || '', bot: x.bot === true, acct: x.acct === true ? 1 : (x.acct === false ? 0 : -1) }; });
+      const pi0 = {}; (await db.collection('pushtokens').get()).docs.forEach((d) => { pi0[d.id] = 1; });
+      const hh0 = computeSnap({ profiles: pr0, events: [], usage: [], pushIds: pi0, cache: {} }, now, {}).snap.health;
+      days0[tk0] = { h_notif: hh0.h_notif, h_acct: hh0.h_acct, h_isl: hh0.h_isl };
+      Object.keys(days0).sort().slice(0, -60).forEach((k) => { delete days0[k]; });
+      await db.doc('statshare_cfg/hist').set({ days: days0, upd: now });
+      console.log('Historial diario guardado:', tk0);
+    }
+  } catch (e) { console.log('Historial diario: error', e.message); }
   const cfgRef = db.doc('statshare_cfg/on'), cfg = await cfgRef.get();
   if (!cfg.exists || cfg.data().on !== true || !/^[0-9a-f]{32}$/.test(cfg.data().id || '') || !/^[0-9a-f]{64}$/.test(cfg.data().key || '')) { console.log('Estadisticas compartidas: desactivado.'); return; }
   if (now - (+cfg.data().last || 0) < 30 * 60000) { console.log('Estadisticas: se actualizaron hace menos de 30 min.'); return; }
@@ -79,7 +92,7 @@ if (require.main === module) (async () => {
   const hd = await db.doc('statshare_cfg/hist').get(), hist = hd.exists ? ((hd.data() || {}).days || {}) : {}, tk = dayKey(now), hh = r.snap.health;
   hist[tk] = { h_notif: hh.h_notif, h_acct: hh.h_acct, h_isl: hh.h_isl };
   Object.keys(hist).sort().slice(0, -60).forEach((k) => { delete hist[k]; });
-  await db.doc('statshare_cfg/hist').set({ days: hist });
+  await db.doc('statshare_cfg/hist').set({ days: hist, upd: now });
   r.snap.hist = hist;
   const enc = encrypt(r.snap, c.key);
   await db.doc('statshare/' + c.id).set({ iv: enc.iv, ct: enc.ct, ts: now });
