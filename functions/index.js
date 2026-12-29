@@ -193,3 +193,22 @@ exports.planAviso = onSchedule({ schedule: 'every 5 minutes', region: 'europe-we
     } catch (e) { console.log('plan push', e.code || e.message); if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete().catch(() => {}); }
   }
 });
+
+// Datos de registro (solo para el administrador): email, método de acceso, fechas. No se guarda nada.
+exports.adminusers = onRequest({ region: 'europe-west1', cors: true }, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const h = String(req.headers.authorization || '');
+    if (!h.startsWith('Bearer ')) { res.status(401).json({ error: 'auth' }); return; }
+    const dec = await admin.auth().verifyIdToken(h.slice(7));
+    const mail = process.env.ADMIN_EMAIL;
+    if (!mail || dec.email !== mail || (dec.firebase && dec.firebase.sign_in_provider === 'anonymous')) { res.status(403).json({ error: 'no' }); return; }
+    const out = {}; let tok;
+    do {
+      const r = await admin.auth().listUsers(1000, tok);
+      r.users.forEach((u) => { out[u.uid] = { e: u.email || '', n: u.displayName || '', p: (u.providerData || []).map((x) => x.providerId), c: Date.parse(u.metadata.creationTime) || 0, l: Date.parse(u.metadata.lastSignInTime) || 0, v: !!u.emailVerified, d: !!u.disabled }; });
+      tok = r.pageToken;
+    } while (tok);
+    res.json({ users: out });
+  } catch (e) { res.status(401).json({ error: 'auth' }); }
+});
