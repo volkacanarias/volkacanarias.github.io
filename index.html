@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b555">
+<meta name="volka-build" content="b556">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4433,7 +4433,6 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var box=$('hmPicks'), nt=$('hmPicksNote'); box.textContent=''; nt.classList.add('hidden');
     if(!ageOk){ nt.textContent='Confirma que tienes 18 años en Explorar para ver quién está en línea.'; nt.classList.remove('hidden'); return; }
     homePicks=homePicks.filter(function(id){ return profiles[id]&&!myBlocks[id]; });
-    if(!homePicks.length){ nt.textContent='Ahora mismo no hay nadie más en línea. ¡Vuelve en un rato!'; nt.classList.remove('hidden'); }
     var row=document.createElement('div'); row.className='hrow';
     (function(){ var hasP=!!(myAvatar&&AVRE.test(myAvatar)); var wp=document.createElement('div'); wp.className='cw pkw'; var b=document.createElement('button'); b.type='button'; b.className='pk'+(hasP?'':' me0'); var pa=document.createElement('div'); pa.className='pa';
       if(hasP){ var im=document.createElement('img'); im.alt=''; im.src=myAvatar; pa.appendChild(im); } else pa.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M14 96C16 68 32 60 50 60C68 60 84 68 86 96Z"/></svg><span class="meb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M12 10v6M9 13h6"/></svg></span>';
@@ -4447,6 +4446,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(fireCnt[id]){ var fc=document.createElement('div'); fc.className='fcnt'; fc.textContent='🔥 '+fireCnt[id]; wp.appendChild(fc); }
       var gb=document.createElement('button'); gb.type='button'; gb.className='gr'; gb.setAttribute('aria-label','Saludar'); var gdn={}; try{ gdn=JSON.parse(store('volka_greeted')||'{}'); }catch(e){} if(gdn[id]){ gb.className='gr ok'; gb.textContent='✓'; } else gb.textContent='👋'; gb.addEventListener('click',function(ev){ ev.stopPropagation(); greetUser(id,gb); }); wp.appendChild(gb);
       row.appendChild(wp); });
+    if(!homePicks.length){ var nn=document.createElement('div'); nn.className='small'; nn.style.cssText='flex:1;align-self:center;text-align:left;font-size:.9rem;line-height:1.35;padding:0 4px 24px'; nn.textContent='Ahora mismo no hay nadie más en línea. ¡Vuelve en un rato!'; row.appendChild(nn); }
     box.appendChild(row);
   }
   /* anuncios del admin */
