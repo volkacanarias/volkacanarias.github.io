@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b553">
+<meta name="volka-build" content="b554">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -132,7 +132,7 @@ button:active:not(:disabled),.card:active,.pill:active,.thread:active,.cal .day:
 #intro .ilabel{font-size:.74rem;font-weight:600;letter-spacing:.14em;margin-top:6px}
 #intro .icar{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding:4px 7vw;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch}#intro .icar::-webkit-scrollbar{display:none}
 #intro .ic{flex:none;width:min(78vw,300px);scroll-snap-align:center;background:var(--other);color:var(--otherfg);border:1.5px solid var(--bd2);border-radius:20px;padding:18px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;align-items:center;transition:transform .25s}
-#intro .ic .ie{font-size:2.4rem;line-height:1}#intro .ic b{font-size:1.05rem}#intro .ic p{margin:0;font-size:.85rem;line-height:1.4}
+#intro .ic{height:auto;vertical-align:baseline}#intro .ic .ie{font-size:2.4rem;line-height:1}#intro .ic b{font-size:1.05rem}#intro .ic p{margin:0;font-size:.85rem;line-height:1.4}
 #intro .idots{display:flex;gap:7px}#intro .idots i{width:8px;height:8px;border-radius:50%;background:var(--ink);opacity:.25;transition:opacity .2s,transform .2s}#intro .idots i.on{opacity:1;transform:scale(1.3)}
 #intro .isteps{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:600}#intro .isteps b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--btn);color:var(--btnfg);align-items:center;justify-content:center;margin-right:6px;font-size:.8rem}
 #intro .ifoot{font-size:.7rem;opacity:.8;line-height:1.5;padding:0 24px;max-width:340px}#intro .ifoot a{color:inherit}
@@ -1503,14 +1503,14 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
 <div id="acOv" class="hidden" role="dialog" aria-modal="true" aria-label="Cuenta"><h2 id="acT">🔐 Guarda tu cuenta</h2><p id="acP">Con tu email y una contraseña no perderás tus fotos, mensajes y álbumes si cambias de móvil o borras los datos.</p><button class="main" id="acG" type="button" style="background:#fff;color:#1f1f1f;border:0;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span id="acGt">Entrar con Google</span></button><div id="acOr" style="margin:2px 0;opacity:.7;font-size:.85rem">— o con tu email —</div><input id="acEm" type="email" autocomplete="email" placeholder="Tu email"><input id="acPw" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)"><input id="acPw2" type="password" autocomplete="new-password" placeholder="Contraseña nueva (mínimo 6 caracteres)" style="display:none"><button class="main" id="acGo" type="button">Guardar mi cuenta</button><button class="lk" id="acSw" type="button">Ya tengo cuenta → entrar</button><button class="lk" id="acFg" type="button">He olvidado mi contraseña</button><p class="acm" id="acMsg"></p><button class="lk" id="acNo" type="button" style="color:#fff;font-weight:600">Ahora no</button></div>
 <section id="intro" class="hidden">
   <div class="ihero"><svg><use href="#logo"/></svg><div class="brand">VOLKA</div><div class="sub">CANARIAS</div>
-    <p class="itag">LA TRIBU de las islas: conoce gente, chatea y queda. Sin registros ni complicaciones.</p>
+    <p class="itag">LA TRIBU de las islas: conoce gente, chatea y queda. Te registras en un minuto con Google o con tu email.</p>
     <button class="main igo" type="button" data-go>Entrar a LA TRIBU</button>
     <button class="main igo" type="button" id="acIntro" style="margin-top:8px;background:transparent;color:inherit;border:3px solid currentColor">🔐 Ya tengo cuenta</button>
     <div class="ibeta">🌋 Lanzamiento en fase de pruebas, empezando por <b>Fuerteventura</b> y <b>Lanzarote</b>. Síguenos en <a href="https://www.instagram.com/volkacanarias/" target="_blank" rel="noopener noreferrer">@volkacanarias</a> para saber cuándo llega a tu isla.</div>
   </div>
   <div class="ilabel">¿QUÉ PUEDES HACER AQUÍ?</div>
   <div class="icar" id="icar">
-    <div class="ic"><div class="ie">💬</div><b>Chat LA TRIBU</b><p>Un chat público al que entras solo con tu nombre. Sin registro. Di hola y conoce a la gente de las islas.</p></div>
+    <div class="ic"><div class="ie">💬</div><b>Chat LA TRIBU</b><p>Un chat público al que entras con tu apodo. Di hola y conoce a la gente de las islas.</p></div>
     <div class="ic"><div class="ie">🧭</div><b>Explorar</b><p>Descubre perfiles cerca de ti. Filtra por género y ordena por distancia o por popularidad 🔥. Solo mayores de 18.</p></div>
     <div class="ic"><div class="ie">🔒</div><b>Chats privados</b><p>Mensajes, fotos, vídeos y tu ubicación. Álbum público y álbum privado que tú decides a quién abres.</p></div>
     <div class="ic"><div class="ie">📅</div><b>Planes</b><p>Calendario de quedadas de LA TRIBU. Crea tu plan, di si vas, coméntalo y guárdalo en tu calendario con aviso.</p></div>
@@ -1518,7 +1518,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <div class="ic"><div class="ie">🛡️</div><b>Tu privacidad</b><p>Todo lo personal es opcional. Tú decides si apareces, bloquea y denuncia cuando quieras. Hay moderación.</p></div>
   </div>
   <div class="idots" id="idots"></div>
-  <div class="isteps"><div><b>1</b> Escribe tu nombre</div><div><b>2</b> Añade foto y datos si quieres</div><div><b>3</b> ¡A la tribu!</div></div>
+  <div class="isteps"><div><b>1</b> Entra con Google o con tu email</div><div><b>2</b> Elige tu apodo y tu isla</div><div><b>3</b> ¡A la tribu! (foto y datos, si quieres)</div></div>
   <button class="main igo" type="button" data-go>Empezar ahora</button>
   <div class="ifoot"><a href="contacto.html">Contáctanos</a> · <a href="legal.html">Aviso legal y privacidad</a><br>Al continuar podrás aceptar las condiciones. Algunas secciones son solo para mayores de 18 años.</div>
 </section>
