@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b554">
+<meta name="volka-build" content="b555">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5467,13 +5467,33 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   $('acGo').addEventListener('click',acSubmit);
   $('acPw').addEventListener('keydown',function(e){ if(e.key==='Enter') acSubmit(); });
   $('acSw').addEventListener('click',function(){ acSetMode(acMode==='save'?'in':'save'); });
-  $('acNo').addEventListener('click',function(){ $('acOv').classList.add('hidden'); store('volka_acskip',String(Date.now())); acBanUpd(); });
+  $('acNo').addEventListener('click',function(){ if(acForced) return; $('acOv').classList.add('hidden'); store('volka_acskip',String(Date.now())); acBanUpd(); });
   $('acFg').addEventListener('click',async function(){ var em=$('acEm').value.trim(), msg=$('acMsg'); if(!em){ msg.textContent='Escribe primero tu email.'; return; } try{ await window.claude.use('db'); await firebase.auth().sendPasswordResetEmail(em); msg.textContent='Te hemos enviado un correo para cambiar la contraseña. Mira también el spam.'; }catch(e){ msg.textContent=acErr(e); } });
   $('acPwBtn').addEventListener('click',function(){ try{ closeDrawer(); }catch(e){} acSetMode('pw'); $('acOv').classList.remove('hidden'); });
   $('acBtn').addEventListener('click',function(){ if(acLinked()){ if(confirm('Tu cuenta ('+acUser().email+') está guardada. ¿Quieres cerrar sesión en este móvil? Podrás volver a entrar con tu email y contraseña.')){ firebase.auth().signOut().then(function(){ ['volka_name','volka_v2','volka_loc','volka_avatar'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} }); location.reload(); }); } } else acOpen('save'); });
   $('acBan').addEventListener('click',function(){ acOpen('save'); });
   $('acIntro').addEventListener('click',async function(){ await window.claude.use('db'); acSetMode('in'); $('acSw').style.display='none'; $('acOv').classList.remove('hidden'); });
   setInterval(acRefresh,4000); setTimeout(acRefresh,2500);
+  /* Cuenta obligatoria: quien entró sin cuenta debe guardarla para seguir */
+  var acForced=false;
+  function acForceTxt(){
+    var m=acMode; if(m==='pw') return;
+    $('acP').textContent=(m==='save')
+      ?'Por seguridad, ahora hace falta guardar tu cuenta con Google o con tu email para seguir usando VOLKA. Tu perfil, tus fotos y tus mensajes se mantienen: no pierdes nada.'
+      :'Por seguridad hace falta una cuenta. Escribe el email y la contraseña con los que guardaste tu cuenta para recuperar tu perfil.';
+    var n=$('acNo'); if(n) n.style.display='none';
+  }
+  function acForceCheck(){
+    try{
+      if(!myName||!myId) return;
+      var u=acUser(); if(!u||u.email) { if(acForced&&u&&u.email){ acForced=false; var n0=$('acNo'); if(n0) n0.style.display=''; } return; }
+      var busy=['intro','login'].some(function(id){ var e=$(id); return e&&!e.classList.contains('hidden'); }); if(busy) return;
+      var ov=$('acOv'); acForced=true;
+      if(ov.classList.contains('hidden')){ acSetMode('save'); $('acSw').style.display=''; ov.classList.remove('hidden'); }
+      acForceTxt();
+    }catch(e){}
+  }
+  setTimeout(function(){ acForceCheck(); setInterval(acForceCheck,1500); },4500);
   var saved=store('volka_name');
   (function(){
     var ic=$('icar'), dots=$('idots'), cards=ic.querySelectorAll('.ic');
