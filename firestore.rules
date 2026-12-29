@@ -524,6 +524,15 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['uid','ts','hb','on']) && request.resource.data.uid == request.auth.uid;
         allow delete: if signedIn() && (vid == request.auth.uid || lid == request.auth.uid || admin());
       }
+      match /hearts/{hid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !banned() && visible(request.auth.uid)
+          && request.resource.data.keys().hasOnly(['uid','c','ts'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.c is string && request.resource.data.c.size() <= 7
+          && request.resource.data.ts is number;
+        allow delete: if signedIn() && (lid == request.auth.uid || admin());
+      }
       match /chat/{cid} {
         allow read: if signedIn();
         allow create: if signedIn() && !banned() && visible(request.auth.uid)
