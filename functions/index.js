@@ -154,11 +154,12 @@ exports.liveAviso = onDocumentCreated({ document: 'lives/{id}', region: 'europe-
   const db = admin.firestore();
   const lr = db.doc('livepush/' + x.uid);
   const l = await lr.get();
-  if (l.exists && Number((l.data() || {}).ts) > Date.now() - 15 * 60000) return;
+  if (l.exists && Number((l.data() || {}).ts) > Date.now() - 2 * 60000) { console.log('liveAviso: limitado (menos de 2 min desde el anterior)'); return; }
   await lr.set({ ts: Date.now() });
   const name = String(x.name || 'Alguien').slice(0, 24);
   const snap = await db.collection('pushtokens').get();
   const cand = snap.docs.filter((d) => d.id !== x.uid && d.data() && d.data().token && !(d.data().np && d.data().np.live === false) && (!adl || (d.data().np && d.data().np._ad === true)));
+  console.log('liveAviso', { ad: adl, tokens: snap.size, candidatos: cand.length });
   if (!cand.length) return;
   const refs = cand.map((d) => db.doc('blocks/' + d.id + '_' + x.uid));
   const bl = await db.getAll(...refs);
@@ -168,6 +169,7 @@ exports.liveAviso = onDocumentCreated({ document: 'lives/{id}', region: 'europe-
     const msgs = part.map((d) => ({ token: d.data().token, data: adl ? { title: '🕶️ Directo +18', body: name + ' está en directo ahora', tag: 'live-' + x.uid, go: 'adlive:' + x.uid } : { title: '🔴 ' + name + ' está en directo', body: 'Toca para verlo ahora', tag: 'live-' + x.uid, go: 'live:' + x.uid, av: String(x.uid).slice(0, 40) }, webpush: { headers: { Urgency: 'high', TTL: '300' } } }));
     try {
       const r = await admin.messaging().sendEach(msgs);
+      console.log('liveAviso envio', { ok: r.successCount, fallos: r.failureCount, codigos: r.responses.filter((q) => !q.success).map((q) => q.error && q.error.code).slice(0, 5) });
       await Promise.all(r.responses.map((rs, j) => (!rs.success && rs.error && (rs.error.code === 'messaging/registration-token-not-registered' || rs.error.code === 'messaging/invalid-registration-token')) ? part[j].ref.delete() : null));
     } catch (e) { console.log('live push', e.code || e.message); }
   }
