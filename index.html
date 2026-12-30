@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b560">
+<meta name="volka-build" content="b561">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5945,14 +5945,15 @@ function openGame(){ if(OV) return; css(); init();
    var q=db.collection('gamescores').where('score','>',sc);
    var cnt=(typeof q.count==='function')?q.count().get().then(function(r){ return r.data().count; }):q.get().then(function(r){ return r.size; });
    return cnt.then(function(n){ return n+1; },function(){ return 0; }).then(function(pos){ var W=540,H=960, c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d'); g.imageSmoothingEnabled=false;
-     var k=Math.max(W/cv.width,H/cv.height), dw=cv.width*k, dh=cv.height*k; var s0=st.sc; st.sc=sc; draw(); st.sc=s0; g.drawImage(cv,(W-dw)/2,(H-dh)/2,dw,dh);
-     var gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(10,10,20,.78)'); gr.addColorStop(.28,'rgba(10,10,20,.2)'); gr.addColorStop(.55,'rgba(10,10,20,.35)'); gr.addColorStop(1,'rgba(10,10,20,.92)'); g.fillStyle=gr; g.fillRect(0,0,W,H);
-     g.textAlign='center'; g.fillStyle='#d4ff00'; g.font='800 40px Montserrat,Arial,sans-serif'; g.fillText('EL BAIFO VOLADOR',W/2,96); g.fillStyle='#fff'; g.font='600 22px Montserrat,Arial,sans-serif'; g.fillText('VOLKA Canarias',W/2,132);
-     g.fillStyle='#fff'; g.font='800 190px Montserrat,Arial,sans-serif'; g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=18; g.fillText(String(sc),W/2,640); g.shadowBlur=0; g.fillStyle='#d4ff00'; g.font='800 34px Montserrat,Arial,sans-serif'; g.fillText((sc===1?'PUNTO':'PUNTOS')+(rec?' · MI RÉCORD':''),W/2,692);
-     if(pos>0){ g.fillStyle='#fff'; g.font='800 38px Montserrat,Arial,sans-serif'; g.fillText('Puesto #'+pos+' del ranking',W/2,790); }
-     g.fillStyle='#e6e6ee'; g.font='600 28px Montserrat,Arial,sans-serif'; g.fillText('¿Puedes superarme?',W/2,862); g.fillStyle='#d4ff00'; g.font='800 26px Montserrat,Arial,sans-serif'; g.fillText('Toca JUGAR en mi historia',W/2,904);
+     var k=Math.max(W/cv.width,H/cv.height), dw=cv.width*k, dh=cv.height*k; var o0={m:st.mode,p:st.pipes,y:st.y,r:st.parts,f:st.flash}; st.mode='foto'; st.pipes=[]; st.parts=[]; st.flash=0; st.y=-200; draw(); st.mode=o0.m; st.pipes=o0.p; st.parts=o0.r; st.y=o0.y; st.flash=o0.f; g.drawImage(cv,(W-dw)/2,(H-dh)/2,dw,dh); draw();
+     g.fillStyle='rgba(12,10,30,.34)'; g.fillRect(0,0,W,H); var gr=g.createLinearGradient(0,H*.68,0,H); gr.addColorStop(0,'rgba(10,10,20,0)'); gr.addColorStop(1,'rgba(10,10,20,.9)'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+     /* todo por encima de y=720: debajo van el botón JUGAR y el texto de la historia */
+     var FT='Montserrat,Arial,sans-serif'; g.textAlign='center'; g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=12; g.fillStyle='#d4ff00'; g.font='800 42px '+FT; g.fillText('EL BAIFO VOLADOR',W/2,98); g.fillStyle='#fff'; g.font='600 22px '+FT; g.fillText('VOLKA Canarias',W/2,134);
+     var gt=G.gf[0], gk=9; g.drawImage(gt,W/2-gt.width*gk/2,170,gt.width*gk,gt.height*gk);
+     g.fillStyle='#fff'; g.font='800 190px '+FT; g.shadowBlur=18; g.fillText(String(sc),W/2,496); g.shadowBlur=12; g.fillStyle='#d4ff00'; g.font='800 36px '+FT; g.fillText(sc===1?'PUNTO':'PUNTOS',W/2,548); g.shadowBlur=0;
+     var ch=(rec?'Mi récord':'')+(rec&&pos>0?' · ':'')+(pos>0?'Puesto #'+pos+' del ranking':''); if(ch){ g.font='800 24px '+FT; var cw2=g.measureText(ch).width+48; g.fillStyle='rgba(0,0,0,.55)'; g.beginPath(); if(g.roundRect) g.roundRect(W/2-cw2/2,594,cw2,56,28); else g.rect(W/2-cw2/2,594,cw2,56); g.fill(); g.fillStyle='#fff'; g.fillText(ch,W/2,630); }
      var qv=.82, img=''; for(var i=0;i<6;i++){ img=c.toDataURL('image/jpeg',qv); if(img.length<190000) break; qv-=.1; }
-     return db.doc('stories/'+db.collection('stories').doc().id).set({uid:me,name:vk.nameOf(me),img:img,cap:('🎮 '+(rec?'Mi récord · ':'')+(pos>0?'Puesto #'+pos+' · ':'')+sc+(sc===1?' punto':' puntos')).slice(0,120),act:'baifo',ts:Date.now()}); })
+     return db.doc('stories/'+db.collection('stories').doc().id).set({uid:me,name:vk.nameOf(me),img:img,cap:'¿Puedes superarme?',act:'baifo',ts:Date.now()}); })
    .then(function(){ shB.textContent='✅ PUBLICADA EN TU HISTORIA'; },function(){ shB.disabled=false; shB.textContent='📣 COMPARTIR EN MI HISTORIA'; alert('No se pudo publicar en tu historia.'); }); }).catch(function(){ shB.disabled=false; shB.textContent='📣 COMPARTIR EN MI HISTORIA'; alert('No se pudo publicar en tu historia.'); }); }); } else { shB.remove(); }
   if(!db){ p.querySelector('#fbRk').textContent=''; return; }
   var sc=st.sc, ref=me&&sc>0?db.doc('gamescores/'+me):null;
