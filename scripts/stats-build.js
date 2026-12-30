@@ -39,6 +39,23 @@ async function taskPushes(now) {
   if (ch) await ref.set({ items }, { merge: true });
 }
 
+// Aviso automatico y personal a quien esta a punto de desaparecer de las listas (7 dias sin entrar). Una sola vez por persona.
+async function winback(now, list) {
+  if (hourOf(now) < 17 || !list.length) return 0;
+  const ref = db.doc('statsapp/winback'), sn = await ref.get(), sent = sn.exists ? (sn.data() || {}) : {}; let n = 0;
+  for (const p of list) {
+    if (sent[p.id] || n >= 30) continue;
+    const t = await db.doc('pushtokens/' + p.id).get(); if (!t.exists || !t.data().token) continue;
+    const nm = String(p.name || '').replace(/[^\p{L}\p{N} ._-]+/gu, '').slice(0, 20);
+    try {
+      await admin.messaging().send({ token: t.data().token, data: { title: (nm ? nm + ', t' : 'T') + 'e echamos de menos 💛', body: 'Llevas una semana sin entrar. Si no pasas hoy, tu perfil dejará de salir en las listas hasta que vuelvas. ¡Entra y vuelve a aparecer!', tag: 'winback', go: '' }, webpush: { headers: { Urgency: 'high', TTL: '28800' } } });
+      sent[p.id] = now; n++;
+    } catch (e) { console.log('Winback: error', e.code); sent[p.id] = now; }
+  }
+  if (n) await ref.set(sent, { merge: true });
+  console.log('Winback enviados:', n); return n;
+}
+
 async function build(now) {
   const t0 = day0(now), todayKey = dayKey(now), ks = dayKeys(now);
   const stRef = db.doc('statsapp/state'), stSn = await stRef.get(), state = stSn.exists ? (stSn.data() || {}) : {}, days = state.days || {};
@@ -101,6 +118,7 @@ async function build(now) {
   const d1 = retOf(PF, 1, 2, 30), d7 = retOf(PF, 7, 9, 37);
   const ghTonight = PF.filter((p) => { const t = p.seen || p.joined; return t && !isGh(p) && t + 7 * D <= t0 + D; });
   const ghPush = ghTonight.filter((p) => pushIds[p.id]).length;
+  const wbSent = await winback(now, ghTonight.filter((p) => pushIds[p.id]));
   const withLoc = P.filter((p) => p.loc).length, withPush = P.filter((p) => pushIds[p.id]).length;
   // embudo
   const funnel = [
@@ -135,7 +153,7 @@ async function build(now) {
   if (d7[1] >= 8) { const r = pct(d7[0], d7[1]); ins.push({ id: 'ret7', lvl: r >= 30 ? 'good' : 'warn', ic: '📆', t: r + '% siguen por aquí pasada una semana', w: d7[0] + ' de ' + d7[1] + ' usuarios que se apuntaron hace entre 9 y 37 días.', do: r >= 30 ? 'Vas bien. Para subir más, dales motivos para volver (planes, directos).' : 'Lanza un plan o directo a mitad de semana para que vuelvan.' }); }
   const lp = pct(withLoc, N); if (lp !== null && lp < 70) ins.push({ id: 'loc', lvl: 'warn', ic: '📍', t: 'Solo ' + lp + '% ha dado su ubicación', w: 'Sin ubicación no ven quién tienen cerca ni salen en el mapa.', do: 'Explica en una story para qué sirve y que es aproximada (~1 km).' });
   const pp = pct(withPush, N); if (pp !== null && pp < 50) ins.push({ id: 'push', lvl: 'warn', ic: '🔔', t: 'Solo ' + pp + '% tiene los avisos activados', w: 'Sin avisos no puedes recuperar a quien se va.', do: 'Pídelo en una story o en un mensaje de bienvenida.' });
-  if (ghTonight.length) ins.push({ id: 'ghost', lvl: 'warn', ic: '👻', t: ghTonight.length + ' perfiles se hacen fantasma esta noche', w: ghPush + ' de ellos tienen avisos activados y les puede llegar un aviso.', do: ghPush ? 'Manda un aviso general antes de medianoche.' : 'No tienen avisos: solo podrías llegar por una story o mensaje.' });
+  if (ghTonight.length) ins.push({ id: 'ghost', lvl: 'warn', ic: '👻', t: ghTonight.length + ' perfiles se hacen fantasma esta noche', w: ghPush + ' de ellos tienen avisos activados.', do: ghPush ? 'Ya se les envía solo un aviso personal («te echamos de menos») a partir de las 17:00. No tienes que hacer nada.' : 'No tienen avisos: solo podrías llegar por una story o mensaje.' });
   if (newPrev7 >= 3) { const df = new7 - newPrev7, r = Math.round(df / newPrev7 * 100); ins.push({ id: 'growth', lvl: df >= 0 ? 'good' : 'warn', ic: df >= 0 ? '📈' : '📉', t: df >= 0 ? 'Esta semana entran ' + new7 + ' nuevos (+' + r + '%)' : 'Esta semana entran ' + new7 + ' nuevos (' + r + '%)', w: 'Semana anterior: ' + newPrev7 + '.', do: df >= 0 ? 'Mira en Fuentes qué lo ha provocado y repítelo.' : 'Publica una story con enlace de seguimiento para recuperar ritmo.' }); }
   const wi = segs.isl.filter((x) => x.d7[1] >= 6 && x.k !== 'Sin indicar').map((x) => ({ k: x.k, r: pct(x.d7[0], x.d7[1]) })).sort((a, b) => a.r - b.r)[0];
   if (wi && wi.r < 30) ins.push({ id: 'isl', lvl: 'tip', ic: '🏝️', t: 'En ' + wi.k + ' se quedan menos (' + wi.r + '%)', w: 'Es la isla con peor retención a la semana entre las que tienen datos suficientes.', do: 'Crea un plan o menciona esa isla en tu próxima publicación.' });
@@ -146,7 +164,6 @@ async function build(now) {
   const atH = (h, m) => t0 + h * H + (m || 0) * 60000;
   const ph = (peakH + 23) % 24; let postAt = atH(ph); if (postAt < now - H) postAt += D;
   mk(dayKey(postAt) + '-post', 'Publica una story a las ' + hh(ph), 'Es una hora antes de tu hora fuerte. Usa un enlace de seguimiento (?s=ig-story-' + dayKey(postAt).slice(8) + dayKey(postAt).slice(5, 7) + ').', postAt);
-  if (ghTonight.length) mk(todayKey + '-ghost', 'Aviso antes de que se hagan fantasma', ghTonight.length + ' perfiles se apagan esta noche (' + ghPush + ' con avisos). Manda un aviso general antes de medianoche.', atH(20));
   if (d1[1] >= 8 && pct(d1[0], d1[1]) < 40) mk(todayKey + '-greet', 'Saluda a los nuevos de ayer', 'Pocos nuevos vuelven al día siguiente. Un saludo personal ayuda.', atH(12));
   if (parts(now).hour >= 0 && dowOf(now) === 1) mk(todayKey + '-links', 'Crea los enlaces de seguimiento de la semana', 'Uno por red o publicación, para saber qué funciona.', atH(10));
   Object.keys(items).sort().slice(0, -60).forEach((k) => { delete items[k]; });
