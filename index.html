@@ -1674,7 +1674,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
         <div class="hsec hidden" style="margin-top:12px">INSTANTES</div><button class="main" id="adUp" type="button" style="width:100%;margin:6px 0 10px">➕ Subir un instante anónimo</button><input type="file" id="adFile" accept="image/*" class="hidden"><div id="adFeed"></div></div>
     </div>
   </div>
-<div id="vInbox" class="view hidden"><div id="inFilt" class="thfw"></div><div id="inNote" class="small" style="margin-bottom:8px"></div><div id="threads"></div></div>
+<div id="vInbox" class="view hidden"><div id="nnBar" class="exf2 hidden"></div><div id="inFilt" class="thfw"></div><div id="inNote" class="small" style="margin-bottom:8px"></div><div id="threads"></div></div>
   <div id="vDm" class="view hidden" style="padding:0">
     <div style="border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:6px;padding:6px 10px">
       <button class="ib" id="dmBack" type="button" aria-label="Volver" style="width:34px;height:34px">←</button>
@@ -2762,9 +2762,52 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function readTs(p){ return +store('volka_read_'+p)||0; }
   function isUnread(t){ return t.from!==myId&&num(t.ts)&&t.ts>clearedAt(t.id)&&num(t.ts)&&t.ts>readTs(t.id)&&!myBlocks[otherOf(t.id)]; }
   function updateBadge(){ var ibs=+store('volka_inbseen')||0, inb=window.__v==='inbox'; if(inb){ ibs=Date.now(); store('volka_inbseen',String(ibs)); } var n=inb?0:threads.filter(function(t){ return isUnread(t)&&t.ts>ibs; }).length, b=$('badge'); window.__nrmDm=n; document.title=(n?'('+n+') ':'')+'VOLKA Canarias'; b.textContent=n; b.classList.toggle('hidden',!n); var b2=$('badge2'); if(b2){ b2.textContent=n; b2.classList.toggle('hidden',!n); } }
+  /* solo ADMINVOLKA: usuarios sin notificaciones activas (sin token en pushtokens; las reglas solo dejan leerlos al administrador) */
+  var NN={on:false,tok:null,prof:{},ready:false,err:'',un:null,max:60,t:null};
+  var NN_MSG='¡Eyyy, holaa! ¿Qué tal todo? Soy el admin de VOLKA, ¿qué te parece la app? Oye, he visto que no tienes las notificaciones activadas, ¿es porque no las quieres o tienes algún problema para activarlas? Puedo ayudarte si quieres 😊';
+  function nnAdmin(){ return !!(db&&myId)&&/^adminvolka$/i.test(String(myName||'')); }
+  function nnDraw(){ clearTimeout(NN.t); NN.t=setTimeout(function(){ if(!$('vInbox').classList.contains('hidden')) renderInbox(); },150); }
+  function nnStart(){
+    if(NN.un) return; NN.err='';
+    NN.un=db.collection('pushtokens').onSnapshot({includeMetadataChanges:true},function(sn){ if(sn.metadata&&sn.metadata.fromCache&&!NN.tok) return; var o={}; sn.docs.forEach(function(d){ var x=d.data()||{}; if(x.token) o[d.id]=1; }); NN.tok=o; nnDraw(); },function(e){ NN.un=null; NN.tok=null; NN.err=(e&&e.code==='permission-denied')?'Solo se puede ver con la cuenta de administrador. Entra con tu email de administrador y vuelve a probar.':'No se pudo cargar la lista. Sal de este apartado y vuelve a entrar.'; nnDraw(); });
+    db.collection('profiles').get().then(function(sn){ var o={}; sn.docs.forEach(function(d){ var v=d.data(); if(v) o[d.id]=v; }); NN.prof=o; NN.ready=true; nnDraw(); },function(){ if(NN.un){ NN.un(); NN.un=null; } NN.err='No se pudieron cargar los usuarios. Sal de este apartado y vuelve a entrar.'; nnDraw(); });
+  }
+  function nnList(){ var al=Object.assign({},NN.prof,profiles), th={}; threads.forEach(function(t){ if((t.ts||0)>clearedAt(t.id)) th[otherOf(t.id)]=t; });
+    return Object.keys(al).filter(function(u){ var v=al[u]; return v&&v.name&&u!==myId&&u!=='volka'&&!v.bot&&!NN.tok[u]&&!myBlocks[u]; }).map(function(u){ return {u:u,v:al[u],t:th[u]||null}; })
+      .sort(function(a,b){ return (online(b.v)?1:0)-(online(a.v)?1:0)||(a.t?1:0)-(b.t?1:0)||(b.v.seen||b.v.joined||0)-(a.v.seen||a.v.joined||0); }); }
+  setInterval(function(){ if(NN.on&&!document.hidden) nnDraw(); },60000);
+  function nnTabs(){
+    var bar=$('nnBar'); bar.textContent=''; var ad=nnAdmin(); bar.classList.toggle('hidden',!ad); if(!ad){ NN.on=false; return; }
+    var c=(NN.tok&&NN.ready)?' ('+nnList().length+')':'';
+    [[false,'💬 Mensajes'],[true,'🔕 Usuarios sin notificaciones activas'+c]].forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='exph'+(NN.on===x[0]?' on':''); b.textContent=x[1]; b.addEventListener('click',function(){ NN.on=x[0]; NN.max=60; if(NN.on) nnStart(); renderInbox(); }); bar.appendChild(b); });
+  }
+  function nnWrite(u,nm){
+    var f=openForm('Escribir a '+nm), ta=document.createElement('textarea'), b=document.createElement('button'); ta.rows=8; ta.maxLength=500; ta.value=NN_MSG; ta.setAttribute('aria-label','Mensaje');
+    b.type='button'; b.className='spbt p'; b.textContent='Enviar mensaje';
+    b.addEventListener('click',function(){ var v=ta.value.trim().slice(0,500); if(!v||b.disabled) return; b.disabled=true; var pr=pairOf(myId,u), now=Date.now();
+      db.collection('dms/'+pr+'/m').add({text:v,from:myId,ts:now}).then(function(){ return db.doc('dmindex/'+pr).set({users:pr.split('_'),last:v.slice(0,80),from:myId,ts:now}); }).then(function(){ $('fOv').classList.add('hidden'); showToastText('✅ Mensaje enviado a '+nm); },function(){ b.disabled=false; alert('No se pudo enviar. Inténtalo de nuevo.'); }); });
+    f.appendChild(ta); f.appendChild(b);
+  }
+  function nnRender(box,n){
+    if(NN.err){ n.textContent=NN.err; return; }
+    if(!NN.tok||!NN.ready){ n.textContent='Cargando usuarios…'; return; }
+    var l=nnList(); if(!l.length){ n.textContent='🎉 Todos los usuarios tienen las notificaciones activadas.'; return; }
+    var on=l.filter(function(x){ return online(x.v); }).length; n.textContent='🟢 '+on+' en línea ahora sin notificaciones. Se actualiza sola: primero quienes están conectados y luego quienes aún no tienen conversación contigo.';
+    l.slice(0,NN.max).forEach(function(x){
+      var nm=hnd(x.v.name), row=document.createElement('div'); row.className='thr'; row.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px';
+      var b=document.createElement('button'); b.type='button'; b.className='thread'; b.style.cssText='margin-bottom:0;flex:1;min-width:0';
+      var av=document.createElement('div'); av.className='av'; fillAv(av,typeof x.v.avatar==='string'?x.v.avatar:'',nm);
+      var w=document.createElement('div'), a=document.createElement('div'), s=document.createElement('div'); w.style.cssText='flex:1;min-width:0'; a.style.fontWeight='800'; a.textContent=nm; s.className='l'; var st=seenTxt(x.v); if(st){ var ss=document.createElement('span'); ss.style.cssText='font-weight:600;font-size:.68rem;opacity:.7;margin-left:6px'; ss.textContent=st.replace('Últ. vez ','· '); a.appendChild(ss); }
+      s.textContent=x.t?((x.t.from===myId?'Tú: ':'↩️ ')+String(x.t.last||'')):(num(x.v.joined)?'Registro: '+dayLabel(x.v.joined).toLowerCase():'Sin conversación');
+      w.appendChild(a); w.appendChild(s); b.appendChild(av); b.appendChild(w); b.addEventListener('click',function(){ openDm(x.u); });
+      var m=document.createElement('button'); m.type='button'; m.className='spbt'+(x.t?'':' p'); m.style.flex='none'; m.textContent='Escribir'; m.setAttribute('aria-label','Escribir a '+nm); m.addEventListener('click',function(){ nnWrite(x.u,nm); });
+      row.appendChild(b); row.appendChild(m); box.appendChild(row); });
+    if(l.length>NN.max){ var mo=document.createElement('button'); mo.type='button'; mo.className='spbt'; mo.textContent='Ver más ('+(l.length-NN.max)+')'; mo.addEventListener('click',function(){ NN.max+=60; renderInbox(); }); box.appendChild(mo); }
+  }
   function renderInbox(){
-    var box=$('threads'), n=$('inNote'); box.textContent=''; n.textContent='';
-    if(!adultGate(n)){ $('inFilt').textContent=''; return; }
+    var box=$('threads'), n=$('inNote'), vb=$('vInbox'), sc=vb.scrollTop; box.textContent=''; n.textContent='';
+    if(!adultGate(n)){ $('inFilt').textContent=''; $('nnBar').classList.add('hidden'); return; }
+    nnTabs(); if(NN.on){ $('inFilt').textContent=''; box.parentNode.insertBefore(n,box); nnRender(box,n); vb.scrollTop=sc; return; }
     var ts=threads.filter(function(t){return !myBlocks[otherOf(t.id)]&&(t.ts||0)>clearedAt(t.id);}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
     if(!ts.length){ $('inFilt').textContent=''; n.textContent='Aún no tienes mensajes privados. Abre un perfil en Explorar para escribir.'; n.style.marginTop='10px'; box.parentNode.appendChild(n); return; }
     thBar($('inFilt'),inF,renderInbox);
@@ -5175,8 +5218,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   function subscribeProfiles(){
     var f1=true,f2=true,f3=true;
     db.doc('profiles/'+myId).onSnapshot(function(d){ var prevP=Object.assign({},profiles); if(d.exists){ var v=d.data(); if(v) profiles[myId]=v; try{ if(v&&typeof v.name==='string'&&v.name&&myName&&v.name!==myName&&!d.metadata.hasPendingWrites&&!d.metadata.fromCache){ myName=v.name; store('volka_name',v.name); if(typeof refreshMine==='function') refreshMine(); } }catch(e){} } profilesLoaded=true; f1=false; afterProfiles(prevP,false); },function(){ profilesLoaded=true; });
-    db.collection('profiles').where('seen','>',Date.now()-ONL).onSnapshot(function(sn){ var prevP=Object.assign({},profiles); mergeP(sn.docs); afterProfiles(prevP,!f2); f2=false; },function(){});
-    db.collection('profiles').where('joined','>',Date.now()-48*36e5).onSnapshot(function(sn){ var prevP=Object.assign({},profiles); mergeP(sn.docs); afterProfiles(prevP,!f3); f3=false; },function(){});
+    db.collection('profiles').where('seen','>',Date.now()-ONL).onSnapshot(function(sn){ var prevP=Object.assign({},profiles); mergeP(sn.docs); afterProfiles(prevP,!f2); f2=false; if(NN.on) nnDraw(); },function(){});
+    db.collection('profiles').where('joined','>',Date.now()-48*36e5).onSnapshot(function(sn){ var prevP=Object.assign({},profiles); mergeP(sn.docs); afterProfiles(prevP,!f3); f3=false; if(NN.on) nnDraw(); },function(){});
     exLoadPage(function(){ afterProfiles(Object.assign({},profiles),false); });
     upd24(); setInterval(function(){ if(!document.hidden) upd24(); },600000);
   }
