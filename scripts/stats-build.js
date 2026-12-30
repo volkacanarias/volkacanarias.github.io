@@ -76,6 +76,7 @@ async function build(now) {
   const newDays = {}; PF.forEach((p) => { if (p.joined) { const k = dayKey(p.joined); newDays[k] = (newDays[k] || 0) + 1; } });
   const S = { days: ks, new: ks.map((k) => newDays[k] || 0), open: ks.map((k) => (days[k] ? days[k].o.length : 0)), act: ks.map((k) => (days[k] ? days[k].a.length : 0)) };
   MET.forEach((x) => { S[x] = ks.map((k) => (days[k] ? days[k].m[x] : 0)); });
+  { const gm = {}; ks.forEach((k) => { gm[k] = 0; }); PF.forEach((p) => { if (!isGh(p)) return; const k = dayKey(day0((p.seen || p.joined) + 7 * D + 3600000) + 12 * H); if (k in gm) gm[k]++; }); S.ghost = ks.map((k) => gm[k]); }
   const last = (arr, n) => arr.slice(-n), sum = (a) => a.reduce((x, y) => x + y, 0);
   // horas y dias de la semana (ultimos 14 dias)
   const k14 = ks.slice(-14), hrs14 = []; for (let h = 0; h < 24; h++) hrs14.push(0);
