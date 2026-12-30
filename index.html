@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b566">
+<meta name="volka-build" content="b567">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1966,6 +1966,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       try{ try{ var ap2=await db.collection('aalbums/'+myId+'/p').get(); await Promise.all(ap2.docs.map(function(d){return d.ref.delete();})); var ga=await db.collection('aalbumgrants').where('owner','==',myId).get(); await Promise.all(ga.docs.map(function(d){return d.ref.delete();})); var gb=await db.collection('aalbumgrants').where('to','==',myId).get(); await Promise.all(gb.docs.map(function(d){return d.ref.delete();})); }catch(e){} }catch(ex){ __df.push('6:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       try{ var g1=await db.collection('albumgrants').where('owner','==',myId).get(); await Promise.all(g1.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('7:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       try{ var g2=await db.collection('albumgrants').where('to','==',myId).get(); await Promise.all(g2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('8:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ await db.doc('devinfo/'+myId).delete(); }catch(ex){}
       try{ var sv1=await db.collection('srcvisits').where('uid','==',myId).get(); await Promise.all(sv1.docs.map(function(d){return d.ref.delete();})); }catch(ex){}
       try{ var e1=await db.collection('eventrsvp').where('uid','==',myId).get(); await Promise.all(e1.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('9:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       try{ var e2=await db.collection('eventcomments').where('uid','==',myId).get(); await Promise.all(e2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('10:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
@@ -4569,6 +4570,20 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       b.disabled=true; db.collection('reports').add({mid:'help:notif',text:txt.slice(0,490),name:String(myName||'').slice(0,24),uid:String(myId),by:String(myId),ts:Date.now()}).then(function(){ store('volka_nhelp',String(Date.now())); b.disabled=false;
         db.doc('meta/support').get().then(function(sp){ var su=sp.exists&&sp.data().uid; if(!su||su===myId) throw 0; var pr=pairOf(myId,su), ts=Date.now(), t1='🆘 Necesito ayuda para activar las notificaciones.\n'+txt.slice(0,380);
           return db.collection('dms/'+pr+'/m').add({text:t1.slice(0,500),from:myId,ts:ts}).then(function(){ return db.doc('dmindex/'+pr).set({users:pr.split('_'),last:'🆘 Necesito ayuda con las notificaciones'.slice(0,80),from:myId,ts:ts}); }).then(function(){ try{ closeDrawer(); }catch(e){} showView('inbox'); openDm(su); showToastText('✅ Aviso enviado. Te responderemos aquí en unos minutos.',5000); }); }).catch(function(){ alert('✅ Hemos avisado al equipo de VOLKA. En unos minutos te llegará un mensaje privado nuestro con ayuda (mira tus mensajes privados).'); }); },function(){ b.disabled=false; alert('No se pudo enviar el aviso. Inténtalo de nuevo en un momento.'); }); }); }; b.addEventListener('click',function(){ window.__notifHelp(b); }); })();
+  /* datos técnicos del dispositivo (solo los lee el administrador, para dar soporte) */
+  function techInfo(cb){ var raw=String(navigator.userAgent||''), fb=(function(){ var os=/Android/i.test(raw)?'Android':/iPhone|iPad|iPod/i.test(raw)?'iOS':/Windows/i.test(raw)?'Windows':/Mac/i.test(raw)?'Mac':/Linux/i.test(raw)?'Linux':'?'; var br=/SamsungBrowser\/([\d]+)/.test(raw)?'Samsung Internet '+RegExp.$1:/Firefox\/([\d]+)/.test(raw)?'Firefox '+RegExp.$1:/EdgA?\/([\d]+)/.test(raw)?'Edge '+RegExp.$1:/CriOS\/([\d]+)/.test(raw)?'Chrome iOS '+RegExp.$1:/Chrome\/([\d]+)/.test(raw)?'Chrome '+RegExp.$1:/Safari/.test(raw)?'Safari':'?'; return br+' · '+os; })(); var done=false; function fin(x){ if(done) return; done=true; cb(x); } setTimeout(function(){ fin(fb); },1500);
+    try{ var d=navigator.userAgentData; if(d&&d.getHighEntropyValues){ d.getHighEntropyValues(['model','platformVersion']).then(function(hh){ var br=(d.brands||[]).filter(function(x){ return !/not.?a.?brand/i.test(x.brand); }).map(function(x){ return x.brand+' '+x.version; }).join(', '); var isB=false; try{ isB=!!navigator.brave; }catch(e){} fin((isB?'Brave · ':'')+(br||'?')+' · '+(d.platform||'?')+(hh.platformVersion?' '+String(hh.platformVersion).split('.')[0]:'')+(hh.model?' · modelo '+hh.model:'')); },function(){ fin(fb); }); return; } }catch(e){} fin(fb); }
+  function techSave(){ if(!db||!myId||!myName) return; var k='volka_tech_'+myId, last=+store(k)||0; if(Date.now()-last<20*3600e3) return;
+    techInfo(function(ua){ var perm=typeof Notification!=='undefined'?Notification.permission:'sin soporte', sw='?'; try{ sw=navigator.serviceWorker&&navigator.serviceWorker.controller?'sí':'no'; }catch(e){}
+      function go(geo){ var bd=''; try{ bd=(document.querySelector('meta[name="volka-build"]')||{}).content||''; }catch(e){}
+        var t=ua+' · '+(((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true)?'app instalada':'en navegador')+' · avisos: permiso '+perm+', activados '+(store('volka_notif')==='1'?'sí':'no')+', token '+(store('volka_ptoksaved')===myId?'sí':'no')+' · SW '+sw+' · ubicación: '+geo+' · '+bd;
+        db.doc('devinfo/'+myId).set({uid:myId,t:t.slice(0,300),ts:Date.now()}).then(function(){ store(k,String(Date.now())); },function(){}); }
+      try{ if(navigator.permissions&&navigator.permissions.query){ navigator.permissions.query({name:'geolocation'}).then(function(r){ go(r.state); },function(){ go('?'); }); return; } }catch(e){} go('?'); }); }
+  setTimeout(techSave,9000); setInterval(techSave,3600e3);
+  /* franja privada del administrador dentro del chat */
+  function techBar(uid){ var old=$('dmTech'); if(old) old.remove(); var u=null; try{ u=firebase.auth().currentUser; }catch(e){} if(!u||!window.ADMIN_EMAIL||u.email!==window.ADMIN_EMAIL||!db) return;
+    var hd=$('dmWho'); if(!hd) return; var box=hd.parentNode.parentNode; var b=document.createElement('div'); b.id='dmTech'; b.style.cssText='padding:6px 12px;font-size:.74rem;line-height:1.35;background:rgba(120,120,120,.14);border-top:1px dashed var(--line);opacity:.9;word-break:break-word'; b.textContent='🔧 Cargando datos técnicos…'; box.appendChild(b);
+    db.doc('devinfo/'+uid).get().then(function(d){ if(dmUid!==uid) return; if(!d.exists){ b.textContent='🔧 Sin datos técnicos todavía (se guardan cuando abra la app actualizada). Solo lo ves tú.'; return; } var x=d.data()||{}, mins=Math.round((Date.now()-(x.ts||0))/60000), ago=mins<90?mins+' min':Math.round(mins/60)+' h'; b.textContent='🔧 '+x.t+' · dato de hace '+ago+' · solo lo ves tú'; },function(){ b.textContent='🔧 No se pudieron leer los datos técnicos.'; }); }
   /* preferencias de avisos */
   var NP_TYPES=[['#','Personas'],['dm','💬','Mensajes privados','Cuando alguien te escribe'],['fire','🔥','Fuegos','Cuando te dan fuego'],['like','❤️','Me gusta','En tus historias e instantes'],['comment','🗨️','Comentarios','En tus historias e instantes'],['mention','📣','Menciones','Cuando alguien te nombra con @'],
     ['#','📅 Planes'],['plan','📅','Tus planes','Respuestas y comentarios'],['newplan','🆕','Planes nuevos','Cuando alguien crea un plan'],['planrem','⏰','Recordatorio','2 h antes de los planes a los que vas'],
@@ -4814,7 +4829,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   var t=ev.target&&ev.target.closest?ev.target.closest('#dmCall,#dmVid2,#adCall,#adVid'):null; if(!t) return; if(t.id==='adCall'||t.id==='adVid'){ var o2=$('adConvBox')._o; if(o2) callStart(o2,t.id==='adCall'?'audio':'video',true); return; } if(dmUid) callStart(dmUid,t.id==='dmCall'?'audio':'video'); });
   function openDm(uid){
     dmUid=uid; dmSeenUpd(); if(db&&!profiles[uid]) try{ db.doc('profiles/'+uid).get().then(function(d){ if(d.exists){ profiles[uid]=d.data(); if(dmUid===uid) dmSeenUpd(); } }).catch(function(){}); }catch(e){}
-    closeSheet(); curPair=pairOf(myId,uid); dmSeen={}; dmInit=false;
+    closeSheet(); curPair=pairOf(myId,uid); dmSeen={}; dmInit=false; try{ techBar(uid); }catch(e){}
     $('dmName').textContent='@'+uhnd(uid); fillAv($('dmAv'),pav(uid),nameOf(uid));
     showView('dm'); store('volka_read_'+curPair,String(Date.now())); updateBadge(); updateDmBtns(); stick.dm=true;
     if(dmUnsub) dmUnsub(); if(dmRdUnsub) dmRdUnsub(); peerRd={}; var pr0=curPair;
