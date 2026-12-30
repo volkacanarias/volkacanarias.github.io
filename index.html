@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b557">
+<meta name="volka-build" content="b558">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1897,6 +1897,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var fzL=frozenLoc(); if(fzL){ d.lat=fzL.lat; d.lon=fzL.lon; if(fzL.island) d.island=fzL.island; }
     var mp0=profiles[myId]||{}; if(num(mp0.joined)) d.joined=mp0.joined; else if(regFlag||(profilesLoaded&&!profiles[myId])) d.joined=Date.now();
     var rf=(typeof mp0.ref==='string'&&mp0.ref)?mp0.ref:store('volka_ref'); if(rf&&rf!==myId&&/^[A-Za-z0-9_-]{6,40}$/.test(rf)) d.ref=rf;
+    var sc0=(typeof mp0.src==='string'&&mp0.src)?mp0.src:store('volka_src'); if(sc0&&/^[a-z0-9_-]{2,30}$/.test(sc0)) d.src=sc0;
     try{ await db.doc('profiles/'+myId).set(d); pendingAvatar=false; avatarCleared=false; }catch(e){}
     saving=false;
   }
@@ -1961,6 +1962,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       try{ try{ var ap2=await db.collection('aalbums/'+myId+'/p').get(); await Promise.all(ap2.docs.map(function(d){return d.ref.delete();})); var ga=await db.collection('aalbumgrants').where('owner','==',myId).get(); await Promise.all(ga.docs.map(function(d){return d.ref.delete();})); var gb=await db.collection('aalbumgrants').where('to','==',myId).get(); await Promise.all(gb.docs.map(function(d){return d.ref.delete();})); }catch(e){} }catch(ex){ __df.push('6:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       try{ var g1=await db.collection('albumgrants').where('owner','==',myId).get(); await Promise.all(g1.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('7:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       try{ var g2=await db.collection('albumgrants').where('to','==',myId).get(); await Promise.all(g2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('8:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
+      try{ var sv1=await db.collection('srcvisits').where('uid','==',myId).get(); await Promise.all(sv1.docs.map(function(d){return d.ref.delete();})); }catch(ex){}
       try{ var e1=await db.collection('eventrsvp').where('uid','==',myId).get(); await Promise.all(e1.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('9:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       try{ var e2=await db.collection('eventcomments').where('uid','==',myId).get(); await Promise.all(e2.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('10:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
       try{ var e3=await db.collection('events').where('uid','==',myId).get(); await Promise.all(e3.docs.map(function(d){return d.ref.delete();})); }catch(ex){ __df.push('11:'+((ex&&ex.code)||(ex&&ex.message)||'?')); }
@@ -3833,6 +3835,8 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
   }
   window.__vkRS=renderStories;
   try{ var rp=new URLSearchParams(location.search).get('r'); if(rp&&/^[A-Za-z0-9_-]{6,40}$/.test(rp)&&!store('volka_ref')) store('volka_ref',rp); }catch(e){}
+  /* enlaces de seguimiento: ?s=nombre-de-la-fuente (solo cuenta visitas y registros, sin datos personales) */
+  try{ var sp=String(new URLSearchParams(location.search).get('s')||'').toLowerCase(); if(/^[a-z0-9_-]{2,30}$/.test(sp)){ if(!store('volka_src')) store('volka_src',sp); var sTry=0, sDone=false, sTm=setInterval(function(){ if(sDone||++sTry>20){ clearInterval(sTm); return; } if(!db||!myId) return; sDone=true; clearInterval(sTm); var dd=new Date(), dk8=dd.getFullYear()+('0'+(dd.getMonth()+1)).slice(-2)+('0'+dd.getDate()).slice(-2); try{ db.doc('srcvisits/'+myId+'_'+sp+'_'+dk8).set({uid:myId,s:sp,day:dk8,ts:Date.now()}).catch(function(){}); }catch(e){} },1500); } }catch(e){}
   var streakN=0; (function(){ try{ var d0=new Date(); function ds(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); } var t=ds(d0), y=new Date(d0.getTime()-864e5), st=JSON.parse(store('volka_streak')||'{}'); if(st.last!==t){ st.n=(st.last===ds(y))?(st.n||0)+1:1; st.last=t; store('volka_streak',JSON.stringify(st)); } streakN=st.n||1; }catch(e){ streakN=1; } })();
   function inviteFriend(){ var url='https://volkacanarias.com/?r='+encodeURIComponent(myId||''), tx='🌋 Únete a VOLKA Canarias: chat, planes y gente de la tribu LGBT+ de las islas. Entra aquí 👉 '+url; window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank'); }
   function greetUser(uid,btn){

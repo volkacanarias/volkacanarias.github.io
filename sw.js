@@ -7,6 +7,7 @@ self.addEventListener('fetch',function(e){
 });
 self.addEventListener('notificationclick',function(e){
   e.notification.close(); var go=(e.notification.data&&e.notification.data.go)||'';
+  if(go==='stats'){ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){ for(var i=0;i<l.length;i++){ if(/stats\.html/.test(l[i].url)&&'focus' in l[i]) return l[i].focus(); } return self.clients.openWindow('./stats.html#tar'); })); return; }
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){
     for(var i=0;i<l.length;i++){ if('focus' in l[i]){ var cl=l[i]; return cl.focus().then(function(c2){ try{ (c2||cl).postMessage({type:'go',go:go}); }catch(x){} }); } }
     if(self.clients.openWindow) return self.clients.openWindow('./'+(go?'?go='+encodeURIComponent(go):''));
