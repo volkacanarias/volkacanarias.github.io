@@ -540,7 +540,14 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['uid','name','text','ts'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.name is string && request.resource.data.name.size() <= 40
-          && request.resource.data.text is string && request.resource.data.text.size() <= 200;
+          && request.resource.data.text is string && request.resource.data.text.size() <= 200
+          && !exists(/databases/$(database)/documents/lives/$(lid)/kicks/$(request.auth.uid));
+        allow delete: if signedIn() && (lid == request.auth.uid || admin());
+      }
+      match /kicks/{kid} {
+        allow read: if signedIn() && (kid == request.auth.uid || lid == request.auth.uid || admin());
+        allow create, update: if signedIn() && (lid == request.auth.uid || admin())
+          && request.resource.data.keys().hasOnly(['uid','ts']) && request.resource.data.uid == kid;
         allow delete: if signedIn() && (lid == request.auth.uid || admin());
       }
     }
