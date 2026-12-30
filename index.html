@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b564">
+<meta name="volka-build" content="b565">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -4528,9 +4528,13 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     function row(t,sub,fn){ var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=t; d.appendChild(h); if(sub){ var s2=document.createElement('div'); s2.className='s'; s2.textContent=sub; d.appendChild(s2); } b.appendChild(d); if(fn) b.addEventListener('click',fn); box.appendChild(b); }
     row('🟢 '+online+(online===1?' usuario':' usuarios')+' en línea en las últimas 24 h en la tribu','Toca para explorar',function(){ closeDrawer(); showView('explore'); });
     box=$('hmPlans'); box.textContent='';
+    function hypeTxt(e){ var y=0,m=0; Object.keys(rsvps||{}).forEach(function(k){ var r=rsvps[k]; if(!r||r.ev!==e._id||myBlocks[r.uid]) return; if(r.st==='yes') y++; else if(r.st==='maybe') m++; });
+      var here=0; try{ if(e.cat==='cruising'&&e.place){ var sp=spotPeople({name:e.place}); here=(sp.here||[]).length; } }catch(x){}
+      var p=[]; if(here) p.push('📍 '+here+(here===1?' aquí ahora':' aquí ahora')); if(y) p.push('✅ '+y+(y===1?' va':' van')); if(m) p.push('🤔 '+m+(m===1?' quizá':' quizá'));
+      if(p.length) return p.join(' · '); var st=evStart(e); return (st&&st-Date.now()<864e5)?'🌱 Aún no hay nadie apuntado: sé el primero':''; }
     function prow(label,e,cat){ var w=document.createElement('div'); w.className='hrw'; var pb=document.createElement('button'); pb.type='button'; pb.className='ib hpl'; pb.textContent='+'; pb.setAttribute('aria-label','Añadir'); pb.addEventListener('click',function(){ newEvent(cat); }); w.appendChild(pb);
       var b=document.createElement('button'); b.type='button'; b.className='hp'; var d=document.createElement('div'); var h=document.createElement('b'); h.textContent=e?label+' · '+e.title:label; d.appendChild(h); var s2=document.createElement('div'); s2.className='s';
-      s2.textContent=e?((e.date===td?'Hoy':fmtDay(e.date))+(e.time?' · '+e.time:'')+(e.place?' · '+e.place:(e.island?' · '+e.island:''))+rsTag(e)):'Todavía no hay ninguno. ¡Crea el primero con el +!'; d.appendChild(s2); b.appendChild(d);
+      s2.textContent=e?((e.date===td?'Hoy':fmtDay(e.date))+(e.time?' · '+e.time:'')+(e.place?' · '+e.place:(e.island?' · '+e.island:''))+rsTag(e)):'Todavía no hay ninguno. ¡Crea el primero con el +!'; d.appendChild(s2); if(e){ var hy=hypeTxt(e); if(hy){ var s3=document.createElement('div'); s3.className='s'; s3.style.cssText='font-weight:700;margin-top:3px'; s3.textContent=hy; d.appendChild(s3); } } b.appendChild(d);
       b.addEventListener('click',function(){ if(!e){ newEvent(cat); return; } goEvent(e._id); }); w.appendChild(b); box.appendChild(w); }
     function nextOf(cat){ var l=events.filter(function(e){ return (cat==='cruising'?e.cat==='cruising':e.cat!=='cruising')&&e.date>=td; }); return homePick(l)[0]; }
     prow('📅 Próximo plan',nextOf(''),'');
