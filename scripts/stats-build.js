@@ -84,6 +84,9 @@ async function build(now) {
   k14.forEach((k) => { if (!days[k]) return; days[k].hrs.forEach((v, h) => { hrs14[h] += v; }); const w = new Date(k + 'T12:00:00Z').getUTCDay(); dowSum[w] += sum(days[k].hrs); dowN[w]++; });
   const hrsAvg = hrs14.map((v) => Math.round(v / 14 * 10) / 10), peakH = hrsAvg.indexOf(Math.max.apply(null, hrsAvg));
   const dowAvg = dowSum.map((v, i) => (dowN[i] ? Math.round(v / dowN[i]) : 0));
+  const hrsDow = [0, 1, 2, 3, 4, 5, 6].map(() => { const r = []; for (let h = 0; h < 24; h++) r.push(0); return r; }), hrsDowN = [0, 0, 0, 0, 0, 0, 0];
+  ks.forEach((k) => { if (k === todayKey || !days[k]) return; const w = new Date(k + 'T12:00:00Z').getUTCDay(); hrsDowN[w]++; days[k].hrs.forEach((v, h) => { hrsDow[w][h] += v; }); });
+  const hrsDowA = hrsDow.map((r, w) => r.map((v) => (hrsDowN[w] ? Math.round(v / hrsDowN[w] * 10) / 10 : 0)));
   const hrsToday = days[todayKey] ? days[todayKey].hrs : hrsAvg.map(() => 0);
   // usuarios
   const openToday = new Set(days[todayKey] ? days[todayKey].o : []);
@@ -160,7 +163,7 @@ async function build(now) {
   const live = {
     v: 1, ts: now, today: todayKey,
     tot: { users: P.length, all: PF.length, ghosts: PF.length - P.length, online5, act1, act7, new1: S.new[S.new.length - 1], new7, newPrev7, withLoc, withPush, ghTonight: ghTonight.length, ghPush, pend },
-    S, hrsAvg, hrsToday, peakH, dowAvg, ret: { d1, d7 }, funnel, segs, sources, ins, retos
+    S, hrsAvg, hrsToday, peakH, dowAvg, hrsDow: hrsDowA, hrsDowN, ret: { d1, d7 }, funnel, segs, sources, ins, retos
   };
   await db.doc('statsapp/live').set(live);
   console.log('Estadisticas listas:', P.length, 'usuarios,', sources.length, 'fuentes,', ins.length, 'consejos');
