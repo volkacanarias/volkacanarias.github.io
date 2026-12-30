@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b565">
+<meta name="volka-build" content="b566">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -6124,7 +6124,7 @@ function wipe(id,dur,ad){ var db=DB(), cnt={}; db.doc('lives/'+id).delete().catc
   return Promise.all(['sig','chat','viewers','req','ice','hearts','kicks'].map(function(c){ return db.collection('lives/'+id+'/'+c).get().then(function(sn){ cnt[c]=sn.docs.filter(function(d){ return (d.data()||{}).uid!==id; }).length; sn.docs.forEach(function(d){ d.ref.delete().catch(function(){}); }); }).catch(function(){}); })).then(function(){ if(dur>0) return ad?endAd(dur,cnt.viewers||0,cnt.hearts||0):endStory(dur,cnt.viewers||0,cnt.hearts||0); }); }
 function endRows(dur,vw,ht){ var sg=Math.max(1,Math.round(dur/1000)), mi=Math.round(dur/60000), R=[sg<60?[String(sg),sg===1?'segundo':'segundos','⏱']:[String(mi),mi===1?'minuto':'minutos','⏱']]; if(vw) R.push([String(vw),vw===1?'espectador':'espectadores','👁']); if(ht) R.push([String(ht),ht===1?'corazón':'corazones','❤️']); return R; }
 /* directo +18 terminado: va en su propia colección, sin nombre ni foto, y solo se ve en la zona +18 con el animal */
-function endAd(dur,vw,ht){ return DB().doc('aends/'+me()).set({uid:me(),dur:Math.round(dur),vw:vw,ht:ht,ts:Date.now()}).catch(function(){}); }
+function endAd(dur,vw,ht){ var d={uid:me(),dur:Math.round(dur),vw:vw,ht:ht,ts:Date.now()}; function go(n){ return DB().doc('aends/'+me()).set(d).then(function(){ toast('✅ Tu directo +18 queda visible 24 h en la zona +18',4500); },function(e){ if(n<2){ return new Promise(function(r){ setTimeout(r,2500); }).then(function(){ return go(n+1); }); } toast('⚠️ No se pudo guardar el resumen de tu directo ('+((e&&e.code)||'error')+')',7000); try{ DB().collection('reports').add({mid:'aends-error',text:'No se pudo guardar el resumen de directo +18: '+((e&&e.code)||'?'),name:'',uid:me(),by:me(),ts:Date.now()}).catch(function(){}); }catch(x){} }); } return go(0); }
 function endAdOpen(x){ var old=$('lvEnd'); if(old) old.remove(); var o=el('div'); o.id='lvEnd'; var X=el('button','x','✕'); X.type='button'; X.setAttribute('aria-label','Cerrar'); X.addEventListener('click',function(){ o.remove(); }); o.appendChild(X); var a=el('div','av'); try{ V().animAv(a,V().adLabel(x.uid)); }catch(e){} o.appendChild(a); o.appendChild(el('b','n',V().adLabel(x.uid))); o.appendChild(el('div','t','ha terminado un directo +18'));
   endRows(x.dur,x.vw,x.ht).forEach(function(r){ var d=el('div','r'); d.appendChild(el('span',null,r[2])); d.appendChild(el('b',null,r[0])); d.appendChild(el('span',null,r[1])); o.appendChild(d); });
   o.appendChild(el('div','t','¿Quieres emitir tú también?')); var g=el('button','go','🔴 EMITIR AHORA'); g.type='button'; g.addEventListener('click',function(){ o.remove(); liveStart(true); }); o.appendChild(g);
