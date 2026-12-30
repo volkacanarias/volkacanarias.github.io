@@ -327,7 +327,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn() && !banned() && visible(request.auth.uid)
         && request.resource.data.keys().hasOnly(['uid','name','img','vid','cap','th','ts','act'])
-        && (!('act' in request.resource.data) || request.resource.data.act == 'baifo')
+        && (!('act' in request.resource.data) || request.resource.data.act in ['baifo','directo'])
         && request.resource.data.uid == request.auth.uid
         && okName(request.resource.data.name)
         && (
@@ -543,6 +543,17 @@ service cloud.firestore {
           && request.resource.data.text is string && request.resource.data.text.size() <= 200;
         allow delete: if signedIn() && (lid == request.auth.uid || admin());
       }
+    }
+    match /aends/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid && !banned() && visible(uid)
+        && request.resource.data.keys().hasOnly(['uid','dur','vw','ht','ts'])
+        && request.resource.data.uid == uid
+        && request.resource.data.dur is number && request.resource.data.vw is number && request.resource.data.ht is number
+        && request.resource.data.ts is number
+        && request.resource.data.ts > request.time.toMillis() - 600000
+        && request.resource.data.ts < request.time.toMillis() + 600000;
+      allow delete: if admin() || (signedIn() && request.auth.uid == uid);
     }
     match /calls/{id} {
       allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin());
