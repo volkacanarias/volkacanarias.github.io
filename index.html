@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b579">
+<meta name="volka-build" content="b580">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -6111,6 +6111,23 @@ function iceSend(k,to,c,sid){ var o=c.toJSON?c.toJSON():c; o=Object.assign({},o,
 function iceListen(){ var s=S; return DB().collection('lives/'+s.id+'/ice').where('to','==',me()).onSnapshot(function(sn){ sn.docChanges().forEach(function(ch){ if(ch.type!=='added'||S!==s) return; var x=ch.doc.data()||{}; ch.doc.ref.delete().catch(function(){}); var c; try{ c=JSON.parse(x.c); }catch(e){ return; } var pend=x.k==='p'?s.pendS:s.pendP, P=x.k==='p'?s.subs[x.from]:s.pubPeers[x.from]; if(P&&P.pc&&P.pc.remoteDescription&&P.pc.remoteDescription.type&&(!c._s||c._s===P.ts)) P.pc.addIceCandidate(c).catch(function(){}); else (pend[x.from]=pend[x.from]||[]).push(c); }); },function(){}); }
 function flush(pend,from,P){ var keep=[]; (pend[from]||[]).forEach(function(c){ if(!c._s||c._s===P.ts) P.pc.addIceCandidate(c).catch(function(){}); else if(c._s>P.ts) keep.push(c); }); pend[from]=keep; }
 function capBitrate(pc){ try{ pc.getSenders().forEach(function(s){ if(!s.track||s.track.kind!=='video') return; var pr=s.getParameters(); if(!pr.encodings||!pr.encodings.length) pr.encodings=[{}]; pr.encodings[0].maxBitrate=300000; pr.encodings[0].maxFramerate=15; s.setParameters(pr).catch(function(){}); }); }catch(e){} }
+/* ---------- reparto de vídeo por servidor (Cloudflare): quien emite sube una vez y se reparte a todos ---------- */
+var SFU_URL='https://europe-west1-volka-canarias.cloudfunctions.net/sfu', SFU_ICE={iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'};
+function sfuApi(b){ return firebase.auth().currentUser.getIdToken().then(function(tok){ return fetch(SFU_URL,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(b)}); }).then(function(r){ if(!r.ok) throw new Error('sfu'+r.status); return r.json(); }); }
+function sfuPublish(s){ var pc=new RTCPeerConnection(SFU_ICE), sid, vt=s.stream&&s.stream.getVideoTracks()[0], at=s.stream&&s.stream.getAudioTracks()[0]; s.sfuPc=pc; if(!vt){ try{ pc.close(); }catch(e){} s.sfuPc=null; return Promise.reject(new Error('novideo')); }
+  var tv=pc.addTransceiver(vt,{direction:'sendonly',streams:[s.stream]}), ta=at?pc.addTransceiver(at,{direction:'sendonly',streams:[s.stream]}):null;
+  return sfuApi({op:'session'}).then(function(j){ sid=j.sessionId; return pc.createOffer(); }).then(function(o){ return pc.setLocalDescription(o); })
+   .then(function(){ var tr=[{location:'local',mid:tv.mid,trackName:'v'}]; if(ta) tr.push({location:'local',mid:ta.mid,trackName:'a'}); return sfuApi({op:'push',sessionId:sid,sdp:pc.localDescription.sdp,tracks:tr}); })
+   .then(function(j){ if(!j||!j.sessionDescription) throw new Error('nopush'); return pc.setRemoteDescription(j.sessionDescription); })
+   .then(function(){ return new Promise(function(res,rej){ var t=setTimeout(function(){ rej(new Error('timeout')); },9000); function chk(){ var c=pc.connectionState, i=pc.iceConnectionState; if(c==='connected'||i==='connected'||i==='completed'){ clearTimeout(t); res(); } else if(c==='failed'||i==='failed'){ clearTimeout(t); rej(new Error('failed')); } } pc.addEventListener('connectionstatechange',chk); pc.addEventListener('iceconnectionstatechange',chk); chk(); }); })
+   .then(function(){ capBitrate(pc); return sid; }).catch(function(e){ try{ pc.close(); }catch(x){} if(s.sfuPc===pc) s.sfuPc=null; throw e; }); }
+function sfuSub(P,s,ok,sf){ var pc=new RTCPeerConnection(SFU_ICE), ms=new MediaStream(); P.pc=pc;
+  pc.ontrack=function(e){ if(!ok()) return; ms.addTrack(e.track); var v=P.pane.v; if(v.srcObject!==ms) v.srcObject=ms; v.play&&v.play().catch(function(){}); };
+  return sfuApi({op:'session'}).then(function(j){ if(!ok()) throw new Error('old'); P.sid=j.sessionId; return sfuApi({op:'pull',sessionId:j.sessionId,tracks:[{location:'remote',sessionId:sf,trackName:'v'},{location:'remote',sessionId:sf,trackName:'a'}]}); })
+   .then(function(j){ if(!ok()) throw new Error('old'); var d=j&&j.sessionDescription; if(!d||d.type!=='offer') throw new Error('nooffer'); return pc.setRemoteDescription(d).then(function(){ return pc.createAnswer(); }).then(function(a){ return pc.setLocalDescription(a); }).then(function(){ return sfuApi({op:'renegotiate',sessionId:P.sid,sdp:pc.localDescription.sdp}); }); })
+   .then(function(){ P.dl=Date.now()+15000; }); }
+function sfPre(P,s,ok){ if(P.pub!==s.id||P.sfBad) return Promise.resolve(false);
+  return DB().doc('lives/'+s.id).get().then(function(d){ return (d.exists&&d.data().sf)||''; },function(){ return ''; }).then(function(sf){ if(!sf||!ok()) return false; return sfuSub(P,s,ok,sf).then(function(){ return true; },function(e){ P.sfN=(P.sfN||0)+1; if(P.sfN>=2) P.sfBad=1; throw e; }); }); }
 /* publicar (host o invitado) */
 function startPub(){ var s=S, db=DB(); s.pubOn=true; camWatch(s); s.pubU=db.collection('lives/'+s.id+'/sig').where('pub','==',me()).onSnapshot(function(sn){ sn.docChanges().forEach(function(ch){ if(ch.type==='removed'||S!==s||!s.pubOn) return; var x=ch.doc.data()||{}; if(!x.offer||x.answer||x.err||x.from===me()||typeof x.from!=='string') return; pubAnswer(ch.doc.ref,x); }); },function(){}); }
 function pubAnswer(ref,x){ var s=S, from=x.from; if(s.pubPeers[from]){ if(s.pubPeers[from].ts===x.ts) return; closePeer(s.pubPeers,from); }
@@ -6132,13 +6149,13 @@ function subStop(P){ try{ if(P.u) P.u(); }catch(e){} P.u=null; try{ if(P.pc) P.p
 /* un intento de conexión; cada uno empieza de cero */
 function subTry(P){ var s=S; if(!subAlive(P)) return; subStop(P); P.off=0; P.ts=Math.max(Date.now(),(P.ts||0)+1); P.t0=Date.now(); P.dl=P.t0+(P.n<2?15000:20000); P.next=0; P.live=0; P.frames=0; P.bad0=0; P.ans=0; P.n++; var ts=P.ts;
   subUi(P,P.ever?'Reconectando…':'Conectando…',P.n>1); function ok(){ return subAlive(P)&&P.ts===ts; }
-  V().callCfg(s.ad).then(function(cfg){ if(!ok()) return; var pc=new RTCPeerConnection(cfg); P.pc=pc; pc.addTransceiver('video',{direction:'recvonly'}); pc.addTransceiver('audio',{direction:'recvonly'});
+  sfPre(P,s,ok).then(function(used){ if(used||!ok()) return; return V().callCfg(s.ad).then(function(cfg){ if(!ok()) return; var pc=new RTCPeerConnection(cfg); P.pc=pc; pc.addTransceiver('video',{direction:'recvonly'}); pc.addTransceiver('audio',{direction:'recvonly'});
     pc.ontrack=function(e){ if(!ok()) return; var v=P.pane.v, st=e.streams[0]||new MediaStream([e.track]); if(v.srcObject!==st) v.srcObject=st; v.play&&v.play().catch(function(){}); };
     pc.onicecandidate=function(e){ if(e.candidate&&ok()) iceSend('s',P.pub,e.candidate,ts); };
     var sref=DB().doc('lives/'+s.id+'/sig/'+me()+'_'+P.pub); P.sref=sref;
     return pc.createOffer().then(function(o){ return pc.setLocalDescription(o); }).then(function(){ if(!ok()) return; return sref.set({from:me(),pub:P.pub,offer:{type:pc.localDescription.type,sdp:pc.localDescription.sdp},ts:ts}); }).then(function(){ if(!ok()) return;
       /* escuchar la respuesta solo cuando la oferta ya existe: antes, el servidor deniega la lectura y la respuesta no llegaba nunca */
-      P.u=sref.onSnapshot(function(d){ if(!ok()||!d.exists) return; var x=d.data()||{}; if(x.ts!==ts) return; if(x.err==='full'){ subStop(P); P.off=1; subUi(P,'Este directo está lleno ahora mismo.',true); return; } if(x.answer&&!P.ans){ P.ans=ts; P.dl=Date.now()+15000; pc.setRemoteDescription(x.answer).then(function(){ if(ok()) flush(s.pendS,P.pub,P); }).catch(function(){ if(ok()) subFail(P); }); } },function(){ if(ok()) subFail(P); }); }); }).catch(function(){ if(ok()) subFail(P); }); }
+      P.u=sref.onSnapshot(function(d){ if(!ok()||!d.exists) return; var x=d.data()||{}; if(x.ts!==ts) return; if(x.err==='full'){ subStop(P); P.off=1; subUi(P,'Este directo está lleno ahora mismo.',true); return; } if(x.answer&&!P.ans){ P.ans=ts; P.dl=Date.now()+15000; pc.setRemoteDescription(x.answer).then(function(){ if(ok()) flush(s.pendS,P.pub,P); }).catch(function(){ if(ok()) subFail(P); }); } },function(){ if(ok()) subFail(P); }); }); }); }).catch(function(){ if(ok()) subFail(P); }); }
 function subFail(P){ if(P.off||P.next) return; subStop(P); P.next=Date.now()+[500,1500,3000,6000][Math.max(0,Math.min(P.n-1,3))]; }
 /* vigila cada segundo que la imagen avanza de verdad */
 function subTick(P){ if(!subAlive(P)||P.off) return; var now=Date.now(); if(now-(P.lt||now)>4000){ P.ft=now; P.dl=Math.max(P.dl||0,now+4000); P.bad0=0; } P.lt=now;
@@ -6174,6 +6191,7 @@ function camGet(f,exact){ return navigator.mediaDevices.getUserMedia({video:{fac
 function camApply(s,ns,face){ var nt=ns.getVideoTracks()[0]; if(S!==s||!s.stream||!nt){ ns.getTracks().forEach(function(t){ t.stop(); }); s.fl=0; return false; }
   s.stream.getVideoTracks().forEach(function(o){ try{ o.stop(); }catch(e){} s.stream.removeTrack(o); }); s.stream.addTrack(nt);
   Object.keys(s.pubPeers).forEach(function(f){ try{ s.pubPeers[f].pc.getSenders().forEach(function(x){ if(x.track===null||x.track&&x.track.kind==='video') x.replaceTrack(nt).catch(function(){}); }); }catch(e){} });
+  try{ if(s.sfuPc) s.sfuPc.getSenders().forEach(function(x){ if(x.track===null||x.track&&x.track.kind==='video') x.replaceTrack(nt).catch(function(){}); }); }catch(e){}
   s.face=face; if(s.local){ s.local.v.srcObject=s.stream; s.local.v.style.transform=face==='user'?'scaleX(-1)':'none'; try{ s.local.v.play(); }catch(e){} } s.fl=0; return true; }
 /* girar cámara: en muchos móviles Android hay que soltar la cámara actual antes de abrir la otra; si falla, se recupera la anterior para no dejar la imagen negra */
 function flip(){ var s=S; if(!s||!s.stream||s.fl) return; s.fl=1; var want=s.face==='environment'?'user':'environment', cur=s.face||'user';
@@ -6240,14 +6258,14 @@ function common(){ var s=S, db=DB(), id=s.id; chatUI();
     else { if(g===me()){ if(s.role==='viewer') becomeGuest(); } else { if(s.role==='guest') dropGuest(); if(g){ if(!s.subs[g]) subscribe(g,1); } Object.keys(s.subs).forEach(function(k){ if(k!==id&&k!==g) closeSub(k); }); } }
   },function(){})); }
 function endMsg(t,btn){ var s=S; if(!s||s.ended) return; s.ended=1; var P=s.subs[s.id]; if(P) subMsg(P,t,btn); else toast(t); }
-function liveCleanup(){ var s=S; S=null; if(!s) return null; clearInterval(s.hb); clearInterval(s.to); clearInterval(s.mk); try{ if(s.wl) s.wl.release(); }catch(e){} s.u.forEach(function(f){ try{ f(); }catch(e){} }); try{ if(s.pubU) s.pubU(); }catch(e){} if(s.reqU){ try{ s.reqU(); }catch(e){} }
+function liveCleanup(){ var s=S; S=null; if(!s) return null; try{ if(s.sfuPc) s.sfuPc.close(); }catch(e){} clearInterval(s.hb); clearInterval(s.to); clearInterval(s.mk); try{ if(s.wl) s.wl.release(); }catch(e){} s.u.forEach(function(f){ try{ f(); }catch(e){} }); try{ if(s.pubU) s.pubU(); }catch(e){} if(s.reqU){ try{ s.reqU(); }catch(e){} }
   Object.keys(s.pubPeers).forEach(function(k){ try{ s.pubPeers[k].pc.close(); }catch(e){} }); Object.keys(s.subs).forEach(function(k){ var P=s.subs[k]; clearInterval(P.tm); subStop(P); try{ if(P.sref) P.sref.delete().catch(function(){}); }catch(e){} }); try{ if(s.stream) s.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} var o=$('lvOv'); if(o) o.remove(); return s; }
 /* ---------- EMITIR ---------- */
 function liveStart(ad,cont,st0){ var v=V(), db=DB(); if(S||!db||!me()) return; if(!v.ageOk()){ alert('Confirma que tienes 18 años o más para emitir en directo.'); return; }
   if(!navigator.mediaDevices||!window.RTCPeerConnection){ alert('Tu navegador no permite directos.'); return; }
   if(!cont&&!confirm(ad?'¿Empezar un directo en el +18?\n\nTu cámara puede mostrar quién eres. Tu nombre saldrá como tu animal, pero la imagen la ve todo el mundo.\nHasta '+MAXV+' personas pueden verte y chatear. No se graba nada.':'¿Empezar un directo?\n\nHasta '+MAXV+' personas podrán verte y chatear contigo. Otra persona puede pedir unirse y aparecer a pantalla dividida. No se graba nada.')) return;
   var s=S=newS(me(),ad,'host');
-  Promise.all([media(),v.callCfg(!!ad)]).then(function(r){ if(S!==s){ r[0].getTracks().forEach(function(t){ t.stop(); }); return; } s.stream=r[0]; var now=Date.now(); s.st=st0||now; return db.doc('lives/'+s.id).set({uid:s.id,name:whoIs(me(),!!ad).slice(0,40),ad:!!ad,ts:s.st,hb:now}); })
+  Promise.all([media(),v.callCfg(!!ad)]).then(function(r){ if(S!==s){ r[0].getTracks().forEach(function(t){ t.stop(); }); return; } s.stream=r[0]; var now=Date.now(); s.st=st0||now; return sfuPublish(s).then(function(x){ return x; },function(){ return ''; }).then(function(sid){ if(S!==s) return; var d={uid:s.id,name:whoIs(me(),!!ad).slice(0,40),ad:!!ad,ts:s.st,hb:Date.now()}; if(sid) d.sf=sid; return db.doc('lives/'+s.id).set(d); }); })
   .then(function(){ if(S!==s) return; hostUI(); lvMark(ad,s.st); s.mk=setInterval(function(){ if(S!==s){ clearInterval(s.mk); return; } lvMark(ad,s.st); },4000); },function(e){ var m=(e&&e.message==='noturn'&&ad)?'Los directos del +18 usan un servidor seguro que oculta tu conexión, y aún no está disponible. Inténtalo más tarde.':'No se ha podido iniciar el directo. Revisa los permisos de cámara y micrófono.'; liveCleanup(); alert(m); }); }
 function hostUI(){ var s=S, db=DB(), id=s.id; mkOv(); $('lvNm').textContent='Tu directo'+(s.ad?' · +18':''); localPane(0); $('lvX').addEventListener('click',function(){ if(confirm('¿Terminar el directo?')) liveEnd(); }); $('lvRq').addEventListener('click',reqList);
   s.hb=setInterval(function(){ db.doc('lives/'+id).update({hb:Date.now()}).catch(function(){}); },20000);

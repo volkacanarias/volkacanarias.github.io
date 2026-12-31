@@ -492,7 +492,8 @@ service cloud.firestore {
     match /lives/{lid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && !banned() && visible(request.auth.uid) && lid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','name','ad','ts','hb','guest','n'])
+        && request.resource.data.keys().hasOnly(['uid','name','ad','ts','hb','guest','n','sf'])
+        && (!('sf' in request.resource.data) || (request.resource.data.sf is string && request.resource.data.sf.size() <= 80))
         && (!('n' in request.resource.data) || request.resource.data.n is number)
         && (!('guest' in request.resource.data) || (request.resource.data.guest is string && request.resource.data.guest.size() <= 128))
         && request.resource.data.uid == request.auth.uid

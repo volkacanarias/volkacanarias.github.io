@@ -236,3 +236,41 @@ exports.adoptprofile = onRequest({ region: 'europe-west1', cors: true, timeoutSe
     res.json({ ok: true, act: n.exists ? 'merged' : 'moved' });
   } catch (e) { console.error('adoptprofile', e && e.message); res.status(500).json({ error: 'fallo' }); }
 });
+
+// Servidor de reparto de vídeo (Cloudflare Realtime SFU) para los directos: quien emite sube el vídeo una vez y Cloudflare lo reparte
+exports.sfu = onRequest({ region: 'europe-west1', cors: true }, async (req, res) => {
+  try {
+    const h = String(req.headers.authorization || '');
+    if (!h.startsWith('Bearer ')) { res.status(401).json({ error: 'auth' }); return; }
+    const dec = await admin.auth().verifyIdToken(h.slice(7));
+    const id = process.env.CF_SFU_APP_ID, sec = process.env.CF_SFU_APP_SECRET;
+    if (!id || !sec) { res.status(503).json({ error: 'sin configurar' }); return; }
+    const b = (req.body && typeof req.body === 'object') ? req.body : {};
+    const op = String(b.op || '');
+    const base = 'https://rtc.live.cloudflare.com/v1/apps/' + id;
+    const hd = { Authorization: 'Bearer ' + sec, 'Content-Type': 'application/json' };
+    const okId = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(v);
+    const okTracks = (t, remote) => Array.isArray(t) && t.length >= 1 && t.length <= 4 && t.every((x) => x && typeof x.trackName === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.trackName)
+      && (remote ? (x.location === 'remote' && okId(x.sessionId)) : (x.location === 'local' && typeof x.mid === 'string' && /^[A-Za-z0-9]{1,8}$/.test(x.mid))));
+    const okSdp = (s) => typeof s === 'string' && s.length > 20 && s.length < 30000;
+    let r;
+    if (op === 'session') {
+      const ref = admin.firestore().doc('sfuuse/' + dec.uid + '_' + new Date().toISOString().slice(0, 10));
+      const over = await admin.firestore().runTransaction(async (t) => { const s = await t.get(ref); const n = s.exists ? (s.data().n || 0) : 0; if (n >= 300) return true; t.set(ref, { n: n + 1, ts: Date.now() }); return false; });
+      if (over) { res.status(429).json({ error: 'limite' }); return; }
+      r = await fetch(base + '/sessions/new', { method: 'POST', headers: hd });
+    } else if (op === 'push') {
+      if (!okId(b.sessionId) || !okSdp(b.sdp) || !okTracks(b.tracks, false)) { res.status(400).json({ error: 'datos' }); return; }
+      r = await fetch(base + '/sessions/' + b.sessionId + '/tracks/new', { method: 'POST', headers: hd, body: JSON.stringify({ sessionDescription: { type: 'offer', sdp: b.sdp }, tracks: b.tracks.map((x) => ({ location: 'local', mid: x.mid, trackName: x.trackName })) }) });
+    } else if (op === 'pull') {
+      if (!okId(b.sessionId) || !okTracks(b.tracks, true)) { res.status(400).json({ error: 'datos' }); return; }
+      r = await fetch(base + '/sessions/' + b.sessionId + '/tracks/new', { method: 'POST', headers: hd, body: JSON.stringify({ tracks: b.tracks.map((x) => ({ location: 'remote', sessionId: x.sessionId, trackName: x.trackName })) }) });
+    } else if (op === 'renegotiate') {
+      if (!okId(b.sessionId) || !okSdp(b.sdp)) { res.status(400).json({ error: 'datos' }); return; }
+      r = await fetch(base + '/sessions/' + b.sessionId + '/renegotiate', { method: 'PUT', headers: hd, body: JSON.stringify({ sessionDescription: { type: 'answer', sdp: b.sdp } }) });
+    } else { res.status(400).json({ error: 'op' }); return; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { res.status(502).json({ error: 'proveedor', code: r.status }); return; }
+    res.json(j);
+  } catch (e) { res.status(401).json({ error: 'auth' }); }
+});
