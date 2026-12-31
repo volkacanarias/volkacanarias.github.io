@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b573">
+<meta name="volka-build" content="b574">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -6006,6 +6006,43 @@ function openGame(){ if(OV) return; css(); init();
  function key(e){ if(!OV){ document.removeEventListener('keydown',key); return; } if(e.code==='Space'){ e.preventDefault(); flap(); } if(e.key==='Escape') close(); } document.addEventListener('keydown',key);
  reset(); st.raf=requestAnimationFrame(frame); }
 window.volkaGame=openGame;
+/* El baifo se asoma una vez al día (la primera vez, a todo el mundo) y deja pulsado el botón de perfil */
+(function(){
+ var LS=window.localStorage, SH=false, el=null, bT=0, hT=0, kd=0;
+ function g(k){ try{ return LS.getItem(k); }catch(e){ return null; } } function s(k,v){ try{ LS.setItem(k,v); }catch(e){} }
+ function dk(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+ function planned(){ var t=g('vb_d'); if(t!==dk()){ s('vb_d',dk()); s('vb_m',String(540+Math.floor(Math.random()*870))); s('vb_s','0'); } return +g('vb_m')||540; }
+ function css(){ if(document.getElementById('vbCss')) return; var c=document.createElement('style'); c.id='vbCss';
+  c.textContent='#vbG{position:fixed;z-index:9990;width:92px;height:106px;pointer-events:auto;cursor:pointer;transform:translateY(70%);opacity:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1),opacity .25s;-webkit-tap-highlight-color:transparent}#vbG.on{transform:translateY(0);opacity:1;animation:vbBob 2.4s ease-in-out .6s infinite}#vbG svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(223,255,0,.45))}#vbG .lg{animation:vbLg .5s ease-in-out infinite alternate;transform-origin:50% 0}#vbG .lg2{animation-delay:.25s}'+
+  '#vbB{position:fixed;z-index:9991;max-width:210px;padding:9px 13px;border-radius:16px;background:#14171c;border:2px solid #DFFF00;color:#fff;font:800 14px/1.25 system-ui,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;transform:translateY(8px) scale(.9);transition:all .35s .25s;pointer-events:auto;cursor:pointer}#vbB.on{opacity:1;transform:none}#vbB b{color:#DFFF00}#vbB:after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:#14171c;border-right:2px solid #DFFF00;border-bottom:2px solid #DFFF00;transform:translateX(-50%) rotate(45deg)}'+
+  '#tabs button.vbHold{transform:scale(.86);transition:transform .2s}#tabs button.vbHold .av{box-shadow:0 0 0 3px #DFFF00,0 0 20px rgba(223,255,0,.75);animation:vbPulse 1s ease-in-out infinite}'+
+  '@keyframes vbBob{0%,100%{margin-top:0}50%{margin-top:-4px}}@keyframes vbLg{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes vbPulse{50%{box-shadow:0 0 0 3px #DFFF00,0 0 8px rgba(223,255,0,.4)}}';
+  document.head.appendChild(c); }
+ var SVG='<svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#DFFF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="vbRb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b4d"/><stop offset=".25" stop-color="#ff9a1f"/><stop offset=".5" stop-color="#ffe14a"/><stop offset=".72" stop-color="#2bb673"/><stop offset=".86" stop-color="#2f7bff"/><stop offset="1" stop-color="#9b4bff"/></linearGradient></defs>'+
+  '<path d="M36 22C26 14 25 4 34 2M64 22C74 14 75 4 66 2"/>'+
+  '<path d="M30 40C22 40 14 36 12 30c8-1 15 2 19 6M70 40c8 0 16-4 18-10-8-1-15 2-19 6"/>'+
+  '<path d="M50 112c-14 0-20-8-20-22V70c0-6-2-10-2-15 0-14 8-30 22-30s22 16 22 30c0 5-2 9-2 15v20c0 14-6 22-20 22z" fill="#14171c" stroke="none"/>'+
+  '<path d="M28 58c0-18 8-32 22-32s22 14 22 32c0 12-6 22-14 26-4 2-12 2-16 0-8-4-14-14-14-26z" fill="#14171c"/>'+
+  '<path d="M26 30c6-9 14-13 24-13s18 4 24 13c-8 5-16 7-24 7s-16-2-24-7z" fill="url(#vbRb)"/><path d="M60 33c10 0 20 2 26 7-6 4-16 4-26 2" fill="#9b4bff"/>'+
+  '<path d="M41 52c2-2 5-2 7 0M60 52c-2-2-5-2-7 0"/><path d="M45 63c3 4 7 4 10 0" /><path d="M48 70c-1 6 0 10 2 12 2-2 3-6 2-12"/>'+
+  '<path d="M33 82c-6 6-6 16-4 24M67 82c6 6 6 16 4 24"/>'+
+  '<g class="lg"><path d="M28 94c-4 4-5 12-3 20" /><path d="M20 112h12l-1 4H21z" fill="#DFFF00"/></g><g class="lg lg2"><path d="M72 94c4 4 5 12 3 20"/><path d="M68 112h12l-1 4H69z" fill="#DFFF00"/></g></svg>';
+ function pos(){ var b=document.querySelector('#tabs button[data-v="profile"]'); if(!b||!el) return false; var r=b.getBoundingClientRect(); if(r.width<10||r.bottom<=0||r.top>=innerHeight) return false; var cx=r.left+r.width/2; el.style.left=Math.round(cx-46)+'px'; el.style.top=Math.round(r.top-94)+'px'; var bb=document.getElementById('vbB'); if(bb){ var w=Math.min(210,bb.offsetWidth||200); bb.style.left=Math.max(8,Math.min(innerWidth-w-8,cx-w/2))+'px'; bb.style.top=Math.round(r.top-94-bb.offsetHeight-12)+'px'; } return true; }
+ function hide(){ if(!SH) return; SH=false; clearTimeout(hT); var b=document.querySelector('#tabs button[data-v="profile"]'); if(b) b.classList.remove('vbHold'); if(el) el.classList.remove('on'); var bb=document.getElementById('vbB'); if(bb) bb.classList.remove('on'); setTimeout(function(){ if(el&&!SH){ el.remove(); el=null; } var q=document.getElementById('vbB'); if(q&&!SH) q.remove(); },700); }
+ function show(){ if(SH) return; css(); el=document.createElement('div'); el.id='vbG'; el.innerHTML=SVG; document.body.appendChild(el);
+  var bb=document.createElement('div'); bb.id='vbB'; bb.innerHTML='¡Eh, tribu! <b>¿Echamos una partida?</b> 🐐'; document.body.appendChild(bb);
+  if(!pos()){ el.remove(); bb.remove(); el=null; return; } SH=true;
+  var b=document.querySelector('#tabs button[data-v="profile"]');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(!el) return; el.classList.add('on'); bb.classList.add('on'); pos(); setTimeout(function(){ if(SH&&b) b.classList.add('vbHold'); },420); }); });
+  function go(e){ e.preventDefault(); e.stopPropagation(); hide(); s('vb_t',String((+g('vb_t')||0)+1)); try{ openGame(); }catch(x){} }
+  el.addEventListener('click',go); bb.addEventListener('click',go); hT=setTimeout(hide,16000); }
+ function ok(){ if(document.hidden||OV||SH) return false; if(document.body.classList.contains('adult')||document.body.classList.contains('nonav')) return false; var ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false; var b=document.querySelector('#tabs button[data-v="profile"]'); if(!b) return false; var r=b.getBoundingClientRect(); if(r.width<10||r.top>=innerHeight) return false; if(document.querySelector('#fbOv,.modal.open,#lvOv,#callOv')) return false; return true; }
+ var vis0=Date.now();
+ function tick(){ if(!ok()) return; var d=dk(), first=!g('vb_f');
+  if(first){ if(Date.now()-vis0>30000){ s('vb_f','1'); s('vb_d',d); s('vb_s','1'); show(); } return; }
+  var pm=planned(); if(g('vb_s')==='1') return; var n=new Date(); if(n.getHours()*60+n.getMinutes()<pm) return; if(Date.now()-vis0<20000) return; s('vb_s','1'); show(); }
+ setInterval(tick,15000); document.addEventListener('visibilitychange',function(){ if(document.hidden){ hide(); } else vis0=Date.now(); }); window.addEventListener('resize',function(){ if(SH) pos(); }); window.__vbShow=function(){ show(); };
+})();
 var lp=null, sx=0, sy=0;
 function stop(){ if(lp){ clearTimeout(lp); lp=null; } }
 document.addEventListener('pointerdown',function(e){ var t=e.target.closest&&e.target.closest('button[data-v="profile"]'); if(!t||document.body.classList.contains('adult')||OV) return; sx=e.clientX; sy=e.clientY; stop(); lp=setTimeout(function(){ lp=null; window.__fbSup=Date.now(); try{ if(navigator.vibrate) navigator.vibrate(35); }catch(x){} openGame(); },700); },{passive:true});
