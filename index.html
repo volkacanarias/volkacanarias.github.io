@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b586">
+<meta name="volka-build" content="b587">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1099,7 +1099,7 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 .edT{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.15rem;font-weight:800;display:grid;place-items:center;font-family:inherit}.edT.act{background:#d4ff00;color:#111}
 #edStageW{flex:1;display:grid;place-items:center;min-height:0;overflow:hidden}
 #edStage{touch-action:none;position:relative;overflow:hidden;border-radius:14px;background:#111}
-#edMedia{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}#edBg{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(22px) brightness(.9);pointer-events:none}#edMedia.ph{inset:auto;left:50%;top:50%;max-width:none;object-fit:fill;transform-origin:50% 50%;will-change:transform}
+#edMedia{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}#edBg{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(22px) brightness(.9);pointer-events:none}#edMedia.ph{inset:auto;left:0;top:0;max-width:none;object-fit:fill}#edFitB{position:absolute;left:10px;bottom:10px;z-index:5;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 .8rem system-ui,sans-serif;padding:8px 13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #edDraw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#edDraw.on{pointer-events:auto}
 #edItems{position:absolute;inset:0;pointer-events:none}
 .edIt{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;white-space:nowrap;line-height:1.1;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -1709,7 +1709,7 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
     <div id="edOv" class="hidden" role="dialog" aria-modal="true" aria-label="Editor">
     <div id="edTop"><button class="camb" id="edX" type="button" aria-label="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div id="edTools"><button type="button" class="edT" id="edBtnTxt" aria-label="Texto">Aa</button><button type="button" class="edT" id="edBtnEmo" aria-label="Emojis">😀</button><button type="button" class="edT" id="edBtnLoc" aria-label="Lugar">📍</button><button type="button" class="edT" id="edBtnTime" aria-label="Hora">🕒</button><button type="button" class="edT" id="edBtnDraw" aria-label="Dibujar">✏️</button><button type="button" class="edT" id="edFiltBtn" aria-label="Filtro">🎨</button></div></div>
-    <div id="edStageW"><div id="edStage"><img id="edMedia" alt=""><canvas id="edDraw"></canvas><div id="edItems"></div><div id="edFl"></div></div></div>
+    <div id="edStageW"><div id="edStage"><img id="edMedia" alt=""><button type="button" id="edFitB">Foto entera</button><canvas id="edDraw"></canvas><div id="edItems"></div><div id="edFl"></div></div></div>
     <div id="edDrawBar" class="hidden"><div id="edDrawCols"></div><button type="button" id="edUndo" class="edT">↩️</button></div>
     <div id="edTrash"></div>
     <div id="edPanel" class="hidden"></div>
@@ -4095,18 +4095,19 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     ED.last=null; ED.f=f; ED.dest=dest; ED.choose=choose; ED.items=[]; ED.strokes=[]; ED.cur=null; ED.draw=false; ED.fi=0; ED.isV=/^video\//.test(f.type); ED.url=URL.createObjectURL(f);
     var o=$('edOv'); o.classList.remove('hidden'); $('edItems').textContent=''; $('edPanel').classList.add('hidden'); $('edDraw').classList.remove('on'); $('edTools').classList.toggle('vid',ED.isV);
     var old=$('edMedia'); var m=document.createElement(ED.isV?'video':'img'); m.id='edMedia'; if(ED.isV){ m.muted=true; m.loop=true; m.autoplay=true; m.setAttribute('playsinline',''); } old.parentNode.replaceChild(m,old);
-    ED.photo=!ED.isV; var bgo=$('edBg'); if(bgo) bgo.remove(); if(ED.photo){ var bg=document.createElement('img'); bg.id='edBg'; bg.alt=''; bg.src=ED.url; $('edStage').insertBefore(bg,m); m.classList.add('ph'); m.style.width=''; m.style.height=''; m.style.transform=''; } else { m.classList.remove('ph'); }
+    ED.photo=!ED.isV; $('edFitB').style.display=ED.photo?'':'none'; $('edFitB').textContent='Foto entera'; ED.full=false; var bgo=$('edBg'); if(bgo) bgo.remove(); if(ED.photo){ var bg=document.createElement('img'); bg.id='edBg'; bg.alt=''; bg.src=ED.url; $('edStage').insertBefore(bg,m); m.classList.add('ph'); m.style.width=''; m.style.height=''; m.style.transform=''; } else { m.classList.remove('ph'); }
     m.style.filter=''; $('edFl').textContent=''; $('edFiltBtn').style.display=(!ED.isV&&edCanFilter())?'':'none';
     function fit(){ var iw=ED.isV?(m.videoWidth||9):(m.naturalWidth||9), ih=ED.isV?(m.videoHeight||16):(m.naturalHeight||16); ED.iw=iw; ED.ih=ih; edLayout(); }
     if(ED.isV){ m.onloadedmetadata=fit; } else { m.onload=fit; } m.src=ED.url; if(ED.isV){ var p=m.play(); if(p&&p.catch) p.catch(function(){}); }
     if(ED.photo){ var fl=$('edFl'); fl.textContent='🤏 Pellizca y arrastra para encuadrar'; fl.classList.remove('show'); void fl.offsetWidth; fl.classList.add('show'); }
     $('edDest').style.display=choose?'':'none'; $('edAnon').style.display=choose?'none':''; edDestUi(); fit();
   }
-  function edApplyV(){ var m=$('edMedia'), v=ED.v; if(!m||!v||!ED.photo) return; var cs=Math.max(ED.sw/ED.iw,ED.sh/ED.ih), mn=Math.min(ED.sw/ED.iw,ED.sh/ED.ih)*0.6, mxs=cs*4; v.s=Math.max(mn,Math.min(mxs,v.s)); var lx=(ED.iw*v.s+ED.sw)/2-30, ly=(ED.ih*v.s+ED.sh)/2-30; v.x=Math.max(-lx,Math.min(lx,v.x)); v.y=Math.max(-ly,Math.min(ly,v.y)); m.style.width=ED.iw+'px'; m.style.height=ED.ih+'px'; m.style.transform='translate(-50%,-50%) translate('+v.x+'px,'+v.y+'px) scale('+v.s+')'; }
+  function edApplyV(){ var m=$('edMedia'), v=ED.v; if(!m||!v||!ED.photo) return; var cs=Math.max(ED.sw/ED.iw,ED.sh/ED.ih), mn=Math.min(ED.sw/ED.iw,ED.sh/ED.ih)*0.6, mxs=cs*4; v.s=Math.max(mn,Math.min(mxs,v.s)); var lx=(ED.iw*v.s+ED.sw)/2-30, ly=(ED.ih*v.s+ED.sh)/2-30; v.x=Math.max(-lx,Math.min(lx,v.x)); v.y=Math.max(-ly,Math.min(ly,v.y)); m.style.setProperty('max-width','none','important'); m.style.setProperty('max-height','none','important'); m.style.width=(ED.iw*v.s)+'px'; m.style.height=(ED.ih*v.s)+'px'; m.style.left=(ED.sw/2+v.x-ED.iw*v.s/2)+'px'; m.style.top=(ED.sh/2+v.y-ED.ih*v.s/2)+'px'; m.style.transform='none'; }
   function edLayout(){ var iw=ED.iw, ih=ED.ih, aw=innerWidth, ah=innerHeight-64-150, st=$('edStage');
-    if(ED.photo){ var R=ED.dest==='story'?9/16:0.62, sw=Math.min(aw,ah*R); ED.sw=Math.max(80,Math.round(sw)); ED.sh=Math.round(ED.sw/R); ED.v={s:Math.max(ED.sw/iw,ED.sh/ih),x:0,y:0}; }
+    if(ED.photo){ var R=ED.dest==='story'?9/16:0.62, sw=Math.min(aw,ah*R); ED.sw=Math.max(80,Math.round(sw)); ED.sh=Math.round(ED.sw/R); ED.v={s:Math.max(ED.sw/iw,ED.sh/ih),x:0,y:0}; ED.full=false; var fb=$('edFitB'); if(fb) fb.textContent='Foto entera'; }
     else { var s=Math.min(aw/iw,ah/ih); ED.sw=Math.max(80,Math.round(iw*s)); ED.sh=Math.max(80,Math.round(ih*s)); }
     st.style.width=ED.sw+'px'; st.style.height=ED.sh+'px'; var c=$('edDraw'); c.width=ED.sw*2; c.height=ED.sh*2; if(ED.photo) edApplyV(); edRedraw(); }
+  function edFitToggle(){ if(!ED.photo||!ED.iw) return; ED.full=!ED.full; var cs=Math.max(ED.sw/ED.iw,ED.sh/ED.ih), ct=Math.min(ED.sw/ED.iw,ED.sh/ED.ih); ED.v={s:ED.full?ct:cs,x:0,y:0}; $('edFitB').textContent=ED.full?'Rellenar':'Foto entera'; edApplyV(); }
   function edDestUi(){ $('edBInst').classList.toggle('on',ED.dest==='inst'); $('edBStory').classList.toggle('on',ED.dest==='story'); $('edNext').textContent=ED.dest==='story'?'Siguiente · Historia ➜':ED.dest==='anon'?'Siguiente ➜':'Siguiente · Instante ➜'; }
   function edRedraw(){ var c=$('edDraw'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); x.lineCap='round'; x.lineJoin='round'; ED.strokes.concat(ED.cur?[ED.cur]:[]).forEach(function(s){ if(!s.p.length) return; x.strokeStyle=s.c; x.lineWidth=s.w*2; x.beginPath(); x.moveTo(s.p[0][0]*2,s.p[0][1]*2); if(s.p.length===1) x.lineTo(s.p[0][0]*2+.1,s.p[0][1]*2); for(var i=1;i<s.p.length;i++) x.lineTo(s.p[i][0]*2,s.p[i][1]*2); x.stroke(); }); }
   function edAdd(kind,text,col){ var it={k:kind,t:text,c:col||'#ffffff',x:.5,y:.45,sz:1,r:0,el:null}; var base=kind==='emo'?64:kind==='txt'?34:20; it.fs=base; var e=document.createElement('div'); e.className='edIt '+kind; e.textContent=text; e.style.fontSize=base+'px'; if(kind==='txt'){ e.style.color=col; } it.el=e; edPos(it); $('edItems').appendChild(e); ED.items.push(it); ED.last=it; edDrag(it); }
@@ -4127,11 +4128,11 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     st.addEventListener('pointerup',end); st.addEventListener('pointercancel',end); })();
   (function(){ var st=$('edStage'), P={}, d0=0, s0=1;
     function n(){ return Object.keys(P).length; } function dist(){ var k=Object.keys(P), a=P[k[0]], b=P[k[1]]; return Math.hypot(a.x-b.x,a.y-b.y)||1; }
-    st.addEventListener('pointerdown',function(ev){ if(!ED.photo||ED.draw||!ED.v||(ev.target.closest&&ev.target.closest('.edIt'))) return; P[ev.pointerId]={x:ev.clientX,y:ev.clientY}; try{ st.setPointerCapture(ev.pointerId); }catch(e){} if(n()===2){ d0=dist(); s0=ED.v.s; } ev.preventDefault(); });
+    st.addEventListener('pointerdown',function(ev){ if(!ED.photo||ED.draw||!ED.v||(ev.target.closest&&ev.target.closest('.edIt,#edFitB'))) return; P[ev.pointerId]={x:ev.clientX,y:ev.clientY}; try{ st.setPointerCapture(ev.pointerId); }catch(e){} if(n()===2){ d0=dist(); s0=ED.v.s; } ev.preventDefault(); });
     st.addEventListener('pointermove',function(ev){ var p=P[ev.pointerId]; if(!p||!ED.v) return; if(n()===1){ ED.v.x+=ev.clientX-p.x; ED.v.y+=ev.clientY-p.y; } p.x=ev.clientX; p.y=ev.clientY; if(n()>=2&&d0>0) ED.v.s=s0*dist()/d0; edApplyV(); });
     function up(ev){ delete P[ev.pointerId]; d0=0; } st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
     st.addEventListener('wheel',function(ev){ if(!ED.photo||!ED.v) return; ev.preventDefault(); ED.v.s*=ev.deltaY<0?1.08:0.92; edApplyV(); },{passive:false});
-    st.addEventListener('dblclick',function(){ if(ED.photo&&ED.iw) edLayout(); }); })();
+    st.addEventListener('dblclick',function(){ if(ED.photo&&ED.iw){ ED.full=false; $('edFitB').textContent='Foto entera'; edLayout(); } }); $('edFitB').addEventListener('click',function(ev){ ev.stopPropagation(); edFitToggle(); }); })();
   function edPanel(kind){ var p=$('edPanel'); p.textContent=''; p.classList.remove('hidden'); ED.draw=false; $('edDraw').classList.remove('on'); $('edDrawBar').classList.add('hidden');
     function done(){ p.classList.add('hidden'); p.textContent=''; }
     if(kind==='txt'){ var inp=document.createElement('input'); inp.maxLength=40; inp.placeholder='Escribe algo…'; var col=ED_COLS[0], row=document.createElement('div'); row.className='edCols'; ED_COLS.forEach(function(c){ var d=document.createElement('button'); d.type='button'; d.className='edCol'; d.style.background=c; d.addEventListener('click',function(){ col=c; inp.style.color=c; }); row.appendChild(d); }); var ok=document.createElement('button'); ok.type='button'; ok.className='main'; ok.textContent='Añadir texto'; ok.addEventListener('click',function(){ var v=inp.value.trim(); if(v) edAdd('txt',v,col); done(); }); inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter') ok.click(); }); p.appendChild(inp); p.appendChild(row); p.appendChild(ok); setTimeout(function(){ try{ inp.focus(); }catch(e){} },80); }
