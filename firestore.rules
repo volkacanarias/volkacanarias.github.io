@@ -44,6 +44,9 @@ service cloud.firestore {
         && (!('dts' in request.resource.data) || request.resource.data.dts is number);
       allow delete: if admin();
     }
+    match /meta/quiet {
+      allow read: if signedIn();
+    }
     match /meta/support {
       allow read: if signedIn();
     }

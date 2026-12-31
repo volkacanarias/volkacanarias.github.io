@@ -183,6 +183,10 @@ async function build(now) {
     S, hrsAvg, hrsToday, peakH, dowAvg, hrsDow: hrsDowA, hrsDowN, ret: { d1, d7 }, funnel, segs, sources, ins, retos
   };
   await db.doc('statsapp/live').set(live);
+  try { // horas de menos uso (solo horas, sin datos de personas) para que el baifo se asome entonces
+    const cand = []; for (let h = 9; h <= 23; h++) cand.push({ h, v: +hrsAvg[h] || 0 }); cand.sort((x, y) => x.v - y.v);
+    await db.doc('meta/quiet').set({ ts: now, q: cand.slice(0, 6).map((x) => x.h).sort((x, y) => x - y) });
+  } catch (e) { console.log('quiet:', e.message); }
   console.log('Estadisticas listas:', P.length, 'usuarios,', sources.length, 'fuentes,', ins.length, 'consejos');
 }
 
