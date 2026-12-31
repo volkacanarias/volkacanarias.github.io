@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b569">
+<meta name="volka-build" content="b570">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1760,6 +1760,10 @@ window.VBRS=(function(b){var sys=' Y en los ajustes del móvil: Aplicaciones →
   var wrapOn=function(proto){ var o=proto&&proto.onSnapshot; if(typeof o!=='function'||o.__rd) return; var w=function(){ var a=Array.prototype.slice.call(arguments), key=keyOf(this); try{ for(var i=0;i<a.length;i++){ var x=a[i]; if(typeof x==='function'){ a[i]=(function(f){ return function(sn){ tally(key,sn); return f.apply(this,arguments); }; })(x); break; } if(x&&typeof x==='object'&&typeof x.next==='function'){ var y=Object.assign({},x); y.next=(function(f,own){ return function(sn){ tally(key,sn); return f.apply(own,arguments); }; })(x.next,x); a[i]=y; break; } } }catch(e){} return o.apply(this,a); }; w.__rd=1; proto.onSnapshot=w; };
   wrapOn(FS2.Query.prototype); wrapOn(FS2.DocumentReference.prototype);
   var flushRD=function(){ try{ if(!RDn) return; var u=firebase.auth().currentUser; if(!u) return; var dd=new Date(), day=dd.getFullYear()+('0'+(dd.getMonth()+1)).slice(-2)+('0'+dd.getDate()).slice(-2), c={}; Object.keys(RD).forEach(function(k){ c[k]=FS2.FieldValue.increment(RD[k]); }); RD={}; RDn=0; fdb.doc('rdstat/'+u.uid+'_'+day).set({uid:u.uid,day:day,ts:Date.now(),c:c},{merge:true}).catch(function(){}); }catch(e){} };
+  /* al salir de la app se pausan los vídeos y audios; al volver se reanudan */
+  (function(){ var held=[]; function pauseAll(){ held=[]; try{ [].slice.call(document.querySelectorAll('video,audio')).forEach(function(m){ if(!m.paused&&!m.ended){ held.push(m); try{ m.pause(); }catch(e){} } }); }catch(e){} }
+   function resumeAll(){ var l=held; held=[]; l.forEach(function(m){ try{ if(document.body.contains(m)&&m.paused&&!m.ended){ var p=m.play(); if(p&&p.catch) p.catch(function(){}); } }catch(e){} }); }
+   document.addEventListener('visibilitychange',function(){ if(document.hidden) pauseAll(); else resumeAll(); }); window.addEventListener('pagehide',pauseAll); })();
   setInterval(flushRD,600000); document.addEventListener('visibilitychange',function(){ if(document.hidden) flushRD(); });
  }catch(e){} return fdb;})();return p;}
 window.claude={use:async function(n){try{if(n==='db')return await boot();if(n==='user'){await boot();return{id:async function(){return firebase.auth().currentUser.uid},can:async function(){return true}};}}catch(e){}return null;}};})();
