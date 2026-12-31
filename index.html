@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b580">
+<meta name="volka-build" content="b581">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -6263,7 +6263,7 @@ function liveCleanup(){ var s=S; S=null; if(!s) return null; try{ if(s.sfuPc) s.
 /* ---------- EMITIR ---------- */
 function liveStart(ad,cont,st0){ var v=V(), db=DB(); if(S||!db||!me()) return; if(!v.ageOk()){ alert('Confirma que tienes 18 años o más para emitir en directo.'); return; }
   if(!navigator.mediaDevices||!window.RTCPeerConnection){ alert('Tu navegador no permite directos.'); return; }
-  if(!cont&&!confirm(ad?'¿Empezar un directo en el +18?\n\nTu cámara puede mostrar quién eres. Tu nombre saldrá como tu animal, pero la imagen la ve todo el mundo.\nHasta '+MAXV+' personas pueden verte y chatear. No se graba nada.':'¿Empezar un directo?\n\nHasta '+MAXV+' personas podrán verte y chatear contigo. Otra persona puede pedir unirse y aparecer a pantalla dividida. No se graba nada.')) return;
+  if(!cont&&!confirm(ad?'¿Empezar un directo en el +18?\n\nTu cámara puede mostrar quién eres. Tu nombre saldrá como tu animal, pero la imagen la ve todo el mundo.\nMucha gente puede verte y chatear. No se graba nada.':'¿Empezar un directo?\n\nMucha gente podrá verte y chatear contigo. Otra persona puede pedir unirse y aparecer a pantalla dividida. No se graba nada.')) return;
   var s=S=newS(me(),ad,'host');
   Promise.all([media(),v.callCfg(!!ad)]).then(function(r){ if(S!==s){ r[0].getTracks().forEach(function(t){ t.stop(); }); return; } s.stream=r[0]; var now=Date.now(); s.st=st0||now; return sfuPublish(s).then(function(x){ return x; },function(){ return ''; }).then(function(sid){ if(S!==s) return; var d={uid:s.id,name:whoIs(me(),!!ad).slice(0,40),ad:!!ad,ts:s.st,hb:Date.now()}; if(sid) d.sf=sid; return db.doc('lives/'+s.id).set(d); }); })
   .then(function(){ if(S!==s) return; hostUI(); lvMark(ad,s.st); s.mk=setInterval(function(){ if(S!==s){ clearInterval(s.mk); return; } lvMark(ad,s.st); },4000); },function(e){ var m=(e&&e.message==='noturn'&&ad)?'Los directos del +18 usan un servidor seguro que oculta tu conexión, y aún no está disponible. Inténtalo más tarde.':'No se ha podido iniciar el directo. Revisa los permisos de cámara y micrófono.'; liveCleanup(); alert(m); }); }
