@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b577">
+<meta name="volka-build" content="b578">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -6112,7 +6112,7 @@ function iceListen(){ var s=S; return DB().collection('lives/'+s.id+'/ice').wher
 function flush(pend,from,P){ var keep=[]; (pend[from]||[]).forEach(function(c){ if(!c._s||c._s===P.ts) P.pc.addIceCandidate(c).catch(function(){}); else if(c._s>P.ts) keep.push(c); }); pend[from]=keep; }
 function capBitrate(pc){ try{ pc.getSenders().forEach(function(s){ if(!s.track||s.track.kind!=='video') return; var pr=s.getParameters(); if(!pr.encodings||!pr.encodings.length) pr.encodings=[{}]; pr.encodings[0].maxBitrate=450000; s.setParameters(pr).catch(function(){}); }); }catch(e){} }
 /* publicar (host o invitado) */
-function startPub(){ var s=S, db=DB(); s.pubOn=true; s.pubU=db.collection('lives/'+s.id+'/sig').where('pub','==',me()).onSnapshot(function(sn){ sn.docChanges().forEach(function(ch){ if(ch.type==='removed'||S!==s||!s.pubOn) return; var x=ch.doc.data()||{}; if(!x.offer||x.answer||x.err||x.from===me()||typeof x.from!=='string') return; pubAnswer(ch.doc.ref,x); }); },function(){}); }
+function startPub(){ var s=S, db=DB(); s.pubOn=true; camWatch(s); s.pubU=db.collection('lives/'+s.id+'/sig').where('pub','==',me()).onSnapshot(function(sn){ sn.docChanges().forEach(function(ch){ if(ch.type==='removed'||S!==s||!s.pubOn) return; var x=ch.doc.data()||{}; if(!x.offer||x.answer||x.err||x.from===me()||typeof x.from!=='string') return; pubAnswer(ch.doc.ref,x); }); },function(){}); }
 function pubAnswer(ref,x){ var s=S, from=x.from; if(s.pubPeers[from]){ if(s.pubPeers[from].ts===x.ts) return; closePeer(s.pubPeers,from); }
   Object.keys(s.pubPeers).forEach(function(k){ var q=s.pubPeers[k]; if(Date.now()-q.t0>20000&&!(q.pc&&q.pc.connectionState==='connected')) closePeer(s.pubPeers,k); });
   if(Object.keys(s.pubPeers).length>=MAXV){ ref.update({err:'full'}).catch(function(){}); return; }
@@ -6123,7 +6123,7 @@ function pubAnswer(ref,x){ var s=S, from=x.from; if(s.pubPeers[from]){ if(s.pubP
   pc.onconnectionstatechange=function(){ var st=pc.connectionState; if(st==='connected') capBitrate(pc); if(st==='failed'||st==='closed') drop(); else if(st==='disconnected') setTimeout(function(){ if(pc.connectionState!=='connected') drop(); },10000); };
   return pc.setRemoteDescription(x.offer).then(function(){ flush(s.pendP,from,P); return pc.createAnswer(); }).then(function(a){ return pc.setLocalDescription(a); }).then(function(){ return ref.update({answer:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}}); }); }).catch(function(){ if(s.pubPeers[from]===P) closePeer(s.pubPeers,from); }); }
 function closePeer(map,k){ var p=map[k]; if(!p) return; delete map[k]; try{ p.pc.close(); }catch(e){} }
-function stopPub(){ var s=S; if(!s) return; s.pubOn=false; try{ if(s.pubU) s.pubU(); }catch(e){} s.pubU=null; Object.keys(s.pubPeers).forEach(function(k){ closePeer(s.pubPeers,k); }); try{ if(s.stream) s.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} s.stream=null; }
+function stopPub(){ var s=S; if(!s) return; s.pubOn=false; try{ clearInterval(s.cw); s.cw=0; }catch(e){} try{ if(s.pubU) s.pubU(); }catch(e){} s.pubU=null; Object.keys(s.pubPeers).forEach(function(k){ closePeer(s.pubPeers,k); }); try{ if(s.stream) s.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} s.stream=null; }
 /* suscribirse a un emisor */
 function subscribe(pub,slot){ var s=S; if(!s||s.subs[pub]) return; var P={slot:slot,pub:pub,n:0,frames:0,ft:0}; s.subs[pub]=P; P.pane=addPane(slot,whoIs(pub,s.ad)); subTry(P);
   P.tm=setInterval(function(){ subTick(P); },1000); }
@@ -6170,11 +6170,18 @@ function chatUI(){ var s=S, list=$('lvC'), inp=$('lvIn'), last=0, arr=[]; functi
   function send(){ var t=inp.value.trim().slice(0,200); if(!t||Date.now()-last<1200) return; last=Date.now(); inp.value=''; DB().collection('lives/'+s.id+'/chat').add({uid:me(),name:whoIs(me(),s.ad).slice(0,40),text:t,ts:Date.now()}).catch(function(){ toast('No se pudo enviar'); }); }
   if(s.role!=='host') s.u.push(DB().doc('lives/'+s.id+'/kicks/'+me()).onSnapshot(function(d){ if(S!==s||!d.exists) return; liveLeave(); alert('El anfitrión te ha echado de este directo.'); },function(){}));
   heartsListen(); $('lvSd').addEventListener('click',send); inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } }); }
-function flip(){ var s=S; if(!s||!s.stream||s.fl) return; s.fl=1; var want=s.face==='environment'?'user':'environment';
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:want},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}}).then(function(ns){ var nt=ns.getVideoTracks()[0]; if(S!==s||!s.stream||!nt){ ns.getTracks().forEach(function(t){ t.stop(); }); s.fl=0; return; }
-    var old=s.stream.getVideoTracks()[0]; s.stream.addTrack(nt); if(old){ s.stream.removeTrack(old); old.stop(); }
-    Object.keys(s.pubPeers).forEach(function(f){ try{ s.pubPeers[f].pc.getSenders().forEach(function(x){ if(x.track&&x.track.kind==='video') x.replaceTrack(nt).catch(function(){}); }); }catch(e){} });
-    s.face=want; if(s.local){ s.local.v.srcObject=s.stream; s.local.v.style.transform=want==='user'?'scaleX(-1)':'none'; } s.fl=0; },function(){ s.fl=0; toast('No se pudo girar la cámara'); }); }
+function camGet(f,exact){ return navigator.mediaDevices.getUserMedia({video:{facingMode:exact?{exact:f}:{ideal:f},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}}); }
+function camApply(s,ns,face){ var nt=ns.getVideoTracks()[0]; if(S!==s||!s.stream||!nt){ ns.getTracks().forEach(function(t){ t.stop(); }); s.fl=0; return false; }
+  s.stream.getVideoTracks().forEach(function(o){ try{ o.stop(); }catch(e){} s.stream.removeTrack(o); }); s.stream.addTrack(nt);
+  Object.keys(s.pubPeers).forEach(function(f){ try{ s.pubPeers[f].pc.getSenders().forEach(function(x){ if(x.track===null||x.track&&x.track.kind==='video') x.replaceTrack(nt).catch(function(){}); }); }catch(e){} });
+  s.face=face; if(s.local){ s.local.v.srcObject=s.stream; s.local.v.style.transform=face==='user'?'scaleX(-1)':'none'; try{ s.local.v.play(); }catch(e){} } s.fl=0; return true; }
+/* girar cámara: en muchos móviles Android hay que soltar la cámara actual antes de abrir la otra; si falla, se recupera la anterior para no dejar la imagen negra */
+function flip(){ var s=S; if(!s||!s.stream||s.fl) return; s.fl=1; var want=s.face==='environment'?'user':'environment', cur=s.face||'user';
+  s.stream.getVideoTracks().forEach(function(o){ try{ o.stop(); }catch(e){} });
+  camGet(want,true).catch(function(){ return camGet(want,false); }).then(function(ns){ camApply(s,ns,want); }).catch(function(){
+    return camGet(cur,false).then(function(ns){ camApply(s,ns,cur); toast('Tu móvil no permite girar la cámara'); },function(){ s.fl=0; toast('No se pudo girar la cámara'); }); }); }
+/* si la cámara se corta sola (otra app, bloqueo, etc.) se vuelve a abrir para que los espectadores no se queden con imagen negra */
+function camWatch(s){ if(s.cw) return; s.cw=setInterval(function(){ if(S!==s||!s.stream){ clearInterval(s.cw); s.cw=0; return; } if(s.fl||document.hidden) return; var t=s.stream.getVideoTracks()[0]; if(t&&t.readyState==='live') return; s.fl=1; camGet(s.face||'user',false).then(function(ns){ camApply(s,ns,s.face||'user'); },function(){ s.fl=0; }); },3000); }
 function media(){ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}}); }
 function localPane(slot){ var s=S; var pn=addPane(slot,'Tú'); pn.v.muted=true; pn.v.srcObject=s.stream; pn.v.style.transform='scaleX(-1)'; pn.v.play&&pn.v.play().catch(function(){}); s.local=pn; var fb=el('button','lvpb'); fb.type='button'; fb.setAttribute('aria-label','Girar cámara'); fb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a8 8 0 0 1 13.5-3L20 7.5"/><path d="M20 3v4.5h-4.5"/><path d="M20 16a8 8 0 0 1-13.5 3L4 16.5"/><path d="M4 21v-4.5h4.5"/></svg>'; fb.style.cssText='top:'+(slot===0?'66px':'10px')+';right:auto;left:10px;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center'; fb.addEventListener('click',flip); pn.p.appendChild(fb);
   var mb=el('button','lvpb'); mb.type='button'; mb.setAttribute('aria-label','Silenciar micrófono'); var MIC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>', MUTE=MIC+'<path d="M4 4l16 16"/></svg>'; MIC+='</svg>'; mb.innerHTML=MIC; mb.style.cssText='top:'+(slot===0?'66px':'10px')+';right:auto;left:60px;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center';
