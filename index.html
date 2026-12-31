@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b575">
+<meta name="volka-build" content="b577">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5939,7 +5939,7 @@ function openGame(){ if(OV) return; css(); init();
  var bn=document.createElement('div'); bn.id='fbBn'; bn.innerHTML='<span></span>'; OV.appendChild(bn); var bnT=0;
  function say(t,k,ms){ bn.className=k||''; bn.firstChild.textContent=t; bn.style.opacity=1; clearTimeout(bnT); bnT=setTimeout(function(){ bn.style.opacity=0; },ms||2200); }
  var TOMB={}; try{ var vk0=window.__vk, db0=vk0&&vk0.db&&vk0.db(), me0=vk0&&vk0.me&&vk0.me(); if(db0){ db0.collection('gamescores').orderBy('score','desc').limit(40).get().then(function(sn){ sn.forEach(function(d){ var v=d.data()||{}, s=v.score|0; if(s<1||s>500) return; (TOMB[s]=TOMB[s]||[]).push({uid:v.uid,own:v.uid===me0,name:(vk0.nameOf&&vk0.nameOf(v.uid))||'Alguien'}); }); },function(){}); } }catch(e){}
- var hint=document.createElement('div'); hint.id='fbHint'; hint.innerHTML='EL BAIFO VOLADOR<small>Toca para saltar · esquiva los órganos</small>'; OV.appendChild(hint);
+ var hint=document.createElement('div'); hint.id='fbHint'; hint.innerHTML='EL BAIFO VOLADOR<small>Toca para saltar · esquiva la lava</small>'; OV.appendChild(hint);
  var bx=document.createElement('button'); bx.id='fbX'; bx.type='button'; bx.textContent='✕'; bx.setAttribute('aria-label','Salir'); OV.appendChild(bx);
  document.body.appendChild(OV); var prevOv=document.body.style.overflow; document.body.style.overflow='hidden';
  requestAnimationFrame(function(){ requestAnimationFrame(function(){ OV.style.clipPath='circle('+Math.hypot(innerWidth,innerHeight)+'px at '+ox+'px '+oy+'px)'; }); });
@@ -5965,8 +5965,8 @@ function openGame(){ if(OV) return; css(); init();
   var fo=Math.floor(st.scroll*0.12)%G.tw; if(BF) x.globalAlpha=0.45; x.drawImage(G.far,-fo,0); x.drawImage(G.far,G.tw-fo,0); x.globalAlpha=1;
   var co=Math.floor(st.scroll*0.3)%G.cw; x.drawImage(G.clouds,-co,0); x.drawImage(G.clouds,G.cw-co,0);
   var to=Math.floor(st.scroll*0.55)%G.cw; x.drawImage(G.trees,-to,0); x.drawImage(G.trees,G.cw-to,0);
-  if(BF&&st.mode!=='foto'){ var P0=G.W+40, LY=[[0.25,1.5,0.55,2,1],[0.42,2,0.8,3,1],[0.6,2,1,2,0]], sm0=x.imageSmoothingEnabled; x.imageSmoothingEnabled=false;
-    LY.forEach(function(L){ for(var lk=Math.max(0,st.sc-6);lk<=st.sc+16;lk++){ if(lk%L[3]!==L[4]) continue; var lx=PX+((P0+84*lk-st.ps)-PX)*L[0], sp=BF.sprite(PK(lk)), w=Math.round(sp.width*L[1]), hh=Math.round(sp.height*L[1]); if(lx<-w||lx>G.W+w) continue; x.globalAlpha=L[2]; x.drawImage(sp,Math.round(lx-w/2),G.GY-hh+1,w,hh); } }); x.globalAlpha=1; x.imageSmoothingEnabled=sm0; }
+  if(BF&&st.mode!=='foto'){ var P0=G.W+40, LY=[[0.3,1.5,0.6],[0.45,2,0.85],[0.6,2,1]], sm0=x.imageSmoothingEnabled; x.imageSmoothingEnabled=false;
+    for(var ly=0;ly<3;ly++) for(var lk=Math.max(0,st.sc-8);lk<=st.sc+18;lk++){ if(lk%3!==ly) continue; var pq=BF.places[PK(lk)]; if(!pq.show) continue; var L=LY[ly], lx=PX+((P0+84*lk-st.ps)-PX)*L[0], sp=BF.sprite(PK(lk)), sc2=L[1]*('BWZHLGSA'.indexOf(pq.t)>=0?0.72:1), w=Math.round(sp.width*sc2), hh=Math.round(sp.height*sc2); if(lx<-w||lx>G.W+w) continue; x.globalAlpha=L[2]; x.drawImage(sp,Math.round(lx-w/2),G.GY-hh+1,w,hh); } x.globalAlpha=1; x.imageSmoothingEnabled=sm0; }
   st.pipes.forEach(function(p){ var px=Math.round(p.x); PCOL=null; if(BF){ var hu=HUES[BF.places[PK(p.idx)].i%8]; PCOL=['hsl('+hu+',55%,26%)','hsl('+hu+',60%,36%)','hsl('+hu+',65%,47%)','hsl('+hu+',90%,58%)','hsl('+hu+',95%,75%)']; } col(x,px,0,Math.round(p.g-GAP/2),true,G); col(x,px,Math.round(p.g+GAP/2),Math.round(G.GY-(p.g+GAP/2)),false,G); });
   if(BF&&st.mode!=='foto'){ st.pipes.forEach(function(p){ var tb=TOMB[p.idx]; if(!tb) return; tb.slice(0,3).forEach(function(q,j){ var sp=BF.tomb(q.own), W=Math.round(sp.width*1.6), H=Math.round(sp.height*1.6), tx=Math.round(p.x-16-j*20), ty=G.GY-H+1;
       if(!q.im&&!q.tr&&st.t%45===0){ q.tr=1; try{ var s=window.__vk.pav(q.uid); if(s&&typeof s==='string'&&s.length<40000){ var im=new Image(); im.onload=function(){ q.im=im; }; im.src=s; } else q.tr=0; }catch(e){ q.tr=0; } }

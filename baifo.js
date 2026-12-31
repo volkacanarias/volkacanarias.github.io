@@ -24,6 +24,8 @@ var RAW=[
 var PL=[]; RAW.forEach(function(s,i){ var L=s.split('|'); ISL[i].c=L.length; L.forEach(function(q){ var t=q.charAt(0), n=q.slice(2); PL.push({t:t,n:n,i:i}); }); });
 while(PL.length<300){ var l=PL[PL.length-1]; PL.push({t:'V',n:'Mar de Canarias',i:7}); }
 PL.length=300;
+/* qué lugares se dibujan al fondo: siempre los emblemáticos; de los genéricos solo algunos, sin repetir tipo seguido, y plantas solo donde son típicas */
+(function(){ var strong='VRDFKQSAGEOMXWZ', flora={T:[2,4],N:[0,1,3,4],L:[1,2,3]}, prev=''; PL.forEach(function(q,k){ var sh=false; if(strong.indexOf(q.t)>=0) sh=true; else if(flora[q.t]) sh=flora[q.t].indexOf(q.i)>=0&&hash(q.n)%2===0&&prev!==q.t; else sh=hash(q.n)%3===0&&prev!==q.t; if(q.t==='Z'&&prev==='Z') sh=hash(q.n)%2===0; q.show=sh; if(sh) prev=q.t; }); })();
 function mk(w,h,fn){ var c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h); return c; }
 function R(x,a,b,w,h,col){ x.fillStyle=col; x.fillRect(a|0,b|0,w|0,h|0); }
 function rnd(seed){ var s=seed*9301+49297; return function(){ s=(s*9301+49297)%233280; return s/233280; }; }
