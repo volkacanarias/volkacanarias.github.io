@@ -16,6 +16,5 @@ const db = admin.firestore();
     const ice = await d.ref.collection('ice').get();
     console.log('LIVE', d.id.slice(0, 6), 'keys', Object.keys(x).join(','), 'ageMin', x.ts ? Math.round((Date.now() - x.ts) / 60000) : '?', 'end', x.end || x.ended || '', 'sig', sig.size, 'off', off, 'ans', ans, 'err', err, 'ice', ice.size, 'sigAges', ages.slice(0, 8).join('/'));
   }
-  const tu = await db.collection('turnuse').orderBy('ts', 'desc').limit(5).get();
-  console.log('turnuse recent', tu.size, tu.docs.map((q) => q.data().n).join(','));
+  for (const d of ls.docs) { const x = d.data(); const v = await d.ref.collection('viewers').get(); const arr = []; v.forEach((q) => { const y = q.data(); arr.push((y.on ? 'on' : 'off') + ':' + Math.round((Date.now() - (y.hb || 0)) / 1000) + 's'); }); const rq = await d.ref.collection('req').get(); const ch = await d.ref.collection('chat').orderBy('ts', 'desc').limit(1).get(); console.log('DET', d.id.slice(0, 6), 'hbAge', Math.round((Date.now() - x.hb) / 1000), 's tsAge', Math.round((Date.now() - x.ts) / 1000), 's viewers', arr.join(','), 'req', rq.size, 'lastChatAge', ch.size ? Math.round((Date.now() - ch.docs[0].data().ts) / 1000) : '-'); }
 })().catch((e) => { console.error(e.message); });
