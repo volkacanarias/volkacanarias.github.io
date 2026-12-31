@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b567">
+<meta name="volka-build" content="b569">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -5896,6 +5896,7 @@ function css(){ if(document.getElementById('fbCss')) return; var st=document.cre
 '#fbP .sc{font:900 46px/1 "Courier New",monospace;color:#c8f23a;text-shadow:3px 3px 0 #000}#fbP .bs{font-size:13px;color:#ffd9a8;margin:6px 0 12px;font-weight:700}'+
 '#fbP .rk{display:flex;flex-direction:column;gap:5px;margin:8px 0 14px;text-align:left}#fbP .rw{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#2a2147;font-size:14px;font-weight:700}#fbP .rw.me{background:#c8f23a;color:#10130A}'+
 '#fbP .rw .n{width:22px;text-align:center;color:#ffd9a8;font-weight:900}#fbP .rw.me .n{color:#10130A}#fbP .rw .av{width:28px;height:28px;border-radius:0;flex:none;overflow:hidden;font-size:.8rem;display:flex;align-items:center;justify-content:center;background:#c8f23a;color:#10130A}#fbP .rw .av img{width:100%;height:100%;object-fit:cover;image-rendering:auto}'+
+'#fbBn{position:absolute;top:calc(112px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s}#fbBn span{display:inline-block;max-width:92%;padding:7px 12px;background:rgba(10,8,24,.72);font:900 13px/1.25 "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000}#fbBn.t span{color:#ffd9a8}#fbBn.i span{color:#c8f23a}'+
 '#fbP .rw .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fbP .rw .p{font-weight:900}'+
 '#fbP #fbSh{width:100%;margin-bottom:14px}#fbP .bt{display:flex;gap:10px}#fbP button.b{flex:1;border:0;padding:12px 6px;font:900 15px "Courier New",monospace;cursor:pointer;background:#c8f23a;color:#10130A;box-shadow:0 0 0 3px #000,3px 3px 0 3px #000}#fbP button.b.s{background:#ffd9a8}';
  document.head.appendChild(st); }
@@ -5929,6 +5930,10 @@ function openGame(){ if(OV) return; css(); init();
  var nm=document.getElementById('navMe'), rc=nm?nm.getBoundingClientRect():{left:innerWidth/2,top:innerHeight-30,width:0,height:0}, ox=rc.left+rc.width/2, oy=rc.top+rc.height/2;
  OV=document.createElement('div'); OV.id='fbOv'; OV.style.clipPath='circle(0px at '+ox+'px '+oy+'px)';
  var cv=document.createElement('canvas'); cv.width=G.W; cv.height=G.H; OV.appendChild(cv);
+ if(!window.__BAIFO&&!window.__bfLd){ window.__bfLd=1; try{ var bs=document.createElement('script'); bs.src='baifo.js?v='+((document.querySelector('meta[name="volka-build"]')||{}).content||'1'); document.head.appendChild(bs); }catch(e){} }
+ var bn=document.createElement('div'); bn.id='fbBn'; bn.innerHTML='<span></span>'; OV.appendChild(bn); var bnT=0;
+ function say(t,k,ms){ bn.className=k||''; bn.firstChild.textContent=t; bn.style.opacity=1; clearTimeout(bnT); bnT=setTimeout(function(){ bn.style.opacity=0; },ms||2200); }
+ var TOMB={}; try{ var vk0=window.__vk, db0=vk0&&vk0.db&&vk0.db(), me0=vk0&&vk0.me&&vk0.me(); if(db0){ db0.collection('gamescores').orderBy('score','desc').limit(40).get().then(function(sn){ sn.forEach(function(d){ var v=d.data()||{}, s=v.score|0; if(s<1||s>300) return; (TOMB[s]=TOMB[s]||[]).push({uid:v.uid,own:v.uid===me0,name:(vk0.nameOf&&vk0.nameOf(v.uid))||'Alguien'}); }); },function(){}); } }catch(e){}
  var hint=document.createElement('div'); hint.id='fbHint'; hint.innerHTML='EL BAIFO VOLADOR<small>Toca para saltar · esquiva los órganos</small>'; OV.appendChild(hint);
  var bx=document.createElement('button'); bx.id='fbX'; bx.type='button'; bx.textContent='✕'; bx.setAttribute('aria-label','Salir'); OV.appendChild(bx);
  document.body.appendChild(OV); var prevOv=document.body.style.overflow; document.body.style.overflow='hidden';
@@ -5936,23 +5941,27 @@ function openGame(){ if(OV) return; css(); init();
  var x=cv.getContext('2d'); x.imageSmoothingEnabled=false;
  var st={mode:'ready',y:G.H*0.42,vy:0,sc:0,t:0,scroll:0,pipes:[],parts:[],flash:0,dead:0,acc:0,last:0,best:0,saved:false,raf:0,closing:false};
  var GAP=52, PW=18, PX=30, SPEED=0.85;
- function addPipe(px){ var min=GAP/2+16, max=G.GY-GAP/2-16; st.pipes.push({x:px,g:min+Math.random()*(max-min),ok:false}); }
- function reset(){ st.mode='ready'; st.y=G.H*0.42; st.vy=0; st.sc=0; st.pipes=[]; st.parts=[]; st.flash=0; st.dead=0; st.saved=false; addPipe(G.W+40); addPipe(G.W+40+84); addPipe(G.W+40+168); hint.style.display=''; var p=document.getElementById('fbP'); if(p) p.remove(); }
+ function addPipe(px){ var min=GAP/2+16, max=G.GY-GAP/2-16; st.pipes.push({x:px,g:min+Math.random()*(max-min),ok:false,idx:st.ni++}); }
+ function reset(){ st.mode='ready'; st.ni=0; st.ps=0; st.skyI=0; st.skyP=0; st.skyF=1; st.y=G.H*0.42; st.vy=0; st.sc=0; st.pipes=[]; bn.style.opacity=0; st.parts=[]; st.flash=0; st.dead=0; st.saved=false; addPipe(G.W+40); addPipe(G.W+40+84); addPipe(G.W+40+168); hint.style.display=''; var p=document.getElementById('fbP'); if(p) p.remove(); }
  function flap(){ if(st.closing) return; if(st.mode==='ready'){ st.mode='play'; hint.style.display='none'; } if(st.mode!=='play') return; st.vy=-2.3; st.parts.push({x:PX+2,y:st.y+8,l:14}); if(window.volkaSfx) window.volkaSfx('flap'); }
  function die(){ if(st.mode!=='play') return; st.mode='dead'; st.flash=7; st.dead=Date.now(); if(window.volkaSfx) window.volkaSfx('hit'); if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){} setTimeout(over,650); }
+ function onPass(p){ var B=window.__BAIFO; if(!B) return; var k=Math.min(299,p.idx), pl=B.places[k], isl=B.islands[pl.i], prev=k>0?B.places[k-1].i:-1; if(pl.i!==prev&&k>0) say('✈️ Llegas a '+isl.n,'i',2800); else say('📍 #'+(k+1)+' '+pl.n+' · '+isl.n,'',1900); }
  function step(){ st.t++; if(st.mode==='ready'){ st.y=G.H*0.42+Math.sin(st.t/9)*3; st.scroll+=SPEED*0.5; return; }
   if(st.mode==='dead'){ st.vy=Math.min(st.vy+0.2,3.6); if(st.y<G.GY-12) st.y+=st.vy; return; }
-  st.scroll+=SPEED; st.vy=Math.min(st.vy+0.13,3.2); st.y+=st.vy;
-  st.pipes.forEach(function(p){ p.x-=SPEED; if(!p.ok&&p.x+PW<PX){ p.ok=true; st.sc++; if(window.volkaSfx) window.volkaSfx('point'); } });
+  st.scroll+=SPEED; st.ps+=SPEED; st.vy=Math.min(st.vy+0.13,3.2); st.y+=st.vy;
+  st.pipes.forEach(function(p){ p.x-=SPEED; if(!p.ok&&p.x+PW<PX){ p.ok=true; st.sc++; if(window.volkaSfx) window.volkaSfx('point'); onPass(p); } var tb=TOMB[p.idx]; if(tb&&!p.tz&&p.x<PX+50&&p.x>PX){ p.tz=1; var nm=tb.slice(0,3).map(function(q){ return q.own?'Tú':q.name; }).join(' y '); say('🪦 '+(tb.length>1?nm+' cayeron aquí':(tb[0].own?'Aquí caíste tú':'Aquí cayó '+nm))+' · '+p.idx+' pts','t',2600); } });
   if(st.pipes.length&&st.pipes[0].x<-PW-4){ st.pipes.shift(); var lp=st.pipes[st.pipes.length-1]; addPipe(lp.x+84); }
   st.parts.forEach(function(p){ p.l--; p.x-=SPEED; }); st.parts=st.parts.filter(function(p){ return p.l>0; });
   var hx=PX+3,hy=st.y+2,hw=10,hh=9; if(hy+hh>=G.GY){ st.y=G.GY-hh-2; die(); return; } if(hy<0){ st.y=-2; st.vy=0; }
   for(var i=0;i<st.pipes.length;i++){ var p=st.pipes[i]; if(hx+hw>p.x+1&&hx<p.x+PW-1){ if(hy<p.g-GAP/2||hy+hh>p.g+GAP/2){ die(); return; } } } }
- function draw(){ x.drawImage(G.sky,0,0);
-  var fo=Math.floor(st.scroll*0.12)%G.tw; x.drawImage(G.far,-fo,0); x.drawImage(G.far,G.tw-fo,0);
+ function draw(){ var BF=window.__BAIFO;
+  if(BF){ var ii=BF.places[Math.min(299,st.sc)].i; if(ii!==st.skyI){ st.skyP=st.skyI; st.skyI=ii; st.skyF=0; } if(st.skyF<1) st.skyF=Math.min(1,st.skyF+0.025); if(st.skyF<1){ x.drawImage(BF.sky(st.skyP,G.W,G.H,G.GY),0,0); x.globalAlpha=st.skyF; x.drawImage(BF.sky(st.skyI,G.W,G.H,G.GY),0,0); x.globalAlpha=1; } else x.drawImage(BF.sky(st.skyI,G.W,G.H,G.GY),0,0); } else x.drawImage(G.sky,0,0);
+  var fo=Math.floor(st.scroll*0.12)%G.tw; if(BF) x.globalAlpha=0.45; x.drawImage(G.far,-fo,0); x.drawImage(G.far,G.tw-fo,0); x.globalAlpha=1;
   var co=Math.floor(st.scroll*0.3)%G.cw; x.drawImage(G.clouds,-co,0); x.drawImage(G.clouds,G.cw-co,0);
   var to=Math.floor(st.scroll*0.55)%G.cw; x.drawImage(G.trees,-to,0); x.drawImage(G.trees,G.cw-to,0);
+  if(BF&&st.mode!=='foto'){ var P0=G.W+40, k0=Math.max(0,st.sc-2), k1=Math.min(299,st.sc+4); for(var lk=k0;lk<=k1;lk++){ var lx=PX+((P0+84*lk-st.ps)-PX)*0.6, sp=BF.sprite(lk); if(lx>-30&&lx<G.W+30) x.drawImage(sp,Math.round(lx-sp.width/2),G.GY-sp.height+1); } }
   st.pipes.forEach(function(p){ var px=Math.round(p.x); col(x,px,0,Math.round(p.g-GAP/2),true,G); col(x,px,Math.round(p.g+GAP/2),Math.round(G.GY-(p.g+GAP/2)),false,G); });
+  if(BF&&st.mode!=='foto'){ var tg={}; st.pipes.forEach(function(p){ var tb=TOMB[p.idx]; if(!tb) return; tb.slice(0,3).forEach(function(q,j){ var sp=BF.tomb(q.own); x.drawImage(sp,Math.round(p.x-13-j*12),G.GY-sp.height+1); }); }); }
   var go=Math.floor(st.scroll)%16; for(var gx=-go;gx<G.W;gx+=16){ x.drawImage(G.gtile,gx,G.GY); } for(var tx=0;tx<4;tx++){ var tp=((tx*53+7)*1-Math.floor(st.scroll))%(G.W+40); if(tp<-10) tp+=G.W+40; x.drawImage(G.tuft,tp,G.GY-3); }
   st.parts.forEach(function(p){ x.fillStyle='rgba(255,255,255,'+(p.l/14*.8)+')'; var s=p.l>8?3:2; x.fillRect(Math.round(p.x),Math.round(p.y),s,s); });
   var f=(st.vy<-0.3||st.mode==='ready'&&((st.t/8|0)%2))?0:1; x.drawImage(G.gf[f],PX-1,Math.round(st.y)-1);
