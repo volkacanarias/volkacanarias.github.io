@@ -52,12 +52,12 @@ jobs:
             }
             console.log('Avisos de prueba enviados:', ok);
           }
-          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['spp-','cruisepres'],['sprn-','cruisepres'],['planrem-','planrem'],['story','story'],['inst','inst'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adchat','adchat'],['adinst','adinst']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
+          function typeOf(tag) { tag = String(tag || ''); const p = [['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['spp-','cruisepres'],['sprn-','cruisepres'],['planrem-','planrem'],['story','story'],['inst','inst'],['newu-','newuser'],['help-','admrep'],['chat','tribu'],['bc-','volka'],['vk-','volka'],['quedada','quedada'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adchat','adchat'],['adinst','adinst']].find(z => tag.startsWith(z[0])); return p ? p[1] : 'other'; }
           function goOf(tag, from) { tag = String(tag || ''); if (tag.startsWith('dm-')) return 'dm:' + from; if (tag.startsWith('fire-')) return 'prof:' + from; if (tag.startsWith('sl-') || tag.startsWith('sc-')) return 'mystory'; if (tag.startsWith('story')) return 'home'; if (tag === 'inst') return 'inst'; if (tag === 'chat' || tag.startsWith('men-')) return 'tribu'; if (tag.startsWith('vk-')) return 'vk'; if (tag.startsWith('sp-') || tag.startsWith('evc-')) return 'cruising'; if (tag.startsWith('ev-')) return 'events'; if (tag === 'adinst' || tag.startsWith('ail-') || tag.startsWith('aic-')) return 'ad:feed'; if (tag.startsWith('adm-')) return 'ad:dm'; return ''; }
           function add(uid, title, body, tag, from, go) { (out[uid] = out[uid] || []).push({ title, body, tag, from: from || '', go: go || goOf(tag, from) }); }
           (async () => {
             if (process.env.PROBAR === 'true') { await probar(); return; }
-            console.log('Cartero v6: sin avisos de en línea ni de nuevos usuarios');
+            console.log('Cartero v7: nuevos usuarios con opción en ajustes; sin avisos de en línea');
             const metaRef = db.doc('meta/push');
             const meta = await metaRef.get();
             const now = Date.now();
@@ -258,6 +258,17 @@ jobs:
               for (const u of allUids) {
                 const o = inNew.filter(x => x.uid !== u); if (!o.length) continue;
                 add(u, o.length === 1 ? '📸 Nuevo instante en VOLKA' : '📸 ' + o.length + ' instantes nuevos en VOLKA', 'Míralos a pantalla completa', 'inst');
+              }
+            }
+            // usuarios nuevos (un aviso agrupado)
+            const usNew = (await db.collection('profiles').where('joined', '>', last).limit(100).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.name && x.vis === true && !x.bot && x.joined <= now + 600000);
+            if (usNew.length) {
+              await loadToks();
+              for (const u of allUids) {
+                const tk = tokSnap.docs.find(z => z.id === u); if (!tk || (tk.data().np || {}).newuser !== true) continue; // apagado por defecto
+                const o = usNew.filter(x => x.id !== u); if (!o.length) continue;
+                const one = o.length === 1 ? o[0] : null;
+                add(u, one ? '👋 ' + String(one.name).slice(0, 24) + ' se ha unido a VOLKA' : '👋 ' + o.length + ' personas nuevas en VOLKA', one ? 'Entra a saludar' : o.slice(0, 3).map(x => String(x.name).slice(0, 20)).join(', ') + (o.length > 3 ? ' y ' + (o.length - 3) + ' más' : ''), 'newu-' + now, one ? one.id : '', one ? 'prof:' + one.id : 'home');
               }
             }
             // avisos del administrador para todos

@@ -116,25 +116,25 @@ async function adminUid() {
   try { ADMIN_UID = (await admin.auth().getUserByEmail(mail)).uid; } catch (e) { console.log('admin uid', e.code || e.message); }
   return ADMIN_UID;
 }
-async function avisoAdmin(title, body, tag, go, exceptUid) {
+async function avisoAdmin(type, title, body, tag, go, exceptUid) {
   const uid = await adminUid(); if (!uid || (exceptUid && exceptUid === uid)) return;
   const t = await admin.firestore().doc('pushtokens/' + uid).get(); if (!t.exists) return;
-  const tok = (t.data() || {}).token; if (!tok) return;
+  const td = t.data() || {}, tok = td.token; if (!tok || (td.np && td.np[type] === false)) return;
   try { await admin.messaging().send({ token: tok, data: { title, body, tag, go }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } }); }
   catch (e) { console.log('aviso admin', e.code || e.message); }
 }
 const RG = 'europe-west1';
 exports.adminDenuncia = onDocumentCreated({ document: 'reports/{id}', region: RG }, async (ev) => {
   const x = ev.data.data() || {};
-  await avisoAdmin('🚩 Nueva denuncia', String(x.text || 'Hay una denuncia por revisar').slice(0, 100), 'adm-rep-' + ev.params.id, 'admin:reports', x.by);
+  await avisoAdmin('admrep', '🚩 Nueva denuncia', String(x.text || 'Hay una denuncia por revisar').slice(0, 100), 'adm-rep-' + ev.params.id, 'admin:reports', x.by);
 });
 exports.adminLugar = onDocumentCreated({ document: 'spotedits/{id}', region: RG }, async (ev) => {
   const x = ev.data.data() || {};
-  await avisoAdmin('✏️ Cambio de lugar sugerido', String(x.sname || 'Un lugar de cruising').slice(0, 80), 'adm-sp-' + ev.params.id, 'admin:spotedits', x.uid);
+  await avisoAdmin('admsug', '✏️ Cambio de lugar sugerido', String(x.sname || 'Un lugar de cruising').slice(0, 80), 'adm-sp-' + ev.params.id, 'admin:spotedits', x.uid);
 });
 exports.adminFotoProp = onDocumentCreated({ document: 'photoprops/{id}', region: RG }, async (ev) => {
   const x = ev.data.data() || {};
-  await avisoAdmin('📷 Foto propuesta', 'Hay una foto nueva para revisar', 'adm-ph-' + ev.params.id, 'admin:photoprops', x.uid);
+  await avisoAdmin('admsug', '📷 Foto propuesta', 'Hay una foto nueva para revisar', 'adm-ph-' + ev.params.id, 'admin:photoprops', x.uid);
 });
 exports.adminMedia = onDocumentCreated({ document: 'mediaidx/{id}', region: RG }, async (ev) => {
   const x = ev.data.data() || {};
@@ -142,7 +142,7 @@ exports.adminMedia = onDocumentCreated({ document: 'mediaidx/{id}', region: RG }
   const co = String(x.p || '').split('/')[0];
   const ORI = { dms: 'privado', adms: 'privado +18', chatmedia: 'chat público', achatmedia: 'chat anónimo', instmedia: 'instante', ainst: 'instante +18', stories: 'historia', albums: 'álbum', aalbums: 'álbum +18' };
   const vid = x.kind === 'vid' || x.kind === 'video';
-  await avisoAdmin((vid ? '🎥 Vídeo nuevo' : '🖼️ Foto nueva') + ' · ' + (ORI[co] || 'app'), 'Toca para revisarlo en el panel', 'adm-md-' + ev.params.id, 'admin:media', x.uid || x.by);
+  await avisoAdmin('admmed', (vid ? '🎥 Vídeo nuevo' : '🖼️ Foto nueva') + ' · ' + (ORI[co] || 'app'), 'Toca para revisarlo en el panel', 'adm-md-' + ev.params.id, 'admin:media', x.uid || x.by);
 });
 
 // Aviso a todos cuando alguien empieza un directo (solo directos normales, nunca +18)
@@ -158,7 +158,7 @@ exports.liveAviso = onDocumentCreated({ document: 'lives/{id}', region: 'europe-
   await lr.set({ ts: Date.now() });
   const name = String(x.name || 'Alguien').slice(0, 24);
   const snap = await db.collection('pushtokens').get();
-  const cand = snap.docs.filter((d) => d.id !== x.uid && d.data() && d.data().token && !(d.data().np && d.data().np.live === false) && (!adl || (d.data().np && d.data().np._ad === true)));
+  const cand = snap.docs.filter((d) => d.id !== x.uid && d.data() && d.data().token && !(d.data().np && d.data().np[adl ? 'adlive' : 'live'] === false) && (!adl || (d.data().np && d.data().np._ad === true)));
   console.log('liveAviso', { ad: adl, tokens: snap.size, candidatos: cand.length });
   if (!cand.length) return;
   const refs = cand.map((d) => db.doc('blocks/' + d.id + '_' + x.uid));
@@ -187,7 +187,7 @@ exports.planAviso = onSchedule({ schedule: 'every 5 minutes', region: 'europe-we
     const t = await db.doc('pushtokens/' + p.uid).get();
     const x = t.exists ? (t.data() || {}) : {};
     await d.ref.update({ cfpush: true }).catch(() => {});
-    if (!x.token || (x.np && (x.np._ad === false || x.np.plan === false))) continue;
+    if (!x.token || (x.np && (x.np._ad === false || x.np.cruisepres === false))) continue;
     try {
       await admin.messaging().send({ token: x.token, data: { title: '🤔 ¿Vas finalmente?', body: 'Tu «quizás» está a punto de empezar. Toca para confirmar.', tag: 'cf-' + d.id, go: 'cf' }, webpush: { headers: { Urgency: 'high', TTL: '1800' } } });
     } catch (e) { console.log('plan push', e.code || e.message); if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-registration-token') await t.ref.delete().catch(() => {}); }

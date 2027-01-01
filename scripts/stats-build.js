@@ -45,7 +45,7 @@ async function winback(now, list) {
   const ref = db.doc('statsapp/winback'), sn = await ref.get(), sent = sn.exists ? (sn.data() || {}) : {}; let n = 0;
   for (const p of list) {
     if (sent[p.id] || n >= 30) continue;
-    const t = await db.doc('pushtokens/' + p.id).get(); if (!t.exists || !t.data().token) continue;
+    const t = await db.doc('pushtokens/' + p.id).get(); if (!t.exists || !t.data().token || (t.data().np || {}).remind === false) continue;
     const nm = String(p.name || '').replace(/[^\p{L}\p{N} ._-]+/gu, '').slice(0, 20);
     try {
       await admin.messaging().send({ token: t.data().token, data: { title: (nm ? nm + ', t' : 'T') + 'e echamos de menos 💛', body: 'Llevas una semana sin entrar. Si no pasas hoy, tu perfil dejará de salir en las listas hasta que vuelvas. ¡Entra y vuelve a aparecer!', tag: 'winback', go: '' }, webpush: { headers: { Urgency: 'high', TTL: '28800' } } });

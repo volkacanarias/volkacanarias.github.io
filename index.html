@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b591">
+<meta name="volka-build" content="b592">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1116,7 +1116,8 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 .edChips{display:flex;flex-wrap:wrap;gap:8px}.edChips button{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:600;padding:9px 14px}
 #edDrawBar{position:absolute;left:0;right:0;bottom:130px;z-index:3;display:flex;justify-content:center;align-items:center;gap:12px}#edDrawBar.hidden{display:none}#edDrawCols{display:flex;gap:10px}
 #drawer .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#drawer .dgrid .main,#drawer .dgrid .contact{flex-direction:column;align-items:flex-start;justify-content:center;min-height:62px;margin:0}#drawer .dgrid .main.hidden{display:none!important}
-#npList{display:flex;flex-direction:column}.npr{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}.npr:first-child{border-top:0}.nph{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin:12px 2px 2px}.npr .ni{font-size:1.25rem;width:28px;text-align:center;flex:none}.npr .nt{flex:1;min-width:0;font-size:.9rem;font-weight:600;line-height:1.2}.npr .nt small{display:block;font-weight:400;font-size:.72rem;color:var(--mu);margin-top:1px}#npBox.off #npList{opacity:.4;pointer-events:none}
+#npList{display:flex;flex-direction:column}#npBox:not(.isadm) .npadm{display:none}
+#npOv{position:fixed;inset:0;z-index:3300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}#npOv .npc{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:24px;padding:22px 18px;width:100%;max-width:400px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:center;box-sizing:border-box}#npOv .npi{font-size:2.2rem;line-height:1}#npOv h2{margin:0;font-size:1.25rem}#npOv p{margin:0;font-size:.92rem;line-height:1.45}#npOv .npb{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);color:var(--fg);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;font:inherit;cursor:pointer}#npOv .npb.rec{border-color:#C8F23A}#npOv .ni{font-size:1.5rem;flex:none}#npOv .nt{font-weight:700;font-size:.95rem}#npOv .nt small{display:block;font-weight:400;font-size:.78rem;line-height:1.35;color:var(--mu);margin-top:3px}.npr{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}.npr:first-child{border-top:0}.nph{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin:12px 2px 2px}.npr .ni{font-size:1.25rem;width:28px;text-align:center;flex:none}.npr .nt{flex:1;min-width:0;font-size:.9rem;font-weight:600;line-height:1.2}.npr .nt small{display:block;font-weight:400;font-size:.72rem;color:var(--mu);margin-top:1px}#npBox.off #npList{opacity:.4;pointer-events:none}
 #drawer .dsec.dpage{display:none}#drawer .dsec.dpage.dact{display:flex}#drawer .dsec.dpage>h3.sec{display:none}
 #drawer.dsub #dHi,#drawer.dsub #pfSec,#drawer.dsub #dMenu{display:none!important}#drawer:not(.dsub) #dBack{display:none}
 #dMenu{background:var(--other);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -4640,20 +4641,39 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var hd=$('dmWho'); if(!hd) return; var box=hd.parentNode.parentNode; var b=document.createElement('div'); b.id='dmTech'; b.style.cssText='padding:6px 12px;font-size:.74rem;line-height:1.35;background:rgba(120,120,120,.14);border-top:1px dashed var(--line);opacity:.9;word-break:break-word'; b.textContent='🔧 Cargando datos técnicos…'; box.appendChild(b);
     db.doc('devinfo/'+uid).get().then(function(d){ if(dmUid!==uid) return; if(!d.exists){ b.textContent='🔧 Sin datos técnicos todavía (se guardan cuando abra la app actualizada). Solo lo ves tú.'; return; } var x=d.data()||{}, mins=Math.round((Date.now()-(x.ts||0))/60000), ago=mins<90?mins+' min':Math.round(mins/60)+' h'; b.textContent='🔧 '+x.t+' · dato de hace '+ago+' · solo lo ves tú'; },function(){ b.textContent='🔧 No se pudieron leer los datos técnicos.'; }); }
   /* preferencias de avisos */
-  var NP_TYPES=[['#','Personas'],['dm','💬','Mensajes privados','Cuando alguien te escribe'],['fire','🔥','Fuegos','Cuando te dan fuego'],['like','❤️','Me gusta','En tus historias e instantes'],['comment','🗨️','Comentarios','En tus historias e instantes'],['mention','📣','Menciones','Cuando alguien te nombra con @'],
+  var NP_TYPES=[['#','Personas'],['newuser','👋','Nuevo usuario registrado','Cuando alguien se une a VOLKA'],['dm','💬','Mensajes privados','Cuando alguien te escribe'],['call','📞','Llamadas y videollamadas','Cuando te llaman y tienes la app cerrada'],['fire','🔥','Fuegos','Cuando te dan fuego'],['like','❤️','Me gusta','En tus historias e instantes'],['comment','🗨️','Comentarios','En tus historias e instantes'],['mention','📣','Menciones','Cuando alguien te nombra con @'],
+    ['#','🔴 Directos'],['live','🔴','Directos','Cuando alguien empieza un directo'],['adlive','🕶️','Directos +18','Cuando empieza un directo en la zona +18'],
     ['#','📅 Planes'],['plan','📅','Tus planes','Respuestas y comentarios'],['newplan','🆕','Planes nuevos','Cuando alguien crea un plan'],['planrem','⏰','Recordatorio','2 h antes de los planes a los que vas'],
-    ['#','🔥 Cruising'],['cruise','🔥','Tus quedadas','Respuestas y comentarios'],['newcruise','📍','Quedadas y zonas nuevas','Nuevas quedadas y lugares de cruising'],['quedada','⏰','Quedada de tu isla','2 h antes de que empiece'],
+    ['#','🔥 Cruising'],['cruise','🔥','Tus quedadas','Respuestas y comentarios'],['newcruise','📍','Quedadas y zonas nuevas','Nuevas quedadas y lugares de cruising'],['quedada','⏰','Quedada de tu isla','2 h antes de que empiece'],['cruisepres','🚶','Gente en las zonas','Quién está o va a ir, y recordatorios de tus avisos'],
     ['#','🔞 Zona +18'],['adinst','🔞','Instantes +18 nuevos','Resumen de lo nuevo'],['adlike','❤️','Me gusta +18','En tus instantes +18'],['adcom','🗨️','Comentarios +18','En tus instantes +18'],['addm','🕶️','Privados +18','Cuando alguien te escribe en anónimo'],['adchat','💬','Chat +18','Mensajes del chat general +18'],
-    ['#','Comunidad'],['tribu','👥','La Tribu','Mensajes del chat general'],['story','📖','Historias nuevas','Cuando alguien sube una'],['inst','📸','Instantes nuevos','Resumen de lo nuevo'],['volka','📢','Novedades de VOLKA','Historias y anuncios del equipo']];
+    ['#','Comunidad'],['tribu','👥','La Tribu','Mensajes del chat general'],['story','📖','Historias nuevas','Cuando alguien sube una'],['inst','📸','Instantes nuevos','Resumen de lo nuevo'],['volka','📢','Novedades de VOLKA','Historias y anuncios del equipo'],['remind','💛','Te echamos de menos','Recordatorio si llevas una semana sin entrar'],
+    ['#','🛠️ Administrador',1],['admrep','🚩','Denuncias y ayuda','Denuncias nuevas y peticiones de ayuda',1],['admsug','✏️','Sugerencias','Cambios de lugares y fotos propuestas',1],['admmed','🖼️','Fotos y vídeos nuevos','Cada foto o vídeo que se sube, para revisarlo',1]];
   function npGet(){ var o={}; try{ o=JSON.parse(store('volka_np')||'{}')||{}; }catch(e){} return o; }
   function npPush(){ var o=npGet(); if(ageOk===true) o._ad=true; return o; }
-  function npOn(t){ return npGet()[t]!==false; }
+  /* avisos que empiezan apagados: solo llegan a quien los enciende */
+  var NP_OFF={newuser:1};
+  function npOn(t){ var v=npGet()[t]; return NP_OFF[t]?v===true:v!==false; }
+  function npSet(o,t,on){ if(on===!NP_OFF[t]) delete o[t]; else o[t]=on; }
+  var NP_LOW=['dm','call','addm','mention','planrem'], NP_MID=NP_LOW.concat(['fire','like','comment','live','plan','newplan','cruise','quedada','adlike','adcom','volka','remind']);
+  function npPreset(k){ var o=npGet(), L=k==='low'?NP_LOW:k==='mid'?NP_MID:null; NP_TYPES.forEach(function(t){ if(t[0]==='#'||t[4]) return; npSet(o,t[0],!L||L.indexOf(t[0])>=0); }); store('volka_np',JSON.stringify(o)); store('volka_npset','1'); document.querySelectorAll('#npList input[data-t]').forEach(function(c){ c.checked=npOn(c.getAttribute('data-t')); }); npSync(); }
+  /* al activar los avisos: elegir configuración inicial */
+  function npSetup(){ var old=$('npOv'); if(old) old.remove(); var o=document.createElement('div'); o.id='npOv'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Configuración de las notificaciones'); var c=document.createElement('div'); c.className='npc'; o.appendChild(c);
+    function add(tag,t,cl){ var e=document.createElement(tag); if(cl) e.className=cl; if(t) e.textContent=t; c.appendChild(e); return e; }
+    add('div','🔔','npi'); add('h2','Elige tu configuración inicial'); add('p','¿Cuántas notificaciones quieres recibir?');
+    [['low','🌙','Pocas notificaciones','Solo lo importante: mensajes privados, llamadas, menciones y recordatorios de tus planes'],['mid','👍','Las más comunes','Lo anterior y además fuegos, me gusta, comentarios, directos, planes y novedades'],['all','🔔','Todas las notificaciones','Todo lo que pasa en VOLKA, también el chat de La Tribu, historias, instantes y usuarios nuevos']].forEach(function(x){ var b=add('button','','npb'+(x[0]==='mid'?' rec':'')); b.type='button'; var i=document.createElement('span'); i.className='ni'; i.textContent=x[1]; var d=document.createElement('span'); d.className='nt'; d.textContent=x[2]; var m=document.createElement('small'); m.textContent=x[3]; d.appendChild(m); b.appendChild(i); b.appendChild(d);
+      b.addEventListener('click',function(){ npPreset(x[0]); c.textContent=''; add('div','✅','npi'); add('h2','¡Listo!'); add('p','Has elegido: '+x[2].toLowerCase()+'.'); add('p','Recuerda: puedes elegir qué notificaciones recibes cuando quieras, entrando en Ajustes ⚙️ › Notificaciones.'); var k=add('button','Entendido','main'); k.type='button'; k.addEventListener('click',function(){ o.remove(); }); k.focus(); }); });
+    document.body.appendChild(o); }
+  /* quien ya tenía los avisos activados: preguntárselo una sola vez, cuando no haya nada más en pantalla */
+  var npAsk=setInterval(function(){ if(store('volka_npset')==='1'){ clearInterval(npAsk); return; } if(document.hidden||!db||!myId||!notifOn()||$('npOv')||$('lvOv')||$('fbOv')||$('lvEnd')||$('adProf')||$('callOv')&&!$('callOv').classList.contains('hidden')) return;
+    var ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; if($('drawer').classList.contains('open')) return;
+    var e=document.elementFromPoint(innerWidth/2,innerHeight/2); while(e&&e!==document.body){ if(getComputedStyle(e).position==='fixed'&&e.id!=='scrim') return; e=e.parentElement; }
+    npSetup(); },4000);
   function npTagType(tag){ tag=String(tag||''); var m=[['dm-','dm'],['fire-','fire'],['sl-','like'],['il-','like'],['sc-','comment'],['ic-','comment'],['rs-','plan'],['ec-','plan'],['rc-','cruise'],['cc-','cruise'],['men-','mention'],['ev-','newplan'],['evc-','newcruise'],['sp-','newcruise'],['ail-','adlike'],['aic-','adcom'],['adm-','addm'],['adchat','adchat'],['adinst','adinst']].filter(function(z){ return tag.indexOf(z[0])===0; })[0]; return m?m[1]:''; }
   function npSync(){ try{ if(db&&myId&&store('volka_ptoksaved')===myId) db.doc('pushtokens/'+myId).update({np:npPush()}).catch(function(){}); }catch(e){} }
-  (function(){ var box=$('npList'); if(!box) return; var np=npGet();
-    NP_TYPES.forEach(function(t){ if(t[0]==='#'){ var hh=document.createElement('div'); hh.className='nph'; hh.textContent=t[1]; box.appendChild(hh); return; } var l=document.createElement('label'); l.className='npr'; var ic=document.createElement('span'); ic.className='ni'; ic.textContent=t[1]; var tx=document.createElement('span'); tx.className='nt'; tx.textContent=t[2]; var sm=document.createElement('small'); sm.textContent=t[3]; tx.appendChild(sm); var sw=document.createElement('span'); sw.className='sw'; var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=np[t[0]]!==false; cb.setAttribute('aria-label',t[2]); var i=document.createElement('i'); sw.appendChild(cb); sw.appendChild(i);
-      cb.addEventListener('change',function(){ var o=npGet(); if(cb.checked) delete o[t[0]]; else o[t[0]]=false; store('volka_np',JSON.stringify(o)); npSync(); }); l.appendChild(ic); l.appendChild(tx); l.appendChild(sw); box.appendChild(l); });
-    function upd(){ var b=$('npBox'); if(b) b.classList.toggle('off',!notifOn()); } upd(); setInterval(upd,2000); })();
+  (function(){ var box=$('npList'); if(!box) return;
+    NP_TYPES.forEach(function(t){ if(t[0]==='#'){ var hh=document.createElement('div'); hh.className='nph'+(t[2]?' npadm':''); hh.textContent=t[1]; box.appendChild(hh); return; } var l=document.createElement('label'); l.className='npr'+(t[4]?' npadm':''); var ic=document.createElement('span'); ic.className='ni'; ic.textContent=t[1]; var tx=document.createElement('span'); tx.className='nt'; tx.textContent=t[2]; var sm=document.createElement('small'); sm.textContent=t[3]; tx.appendChild(sm); var sw=document.createElement('span'); sw.className='sw'; var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=npOn(t[0]); cb.setAttribute('data-t',t[0]); cb.setAttribute('aria-label',t[2]); var i=document.createElement('i'); sw.appendChild(cb); sw.appendChild(i);
+      cb.addEventListener('change',function(){ var o=npGet(); npSet(o,t[0],cb.checked); store('volka_np',JSON.stringify(o)); npSync(); }); l.appendChild(ic); l.appendChild(tx); l.appendChild(sw); box.appendChild(l); });
+    function upd(){ var b=$('npBox'); if(b){ b.classList.toggle('off',!notifOn()); b.classList.toggle('isadm',nnAdmin()); } } upd(); setInterval(upd,2000); })();
 
   /* ir al punto exacto desde un aviso */
   function goTo(g,n){ g=String(g||''); if(!g) return; n=n||0; if(!myId||!db){ if(n<40) setTimeout(function(){ goTo(g,n+1); },500); return; }
@@ -4715,7 +4735,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       }catch(e){ cb.checked=false; store('volka_notif','0'); say('No se pudo pedir el permiso: '+(e&&e.message||e)); return; }
       try{ await navigator.serviceWorker.register('sw.js'); }
       catch(e){ cb.checked=false; store('volka_notif','0'); say('Falta el archivo sw.js en la web. Súbelo a GitHub junto a index.html. ('+(e&&e.message||e)+')'); return; }
-      store('volka_notif','1'); say('¡Avisos activados! Pulsa “Probar aviso” para comprobarlo.');
+      store('volka_notif','1'); say('¡Avisos activados! Pulsa “Probar aviso” para comprobarlo.'); npSetup();
     });
     $('notifTest').addEventListener('click',function(){
       if(!notifOn()){ say('Primero activa los avisos.'); return; }
@@ -5288,7 +5308,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       Object.keys(profiles).forEach(function(id){ if(id===myId||myBlocks[id]) return; var v=profiles[id],o=prevP[id]; if(o===v) return;
         if(!o){ if(num(v.joined)&&nowT-v.joined<3600000) nw.push(v.name||'Alguien'); else if(num(v.seen)&&nowT-v.seen<180000) on.push(v.name||'Alguien'); }
         else if(num(v.seen)&&nowT-v.seen<180000&&(!num(o.seen)||nowT-o.seen>ONL)) on.push(v.name||'Alguien'); });
-      if(nw.length) showToastText(nw.length===1?'🎉 '+nw[0]+' se ha unido a VOLKA':'🎉 '+nw.length+' personas nuevas se han unido',5000);
+      if(nw.length){ if(npOn('newuser')) showToastText(nw.length===1?'🎉 '+nw[0]+' se ha unido a VOLKA':'🎉 '+nw.length+' personas nuevas se han unido',5000); }
       else if(on.length&&nowT-(window.__onT||0)>45000){ window.__onT=nowT; showToastText(on.length===1?'🟢 '+on[0]+' se ha conectado':'🟢 '+on.slice(0,2).join(', ')+(on.length>2?' y '+(on.length-2)+' más':'')+' se han conectado',4500); } }
     }catch(e){} regFlag=false; try{ chBanUpd(); }catch(e){}
     if(pav(myId)&&!pendingAvatar){ myAvatar=pav(myId); refreshMine(); }
@@ -5685,6 +5705,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(document.getElementById('igHelpOv')){ document.getElementById('igHelpOv').remove(); return true; }
     if(document.getElementById('alTh')){ if(document.getElementById('alTh').classList.contains('big')){ clk('#alTh .alt-xp'); return true; } if(clk('#alTh .alt-top button')) return true; document.getElementById('alTh').remove(); return true; }
     if(document.getElementById('alCo')){ if(clk('#alCo .aco-x')) return true; document.getElementById('alCo').remove(); return true; }
+    if(document.getElementById('npOv')){ document.getElementById('npOv').remove(); store('volka_npset','1'); return true; }
     if(document.getElementById('lvEnd')){ document.getElementById('lvEnd').remove(); return true; }
     if(vis('camOv')) return clk('#camX');
     if(vis('stCmP')) return clk('#stCmClose');
@@ -6057,48 +6078,7 @@ function openGame(){ if(OV) return; css(); init();
  function key(e){ if(!OV){ document.removeEventListener('keydown',key); return; } if(e.code==='Space'){ e.preventDefault(); flap(); } if(e.key==='Escape') close(); } document.addEventListener('keydown',key);
  reset(); st.raf=requestAnimationFrame(frame); }
 window.volkaGame=openGame;
-/* El baifo se asoma una vez al día (la primera vez, a todo el mundo) y deja pulsado el botón de perfil */
-(function(){
- var LS=window.localStorage, SH=false, el=null, bT=0, hT=0, kd=0;
- function g(k){ try{ return LS.getItem(k); }catch(e){ return null; } } function s(k,v){ try{ LS.setItem(k,v); }catch(e){} }
- function dk(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
- var QH=[10,11,12,15,16,17], QWIN=150;
- function loadQ(){ try{ var d=window.__vk&&window.__vk.db&&window.__vk.db(); if(d) d.doc('meta/quiet').get().then(function(x){ var q=x.exists&&x.data().q; if(Array.isArray(q)&&q.length) QH=q.filter(function(v){ return v>=0&&v<24; }); },function(){}); }catch(e){} }
- function cH(){ try{ return +new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:'Atlantic/Canary'}).format(new Date())%24; }catch(e){ return new Date().getHours(); } }
- function cM(){ try{ var p=new Intl.DateTimeFormat('en-GB',{hour:'numeric',minute:'numeric',hour12:false,timeZone:'Atlantic/Canary'}).formatToParts(new Date()),H=0,M=0; p.forEach(function(x){ if(x.type==='hour') H=+x.value%24; if(x.type==='minute') M=+x.value; }); return H*60+M; }catch(e){ var n=new Date(); return n.getHours()*60+n.getMinutes(); } }
- function planned(){ var t=g('vb_d'); if(t!==dk()||!g('vb_m')){ s('vb_d',dk()); var hh=QH[Math.floor(Math.random()*QH.length)]; s('vb_m',String(hh*60+Math.floor(Math.random()*60))); s('vb_s','0'); } return +g('vb_m'); }
- function css(){ if(document.getElementById('vbCss')) return; var c=document.createElement('style'); c.id='vbCss';
-  c.textContent='#vbG{position:fixed;z-index:9990;width:92px;height:106px;pointer-events:auto;cursor:pointer;transform:translateY(70%);opacity:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1),opacity .25s;-webkit-tap-highlight-color:transparent}#vbG.on{transform:translateY(0);opacity:1;animation:vbBob 2.4s ease-in-out .6s infinite}#vbG svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(223,255,0,.45))}#vbG .lg{animation:vbLg .5s ease-in-out infinite alternate;transform-origin:50% 0}#vbG .lg2{animation-delay:.25s}'+
-  '#vbB{position:fixed;z-index:9991;max-width:210px;padding:9px 13px;border-radius:16px;background:#14171c;border:2px solid #DFFF00;color:#fff;font:800 14px/1.25 system-ui,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;transform:translateY(8px) scale(.9);transition:all .35s .25s;pointer-events:auto;cursor:pointer}#vbB.on{opacity:1;transform:none}#vbB b{color:#DFFF00}#vbB:after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:#14171c;border-right:2px solid #DFFF00;border-bottom:2px solid #DFFF00;transform:translateX(-50%) rotate(45deg)}'+
-  '#tabs button.vbHold{transform:scale(.86);transition:transform .2s}#tabs button.vbHold .av{box-shadow:0 0 0 3px #DFFF00,0 0 20px rgba(223,255,0,.75);animation:vbPulse 1s ease-in-out infinite}'+
-  '@keyframes vbBob{0%,100%{margin-top:0}50%{margin-top:-4px}}@keyframes vbLg{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes vbPulse{50%{box-shadow:0 0 0 3px #DFFF00,0 0 8px rgba(223,255,0,.4)}}';
-  document.head.appendChild(c); }
- var SVG='<svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#DFFF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="vbRb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b4d"/><stop offset=".25" stop-color="#ff9a1f"/><stop offset=".5" stop-color="#ffe14a"/><stop offset=".72" stop-color="#2bb673"/><stop offset=".86" stop-color="#2f7bff"/><stop offset="1" stop-color="#9b4bff"/></linearGradient></defs>'+
-  '<path d="M36 22C26 14 25 4 34 2M64 22C74 14 75 4 66 2"/>'+
-  '<path d="M30 40C22 40 14 36 12 30c8-1 15 2 19 6M70 40c8 0 16-4 18-10-8-1-15 2-19 6"/>'+
-  '<path d="M50 112c-14 0-20-8-20-22V70c0-6-2-10-2-15 0-14 8-30 22-30s22 16 22 30c0 5-2 9-2 15v20c0 14-6 22-20 22z" fill="#14171c" stroke="none"/>'+
-  '<path d="M28 58c0-18 8-32 22-32s22 14 22 32c0 12-6 22-14 26-4 2-12 2-16 0-8-4-14-14-14-26z" fill="#14171c"/>'+
-  '<path d="M26 30c6-9 14-13 24-13s18 4 24 13c-8 5-16 7-24 7s-16-2-24-7z" fill="url(#vbRb)"/><path d="M60 33c10 0 20 2 26 7-6 4-16 4-26 2" fill="#9b4bff"/>'+
-  '<path d="M41 52c2-2 5-2 7 0M60 52c-2-2-5-2-7 0"/><path d="M45 63c3 4 7 4 10 0" /><path d="M48 70c-1 6 0 10 2 12 2-2 3-6 2-12"/>'+
-  '<path d="M33 82c-6 6-6 16-4 24M67 82c6 6 6 16 4 24"/>'+
-  '<g class="lg"><path d="M28 94c-4 4-5 12-3 20" /><path d="M20 112h12l-1 4H21z" fill="#DFFF00"/></g><g class="lg lg2"><path d="M72 94c4 4 5 12 3 20"/><path d="M68 112h12l-1 4H69z" fill="#DFFF00"/></g></svg>';
- function pos(){ var b=document.querySelector('#tabs button[data-v="profile"]'); if(!b||!el) return false; var r=b.getBoundingClientRect(); if(r.width<10||r.bottom<=0||r.top>=innerHeight) return false; var cx=r.left+r.width/2; el.style.left=Math.round(cx-46)+'px'; el.style.top=Math.round(r.top-94)+'px'; var bb=document.getElementById('vbB'); if(bb){ var w=Math.min(210,bb.offsetWidth||200); bb.style.left=Math.max(8,Math.min(innerWidth-w-8,cx-w/2))+'px'; bb.style.top=Math.round(r.top-94-bb.offsetHeight-12)+'px'; } return true; }
- function hide(){ if(!SH) return; SH=false; clearTimeout(hT); var b=document.querySelector('#tabs button[data-v="profile"]'); if(b) b.classList.remove('vbHold'); if(el) el.classList.remove('on'); var bb=document.getElementById('vbB'); if(bb) bb.classList.remove('on'); setTimeout(function(){ if(el&&!SH){ el.remove(); el=null; } var q=document.getElementById('vbB'); if(q&&!SH) q.remove(); },700); }
- function show(){ if(SH) return; css(); el=document.createElement('div'); el.id='vbG'; el.innerHTML=SVG; document.body.appendChild(el);
-  var bb=document.createElement('div'); bb.id='vbB'; bb.innerHTML='¡Eh, tribu! <b>¿Echamos una partida?</b> 🐐'; document.body.appendChild(bb);
-  if(!pos()){ el.remove(); bb.remove(); el=null; return; } SH=true;
-  var b=document.querySelector('#tabs button[data-v="profile"]');
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(!el) return; el.classList.add('on'); bb.classList.add('on'); pos(); setTimeout(function(){ if(SH&&b) b.classList.add('vbHold'); },420); }); });
-  function go(e){ e.preventDefault(); e.stopPropagation(); hide(); s('vb_t',String((+g('vb_t')||0)+1)); try{ openGame(); }catch(x){} }
-  el.addEventListener('click',go); bb.addEventListener('click',go); hT=setTimeout(hide,16000); }
- function ok(){ if(document.hidden||OV||SH) return false; if(document.body.classList.contains('adult')||document.body.classList.contains('nonav')) return false; var ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false; var b=document.querySelector('#tabs button[data-v="profile"]'); if(!b) return false; var r=b.getBoundingClientRect(); if(r.width<10||r.top>=innerHeight) return false; if(document.querySelector('#fbOv,.modal.open,#lvOv,#callOv')) return false; return true; }
- var vis0=Date.now();
- setTimeout(loadQ,8000);
- function tick(){ if(!ok()) return; var d=dk(), first=!g('vb_f');
-  if(first){ if(Date.now()-vis0>30000){ s('vb_f','1'); s('vb_d',d); s('vb_s','1'); show(); } return; }
-  var pm=planned(); if(g('vb_s')==='1') return; var cm=cM(); if(cm<pm||cm>pm+QWIN) return; if(Date.now()-vis0<20000) return; s('vb_s','1'); show(); }
- setInterval(tick,15000); document.addEventListener('visibilitychange',function(){ if(document.hidden){ hide(); } else vis0=Date.now(); }); window.addEventListener('resize',function(){ if(SH) pos(); }); window.__vbShow=function(){ show(); };
-})();
+/* el juego se abre manteniendo pulsado el botón de perfil */
 var lp=null, sx=0, sy=0;
 function stop(){ if(lp){ clearTimeout(lp); lp=null; } }
 document.addEventListener('pointerdown',function(e){ var t=e.target.closest&&e.target.closest('button[data-v="profile"]'); if(!t||document.body.classList.contains('adult')||OV) return; sx=e.clientX; sy=e.clientY; stop(); lp=setTimeout(function(){ lp=null; window.__fbSup=Date.now(); try{ if(navigator.vibrate) navigator.vibrate(35); }catch(x){} openGame(); },700); },{passive:true});
