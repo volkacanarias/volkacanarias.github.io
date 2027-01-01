@@ -6,7 +6,7 @@
 <meta name="claude:search" content="VOLKA Canarias es una sala de chat con identidad de volcán: fondo verde lima, un volcán negro con arcos de lava de colores y la marca VOLKA Canarias. Se escribe un nombre, hay un menú lateral para ver personas cercanas, se puede subir una foto de perfil y se chatea con los demás en tiempo real. Pensada para el móvil. También conocida como chat grupal o sala de chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="volka-build" content="b592">
+<meta name="volka-build" content="b593">
 <meta name="theme-color" content="#F7F8F3">
   <div id="v2Ov" class="hidden" role="dialog" aria-modal="true" aria-label="Nuevas condiciones">
     <h2>NOVEDAD EN VOLKA</h2>
@@ -1117,6 +1117,9 @@ body.adult #nvEx{display:none!important}body.exs #tabs>button[data-v=explore]{di
 #edDrawBar{position:absolute;left:0;right:0;bottom:130px;z-index:3;display:flex;justify-content:center;align-items:center;gap:12px}#edDrawBar.hidden{display:none}#edDrawCols{display:flex;gap:10px}
 #drawer .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#drawer .dgrid .main,#drawer .dgrid .contact{flex-direction:column;align-items:flex-start;justify-content:center;min-height:62px;margin:0}#drawer .dgrid .main.hidden{display:none!important}
 #npList{display:flex;flex-direction:column}#npBox:not(.isadm) .npadm{display:none}
+#wizOv{position:fixed;inset:0;z-index:3250;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 22px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}#wizOv>*{width:100%;max-width:440px;margin-left:auto;margin-right:auto;box-sizing:border-box}#wizOv .wzt{display:flex;align-items:center;gap:12px;min-height:44px;flex:none}#wizOv .wzb{width:44px;height:44px;margin-left:-10px;border:0;background:none;color:inherit;font-size:1.4rem;cursor:pointer}#wizOv .wzp{flex:1;display:flex;gap:6px}#wizOv .wzp i{flex:1;height:5px;border-radius:3px;background:var(--line)}#wizOv .wzp i.on{background:#C8F23A}#wizOv .wzn{font-size:.78rem;color:var(--mu)}
+#wizOv .wzc{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:18px 0}#wizOv .wzi{font-size:4rem;line-height:1}#wizOv .wzav{width:132px;height:132px;font-size:3rem}#wizOv .wzlg svg{width:min(56vw,230px);height:min(44vw,180px)}#wizOv h1{margin:0;font-size:1.9rem;line-height:1.15}#wizOv h2{margin:0;font-size:1.5rem;line-height:1.2}#wizOv p{margin:0;font-size:1rem;line-height:1.5;max-width:350px}#wizOv .wzl{list-style:none;counter-reset:w;margin:4px 0 0;padding:0;width:100%;text-align:left}#wizOv .wzl li{counter-increment:w;display:block;position:relative;padding:12px 4px 12px 46px;font-size:.95rem;line-height:1.4;border-top:1px solid var(--line)}#wizOv .wzl li:first-child{border-top:0}#wizOv .wzl li:before{content:counter(w);position:absolute;left:4px;top:9px;width:28px;height:28px;border-radius:50%;background:#C8F23A;color:#14171c;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center}#wizOv .wzw{font-size:.86rem;line-height:1.4;font-weight:600;color:var(--mu)}
+#wizOv .wzf{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}#wizOv .wzf .main{width:100%;font-size:1.05rem;padding:15px 20px;margin:0}#wizOv .wzs{border:0;background:none;color:var(--mu);font:inherit;font-size:.82rem;text-decoration:underline;padding:10px 16px;cursor:pointer}
 #npOv{position:fixed;inset:0;z-index:3300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}#npOv .npc{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:24px;padding:22px 18px;width:100%;max-width:400px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;text-align:center;box-sizing:border-box}#npOv .npi{font-size:2.2rem;line-height:1}#npOv h2{margin:0;font-size:1.25rem}#npOv p{margin:0;font-size:.92rem;line-height:1.45}#npOv .npb{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);color:var(--fg);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;font:inherit;cursor:pointer}#npOv .npb.rec{border-color:#C8F23A}#npOv .ni{font-size:1.5rem;flex:none}#npOv .nt{font-weight:700;font-size:.95rem}#npOv .nt small{display:block;font-weight:400;font-size:.78rem;line-height:1.35;color:var(--mu);margin-top:3px}.npr{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}.npr:first-child{border-top:0}.nph{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin:12px 2px 2px}.npr .ni{font-size:1.25rem;width:28px;text-align:center;flex:none}.npr .nt{flex:1;min-width:0;font-size:.9rem;font-weight:600;line-height:1.2}.npr .nt small{display:block;font-weight:400;font-size:.72rem;color:var(--mu);margin-top:1px}#npBox.off #npList{opacity:.4;pointer-events:none}
 #drawer .dsec.dpage{display:none}#drawer .dsec.dpage.dact{display:flex}#drawer .dsec.dpage>h3.sec{display:none}
 #drawer.dsub #dHi,#drawer.dsub #pfSec,#drawer.dsub #dMenu{display:none!important}#drawer:not(.dsub) #dBack{display:none}
@@ -1838,7 +1841,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     needLoc('lIsl','lMsg').then(function(ok){
       go.disabled=false; go.textContent=t0; if(!ok) return;
       regAcc().then(function(good){ if(!good) return;
-      store('volka_v2','1'); regFlag=true; myName=n; store('volka_name',n); myGender=$('gIn').value; myInto=getChips($('intoIn')); persistProf(); fillGender($('gEdit'),myGender); mkChips($('intoEdit'),myInto); showChat(); saveAvatar(); setTimeout(function(){ if(!acLinked()) acOpen('save'); },4000);
+      store('volka_v2','1'); regFlag=true; myName=n; store('volka_name',n); myGender=$('gIn').value; myInto=getChips($('intoIn')); persistProf(); fillGender($('gEdit'),myGender); mkChips($('intoEdit'),myInto); showChat(); saveAvatar(); window.__wizStart(); setTimeout(function(){ if(!acLinked()) acOpen('save'); },4000);
       });
     });
   });
@@ -4717,7 +4720,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     paint();
     var nb=$('nbOv'), nbm=$('nbMsg');
     function nbChk(){
-      var sk=0; try{ sk=+store('volka_nbskip')||0; }catch(e){} var need=!!(myId&&myName)&&$('intro').classList.contains('hidden')&&!notifOn()&&Date.now()-sk>86400000;
+      var sk=0; try{ sk=+store('volka_nbskip')||0; }catch(e){} var need=!!(myId&&myName)&&$('intro').classList.contains('hidden')&&!notifOn()&&!$('wizOv')&&store('volka_setup')!=='go'&&Date.now()-sk>86400000;
       var denied=typeof Notification!=='undefined'&&Notification.permission==='denied';
       nb.classList.toggle('hidden',!need);
       if(need&&denied){ nbm.classList.remove('hidden'); nbm.textContent='🚫 Están bloqueadas. Toca el icono junto a la dirección (arriba) → Permisos → Notificaciones → Permitir. Luego vuelve aquí.'; } else nbm.classList.add('hidden');
@@ -5149,7 +5152,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
       if(vis('camOv')||(vis('stOv')&&!(stCmOpen&&t0.el&&$('stCmList').contains(t0.el)&&t0.lst>2))||vis('inOv')&&$('inFeed').scrollTop<=2||vis('sheet')&&$('sheetIn').scrollTop<=0&&t0.el&&t0.el.closest&&t0.el.closest('#sheetIn')||vis('viewer')){ if(e.cancelable) e.preventDefault(); } },{passive:false});
     document.addEventListener('touchend',function(e){ if(!t0) return; var t=e.changedTouches[0], dx=t.clientX-t0.x, dy=t.clientY-t0.y, ax=Math.abs(dx), ay=Math.abs(dy), s0=t0; t0=null;
       if(Date.now()-s0.t>900) return;
-      if($('tutOv')) return;
+      if($('tutOv')||$('wizOv')||$('npOv')) return;
       var H=ax>70&&ax>ay*1.7, D=dy>90&&ay>ax*1.7, U=dy<-90&&ay>ax*1.7;
       if(!H&&!D&&!U) return;
       var R=H&&dx>0, L=H&&dx<0;
@@ -5229,7 +5232,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     }
     function start(){ if(ov) return; adMode=document.body.classList.contains('adult'); STEPS=adMode?STEPS_A:STEPS_N; idx=0; ov=document.createElement('div'); ov.id='tutOv'; hole=document.createElement('div'); hole.className='tutH'; card=document.createElement('div'); card.className='tutC'; ov.appendChild(hole); ov.appendChild(card); document.body.appendChild(ov); show(); }
     window.startTutorial=start;
-    function free(){ var ids=['intro','login','v2Ov','acOv','instOv','nbOv','fOv','sheet','stOv','inOv','viewer','gal']; for(var i=0;i<ids.length;i++){ var e=$(ids[i]); if(e&&!e.classList.contains('hidden')) return false; } if($('drawer').classList.contains('open')) return false; var c=$('chat'); return !!(c&&!c.classList.contains('hidden')); }
+    function free(){ if($('wizOv')||$('npOv')||store('volka_setup')==='go') return false; var ids=['intro','login','v2Ov','acOv','instOv','nbOv','fOv','sheet','stOv','inOv','viewer','gal']; for(var i=0;i<ids.length;i++){ var e=$(ids[i]); if(e&&!e.classList.contains('hidden')) return false; } if($('drawer').classList.contains('open')) return false; var c=$('chat'); return !!(c&&!c.classList.contains('hidden')); }
     var okN=0, iv=setInterval(function(){ if(store('volka_tut1')==='1'){ clearInterval(iv); return; } if(ov||!myId){ okN=0; return; } if(free()){ okN++; if(okN>=3){ clearInterval(iv); start(); } } else okN=0; },2000);
     var ub=$('updApp'); if(ub) ub.addEventListener('click',function(){ ub.disabled=true; ub.textContent='Actualizando…'; var go=function(){ location.replace(location.pathname+'?u='+Date.now()+location.hash); }; try{ if(window.caches&&caches.keys) caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(go,go); else go(); }catch(e){ go(); } setTimeout(go,2500); });
     try{ var vt=$('verTx'), bm=document.querySelector('meta[name="volka-build"]'); if(vt&&bm) vt.textContent='Versión '+bm.content; }catch(e){}
@@ -5522,7 +5525,64 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent), steps=ios?['Pulsa el botón Compartir (el cuadrado con la flecha).','Elige “Añadir a pantalla de inicio”.','Pulsa Añadir.']:['Abre el menú del navegador (los tres puntos ⋮ o ☰ del navegador).','Pulsa “Instalar aplicación” o “Añadir a pantalla de inicio”.','Confirma con Instalar o Añadir.'];
     steps.forEach(function(t,i){ var d=document.createElement('div'); d.textContent=(i+1)+'. '+t; d.style.marginTop=i?'4px':'0'; st.appendChild(d); });
   });
-  (function(){ var v=store('volka_inst'); if(isStandalone||v==='never') return; if(v&&Date.now()-(+v||0)<2*86400000) return; setTimeout(function(){ if(!deferredInstall&&!/android|iphone|ipad|ipod/i.test(navigator.userAgent)) return; $('instOv').classList.remove('hidden'); },4500); })();
+  (function(){ var v=store('volka_inst'); if(isStandalone||v==='never') return; if(v&&Date.now()-(+v||0)<2*86400000) return; setTimeout(function(){ if(!deferredInstall&&!/android|iphone|ipad|ipod/i.test(navigator.userAgent)) return; if(!myName||store('volka_setup')==='go'||$('wizOv')||!$('intro').classList.contains('hidden')||!$('login').classList.contains('hidden')) return; $('instOv').classList.remove('hidden'); },4500); })();
+  /* ===== Guía de bienvenida: un paso sencillo por pantalla, todos se pueden saltar ===== */
+  (function(){
+    var UA=navigator.userAgent||'', IOS=/iphone|ipad|ipod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1), AND=/android/i.test(UA), VB=window.VBR||'tu navegador';
+    var W=null, L=[], ix=0, cont=false, installed=false, asked=0, tm=null, sig='';
+    window.addEventListener('appinstalled',function(){ installed=true; });
+    function hasPic(){ return !!(myAvatar||pav(myId)); }
+    function steps(){ var l=[]; if(!hasPic()) l.push('foto'); if(!loc) l.push('ubi');
+      if(window.__inApp) l.push('web'); else if(IOS&&!isStandalone) l.push('inst'); else { if(!notifOn()) l.push('noti'); if(!isStandalone&&(AND||deferredInstall)) l.push('inst'); } return l; }
+    function el(t,tx,c){ var e=document.createElement(t); if(c) e.className=c; if(tx) e.textContent=tx; return e; }
+    function btn(t,c,f){ var b=el('button',t,c); b.type='button'; b.addEventListener('click',f); return b; }
+    function list(b,a){ var o=el('ol',null,'wzl'); a.forEach(function(t){ o.appendChild(el('li',t)); }); b.appendChild(o); }
+    function mail(){ var u=null; try{ u=firebase.auth().currentUser; }catch(e){} if(!u||!u.email) return ''; var g=(u.providerData||[]).some(function(p){ return p&&p.providerId==='google.com'; }); return g?'«Continuar con Google» ('+u.email+')':u.email+' y tu contraseña'; }
+    function instSteps(){
+      if(IOS) return VB==='Safari'?['Toca Compartir: el cuadrado con la flecha hacia arriba. Si no lo ves, toca antes los tres puntos •••','Baja por la lista y elige «Añadir a pantalla de inicio». Si no sale, toca «Ver más»','Si aparece «Abrir como app web», déjalo activado. Pulsa «Añadir»']:['Abre el menú de '+VB+' y toca Compartir (el cuadrado con la flecha hacia arriba)','Elige «Añadir a pantalla de inicio»','Pulsa «Añadir». Si no te sale, abre volkacanarias.com en Safari y hazlo desde ahí'];
+      return ({'Chrome':['Toca ⋮, arriba a la derecha','Elige «Instalar aplicación» o «Añadir a pantalla de inicio»','Confirma con «Instalar»'],'Brave':['Toca ⋮','Elige «Instalar aplicación» o «Añadir a pantalla de inicio»','Confirma con «Instalar»'],'Edge':['Toca el menú de Edge (☰ o ⋯, abajo)','Elige «Añadir al teléfono»','Confirma'],'Firefox':['Toca ⋮','Elige «Instalar» o «Añadir a la pantalla de inicio»','Confirma'],'Samsung Internet':['Toca ☰, abajo a la derecha','Elige «Añadir página a» y después «Pantalla de inicio»','Confirma'],'Opera':['Toca ⋮','Elige «Pantalla de inicio»','Confirma']})[VB]||['Abre el menú de tu navegador','Elige «Instalar aplicación» o «Añadir a pantalla de inicio»','Confirma']; }
+    function denySteps(){
+      if(IOS) return ['Abre los Ajustes del iPhone','Entra en Notificaciones y busca VOLKA','Activa «Permitir notificaciones» y vuelve aquí'];
+      if(isStandalone&&AND) return ['Mantén pulsado el icono de VOLKA en tu pantalla de inicio','Toca «Información de la aplicación» (ⓘ) y entra en Notificaciones','Actívalas y vuelve aquí'];
+      if(!AND) return ['Toca el icono que está a la izquierda de la dirección de la web','Busca Notificaciones y elige «Permitir»','Vuelve aquí'];
+      return ({'Firefox':['Toca el candado junto a la dirección','Entra en Permisos › Notificaciones','Elige «Permitir» y vuelve aquí'],'Samsung Internet':['Toca ☰ › Ajustes › Sitios y descargas','Entra en Notificaciones','Permite volkacanarias.com y vuelve aquí'],'Edge':['Toca el candado junto a la dirección','Entra en Permisos › Notificaciones','Elige «Permitir» y vuelve aquí'],'Opera':['Toca el menú › Ajustes › Configuración del sitio','Entra en Notificaciones','Permite volkacanarias.com y vuelve aquí']})[VB]||['Toca el icono que está a la izquierda de la dirección de la web','Entra en Permisos › Notificaciones','Elige «Permitir» y vuelve aquí']; }
+    function perm(){ return typeof Notification==='undefined'?'no':Notification.permission; }
+    function state(k){ if(k==='foto') return (hasPic()?1:0)+''+String(myAvatar||'').length; if(k==='ubi') return [!!loc,asked].join(); if(k==='noti') return [notifOn(),perm(),asked].join(); if(k==='inst') return [installed,!!deferredInstall].join(); return ''; }
+    function next(){ ix++; asked=0; draw(); }
+    function go(){ if(W) return; L=steps(); if(!L.length){ store('volka_setup','done'); return; } ix=cont?0:-1; W=el('div'); W.id='wizOv'; W.setAttribute('role','dialog'); W.setAttribute('aria-modal','true'); W.setAttribute('aria-label','Configurar VOLKA'); document.body.appendChild(W); draw();
+      tm=setInterval(function(){ if(!W){ clearInterval(tm); return; } var k=L[ix]; if(k==='noti'&&perm()==='granted'&&!notifOn()&&asked===2){ asked=1; askNoti(); } if(k&&state(k)!==sig) draw(); },600); }
+    function close(){ clearInterval(tm); if(W){ W.remove(); W=null; } store('volka_setup','done'); if(!notifOn()) store('volka_nbskip',String(Date.now())); if(!isStandalone&&store('volka_inst')!=='never') store('volka_inst',String(Date.now())); }
+    function askNoti(){ var cb=$('notif'); cb.checked=true; cb.dispatchEvent(new Event('change')); }
+    function askLoc(){ asked=1; draw(); navigator.geolocation.getCurrentPosition(function(p){ loc={lat:+r2(p.coords.latitude).toFixed(4),lon:+r2(p.coords.longitude).toFixed(4)}; persistLoc(); saveAvatar(); try{ renderNear(); }catch(e){} },function(e){ asked=e&&e.code===1?2:3; if(W&&L[ix]==='ubi') draw(); },{timeout:15000,maximumAge:600000,enableHighAccuracy:false}); }
+    function draw(){ if(!W) return; W.textContent=''; var k=ix<0?'hola':ix>=L.length?'fin':L[ix]; sig=state(k);
+      var top=el('div',null,'wzt'); if(k!=='hola'&&k!=='fin'){ var bk=btn('←','wzb',function(){ ix--; asked=0; draw(); }); bk.setAttribute('aria-label','Atrás'); if(ix===0&&cont) bk.style.visibility='hidden'; top.appendChild(bk); var pr=el('div',null,'wzp'); L.forEach(function(_,i){ pr.appendChild(el('i',null,i<=ix?'on':'')); }); top.appendChild(pr); top.appendChild(el('span',(ix+1)+' de '+L.length,'wzn')); } W.appendChild(top);
+      var b=el('div',null,'wzc'), f=el('div',null,'wzf'); W.appendChild(b); W.appendChild(f);
+      function head(i,t,p){ var ic=el('div',i,'wzi'); b.appendChild(ic); b.appendChild(el('h2',t)); if(p) b.appendChild(el('p',p)); return ic; }
+      function main(t,fn){ var x=btn(t,'main',fn); f.appendChild(x); return x; } function skip(t,fn){ f.appendChild(btn(t||'Saltar este paso','wzs',fn||next)); }
+      if(k==='hola'){ var lg=el('div',null,'wzlg'); lg.innerHTML='<svg><use href="#logo"/></svg>'; b.appendChild(lg); b.appendChild(el('h1','Bienvenido a VOLKA')); b.appendChild(el('p','Hola, '+myName+'. Vamos a configurar la app para ti. Son solo '+(L.length===1?'1 paso':L.length+' pasos')+' y puedes saltarte los que quieras.')); main('Empezar',next); skip('Ahora no',close); return; }
+      if(k==='foto'){ var ic=head('📷','Ponte una foto','Así la tribu sabe quién eres. Puedes cambiarla cuando quieras.'); if(hasPic()){ ic.textContent=''; ic.className='av wzav'; fillAv(ic,myAvatar||pav(myId),myName); b.querySelector('h2').textContent='¡Te queda genial!'; main('Siguiente',next); f.appendChild(btn('Cambiar foto','wzs',pickFile)); } else { main('Elegir foto',pickFile); skip(); } return; }
+      if(k==='ubi'){ if(loc){ head('✅','Ubicación activada','Ya puedes ver a la gente y los planes que tienes más cerca.'); main('Siguiente',next); return; }
+        head('📍','Activa tu ubicación','Para enseñarte gente y planes cerca de ti. Toca el botón y después pulsa «Permitir».'); if(asked===2){ b.appendChild(el('div','Está bloqueada. Para permitirla:','wzw')); list(b,IOS?['Abre los Ajustes del iPhone','Entra en Privacidad y seguridad › Localización','Permítela para '+(isStandalone?'VOLKA o Safari':VB)+' y vuelve aquí']:['Toca el icono que está a la izquierda de la dirección de la web','Entra en Permisos › Ubicación y elige «Permitir»','Vuelve aquí y prueba otra vez']); } else if(asked===3) b.appendChild(el('div','No la hemos encontrado. Comprueba que el GPS está encendido y prueba otra vez.','wzw'));
+        var m=main(asked===1?'Buscando…':asked?'Probar otra vez':'Activar ubicación',askLoc); m.disabled=asked===1||!navigator.geolocation; skip(); return; }
+      if(k==='web'){ head('🌐','Abre VOLKA en tu navegador','Estás dentro de '+window.__inApp+'. Desde ahí no funcionan las notificaciones ni se puede instalar la app.'); list(b,['Ábrela en '+(IOS?'Safari':'Chrome'),'Toca «Ya tengo cuenta» y entra con '+(mail()||'tu cuenta'),'Activa las notificaciones e instálala']); main('Cómo abrirla',function(){ window.__inAppOpen(); }); skip(); return; }
+      if(k==='noti'){ if(notifOn()){ head('✅','Notificaciones activadas','Te avisaremos aunque tengas VOLKA cerrada. Puedes elegir cuáles recibes en Ajustes ⚙️ › Notificaciones.'); main('Siguiente',next); return; }
+        if(perm()==='no'||!('serviceWorker' in navigator)){ head('🔔','Tu navegador no admite notificaciones',IOS?'Actualiza tu iPhone a iOS 16.4 o posterior para recibirlas.':'Prueba con Chrome para recibirlas. Dentro de la app verás los avisos igualmente.'); main('Siguiente',next); return; }
+        if(perm()==='denied'){ asked=2; sig=state(k); head('🔕','Las notificaciones están bloqueadas','Solo puedes permitirlas tú, desde '+(IOS||(isStandalone&&AND)?'los ajustes del móvil':VB)+':'); list(b,denySteps()); main('Ya las he permitido',function(){ if(perm()==='granted') askNoti(); else { var w=b.querySelector('.wzw')||b.appendChild(el('div',null,'wzw')); w.textContent='Siguen bloqueadas. Revisa los pasos y, si no cambia, cierra VOLKA y vuelve a abrirla.'; } }); skip(); return; }
+        head('🔔','Activa las notificaciones','Para enterarte de mensajes, fuegos y planes aunque tengas VOLKA cerrada.'); list(b,['Toca el botón de abajo',AND||IOS?'En la ventana que sale, pulsa «Permitir»':VB+' te preguntará arriba, junto a la dirección: pulsa «Permitir»','Elige cuántas quieres recibir']); if(VB==='Brave') b.appendChild(el('div','En Brave, si luego no te llegan: Ajustes › Privacidad › activa «Usar los servicios de Google para mensajes push».','wzw')); if(asked&&perm()==='default') b.appendChild(el('div','No has llegado a pulsar «Permitir». Prueba otra vez.','wzw'));
+        main('Activar notificaciones',function(){ askNoti(); setTimeout(function(){ if(W&&L[ix]==='noti'&&perm()==='default'&&!document.querySelector('#npOv')&&!asked){ asked=1; draw(); } },6000); }); skip(); return; }
+      if(k==='inst'){ if(installed){ head('✅','VOLKA está instalada','Búscala en tu pantalla de inicio y ábrela siempre desde ahí.'); main('Siguiente',next); return; }
+        head('📲','Instala VOLKA',IOS?'En iPhone hace falta para recibir notificaciones. Hazlo ahora, sin salir de esta página:':'Se abre a pantalla completa y más rápido, como cualquier otra app.');
+        if(deferredInstall){ main('Instalar VOLKA',async function(){ var d=deferredInstall; if(!d) return; try{ d.prompt(); var r=await d.userChoice; if(r&&r.outcome==='accepted') installed=true; }catch(e){} deferredInstall=null; draw(); }); skip(); }
+        else { list(b,instSteps()); main('Ya la he instalado',next); skip(); } return; }
+      var ip=IOS&&!isStandalone&&!window.__inApp&&L.indexOf('inst')>=0;
+      if(ip){ head('🌋','Ya casi está','Si has instalado VOLKA, termina desde la app:'); list(b,['Abre VOLKA desde el icono nuevo de tu pantalla de inicio','Toca «Ya tengo cuenta» y entra con '+(mail()||'tu misma cuenta'),'Te ayudaremos a activar las notificaciones']); main('Entendido',close); return; }
+      head('🎉','¡Todo listo!','Ya eres parte de la tribu. ¿Te enseñamos cómo funciona en un minuto?'); if(window.startTutorial){ main('Ver cómo funciona',function(){ close(); store('volka_tut1','1'); setTimeout(window.startTutorial,250); }); skip('Entrar directamente',function(){ close(); store('volka_tut1','1'); }); } else main('Entrar',close); }
+    window.__wizBack=function(){ if(!W) return false; if(ix>0||(ix===0&&!cont)){ ix--; asked=0; draw(); } return true; };
+    window.__wizStart=function(){ store('volka_setup','go'); cont=false; setTimeout(go,350); };
+    /* retomar: si se cerró a medias, o al abrir por primera vez la app recién instalada en iPhone */
+    var tr=0, iv=setInterval(function(){ var st=store('volka_setup'); if(W||st==='done'||++tr>60){ clearInterval(iv); return; } if(!myId||!db||!profilesLoaded||chat.classList.contains('hidden')||['intro','login','v2Ov','acOv','isOv'].some(function(i){ var e=$(i); return e&&!e.classList.contains('hidden'); })) return;
+      var j=(profiles[myId]||{}).joined, nw=num(j)&&Date.now()-j<7*864e5; if(st==='go'||(IOS&&isStandalone&&nw&&!notifOn())){ clearInterval(iv); cont=st!=='go'||tr>0; go(); } },2000);
+  })();
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)) $('installHelp').textContent='En iPhone/iPad: pulsa Compartir y luego “Añadir a pantalla de inicio”.';
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
   function sendAvs(){ try{ if(!navigator.serviceWorker||!navigator.serviceWorker.controller) return; var map={},n=0; Object.keys(profiles).sort(function(x,y){ return ((profiles[y]||{}).seen||0)-((profiles[x]||{}).seen||0); }).forEach(function(id){ var v=profiles[id]; if(id===myId||!v||n>=70) return; if(typeof v.avatar==='string'&&AVRE.test(v.avatar)&&v.avatar.length<60000){ map[id]=v.avatar; n++; } }); if(n) navigator.serviceWorker.controller.postMessage({type:'avs',map:map}); }catch(e){} }
@@ -5706,6 +5766,7 @@ window.claude={use:async function(n){try{if(n==='db')return await boot();if(n===
     if(document.getElementById('alTh')){ if(document.getElementById('alTh').classList.contains('big')){ clk('#alTh .alt-xp'); return true; } if(clk('#alTh .alt-top button')) return true; document.getElementById('alTh').remove(); return true; }
     if(document.getElementById('alCo')){ if(clk('#alCo .aco-x')) return true; document.getElementById('alCo').remove(); return true; }
     if(document.getElementById('npOv')){ document.getElementById('npOv').remove(); store('volka_npset','1'); return true; }
+    if(window.__wizBack&&window.__wizBack()) return true;
     if(document.getElementById('lvEnd')){ document.getElementById('lvEnd').remove(); return true; }
     if(vis('camOv')) return clk('#camX');
     if(vis('stCmP')) return clk('#stCmClose');
